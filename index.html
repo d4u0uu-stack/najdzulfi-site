@@ -20,6 +20,10 @@
       --nz-border: #2B2B2B;
     }
     * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       background-color: var(--nz-black);
@@ -150,22 +154,22 @@
   </div>
 
   <header class="w-full bg-black border-b border-[#1A1A1A] sticky top-[3px] z-40">
-    <div class="max-w-[1320px] mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center w-1/3">
+    <div class="max-w-[1320px] mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center shrink-0">
         <button type="button" onclick="toggleDrawer(true)" aria-label="القائمة الرئيسية" class="p-1.5 text-white hover:text-[#E85F12] transition-colors">
-          <i data-lucide="menu" class="w-7 h-7"></i>
+          <i data-lucide="menu" class="w-6 h-6 sm:w-7 sm:h-7"></i>
         </button>
       </div>
 
-      <div class="flex items-center justify-center w-1/3">
-        <button type="button" onclick="navigate('home')" class="flex items-center gap-2 group" aria-label="طواحين نجد">
+      <div class="flex items-center justify-center shrink-0">
+        <button type="button" onclick="navigate('home')" class="flex items-center gap-2 group cursor-pointer" aria-label="طواحين نجد">
           <div id="headerCrest"></div>
         </button>
       </div>
 
-      <div class="flex items-center justify-end w-1/3">
-        <button type="button" onclick="navigate('match-detail', null, 'm-saqr'); state.matchDetailTab='predictions'; render();" class="btn-nz-solid px-3 sm:px-4 py-1.5 text-xs sm:text-[13px] flex items-center gap-1.5">
-          <i data-lucide="trophy" class="w-4 h-4"></i>
+      <div class="flex items-center justify-end shrink-0">
+        <button type="button" onclick="navigate('match-detail', null, 'm-saqr'); state.matchDetailTab='predictions'; render();" class="btn-nz-solid px-2.5 sm:px-4 py-1.5 text-[11px] sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="trophy" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           <span id="navCtaText">توقعات الطواحين</span>
         </button>
       </div>
@@ -228,57 +232,40 @@
 
   <main id="appRoot" class="flex-1 w-full"></main>
 
-  <section class="w-full bg-[#E85F12] text-black py-8 mt-12">
-    <div class="max-w-[1320px] mx-auto px-4">
-      <div id="sponsorsTitleEl" class="text-center font-black text-sm tracking-wide mb-5">شركاء ومنصات طواحين نجد</div>
-      <div class="flex items-center justify-between gap-4">
-        <button type="button" onclick="cyclePartners(-1)" aria-label="السابق" class="p-2 hover:bg-black/10 rounded-full transition-colors">
+  <section class="w-full bg-[#E85F12] text-black py-6 sm:py-8 mt-8 sm:mt-12">
+    <div class="max-w-[1320px] mx-auto px-3 sm:px-4">
+      <div id="sponsorsTitleEl" class="text-center font-black text-sm tracking-wide mb-4 sm:mb-5">شركاء ومنصات طواحين نجد</div>
+      <div class="flex items-center justify-between gap-2 sm:gap-4">
+        <button type="button" onclick="cyclePartners(-1)" aria-label="السابق" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
           <i data-lucide="arrow-right" class="w-5 h-5"></i>
         </button>
-        <div id="partnersTrack" class="flex flex-wrap sm:flex-nowrap items-center justify-center gap-6 sm:gap-10 flex-1 font-black text-base sm:text-lg tracking-tight"></div>
-        <button type="button" onclick="cyclePartners(1)" aria-label="التالي" class="p-2 hover:bg-black/10 rounded-full transition-colors">
+        <div id="partnersTrack" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 sm:gap-6 flex-1"></div>
+        <button type="button" onclick="cyclePartners(1)" aria-label="التالي" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
           <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="flex justify-center gap-1.5 mt-5">
-        <span id="partnerDot0" class="w-6 h-[3px] bg-black inline-block"></span>
-        <span id="partnerDot1" class="w-6 h-[3px] bg-black/30 inline-block"></span>
-      </div>
+      <div id="partnerDotsEl" class="flex justify-center gap-1.5 mt-4 sm:mt-5"></div>
     </div>
   </section>
 
   <footer class="w-full bg-black text-white border-t border-[#1E1E1E]">
-    <div class="max-w-[1320px] mx-auto px-4 py-10">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center text-center md:text-right pb-8 border-b border-[#1E1E1E]">
+    <div class="max-w-[1320px] mx-auto px-4 py-8 sm:py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-center text-center md:text-right pb-7 sm:pb-8 border-b border-[#1E1E1E]">
         <div class="flex items-center justify-center md:justify-start gap-3">
-          <div id="footerCrest"></div>
+          <button type="button" onclick="navigate('home')" class="cursor-pointer shrink-0" aria-label="الرئيسية"><div id="footerCrest"></div></button>
           <div class="text-right">
             <div id="footerBrandEl" class="font-black text-base">طواحين نجد</div>
             <div id="footerDomainEl" class="text-xs text-[#9CA3AF]">NajdZulfi.com</div>
           </div>
         </div>
-        <div class="flex items-center justify-center gap-8 text-xs">
-          <div>
-            <div id="footerOfficialLblEl" class="text-[#9CA3AF] mb-1">المصدر الرسمي للنادي</div>
-            <a id="footerOfficialLinkEl" href="https://alzulficlub.sa/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-sm hover:text-[#E85F12]">alzulficlub.sa ↗</a>
-          </div>
-          <div class="h-8 w-[1px] bg-[#262626]"></div>
-          <div>
-            <div id="footerBroadcasterLblEl" class="text-[#9CA3AF] mb-1">البث التلفزيوني الحصري</div>
-            <div id="footerBroadcasterEl" class="font-extrabold text-sm">منصة ثمانية</div>
-          </div>
-        </div>
+        <div id="footerBoxesEl" class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs"></div>
         <div class="flex flex-col items-center md:items-end gap-2">
-          <span class="text-xs text-[#9CA3AF]">حسابات طواحين نجد الرسمية</span>
-          <div class="flex items-center gap-2">
-            <a href="https://x.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12]">تويتر (X)</a>
-            <a href="https://www.tiktok.com/@najdzulfi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12]">تيك توك</a>
-            <a href="https://www.instagram.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12]">إنستقرام</a>
-          </div>
+          <span id="footerSocialTitleEl" class="text-xs text-[#9CA3AF]">حسابات طواحين نجد</span>
+          <div id="footerSocialBtnsEl" class="flex flex-wrap items-center justify-center gap-2"></div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 py-6 text-xs font-bold text-[#E5E7EB] border-b border-[#1E1E1E]">
+      <div class="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2.5 py-5 sm:py-6 text-xs font-bold text-[#E5E7EB] border-b border-[#1E1E1E]">
         <button type="button" onclick="navigate('home')" class="hover:text-[#E85F12]">الرئيسية</button>
         <button type="button" onclick="navigate('club')" class="hover:text-[#E85F12]">النادي</button>
         <button type="button" onclick="navigate('news')" class="hover:text-[#E85F12]">الأخبار والإعلام</button>
@@ -289,16 +276,10 @@
         <button type="button" onclick="navigate('contact')" class="hover:text-[#E85F12]">تواصل معنا</button>
       </div>
 
-      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#8E8E93]">
-        <div class="flex items-center gap-2.5">
-          <a href="https://x.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12] font-black text-xs" aria-label="X">𝕏</a>
-          <a href="https://www.tiktok.com/@najdzulfi" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12]" aria-label="TikTok"><i data-lucide="music-2" class="w-3.5 h-3.5"></i></a>
-          <a href="https://www.instagram.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12]" aria-label="Instagram"><i data-lucide="instagram" class="w-3.5 h-3.5"></i></a>
-        </div>
+      <div class="pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9CA3AF] text-center">
+        <div id="footerSocialIconsEl" class="flex items-center gap-3"></div>
         <div class="flex flex-wrap items-center justify-center gap-4">
-          <span>الموقع الرسمي لنادي الزلفي السعودي | محمي ضد النسخ</span>
           <span id="footerCopyEl">© نادي الزلفي الرياضي — طواحين نجد 2026</span>
-
         </div>
       </div>
     </div>
@@ -547,9 +528,26 @@
         { id: "v1", platform: "youtube", ytId: "ccMbYE0hfiA", title: "أهداف مباراة الزلفي 1-0 الجندل | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.stadiumHero },
         { id: "v2", platform: "youtube", ytId: "lUPoH3lYOFk", title: "ملخص مباراة الزلفي 2-2 الأنوار | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.trainingHero }
       ],
+      footerBoxes: [
+        { id: "fb-1", label: "الموقع", text: "NajdZulfi.com", url: "" },
+        { id: "fb-2", label: "المنصة", text: "طواحين نجد", url: "" }
+      ],
+      socialTitle: "حسابات طواحين نجد",
+      socialLinks: [
+        { id: "x", label: "تويتر (X)", url: "https://x.com/najdzulfi" },
+        { id: "tiktok", label: "تيك توك", url: "https://www.tiktok.com/@najdzulfi" },
+        { id: "instagram", label: "إنستقرام", url: "https://www.instagram.com/najdzulfi" }
+      ],
+      partners: [
+        { id: "sp-1", name: "طواحين نجد", logo: "", url: "" },
+        { id: "sp-2", name: "نادي الزلفي", logo: "", url: "" },
+        { id: "sp-3", name: "دوري يلو", logo: "", url: "" },
+        { id: "sp-4", name: "جبل طويق", logo: "", url: "" },
+        { id: "sp-5", name: "أخبار النادي", logo: "", url: "" },
+        { id: "sp-6", name: "المركز الإعلامي", logo: "", url: "" }
+      ],
       partnersSets: [
-        ["طواحين نجد", "موقع الزلفي الرسمي", "منصة ثمانية", "دوري يلو", "جبل طويق", "حساب @najdzulfi"],
-        ["نادي الزلفي 1969", "إحصائيات حية", "توقعات الجماهير", "سفح طويق", "أخبار طواحين نجد", "NajdZulfi.com"]
+        ["طواحين نجد", "نادي الزلفي", "دوري يلو", "جبل طويق"]
       ]
     };
 
@@ -613,18 +611,58 @@
       render();
     }
 
+    function ensurePartnersArray() {
+      if (!Array.isArray(APP_DATA.partners) || !APP_DATA.partners.length) {
+        const flat = (APP_DATA.partnersSets && APP_DATA.partnersSets[0]) || ["طواحين نجد", "نادي الزلفي"];
+        APP_DATA.partners = flat.map((name, i) => ({ id: "sp-" + i, name, logo: "", url: "" }));
+      }
+      if (!Array.isArray(APP_DATA.footerBoxes)) {
+        APP_DATA.footerBoxes = [
+          { id: "fb-1", label: "الموقع", text: APP_DATA.siteConfig.footerDomain || "NajdZulfi.com", url: "" },
+          { id: "fb-2", label: "المنصة", text: APP_DATA.siteConfig.brandName || "طواحين نجد", url: "" }
+        ];
+      }
+      if (!Array.isArray(APP_DATA.socialLinks)) {
+        APP_DATA.socialLinks = [
+          { id: "x", label: "تويتر (X)", url: "https://x.com/najdzulfi" },
+          { id: "tiktok", label: "تيك توك", url: "https://www.tiktok.com/@najdzulfi" },
+          { id: "instagram", label: "إنستقرام", url: "https://www.instagram.com/najdzulfi" }
+        ];
+      }
+    }
+
     function cyclePartners(dir) {
-      state.partnerPage = (state.partnerPage + dir + APP_DATA.partnersSets.length) % APP_DATA.partnersSets.length;
+      ensurePartnersArray();
+      const totalPages = Math.max(1, Math.ceil(APP_DATA.partners.length / 6));
+      state.partnerPage = (state.partnerPage + dir + totalPages) % totalPages;
       renderPartners();
     }
 
     function renderPartners() {
       const track = document.getElementById("partnersTrack");
       if (!track) return;
-      const items = APP_DATA.partnersSets[state.partnerPage];
-      track.innerHTML = items.map(name => `<span class="px-3 py-1 whitespace-nowrap">${name}</span>`).join("");
-      document.getElementById("partnerDot0").className = state.partnerPage === 0 ? "w-6 h-[3px] bg-black inline-block" : "w-6 h-[3px] bg-black/30 inline-block";
-      document.getElementById("partnerDot1").className = state.partnerPage === 1 ? "w-6 h-[3px] bg-black inline-block" : "w-6 h-[3px] bg-black/30 inline-block";
+      ensurePartnersArray();
+      const perPage = 6;
+      const totalPages = Math.max(1, Math.ceil(APP_DATA.partners.length / perPage));
+      if (state.partnerPage >= totalPages) state.partnerPage = 0;
+      const items = APP_DATA.partners.slice(state.partnerPage * perPage, (state.partnerPage + 1) * perPage);
+
+      track.innerHTML = items.map(sp => {
+        const inner = sp.logo
+          ? `<img src="${sp.logo}" alt="${escAttr(sp.name)}" class="h-11 sm:h-14 max-w-[130px] sm:max-w-[160px] object-contain mx-auto" />`
+          : `<div class="px-3 py-2 bg-black/15 border border-black/25 rounded flex items-center justify-center min-h-[48px] text-center font-black text-xs sm:text-sm">${escAttr(sp.name)}</div>`;
+        if (sp.url && sp.url.trim()) {
+          return `<a href="${escAttr(sp.url.trim())}" target="_blank" rel="noopener noreferrer" title="${escAttr(sp.name)}" class="block p-1.5 hover:scale-105 transition-transform">${inner}</a>`;
+        }
+        return `<div title="${escAttr(sp.name)}" class="p-1.5">${inner}</div>`;
+      }).join("");
+
+      const dotsEl = document.getElementById("partnerDotsEl");
+      if (dotsEl) {
+        dotsEl.innerHTML = Array.from({ length: totalPages }, (_, i) =>
+          `<span class="w-6 h-[3px] ${i === state.partnerPage ? 'bg-black' : 'bg-black/30'} inline-block"></span>`
+        ).join("");
+      }
     }
 
     function navigate(view, subTab = null, itemId = null) {
@@ -785,50 +823,41 @@
       const currentPage = Math.floor(state.teamCarouselIndex / 4);
       const progressPct = Math.round(((currentPage + 1) / totalPages) * 100);
 
-      const zulfiHubCards = [
-        { ar: "قائمة الفريق", en: "Squad", img: IMAGES.trainingHero, action: "navigate('team')" },
-        { ar: "المباريات", en: "Fixtures", img: IMAGES.stadiumHero, action: "navigate('matches', 'fixtures')" },
-        { ar: "جدول الترتيب", en: "League table", img: IMAGES.tuwaiqClub, action: "navigate('matches', 'standings')" },
-        { ar: "المقاطع والفيديوهات", en: "Videos & Clips", img: IMAGES.tuwaiqClub, action: "navigate('videos')" },
-        { ar: "الإحصائيات", en: "Statistics", img: IMAGES.trainingHero, action: "navigate('match-detail', null, 'm-saqr'); state.matchDetailTab='stats'; render();" },
-        { ar: "نتائج الفريق", en: "Team Results", img: IMAGES.stadiumHero, action: "navigate('matches', 'results')" },
-        { ar: "توقعات الطواحين", en: "Al-Tawaheen Prediction", img: IMAGES.stadiumHero, action: "navigate('match-detail', null, 'm-saqr'); state.matchDetailTab='predictions'; render();" },
-        { ar: "تواصل معنا", en: "Contact Club", img: IMAGES.trainingHero, action: "navigate('contact')" },
-        { ar: "سوق الانتقالات", en: "Transfer Market", img: IMAGES.tuwaiqClub, action: "navigate('team')" }
-      ];
+      const zulfiHubCards = APP_DATA.hubCards || [];
 
       return `
-        <!-- 0. FULL-BLEED HERO NEWS SLIDER (Exact 407162D2...) -->
-        <section class="relative w-full h-[460px] sm:h-[560px] overflow-hidden border-b border-[#1A1A1A]">
-          <img src="${activeHero.img}" alt="${activeHero.title}" onclick="navigate('article-detail', null, '${activeHero.id}')" class="w-full h-full object-cover cursor-pointer" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/25 pointer-events-none"></div>
-          <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-6 sm:pb-8">
-            <div onclick="navigate('article-detail', null, '${activeHero.id}')" class="cursor-pointer max-w-3xl mb-6">
-              <p class="text-xs sm:text-sm text-[#D1D5DB] mb-2 line-clamp-2">${activeHero.excerpt}</p>
-              <h1 class="text-2xl sm:text-5xl font-black leading-tight text-white">${activeHero.title}</h1>
+        <!-- 0. FULL-BLEED HERO NEWS SLIDER -->
+        <section class="relative w-full h-[360px] sm:h-[540px] overflow-hidden border-b border-[#1A1A1A]">
+          <img src="${activeHero.img}" alt="${escAttr(activeHero.title)}" onclick="navigate('article-detail', null, '${activeHero.id}')" class="w-full h-full object-cover cursor-pointer" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/25 pointer-events-none"></div>
+          <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-3 sm:px-4 pb-4 sm:pb-8">
+            <div onclick="navigate('article-detail', null, '${activeHero.id}')" class="cursor-pointer max-w-3xl mb-4 sm:mb-6">
+              <p class="text-xs sm:text-sm text-[#D1D5DB] mb-1.5 line-clamp-2">${activeHero.excerpt}</p>
+              <h1 class="text-xl sm:text-5xl font-black leading-snug sm:leading-tight text-white">${activeHero.title}</h1>
             </div>
-            <!-- 3 Clickable Bottom Progress Tabs -->
-            <div class="grid grid-cols-3 gap-3 sm:gap-5">
+            <div class="grid grid-cols-3 gap-2 sm:gap-5">
               ${heroSlides.map((sl, idx) => `
-                <button type="button" onclick="setHeroSlide(${idx})" class="text-right pt-2.5 border-t-2 transition-colors ${idx === state.heroSlideIndex ? 'border-[#E85F12] text-white' : 'border-white/25 text-[#9CA3AF] hover:text-white'}">
-                  <div class="text-[11px] sm:text-xs font-bold truncate">${sl.title}</div>
+                <button type="button" onclick="setHeroSlide(${idx})" class="text-right pt-2 border-t-2 transition-colors ${idx === state.heroSlideIndex ? 'border-[#E85F12] text-white' : 'border-white/25 text-[#9CA3AF] hover:text-white'}">
+                  <div class="text-[10px] sm:text-xs font-bold truncate">${sl.title}</div>
                 </button>
               `).join("")}
             </div>
           </div>
         </section>
 
-        <!-- 1. NAJD ZULFI 3-COL CHAMFERED HUB CARDS (Replacing Al-Ittihad Store/Membership/Tickets with 3280B3DD...) -->
-        <section class="max-w-[1320px] mx-auto px-4 pt-10 pb-10">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            ${APP_DATA.hubCards.map(c => `
-              <div onclick="${c.action}" class="relative h-48 sm:h-52 ittihad-card overflow-hidden cursor-pointer group border border-[#E85F12]/40">
-                <img src="${c.img}" alt="${c.ar}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#E85F12]/90 via-[#E85F12]/45 to-black/35"></div>
-                <div class="absolute top-3 left-3 opacity-85">${getZulfiCrestSVG(22)}</div>
-                <div class="absolute bottom-4 right-4 left-4 flex items-end justify-between gap-2">
-                  <h2 class="text-xl sm:text-2xl font-black leading-tight text-white drop-shadow">${c.ar}</h2>
-                  <span class="text-xs sm:text-sm font-black text-white/95 text-left drop-shadow" dir="ltr">${c.en}</span>
+        <!-- 1. NAJD ZULFI HUB CARDS (2-col on mobile, 3-col on desktop) -->
+        <section class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-6 sm:pt-10 pb-8 sm:pb-10">
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+            ${zulfiHubCards.map((card, i) => `
+              <div onclick="${card.action}" class="ittihad-card relative h-32 sm:h-48 overflow-hidden cursor-pointer group ${i === zulfiHubCards.length - 1 && zulfiHubCards.length % 2 === 1 ? 'col-span-2 lg:col-span-1' : ''}">
+                <img src="${card.img}" alt="${escAttr(card.ar)}" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
+                <div class="absolute bottom-2.5 sm:bottom-4 right-3 sm:right-5 left-3 sm:left-5 flex items-end justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] sm:text-[11px] text-[#E85F12] font-bold tracking-wider uppercase mb-0.5 truncate">${card.en}</div>
+                    <h3 class="text-sm sm:text-xl font-black text-white truncate">${card.ar}</h3>
+                  </div>
+                  <i data-lucide="arrow-up-left" class="w-4 h-4 sm:w-5 sm:h-5 text-[#E85F12] shrink-0"></i>
                 </div>
               </div>
             `).join("")}
@@ -1587,6 +1616,7 @@
     }
 
     function applySiteTheme() {
+      ensurePartnersArray();
       const cfg = APP_DATA.siteConfig;
       document.documentElement.style.setProperty("--nz-orange", cfg.accentColor || "#E85F12");
       document.body.style.userSelect = (cfg.antiCopy && state.view !== "admin") ? "none" : "text";
@@ -1595,14 +1625,40 @@
       setTxt("sponsorsTitleEl", cfg.sponsorsTitle);
       setTxt("footerBrandEl", cfg.brandName);
       setTxt("footerDomainEl", cfg.footerDomain);
-      setTxt("footerOfficialLblEl", cfg.footerOfficialLabel);
-      setTxt("footerOfficialLinkEl", cfg.footerOfficialText);
-      const offLink = document.getElementById("footerOfficialLinkEl");
-      if (offLink && cfg.footerOfficialUrl) offLink.href = cfg.footerOfficialUrl;
-      setTxt("footerBroadcasterLblEl", cfg.footerBroadcasterLabel);
-      setTxt("footerBroadcasterEl", cfg.broadcaster);
-
       setTxt("footerCopyEl", cfg.footerCopyright);
+      setTxt("footerSocialTitleEl", APP_DATA.socialTitle || "حسابات طواحين نجد");
+
+      const boxesEl = document.getElementById("footerBoxesEl");
+      if (boxesEl) {
+        boxesEl.innerHTML = (APP_DATA.footerBoxes || []).map((b, idx) => {
+          const valHTML = (b.url && b.url.trim())
+            ? `<a href="${escAttr(b.url.trim())}" target="_blank" rel="noopener noreferrer" class="font-extrabold text-sm hover:text-[#E85F12] underline decoration-[#E85F12]/50">${escAttr(b.text)} ↗</a>`
+            : `<div class="font-extrabold text-sm text-white">${escAttr(b.text)}</div>`;
+          const sep = idx > 0 ? `<div class="hidden sm:block h-8 w-[1px] bg-[#262626]"></div>` : "";
+          return `${sep}<div class="text-center">
+            ${b.label ? `<div class="text-[#9CA3AF] mb-1">${escAttr(b.label)}</div>` : ""}
+            ${valHTML}
+          </div>`;
+        }).join("");
+      }
+
+      const socials = APP_DATA.socialLinks || [];
+      const btnsEl = document.getElementById("footerSocialBtnsEl");
+      if (btnsEl) {
+        btnsEl.innerHTML = socials.filter(s => s.url && s.url.trim()).map(s =>
+          `<a href="${escAttr(s.url.trim())}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12]">${escAttr(s.label)}</a>`
+        ).join("");
+      }
+      const iconsEl = document.getElementById("footerSocialIconsEl");
+      if (iconsEl) {
+        iconsEl.innerHTML = socials.filter(s => s.url && s.url.trim()).map(s => {
+          const iconHtml = s.id === "x"
+            ? `<span class="font-black">𝕏</span>`
+            : (s.id === "tiktok" ? `<i data-lucide="music-2" class="w-3.5 h-3.5"></i>` : `<i data-lucide="instagram" class="w-3.5 h-3.5"></i>`);
+          return `<a href="${escAttr(s.url.trim())}" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded-sm flex items-center justify-center hover:bg-[#E85F12]" aria-label="${escAttr(s.label)}">${iconHtml}</a>`;
+        }).join("");
+      }
+
       renderPartners();
     }
 
@@ -1626,19 +1682,64 @@
 
     function saveHeaderFooterAdmin(e) {
       e.preventDefault();
+      ensurePartnersArray();
       const cfg = APP_DATA.siteConfig;
       cfg.ctaText = document.getElementById("admCtaText").value.trim() || cfg.ctaText;
-      cfg.sponsorsTitle = document.getElementById("admSponTitle").value.trim() || cfg.sponsorsTitle;
-      cfg.footerDomain = document.getElementById("admFootDom").value.trim() || cfg.footerDomain;
-      cfg.footerOfficialText = document.getElementById("admFootOffTxt").value.trim() || cfg.footerOfficialText;
-      cfg.footerOfficialUrl = document.getElementById("admFootOffUrl").value.trim() || cfg.footerOfficialUrl;
-      cfg.broadcaster = document.getElementById("admFootBroad").value.trim() || cfg.broadcaster;
-      cfg.footerCopyright = document.getElementById("admFootCopy").value.trim() || cfg.footerCopyright;
-      const p1 = document.getElementById("admPartners1").value.split(",").map(x => x.trim()).filter(Boolean);
-      const p2 = document.getElementById("admPartners2").value.split(",").map(x => x.trim()).filter(Boolean);
-      if (p1.length) APP_DATA.partnersSets[0] = p1;
-      if (p2.length) APP_DATA.partnersSets[1] = p2;
-      saveAdminData("تم تحديث الهيدر والرعاة والفوتر 100%");
+      cfg.brandName = document.getElementById("admFootBrand").value.trim() || cfg.brandName;
+      cfg.footerDomain = document.getElementById("admFootDom").value.trim();
+      cfg.footerCopyright = document.getElementById("admFootCopy").value.trim();
+      APP_DATA.socialTitle = document.getElementById("admSocialTitle").value.trim();
+      (APP_DATA.socialLinks || []).forEach((s, i) => {
+        const lblEl = document.getElementById("admSocLbl_" + i);
+        const urlEl = document.getElementById("admSocUrl_" + i);
+        if (lblEl) s.label = lblEl.value.trim() || s.label;
+        if (urlEl) s.url = urlEl.value.trim();
+      });
+      saveAdminData("تم تحديث الهيدر والفوتر والروابط");
+    }
+
+    function updateFooterBox(idx, field, val) {
+      ensurePartnersArray();
+      if (!APP_DATA.footerBoxes[idx]) return;
+      APP_DATA.footerBoxes[idx][field] = val;
+    }
+
+    function addFooterBoxAdmin() {
+      ensurePartnersArray();
+      pushUndoSnapshot();
+      APP_DATA.footerBoxes.push({ id: "fb-" + Date.now(), label: "عنوان جديد", text: "نص هنا", url: "" });
+      saveAdminData("تمت إضافة خانة جديدة للفوتر");
+    }
+
+    function deleteFooterBoxAdmin(idx) {
+      ensurePartnersArray();
+      pushUndoSnapshot();
+      APP_DATA.footerBoxes.splice(idx, 1);
+      saveAdminData("تم حذف الخانة من الفوتر");
+    }
+
+    function updateSponsorField(idx, field, val) {
+      ensurePartnersArray();
+      if (!APP_DATA.partners[idx]) return;
+      APP_DATA.partners[idx][field] = val;
+    }
+
+    function addSponsorAdmin(e) {
+      e.preventDefault();
+      ensurePartnersArray();
+      pushUndoSnapshot();
+      const name = document.getElementById("admNewSpName").value.trim() || "راعي جديد";
+      const url = document.getElementById("admNewSpUrl").value.trim();
+      APP_DATA.partners.push({ id: "sp-" + Date.now(), name, logo: window._tempNewSponsorLogo || "", url });
+      window._tempNewSponsorLogo = "";
+      saveAdminData("تمت إضافة الراعي بنجاح");
+    }
+
+    function deleteSponsorAdmin(idx) {
+      ensurePartnersArray();
+      pushUndoSnapshot();
+      APP_DATA.partners.splice(idx, 1);
+      saveAdminData("تم حذف الراعي");
     }
 
     function saveSettingsForm(e) {
@@ -1873,19 +1974,83 @@
 
       let formHTML = "";
       if (sec === "header_footer") {
+        ensurePartnersArray();
         formHTML = `
           <form onsubmit="pushUndoSnapshot(); saveHeaderFooterAdmin(event)" class="space-y-3 text-xs">
-            <div><label class="block font-bold mb-1">نص زر الهيدر</label><input id="admCtaText" value="${c.ctaText}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">عنوان شريط الرعاة</label><input id="admSponTitle" value="${c.sponsorsTitle}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">الرعاة 1 (بفاصلة ,)</label><input id="admPartners1" value="${(APP_DATA.partnersSets[0]||[]).join(', ')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">الرعاة 2 (بفاصلة ,)</label><input id="admPartners2" value="${(APP_DATA.partnersSets[1]||[]).join(', ')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">نطاق الفوتر</label><input id="admFootDom" value="${c.footerDomain}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" /></div>
-            <div><label class="block font-bold mb-1">الناقل الرسمي</label><input id="admFootBroad" value="${c.broadcaster}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">المصدر الرسمي</label><input id="admFootOffTxt" value="${c.footerOfficialText}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" /></div>
-            <input id="admFootOffUrl" type="hidden" value="${c.footerOfficialUrl}" />
-            <div><label class="block font-bold mb-1">نص الحقوق</label><input id="admFootCopy" value="${c.footerCopyright}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <button type="submit" class="w-full btn-nz-solid py-2">تطبيق على الهيدر والفوتر</button>
+            <div><label class="block font-bold mb-1">نص زر الهيدر</label><input id="admCtaText" value="${escAttr(c.ctaText)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="block font-bold mb-1">اسم الفوتر</label><input id="admFootBrand" value="${escAttr(c.brandName)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+              <div><label class="block font-bold mb-1">النطاق / الوصف</label><input id="admFootDom" value="${escAttr(c.footerDomain)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" /></div>
+            </div>
+            <div><label class="block font-bold mb-1">نص الحقوق</label><input id="admFootCopy" value="${escAttr(c.footerCopyright)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+
+            <div class="pt-2 border-t border-[#262626] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[#E85F12]">خانات الفوتر (نص أو رابط اختياري)</span>
+                <button type="button" onclick="addFooterBoxAdmin()" class="px-2 py-0.5 bg-[#1C1C1C] border border-[#E85F12] text-[#E85F12] rounded font-bold">+ إضافة</button>
+              </div>
+              ${(APP_DATA.footerBoxes || []).map((b, i) => `
+                <div class="p-2 bg-[#111] border border-[#2B2B2B] rounded space-y-1.5">
+                  <div class="flex items-center justify-between gap-1">
+                    <input value="${escAttr(b.label)}" placeholder="العنوان (اختياري)" onchange="updateFooterBox(${i}, 'label', this.value)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
+                    <button type="button" onclick="deleteFooterBoxAdmin(${i})" class="text-red-400 font-bold px-1.5">×</button>
+                  </div>
+                  <input value="${escAttr(b.text)}" placeholder="النص الظاهر" onchange="updateFooterBox(${i}, 'text', this.value)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" />
+                  <input value="${escAttr(b.url)}" placeholder="الرابط (اتركه فارغاً ليكون نصاً فقط)" onchange="updateFooterBox(${i}, 'url', this.value)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="pt-2 border-t border-[#262626] space-y-2">
+              <div class="font-bold text-[#E85F12]">حسابات التواصل</div>
+              <input id="admSocialTitle" value="${escAttr(APP_DATA.socialTitle || '')}" placeholder="عنوان قسم الحسابات" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
+              ${(APP_DATA.socialLinks || []).map((s, i) => `
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input id="admSocLbl_${i}" value="${escAttr(s.label)}" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
+                  <input id="admSocUrl_${i}" value="${escAttr(s.url)}" placeholder="الرابط" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+                </div>
+              `).join("")}
+            </div>
+
+            <button type="submit" class="w-full btn-nz-solid py-2">حفظ الهيدر والفوتر</button>
           </form>
+        `;
+      } else if (sec === "partners") {
+        ensurePartnersArray();
+        formHTML = `
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">عنوان شريط الرعاة</label>
+              <input value="${escAttr(c.sponsorsTitle)}" onchange="APP_DATA.siteConfig.sponsorsTitle=this.value; saveAdminData('تم تحديث عنوان الرعاة');" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" />
+            </div>
+            <form onsubmit="addSponsorAdmin(event)" class="p-2.5 bg-[#111] border border-[#2B2B2B] rounded space-y-2">
+              <div class="font-bold text-[#E85F12]">إضافة راعي جديد (شعار صورة)</div>
+              <input id="admNewSpName" placeholder="اسم الراعي" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
+              <input id="admNewSpUrl" placeholder="رابط الراعي (اختياري)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+              <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
+                رفع صورة الشعار
+                <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewSponsorLogo = url; showToast('تم تجهيز الشعار — اضغط إضافة'); })" />
+              </label>
+              <button type="submit" class="w-full btn-nz-solid py-1.5">إضافة الراعي</button>
+            </form>
+            ${(APP_DATA.partners || []).map((sp, i) => `
+              <div class="p-2.5 bg-[#111] border border-[#2B2B2B] rounded space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${sp.logo ? `<img src="${sp.logo}" class="w-9 h-9 object-contain bg-white/10 rounded p-0.5 shrink-0" />` : `<span class="w-9 h-9 bg-[#1C1C1C] rounded flex items-center justify-center text-[10px] shrink-0">شعار</span>`}
+                    <input value="${escAttr(sp.name)}" onchange="updateSponsorField(${i}, 'name', this.value)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" />
+                  </div>
+                  <button type="button" onclick="deleteSponsorAdmin(${i})" class="text-red-400 font-bold px-1.5 shrink-0">×</button>
+                </div>
+                <input value="${escAttr(sp.url || '')}" placeholder="رابط الراعي (اختياري)" onchange="updateSponsorField(${i}, 'url', this.value)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+                <label class="block text-center py-1 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
+                  تغيير / رفع صورة الشعار
+                  <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { updateSponsorField(${i}, 'logo', url); saveAdminData('تم تحديث شعار الراعي'); })" />
+                </label>
+              </div>
+            `).join("")}
+            <button type="button" onclick="saveAdminData('تم حفظ الرعاة والشعارات')" class="w-full btn-nz-solid py-2">حفظ الرعاة</button>
+          </div>
         `;
       } else if (sec === "settings") {
         formHTML = `
@@ -2055,7 +2220,8 @@
         <div class="mb-4">
           <div class="text-[11px] text-[#9CA3AF] font-bold mb-2">تعديل قسم محدد</div>
           <select onchange="state.adminInsertSection=this.value; render();" class="w-full bg-[#111] border border-[#333] rounded px-3 py-2 text-xs font-bold text-white">
-            <option value="header_footer" ${sec==='header_footer'?'selected':''}>الهيدر والرعاة والفوتر</option>
+            <option value="header_footer" ${sec==='header_footer'?'selected':''}>الهيدر والفوتر والروابط</option>
+            <option value="partners" ${sec==='partners'?'selected':''}>الرعاة والشعارات (صور)</option>
             <option value="settings" ${sec==='settings'?'selected':''}>النصوص العامة والشعار</option>
             <option value="cards" ${sec==='cards'?'selected':''}>بطاقات الواجهة التسع وصورها</option>
             <option value="news" ${sec==='news'?'selected':''}>الأخبار والواجهة الرئيسية</option>
@@ -2231,7 +2397,7 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("headerCrest").innerHTML = getZulfiCrestSVG(40);
+      document.getElementById("headerCrest").innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
       document.getElementById("drawerCrest").innerHTML = getZulfiCrestSVG(36);
       document.getElementById("footerCrest").innerHTML = getZulfiCrestSVG(44);
       try {
