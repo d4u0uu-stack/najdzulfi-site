@@ -2123,9 +2123,9 @@
         if (STATIC_I18N[key]) el.textContent = STATIC_I18N[key][isEn ? 1 : 0];
       });
 
-      const op = (cfg.accentOpacity != null ? Number(cfg.accentOpacity) : 100) / 100;
-      const c1 = hexToRgba(cfg.accentColor || "#E85F12", op);
-      const c2 = hexToRgba(cfg.accentColor2 || "#FF9800", op);
+      const op2 = (cfg.accentOpacity != null ? Number(cfg.accentOpacity) : 100) / 100;
+      const c1 = cfg.accentColor || "#E85F12";
+      const c2 = hexToRgba(cfg.accentColor2 || "#FF9800", op2);
       const bgVal = cfg.useGradient ? `linear-gradient(135deg, ${c1}, ${c2})` : c1;
       document.documentElement.style.setProperty("--nz-orange", cfg.accentColor || "#E85F12");
       document.documentElement.style.setProperty("--nz-accent-bg", bgVal);
@@ -2961,14 +2961,14 @@
                   <label class="block font-bold mb-1">اللون الثاني للتدرج</label>
                   <input type="color" value="${c.accentColor2 || '#FF9800'}" onchange="APP_DATA.siteConfig.accentColor2=this.value; saveAdminData('تم تحديث اللون الثاني');" class="w-full h-10 bg-[#0B0B0B] border border-[#333] rounded" />
                 </div>
-              ` : ''}
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="font-bold">شفافية اللون</label>
-                  <span class="text-[#E85F12] font-black" dir="ltr">${c.accentOpacity != null ? c.accentOpacity : 100}%</span>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="font-bold">شفافية اللون الثاني</label>
+                    <span id="thmOpVal" class="text-[#E85F12] font-black" dir="ltr">${c.accentOpacity != null ? c.accentOpacity : 100}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" step="5" value="${c.accentOpacity != null ? c.accentOpacity : 100}" oninput="APP_DATA.siteConfig.accentOpacity=Number(this.value); const lbl=document.getElementById('thmOpVal'); if(lbl) lbl.textContent=this.value+'%'; applySiteTheme();" onchange="saveAdminData('تم تحديث شفافية اللون الثاني')" class="w-full accent-[#E85F12]" />
                 </div>
-                <input type="range" min="20" max="100" step="5" value="${c.accentOpacity != null ? c.accentOpacity : 100}" oninput="APP_DATA.siteConfig.accentOpacity=Number(this.value); applySiteTheme();" onchange="saveAdminData('تم تحديث شفافية اللون')" class="w-full accent-[#E85F12]" />
-              </div>
+              ` : ''}
             </div>
           </div>
         `;
