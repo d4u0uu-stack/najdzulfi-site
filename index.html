@@ -1014,13 +1014,15 @@
 
     function renderHomeView() {
       const isEn = state.lang === "en";
-      const heroSlides = APP_DATA.news.slice(0, 3);
+      const newsList = Array.isArray(APP_DATA.news) && APP_DATA.news.length ? APP_DATA.news : [{ id: "n1", category: "النادي", date: "", title: "طواحين نجد", excerpt: "", body: [], img: IMAGES.stadiumHero }];
+      const heroSlides = newsList.slice(0, 3);
       const activeHero = heroSlides[state.heroSlideIndex] || heroSlides[0];
       const activeHeroTr = trNews(activeHero);
-      const newsTwo = APP_DATA.news.slice(0, 2);
-      const upcomingFour = APP_DATA.fixtures.slice(0, 4);
-      const visiblePlayers = APP_DATA.players.slice(state.teamCarouselIndex, state.teamCarouselIndex + 4);
-      const totalPages = Math.ceil(APP_DATA.players.length / 4);
+      const newsTwo = newsList.slice(0, 2);
+      const upcomingFour = (APP_DATA.fixtures || []).slice(0, 4);
+      const playersList = Array.isArray(APP_DATA.players) ? APP_DATA.players : [];
+      const visiblePlayers = playersList.slice(state.teamCarouselIndex, state.teamCarouselIndex + 4);
+      const totalPages = Math.max(1, Math.ceil(playersList.length / 4));
       const currentPage = Math.floor(state.teamCarouselIndex / 4);
       const progressPct = Math.round(((currentPage + 1) / totalPages) * 100);
 
@@ -3079,18 +3081,23 @@
     function render() {
       const root = document.getElementById("appRoot");
       if (!root) return;
-      if (state.view === "home") root.innerHTML = renderHomeView();
-      else if (state.view === "matches") root.innerHTML = renderMatchesView();
-      else if (state.view === "match-detail") root.innerHTML = renderMatchDetailView();
-      else if (state.view === "news") root.innerHTML = renderNewsView();
-      else if (state.view === "videos") root.innerHTML = renderVideosView();
-      else if (state.view === "article-detail") root.innerHTML = renderArticleDetailView();
-      else if (state.view === "team") root.innerHTML = renderTeamView();
-      else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
-      else if (state.view === "club") root.innerHTML = renderClubView();
-      else if (state.view === "contact") root.innerHTML = renderContactView();
-      else if (state.view === "admin") root.innerHTML = renderAdminView();
-      else root.innerHTML = renderHomeView();
+      try {
+        if (state.view === "home") root.innerHTML = renderHomeView();
+        else if (state.view === "matches") root.innerHTML = renderMatchesView();
+        else if (state.view === "match-detail") root.innerHTML = renderMatchDetailView();
+        else if (state.view === "news") root.innerHTML = renderNewsView();
+        else if (state.view === "videos") root.innerHTML = renderVideosView();
+        else if (state.view === "article-detail") root.innerHTML = renderArticleDetailView();
+        else if (state.view === "team") root.innerHTML = renderTeamView();
+        else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
+        else if (state.view === "club") root.innerHTML = renderClubView();
+        else if (state.view === "contact") root.innerHTML = renderContactView();
+        else if (state.view === "admin") root.innerHTML = renderAdminView();
+        else root.innerHTML = renderHomeView();
+      } catch (err) {
+        console.error("Render error:", err);
+        try { root.innerHTML = renderHomeView(); } catch (e2) {}
+      }
 
       document.querySelectorAll(".nav-link").forEach(btn => {
         btn.classList.toggle("text-[#E85F12]", btn.dataset.view === state.view);
@@ -3132,10 +3139,13 @@
 
     function mergeAppData(parsed) {
       if (!parsed || typeof parsed !== "object") return;
-      if (parsed.siteConfig) Object.assign(APP_DATA.siteConfig, parsed.siteConfig);
-      if (parsed.nextMatch) Object.assign(APP_DATA.nextMatch, parsed.nextMatch);
-      if (parsed.lastResult) Object.assign(APP_DATA.lastResult, parsed.lastResult);
-      ["hubCards","fixtures","results","standings","news","players","videos","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
+      if (parsed.siteConfig && typeof parsed.siteConfig === "object") Object.assign(APP_DATA.siteConfig, parsed.siteConfig);
+      if (parsed.nextMatch && typeof parsed.nextMatch === "object") Object.assign(APP_DATA.nextMatch, parsed.nextMatch);
+      if (parsed.lastResult && typeof parsed.lastResult === "object") Object.assign(APP_DATA.lastResult, parsed.lastResult);
+      ["hubCards","fixtures","standings","news","players"].forEach(k => {
+        if (Array.isArray(parsed[k]) && parsed[k].length > 0) APP_DATA[k] = parsed[k];
+      });
+      ["results","videos","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
         if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
       });
       if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
