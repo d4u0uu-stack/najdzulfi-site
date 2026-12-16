@@ -104,12 +104,12 @@
     "id": "r365-4795655",
     "home": "الصقر",
     "away": "الزلفي",
-    "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55669",
-    "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
     "homeScore": 0,
     "awayScore": 3,
     "dateText": "٥ رجب",
-    "stadium": "دوري الدرجة الأولى السعودي — الجولة 15"
+    "stadium": "دوري الدرجة الأولى السعودي — الجولة 15",
+    "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55669",
+    "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111"
   },
   "fixtures": [
     {
@@ -1066,58 +1066,24 @@
   ],
   "videos": [
     {
-      "id": "tk1",
-      "platform": "tiktok",
-      "ytId": "7711029263922662677",
-      "title": "كواليس ولقطات طواحين نجد — @najdzulfi",
-      "category": "تيك توك الطواحين",
-      "date": "2026",
-      "thumb": "./assets/zulfi_media_1.jpg"
-    },
-    {
-      "id": "tk2",
-      "platform": "tiktok",
-      "ytId": "7704749877892517141",
-      "title": "تغطية ومقاطع نادي الزلفي الحصرية",
-      "category": "تيك توك الطواحين",
-      "date": "2026",
-      "thumb": "./assets/zulfi_media_2.jpg"
-    },
-    {
-      "id": "tk3",
-      "platform": "tiktok",
-      "ytId": "7703204632604052742",
-      "title": "أجواء الجماهير بسفح طويق",
-      "category": "تيك توك الطواحين",
-      "date": "2026",
-      "thumb": "./assets/zulfi_media_3.jpg"
-    },
-    {
-      "id": "tk4",
-      "platform": "tiktok",
-      "ytId": "7701360758659058964",
-      "title": "ملخص وإحصائيات طواحين نجد",
-      "category": "تيك توك الطواحين",
-      "date": "2026",
-      "thumb": "./assets/zulfi_media_1.jpg"
-    },
-    {
-      "id": "v1",
+      "id": "v-1797460975620",
       "platform": "youtube",
-      "ytId": "ccMbYE0hfiA",
-      "title": "أهداف مباراة الزلفي 1-0 الجندل | دوري يلو",
-      "category": "ملخصات وأهداف",
+      "ytId": "https://vt.tiktok.com/ZSGmGy3yV/",
+      "rawUrl": "https://vt.tiktok.com/ZSGmGy3yV/",
+      "title": "البكيرية x الزلفي | ماقبل الـ90",
+      "category": "#ماقبل_الـ90",
       "date": "2026",
-      "thumb": "./assets/zulfi_media_1.jpg"
+      "thumb": ""
     },
     {
-      "id": "v2",
+      "id": "v-1797460855273",
       "platform": "youtube",
-      "ytId": "lUPoH3lYOFk",
-      "title": "ملخص مباراة الزلفي 2-2 الأنوار | دوري يلو",
-      "category": "ملخصات وأهداف",
+      "ytId": "https://vt.tiktok.com/ZSGmGjpSR/",
+      "rawUrl": "https://vt.tiktok.com/ZSGmGjpSR/",
+      "title": "الزلفي x الرياض | ماقبل الـ90",
+      "category": "#ماقبل_الـ90",
       "date": "2026",
-      "thumb": "./assets/zulfi_media_2.jpg"
+      "thumb": ""
     }
   ],
   "footerBoxes": [
@@ -1168,5 +1134,5 @@
       "جبل طويق"
     ]
   ],
-  "_updatedAt": 1797458681816
+  "_updatedAt": 1797461002251
 }
