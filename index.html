@@ -172,14 +172,14 @@
   </div>
 
   <header data-admin-sec="header_footer" class="w-full bg-black border-b border-[#1A1A1A] sticky top-[3px] z-40">
-    <div class="max-w-[1320px] mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center shrink-0">
+    <div class="relative max-w-[1320px] mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center shrink-0 z-10">
         <button type="button" onclick="toggleDrawer(true)" aria-label="القائمة الرئيسية" class="p-1.5 text-white hover:text-[#E85F12] transition-colors">
           <i data-lucide="menu" class="w-6 h-6 sm:w-7 sm:h-7"></i>
         </button>
       </div>
 
-      <div class="flex items-center justify-center shrink-0">
+      <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-auto">
         <button type="button" onclick="navigate('home')" class="flex items-center gap-2 group cursor-pointer" aria-label="طواحين نجد">
           <div id="headerCrest"></div>
         </button>
@@ -455,8 +455,8 @@
         accentColor2: "#FF9800",
         useGradient: false,
         accentOpacity: 100,
-        bannerTitle: "اشترك لتبقى على اطلاع",
-        bannerBtn: "شارك في التوقعات",
+        bannerTitle: "اشترك في حسابنا على إكس لتبقى على اطلاع",
+        bannerBtn: "متابعة حسابنا على إكس (X)",
         email: "admin@alzulficlub.sa",
         phone: "(00966) 505 122 593",
         address: "طريق الملك فهد، سفح جبل طويق — الزلفي",
@@ -854,18 +854,64 @@
       }
     }
 
+    function syncRouteHash() {
+      let h = "";
+      if (state.view === "admin") h = "#/admin";
+      else if (state.view === "matches") h = "#/matches/" + (state.matchesTab || "fixtures");
+      else if (state.view === "match-detail" && state.selectedMatchId) h = "#/match-detail/" + encodeURIComponent(state.selectedMatchId);
+      else if (state.view === "article-detail" && state.selectedArticleId) h = "#/article-detail/" + encodeURIComponent(state.selectedArticleId);
+      else if (state.view === "player-detail" && state.selectedPlayerId) h = "#/player-detail/" + encodeURIComponent(state.selectedPlayerId);
+      else if (state.view && state.view !== "home") h = "#/" + state.view;
+      else h = "";
+      try {
+        const target = h ? (window.location.pathname + window.location.search + h) : (window.location.pathname + window.location.search);
+        if (window.location.hash !== h) history.replaceState(null, "", target);
+      } catch (e) {
+        if (h) window.location.hash = h;
+      }
+    }
+
+    function applyRouteFromHash() {
+      const raw = (window.location.hash || "").trim();
+      if (!raw || raw === "#" || raw === "#/") {
+        state.view = "home";
+        state.adminPreviewOnly = false;
+        return;
+      }
+      if (raw === "#/admin" || raw === "#admin") {
+        state.view = "admin";
+        state.adminPreviewOnly = false;
+        return;
+      }
+      const clean = raw.replace(/^#\/?/, "");
+      const parts = clean.split("/").filter(Boolean);
+      const view = parts[0];
+      const allowed = ["home","club","news","videos","matches","team","contact","match-detail","article-detail","player-detail"];
+      if (!allowed.includes(view)) {
+        state.view = "home";
+        return;
+      }
+      state.view = view;
+      state.adminPreviewOnly = false;
+      if (view === "matches") {
+        state.matchesTab = ["fixtures","results","standings"].includes(parts[1]) ? parts[1] : (state.matchesTab || "fixtures");
+      } else if (view === "match-detail" && parts[1]) {
+        state.selectedMatchId = decodeURIComponent(parts[1]);
+      } else if (view === "article-detail" && parts[1]) {
+        state.selectedArticleId = decodeURIComponent(parts[1]);
+      } else if (view === "player-detail" && parts[1]) {
+        state.selectedPlayerId = decodeURIComponent(parts[1]);
+      }
+    }
+
     function navigate(view, subTab = null, itemId = null) {
       state.view = view;
-      if (view !== "admin") {
-        state.adminPreviewOnly = false;
-        if (window.location.hash === "#/admin" || window.location.hash === "#admin") {
-          try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) { window.location.hash = ""; }
-        }
-      }
+      if (view !== "admin") state.adminPreviewOnly = false;
       if (view === "matches" && subTab) state.matchesTab = subTab;
       if (view === "match-detail" && itemId) state.selectedMatchId = itemId;
       if (view === "article-detail" && itemId) state.selectedArticleId = itemId;
       if (view === "player-detail" && itemId) state.selectedPlayerId = itemId;
+      syncRouteHash();
       window.scrollTo({ top: 0, behavior: "smooth" });
       render();
     }
@@ -1013,8 +1059,20 @@
       render();
     }
 
+    function startHeroAutoSlide() {
+      if (state.heroAutoTimer) clearInterval(state.heroAutoTimer);
+      state.heroAutoTimer = setInterval(() => {
+        if (state.view !== "home") return;
+        const count = Math.min(3, (APP_DATA.news || []).length);
+        if (count < 2) return;
+        state.heroSlideIndex = (state.heroSlideIndex + 1) % count;
+        render();
+      }, 5000);
+    }
+
     function setHeroSlide(idx) {
       state.heroSlideIndex = idx;
+      startHeroAutoSlide();
       render();
     }
 
@@ -1057,70 +1115,9 @@
           </div>
         </section>
 
-        <!-- 1. NAJD ZULFI HUB CARDS (2-col on mobile, 3-col on desktop) -->
-        <section data-admin-sec="cards" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-6 sm:pt-10 pb-8 sm:pb-10">
-          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-            ${zulfiHubCards.map((card, i) => `
-              <div onclick="${card.action}" class="ittihad-card relative h-32 sm:h-48 overflow-hidden cursor-pointer group ${i === zulfiHubCards.length - 1 && zulfiHubCards.length % 2 === 1 ? 'col-span-2 lg:col-span-1' : ''}">
-                <img src="${card.img}" alt="${escAttr(isEn ? card.en : card.ar)}" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
-                <div class="absolute bottom-2.5 sm:bottom-4 right-3 sm:right-5 left-3 sm:left-5 flex items-end justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-[10px] sm:text-[11px] text-[#E85F12] font-bold tracking-wider uppercase mb-0.5 truncate">${isEn ? card.ar : card.en}</div>
-                    <h3 class="text-sm sm:text-xl font-black text-white truncate">${isEn ? card.en : card.ar}</h3>
-                  </div>
-                  <i data-lucide="${isEn ? 'arrow-up-right' : 'arrow-up-left'}" class="w-4 h-4 sm:w-5 sm:h-5 text-[#E85F12] shrink-0"></i>
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        </section>
-
-        <!-- 2. SPLIT NEWS SECTION -->
-        <section data-admin-sec="news" class="max-w-[1320px] mx-auto px-4 py-10">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div class="lg:col-span-4 ${isEn ? 'text-left' : 'text-right'} space-y-5">
-              <h2 class="text-3xl sm:text-5xl font-black leading-tight">${isEn ? 'LATEST<br/>NAJD ZULFI NEWS' : 'آخر أخبار<br/>طواحين نجد'}</h2>
-              <button type="button" onclick="navigate('news')" class="btn-nz-solid px-6 py-2.5 text-sm">${tr("عرض جميع الأخبار", "VIEW ALL NEWS")}</button>
-            </div>
-            <div class="lg:col-span-8 grid grid-cols-2 gap-3 sm:gap-5">
-              ${newsTwo.map(n => {
-                const nTr = trNews(n);
-                return `
-                <article onclick="navigate('article-detail', null, '${n.id}')" class="relative news-card-aspect ittihad-card overflow-hidden cursor-pointer group border-0">
-                  <img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
-                  <div class="absolute bottom-0 right-0 left-0 p-5 sm:p-6">
-                    <div class="text-[11px] text-[#D1D5DB] mb-1.5">${trCat(n.category)} - ${n.date}</div>
-                    <h3 class="text-lg sm:text-xl font-black leading-snug mb-3">${nTr.title}</h3>
-                    <span class="text-xs font-bold underline decoration-white underline-offset-4">${tr("اقرأ المزيد", "READ MORE")}</span>
-                  </div>
-                </article>
-              `;
-              }).join("")}
-            </div>
-          </div>
-        </section>
-
-        <!-- 3. TORN-EDGE SOLID ACCENT BANNER -->
-        <section data-admin-sec="header_footer" class="torn-banner w-full my-6">
-          <svg class="w-full h-5 sm:h-8 block text-black" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="currentColor">
-            <path d="M0,0 L1200,0 L1200,14 L1120,26 L1040,10 L960,28 L870,12 L780,25 L690,8 L590,26 L500,11 L410,27 L320,9 L230,24 L140,12 L60,25 L0,14 Z"/>
-          </svg>
-          <div class="hidden md:block absolute top-0 bottom-0 right-4 w-12 bg-black -skew-x-12 opacity-95"></div>
-          <div class="hidden md:block absolute top-0 bottom-0 left-4 w-10 bg-black skew-x-12 opacity-95"></div>
-          <div class="relative max-w-[800px] mx-auto px-4 py-14 sm:py-20 text-center">
-            <h2 class="text-3xl sm:text-5xl font-black leading-tight mb-6">${isEn ? "WELCOME TO NAJD ZULFI OFFICIAL PLATFORM" : APP_DATA.siteConfig.bannerTitle}</h2>
-            <button type="button" onclick="navigate('match-detail', null, '${APP_DATA.nextMatch.id}'); state.matchDetailTab='predictions'; render();" class="btn-black-chamfer px-8 py-2.5 text-sm">${isEn ? "ENTER MATCH PREDICTIONS" : APP_DATA.siteConfig.bannerBtn}</button>
-          </div>
-          <svg class="w-full h-5 sm:h-8 block text-black" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="currentColor">
-            <path d="M0,40 L1200,40 L1200,20 L1110,10 L1020,28 L930,12 L840,26 L750,8 L650,24 L550,11 L460,27 L370,10 L280,25 L190,12 L90,26 L0,15 Z"/>
-          </svg>
-        </section>
-
-        <!-- 4. NEXT MATCH HERO + 4-COLUMN UPCOMING MATCH CARDS -->
+        <!-- 1. NEXT MATCH HERO + 4-COLUMN UPCOMING MATCH CARDS (Directly below hero news) -->
         ${renderMatchHero()}
-        <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 -mt-6 relative z-10 pb-12">
+        <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 -mt-6 relative z-10 pb-8 sm:pb-10">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             ${upcomingFour.map(f => `
               <div class="ittihad-card p-5 flex flex-col justify-between text-center">
@@ -1147,6 +1144,72 @@
             `).join("")}
           </div>
         </section>
+
+        <!-- 2. NAJD ZULFI HUB CARDS (2-col on mobile, 3-col on desktop) -->
+        <section data-admin-sec="cards" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-4 sm:pt-8 pb-8 sm:pb-10">
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+            ${zulfiHubCards.map((card, i) => `
+              <div onclick="${card.action}" class="ittihad-card relative h-32 sm:h-48 overflow-hidden cursor-pointer group ${i === zulfiHubCards.length - 1 && zulfiHubCards.length % 2 === 1 ? 'col-span-2 lg:col-span-1' : ''}">
+                <img src="${card.img}" alt="${escAttr(isEn ? card.en : card.ar)}" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
+                <div class="absolute bottom-2.5 sm:bottom-4 right-3 sm:right-5 left-3 sm:left-5 flex items-end justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] sm:text-[11px] text-[#E85F12] font-bold tracking-wider uppercase mb-0.5 truncate">${isEn ? card.ar : card.en}</div>
+                    <h3 class="text-sm sm:text-xl font-black text-white truncate">${isEn ? card.en : card.ar}</h3>
+                  </div>
+                  <i data-lucide="${isEn ? 'arrow-up-right' : 'arrow-up-left'}" class="w-4 h-4 sm:w-5 sm:h-5 text-[#E85F12] shrink-0"></i>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <!-- 3. SPLIT NEWS SECTION -->
+        <section data-admin-sec="news" class="max-w-[1320px] mx-auto px-4 py-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-4 ${isEn ? 'text-left' : 'text-right'} space-y-5">
+              <h2 class="text-3xl sm:text-5xl font-black leading-tight">${isEn ? 'LATEST<br/>NAJD ZULFI NEWS' : 'آخر أخبار<br/>طواحين نجد'}</h2>
+              <button type="button" onclick="navigate('news')" class="btn-nz-solid px-6 py-2.5 text-sm">${tr("عرض جميع الأخبار", "VIEW ALL NEWS")}</button>
+            </div>
+            <div class="lg:col-span-8 grid grid-cols-2 gap-3 sm:gap-5">
+              ${newsTwo.map(n => {
+                const nTr = trNews(n);
+                return `
+                <article onclick="navigate('article-detail', null, '${n.id}')" class="relative news-card-aspect ittihad-card overflow-hidden cursor-pointer group border-0">
+                  <img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
+                  <div class="absolute bottom-0 right-0 left-0 p-5 sm:p-6">
+                    <div class="text-[11px] text-[#D1D5DB] mb-1.5">${trCat(n.category)} - ${n.date}</div>
+                    <h3 class="text-lg sm:text-xl font-black leading-snug mb-3">${nTr.title}</h3>
+                    <span class="text-xs font-bold underline decoration-white underline-offset-4">${tr("اقرأ المزيد", "READ MORE")}</span>
+                  </div>
+                </article>
+              `;
+              }).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. TORN-EDGE SOLID ACCENT BANNER (X Subscribe) -->
+        ${(() => {
+          const xObj = (APP_DATA.socialLinks || []).find(s => s.id === "x" || (s.url || "").includes("x.com") || (s.url || "").includes("twitter.com"));
+          const xUrl = (xObj && xObj.url) ? xObj.url : "https://x.com/najdzulfi";
+          return `
+        <section data-admin-sec="header_footer" class="torn-banner w-full my-6">
+          <svg class="w-full h-5 sm:h-8 block text-black" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="currentColor">
+            <path d="M0,0 L1200,0 L1200,14 L1120,26 L1040,10 L960,28 L870,12 L780,25 L690,8 L590,26 L500,11 L410,27 L320,9 L230,24 L140,12 L60,25 L0,14 Z"/>
+          </svg>
+          <div class="hidden md:block absolute top-0 bottom-0 right-4 w-12 bg-black -skew-x-12 opacity-95"></div>
+          <div class="hidden md:block absolute top-0 bottom-0 left-4 w-10 bg-black skew-x-12 opacity-95"></div>
+          <div class="relative max-w-[800px] mx-auto px-4 py-14 sm:py-20 text-center">
+            <h2 class="text-3xl sm:text-5xl font-black leading-tight mb-6">${isEn ? "FOLLOW US ON X FOR LIVE UPDATES" : (APP_DATA.siteConfig.bannerTitle || "اشترك في حسابنا على إكس لتبقى على اطلاع")}</h2>
+            <a href="${escAttr(xUrl)}" target="_blank" rel="noopener noreferrer" class="btn-black-chamfer inline-flex items-center justify-center gap-2 px-8 py-2.5 text-sm">${isEn ? "FOLLOW ON X" : (APP_DATA.siteConfig.bannerBtn || "متابعة حسابنا على إكس (X)")}</a>
+          </div>
+          <svg class="w-full h-5 sm:h-8 block text-black" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="currentColor">
+            <path d="M0,40 L1200,40 L1200,20 L1110,10 L1020,28 L930,12 L840,26 L750,8 L650,24 L550,11 L460,27 L370,10 L280,25 L190,12 L90,26 L0,15 Z"/>
+          </svg>
+        </section>`;
+        })()}
 
         <!-- 4.5 VIDEOS & CLIPS SECTION -->
         <section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-4 py-12 border-t border-[#1A1A1A]">
@@ -1210,9 +1273,9 @@
       const subNav = `
         <div data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#1E1E1E]">
           <div class="flex items-center gap-2">
-            <button type="button" onclick="state.matchesTab='fixtures'; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='fixtures' ? 'active' : ''}">${tr("المباريات", "FIXTURES")}</button>
-            <button type="button" onclick="state.matchesTab='results'; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='results' ? 'active' : ''}">${tr("النتائج", "RESULTS")}</button>
-            <button type="button" onclick="state.matchesTab='standings'; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='standings' ? 'active' : ''}">${tr("الجداول", "TABLES")}</button>
+            <button type="button" onclick="state.matchesTab='fixtures'; syncRouteHash(); render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='fixtures' ? 'active' : ''}">${isEn ? "FIXTURES" : ((APP_DATA.subTabLabels && APP_DATA.subTabLabels.fixtures) || "المباريات")}</button>
+            <button type="button" onclick="state.matchesTab='results'; syncRouteHash(); render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='results' ? 'active' : ''}">${isEn ? "RESULTS" : ((APP_DATA.subTabLabels && APP_DATA.subTabLabels.results) || "النتائج")}</button>
+            <button type="button" onclick="state.matchesTab='standings'; syncRouteHash(); render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='standings' ? 'active' : ''}">${isEn ? "TABLES" : ((APP_DATA.subTabLabels && APP_DATA.subTabLabels.standings) || "الجداول")}</button>
           </div>
           <select onchange="state.season=this.value; render();" class="bg-[#0B0B0B] border border-[#333] text-white text-xs font-bold px-3 py-1.5 rounded">
             <option value="2026/27" ${state.season==='2026/27' ? 'selected' : ''}>2026/27</option>
@@ -1322,7 +1385,21 @@
       const name = document.getElementById("predName").value.trim() || tr("مشجع طواحين نجد", "Najd Zulfi Fan");
       const hs = document.getElementById("predHome").value;
       const as = document.getElementById("predAway").value;
-      state.predictions.unshift({ match: matchLabel, name, score: `${hs} - ${as}`, time: new Date().toLocaleTimeString(state.lang === "en" ? "en-US" : "ar-u-nu-latn") });
+      const m = (APP_DATA.fixtures || []).find(x => x.id === state.selectedMatchId) || (APP_DATA.results || []).find(x => x.id === state.selectedMatchId) || APP_DATA.nextMatch;
+      state.predictions.unshift({
+        match: matchLabel,
+        matchId: m ? m.id : "",
+        name,
+        hs,
+        as,
+        homeName: m ? m.home : "",
+        awayName: m ? m.away : "",
+        homeLogo: m ? (m.homeLogo || "") : "",
+        awayLogo: m ? (m.awayLogo || "") : "",
+        awayBadge: m ? (m.awayBadge || "") : "",
+        score: `${hs} - ${as}`,
+        time: new Date().toLocaleTimeString(state.lang === "en" ? "en-US" : "ar-u-nu-latn")
+      });
       try { localStorage.setItem("nz_predictions", JSON.stringify(state.predictions.slice(0, 15))); } catch (err) {}
       showToast(tr(`تم تسجيل توقعك (${hs} - ${as}) بنجاح!`, `Prediction (${hs} - ${as}) submitted!`));
       render();
@@ -1364,12 +1441,32 @@
               <div class="mt-6 pt-5 border-t border-[#2B2B2B]">
                 <div class="text-xs font-bold text-[#E85F12] mb-3">${tr("أحدث توقعات الجماهير", "Latest Fan Predictions")}</div>
                 <div class="space-y-2">
-                  ${state.predictions.slice(0, 5).map(p => `
-                    <div class="flex items-center justify-between text-xs bg-[#121212] px-3 py-2 rounded">
-                      <span class="font-bold">${p.name}</span>
-                      <span class="font-black text-[#E85F12]" dir="ltr">${p.score}</span>
-                    </div>
-                  `).join("")}
+                  ${state.predictions.slice(0, 5).map(p => {
+                    const pm = p.homeName ? p : {
+                      hs: (p.score || "").split("-")[0]?.trim() || "0",
+                      as: (p.score || "").split("-")[1]?.trim() || "0",
+                      homeName: m.home || "الزلفي",
+                      awayName: m.away || "",
+                      homeLogo: m.homeLogo || "",
+                      awayLogo: m.awayLogo || "",
+                      awayBadge: m.awayBadge || ""
+                    };
+                    return `
+                    <div class="flex items-center justify-between gap-2 text-xs bg-[#121212] px-3 py-2 rounded border border-[#222]">
+                      <span class="font-bold truncate">${p.name}</span>
+                      <div class="flex items-center gap-2 shrink-0" dir="ltr">
+                        <div class="flex items-center gap-1" title="${escAttr(trClub(pm.homeName || ''))}">
+                          ${getTeamCrestOrLogo(pm.homeName || '', pm.homeLogo, (pm.homeName || '').slice(0,2), 20)}
+                          <span class="font-black text-[#E85F12] text-sm">${pm.hs}</span>
+                        </div>
+                        <span class="text-[#6B7280] font-bold">-</span>
+                        <div class="flex items-center gap-1" title="${escAttr(trClub(pm.awayName || ''))}">
+                          <span class="font-black text-[#E85F12] text-sm">${pm.as}</span>
+                          ${getTeamCrestOrLogo(pm.awayName || '', pm.awayLogo, pm.awayBadge || (pm.awayName || '').slice(0,2), 20)}
+                        </div>
+                      </div>
+                    </div>`;
+                  }).join("")}
                 </div>
               </div>
             ` : ""}
@@ -1874,7 +1971,7 @@
 
         <section class="max-w-[1320px] mx-auto px-4 pb-12">
           <h2 class="text-2xl sm:text-3xl font-black mb-6">${tr("مرافق ومنظومة النادي", "CLUB FACILITIES")}</h2>
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
             ${facilities.map(([title, sub, img]) => `
               <div class="relative h-64 rounded overflow-hidden border border-[#262626]">
                 <img src="${img}" alt="${title}" class="w-full h-full object-cover" />
@@ -2308,6 +2405,55 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    const DEFAULT_NAV_ITEMS = [
+      { label: "الرئيسية", en: "Home", target: "home", highlight: false },
+      { label: "النادي والنشأة (1969)", en: "Club & History (1969)", target: "club", highlight: false },
+      { label: "الأخبار والإعلام", en: "News & Media", target: "news", highlight: false },
+      { label: "المقاطع والفيديوهات", en: "Videos & Clips", target: "videos", highlight: false },
+      { label: "المباريات", en: "Fixtures", target: "matches:fixtures", highlight: false },
+      { label: "النتائج", en: "Results", target: "matches:results", highlight: false },
+      { label: "جدول ترتيب دوري يلو", en: "Yelo League Standings", target: "matches:standings", highlight: false },
+      { label: "الفريق الأول", en: "First Team", target: "team", highlight: false },
+      { label: "تواصل معنا", en: "Contact Us", target: "contact", highlight: true }
+    ];
+
+    function ensureNavAndSubTabs() {
+      if (!Array.isArray(APP_DATA.navItems) || !APP_DATA.navItems.length) {
+        APP_DATA.navItems = JSON.parse(JSON.stringify(DEFAULT_NAV_ITEMS));
+      }
+      if (!APP_DATA.subTabLabels || typeof APP_DATA.subTabLabels !== "object") {
+        APP_DATA.subTabLabels = { fixtures: "المباريات", results: "النتائج", standings: "الجداول" };
+      }
+    }
+
+    function addNavItemAdmin() {
+      ensureNavAndSubTabs();
+      pushUndoSnapshot();
+      APP_DATA.navItems.push({ label: "صفحة جديدة", en: "New Page", target: "news", highlight: false });
+      saveAdminData("تمت إضافة عنصر جديد للقائمة");
+    }
+
+    function updateNavItemAdmin(i, field, val) {
+      ensureNavAndSubTabs();
+      if (APP_DATA.navItems[i]) {
+        APP_DATA.navItems[i][field] = val;
+        applySiteTheme();
+      }
+    }
+
+    function deleteNavItemAdmin(i) {
+      ensureNavAndSubTabs();
+      pushUndoSnapshot();
+      APP_DATA.navItems.splice(i, 1);
+      saveAdminData("تم حذف العنصر من القائمة");
+    }
+
+    function updateSubTabLabelAdmin(key, val) {
+      ensureNavAndSubTabs();
+      APP_DATA.subTabLabels[key] = val.trim() || key;
+      render();
+    }
+
     function applySiteTheme() {
       ensurePartnersArray();
       const cfg = APP_DATA.siteConfig;
@@ -2349,6 +2495,23 @@
       if (hc) hc.innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
       const dc = document.getElementById("drawerCrest");
       if (dc) dc.innerHTML = getZulfiCrestSVG(36);
+
+      ensureNavAndSubTabs();
+      const drawerNavEl = document.getElementById("drawerNavEl");
+      if (drawerNavEl && Array.isArray(APP_DATA.navItems)) {
+        drawerNavEl.innerHTML = APP_DATA.navItems.map(item => {
+          const lbl = isEn ? (item.en || item.label) : (item.label || item.en);
+          const isExternal = /^https?:\/\//i.test(item.target || "");
+          if (isExternal) {
+            return `<a href="${escAttr(item.target)}" target="_blank" rel="noopener noreferrer" class="text-start py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-base flex items-center justify-between ${item.highlight ? 'text-[#E85F12]' : ''}"><span>${escAttr(lbl)}</span><i data-lucide="chevron-left" class="w-4 h-4 text-[#E85F12]"></i></a>`;
+          }
+          const parts = String(item.target || "home").split(":");
+          const v = parts[0] || "home";
+          const st = parts[1] ? `'${parts[1]}'` : "null";
+          return `<button type="button" onclick="navigate('${escAttr(v)}', ${st}); toggleDrawer(false)" class="text-start py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-base flex items-center justify-between ${item.highlight ? 'text-[#E85F12]' : ''}"><span>${escAttr(lbl)}</span><i data-lucide="chevron-left" class="w-4 h-4 ${item.highlight ? '' : 'text-[#E85F12]'}"></i></button>`;
+        }).join("");
+        if (window.lucide) try { lucide.createIcons(); } catch (e) {}
+      }
 
       const boxesEl = document.getElementById("footerBoxesEl");
       if (boxesEl) {
@@ -2797,6 +2960,33 @@
             <div><label class="block font-bold mb-1">نص الحقوق / أسفل الفوتر (كلام حر)</label><input id="admFootCopy" value="${escAttr(c.footerCopyright)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
             <div><label class="block font-bold mb-1">نص القائمة الجانبية (السطر الأول)</label><input id="admDrawer1" value="${escAttr(c.drawerLine1 || '')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
             <div><label class="block font-bold mb-1">نص القائمة الجانبية (السطر الثاني)</label><input id="admDrawer2" value="${escAttr(c.drawerLine2 || '')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+
+            <div class="pt-2 border-t border-[#262626] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[#E85F12]">أسماء القائمة الرئيسية (تعديل / إضافة / حذف)</span>
+                <button type="button" onclick="addNavItemAdmin()" class="px-2 py-0.5 bg-[#1C1C1C] border border-[#E85F12] text-[#E85F12] rounded font-bold">+ إضافة</button>
+              </div>
+              ${(() => { ensureNavAndSubTabs(); return (APP_DATA.navItems || []).map((ni, i) => `
+                <div class="p-2 bg-[#111] border border-[#2B2B2B] rounded space-y-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <input value="${escAttr(ni.label)}" placeholder="اسم العنصر" onchange="updateNavItemAdmin(${i}, 'label', this.value)" class="flex-1 bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" />
+                    <button type="button" onclick="deleteNavItemAdmin(${i})" class="text-red-400 font-bold px-1.5">×</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input value="${escAttr(ni.en || '')}" placeholder="English Label" onchange="updateNavItemAdmin(${i}, 'en', this.value)" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+                    <input value="${escAttr(ni.target || 'home')}" placeholder="home / matches:results / URL" onchange="updateNavItemAdmin(${i}, 'target', this.value)" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+                  </div>
+                </div>
+              `).join(""); })()}
+              <div class="pt-2 border-t border-[#222] space-y-1.5">
+                <span class="font-bold text-[#E85F12] block">أسماء التبويبات الفرعية (صفحة المباريات)</span>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <input value="${escAttr((APP_DATA.subTabLabels && APP_DATA.subTabLabels.fixtures) || 'المباريات')}" placeholder="المباريات" onchange="updateSubTabLabelAdmin('fixtures', this.value)" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white text-center" />
+                  <input value="${escAttr((APP_DATA.subTabLabels && APP_DATA.subTabLabels.results) || 'النتائج')}" placeholder="النتائج" onchange="updateSubTabLabelAdmin('results', this.value)" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white text-center" />
+                  <input value="${escAttr((APP_DATA.subTabLabels && APP_DATA.subTabLabels.standings) || 'الجداول')}" placeholder="الجداول" onchange="updateSubTabLabelAdmin('standings', this.value)" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white text-center" />
+                </div>
+              </div>
+            </div>
 
             <div class="pt-2 border-t border-[#262626] space-y-2">
               <div class="flex items-center justify-between">
@@ -3446,9 +3636,12 @@
       ["hubCards","fixtures","standings","news","players"].forEach(k => {
         if (Array.isArray(parsed[k]) && parsed[k].length > 0) APP_DATA[k] = parsed[k];
       });
-      ["results","videos","videoSections","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
+      ["results","videos","videoSections","navItems","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
         if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
       });
+      if (parsed.subTabLabels && typeof parsed.subTabLabels === "object") {
+        APP_DATA.subTabLabels = Object.assign({ fixtures: "المباريات", results: "النتائج", standings: "الجداول" }, parsed.subTabLabels);
+      }
       if (parsed.standingsBySeason && typeof parsed.standingsBySeason === "object") {
         APP_DATA.standingsBySeason = parsed.standingsBySeason;
       }
@@ -3554,21 +3747,17 @@
         const savedData = localStorage.getItem("nz_official_data_v2");
         if (savedData) mergeAppData(JSON.parse(savedData));
       } catch (e) {}
-      if (window.location.hash === "#/admin" || window.location.hash === "#admin") state.view = "admin";
+      applyRouteFromHash();
       applySiteTheme();
       renderPartners();
       render();
+      startHeroAutoSlide();
       fetchTikTokThumbs();
       loadLiveSiteData();
     });
 
     window.addEventListener("hashchange", () => {
-      if (window.location.hash === "#/admin" || window.location.hash === "#admin") {
-        state.view = "admin";
-        state.adminPreviewOnly = false;
-      } else if (state.view === "admin") {
-        state.view = "home";
-      }
+      applyRouteFromHash();
       render();
     });
   </script>
