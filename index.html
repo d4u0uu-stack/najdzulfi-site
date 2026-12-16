@@ -2120,7 +2120,7 @@
       if (iconsEl) {
         iconsEl.innerHTML = socials.filter(s => s.url && s.url.trim()).map(s => {
           if (s.iconImg) {
-            return `<a href="${escAttr(s.url.trim())}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-sm overflow-hidden flex items-center justify-center border border-[#333] hover:border-[#E85F12]" aria-label="${escAttr(s.label)}"><img src="${escAttr(s.iconImg)}" alt="${escAttr(s.label)}" class="w-full h-full object-cover" /></a>`;
+            return `<a href="${escAttr(s.url.trim())}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-sm overflow-hidden flex items-center justify-center hover:opacity-85 transition-opacity" aria-label="${escAttr(s.label)}"><img src="${escAttr(s.iconImg)}" alt="${escAttr(s.label)}" class="w-full h-full object-cover" /></a>`;
           }
           const iconHtml = s.id === "x"
             ? `<span class="font-black">𝕏</span>`
