@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نادي الزلفي السعودي | طواحين نجد — الموقع الرسمي</title>
+  <meta id="metaDescEl" name="description" content="الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري يلو، النتائج، الترتيب، والإحصائيات." />
+  <meta id="metaKeysEl" name="keywords" content="نادي الزلفي، طواحين نجد، دوري يلو، أخبار الزلفي، مباريات الزلفي" />
+  <link id="faviconLink" rel="icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -198,8 +201,8 @@
           <button type="button" onclick="navigate('home'); toggleDrawer(false)" class="flex items-center gap-2.5 text-right cursor-pointer" aria-label="العودة للصفحة الرئيسية">
             <div id="drawerCrest"></div>
             <div>
-              <div class="font-black text-base text-white">طواحين نجد</div>
-              <div class="text-[11px] text-[#E85F12] font-bold">نادي الزلفي السعودي</div>
+              <div id="drawerBrandEl" class="font-black text-base text-white">طواحين نجد</div>
+              <div id="drawerClubEl" class="text-[11px] text-[#E85F12] font-bold">نادي الزلفي السعودي</div>
             </div>
           </button>
           <button type="button" onclick="toggleDrawer(false)" class="p-1.5 text-[#9CA3AF] hover:text-white">
@@ -1880,11 +1883,24 @@
       setTxt("navCtaText", cfg.ctaText);
       setTxt("sponsorsTitleEl", cfg.sponsorsTitle);
       setTxt("footerBrandEl", cfg.brandName);
+      setTxt("drawerBrandEl", cfg.brandName);
+      setTxt("drawerClubEl", cfg.clubName);
       setTxt("drawerLine1El", cfg.drawerLine1);
       setTxt("drawerLine2El", cfg.drawerLine2);
       setTxt("footerDomainEl", cfg.footerDomain);
       setTxt("footerCopyEl", cfg.footerCopyright);
       setTxt("footerSocialTitleEl", APP_DATA.socialTitle || "حسابات طواحين نجد");
+      if (cfg.seoTitle) document.title = cfg.seoTitle;
+      const mDesc = document.getElementById("metaDescEl");
+      if (mDesc && cfg.seoDescription) mDesc.setAttribute("content", cfg.seoDescription);
+      const mKeys = document.getElementById("metaKeysEl");
+      if (mKeys && cfg.seoKeywords) mKeys.setAttribute("content", cfg.seoKeywords);
+      const fav = document.getElementById("faviconLink");
+      if (fav && (cfg.favicon || cfg.customLogo)) fav.href = cfg.favicon || cfg.customLogo;
+      const hc = document.getElementById("headerCrest");
+      if (hc) hc.innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
+      const dc = document.getElementById("drawerCrest");
+      if (dc) dc.innerHTML = getZulfiCrestSVG(36);
 
       const boxesEl = document.getElementById("footerBoxesEl");
       if (boxesEl) {
@@ -2003,17 +2019,22 @@
 
     function saveSettingsForm(e) {
       e.preventDefault();
-      APP_DATA.siteConfig.clubName = document.getElementById("admClubName").value.trim() || APP_DATA.siteConfig.clubName;
-      APP_DATA.siteConfig.brandName = document.getElementById("admBrandName").value.trim() || APP_DATA.siteConfig.brandName;
-      APP_DATA.siteConfig.accentColor = document.getElementById("admAccent").value;
-      APP_DATA.siteConfig.bannerTitle = document.getElementById("admBannerTitle").value.trim() || APP_DATA.siteConfig.bannerTitle;
-      APP_DATA.siteConfig.email = document.getElementById("admEmail").value.trim() || APP_DATA.siteConfig.email;
-      APP_DATA.siteConfig.phone = document.getElementById("admPhone").value.trim() || APP_DATA.siteConfig.phone;
-      APP_DATA.siteConfig.address = document.getElementById("admAddress").value.trim() || APP_DATA.siteConfig.address;
-      APP_DATA.siteConfig.antiCopy = document.getElementById("admAntiCopy").checked;
-      APP_DATA.siteConfig.clubFounding1 = document.getElementById("admFound1").value.trim() || APP_DATA.siteConfig.clubFounding1;
-      APP_DATA.siteConfig.clubFounding2 = document.getElementById("admFound2").value.trim() || APP_DATA.siteConfig.clubFounding2;
-      saveAdminData("تم تحديث الإعدادات العامة والهوية");
+      const cfg = APP_DATA.siteConfig;
+      cfg.clubName = document.getElementById("admClubName").value.trim() || cfg.clubName;
+      cfg.brandName = document.getElementById("admBrandName").value.trim() || cfg.brandName;
+      cfg.bannerTitle = document.getElementById("admBannerTitle").value.trim() || cfg.bannerTitle;
+      const seoT = document.getElementById("admSeoTitle");
+      const seoD = document.getElementById("admSeoDesc");
+      const seoK = document.getElementById("admSeoKeys");
+      if (seoT) cfg.seoTitle = seoT.value.trim();
+      if (seoD) cfg.seoDescription = seoD.value.trim();
+      if (seoK) cfg.seoKeywords = seoK.value.trim();
+      cfg.email = document.getElementById("admEmail").value.trim() || cfg.email;
+      cfg.phone = document.getElementById("admPhone").value.trim() || cfg.phone;
+      cfg.address = document.getElementById("admAddress").value.trim() || cfg.address;
+      cfg.clubFounding1 = document.getElementById("admFound1").value.trim() || cfg.clubFounding1;
+      cfg.clubFounding2 = document.getElementById("admFound2").value.trim() || cfg.clubFounding2;
+      saveAdminData("تم حفظ إعدادات الهوية و SEO");
     }
 
     function saveNextMatchForm(e) {
@@ -2188,8 +2209,8 @@
         state.adminInsertSection = "cards";
         showToast("عدّل أي بطاقة أو ارفع صورة جديدة");
       } else {
-        state.adminInsertSection = "settings";
-        showToast("عدّل النصوص والشعار من هنا");
+        state.adminTab = "settings";
+        showToast("عدّل الهوية والشعار و SEO من تبويب الإعدادات");
       }
       render();
     }
@@ -2499,7 +2520,6 @@
           <select onchange="state.adminInsertSection=this.value; render();" class="w-full bg-[#111] border border-[#333] rounded px-3 py-2 text-xs font-bold text-white">
             <option value="header_footer" ${sec==='header_footer'?'selected':''}>الهيدر والفوتر والروابط</option>
             <option value="partners" ${sec==='partners'?'selected':''}>الرعاة والشعارات (صور)</option>
-            <option value="settings" ${sec==='settings'?'selected':''}>النصوص العامة والشعار</option>
             <option value="cards" ${sec==='cards'?'selected':''}>بطاقات الواجهة التسع وصورها</option>
             <option value="news" ${sec==='news'?'selected':''}>الأخبار والواجهة الرئيسية</option>
             <option value="matches" ${sec==='matches'?'selected':''}>المباريات والعد التنازلي</option>
@@ -2568,6 +2588,56 @@
             </div>
           </div>
         `;
+      } else if (state.adminTab === "settings") {
+        const c = APP_DATA.siteConfig;
+        const ghTok = (() => { try { return localStorage.getItem("nz_gh_token") || ""; } catch (e) { return ""; } })();
+        sidebarContent = `
+          <div class="space-y-4 text-xs">
+            <div class="p-3 bg-[#111] border border-[#2B2B2B] rounded space-y-2.5">
+              <div class="font-black text-[#E85F12]">1. شعار الموقع وهويته</div>
+              <div class="flex items-center gap-3 p-2 bg-[#0B0B0B] rounded border border-[#222]">
+                <div class="shrink-0">${getZulfiCrestSVG(38)}</div>
+                <div class="flex-1 space-y-1.5">
+                  <label class="block text-center py-1 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع شعار الموقع (فوق)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.customLogo = url; saveAdminData('تم تحديث شعار الموقع'); })" /></label>
+                  ${c.customLogo ? `<button type="button" onclick="APP_DATA.siteConfig.customLogo=''; saveAdminData('تمت استعادة الشعار الافتراضي');" class="w-full py-1 bg-[#1C1C1C] border border-[#333] rounded text-[#9CA3AF] hover:text-white">استعادة الشعار الافتراضي</button>` : ''}
+                </div>
+              </div>
+              <form onsubmit="pushUndoSnapshot(); saveSettingsForm(event)" class="space-y-2.5">
+                <div><label class="block font-bold mb-1">اسم الموقع / المنصة</label><input id="admBrandName" value="${escAttr(c.brandName)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+                <div><label class="block font-bold mb-1">اسم النادي</label><input id="admClubName" value="${escAttr(c.clubName)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+                <div><label class="block font-bold mb-1">عنوان الترحيب (البنر البرتقالي)</label><input id="admBannerTitle" value="${escAttr(c.bannerTitle)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+
+                <div class="pt-2 border-t border-[#262626] space-y-2">
+                  <div class="font-black text-[#E85F12]">2. محسن البحث (SEO) وأيقونة المتصفح</div>
+                  <div><label class="block font-bold mb-1">عنوان الموقع في قوقل (Title)</label><input id="admSeoTitle" value="${escAttr(c.seoTitle || 'نادي الزلفي السعودي | طواحين نجد — الموقع الرسمي')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+                  <div><label class="block font-bold mb-1">وصف الموقع في قوقل (Description)</label><textarea id="admSeoDesc" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.seoDescription || 'الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري يلو، النتائج، الترتيب، والإحصائيات.')}</textarea></div>
+                  <div><label class="block font-bold mb-1">الكلمات المفتاحية (Keywords)</label><input id="admSeoKeys" value="${escAttr(c.seoKeywords || 'نادي الزلفي، طواحين نجد، دوري يلو، أخبار الزلفي')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+                  <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded text-white font-bold cursor-pointer">رفع أيقونة المتصفح (Favicon)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.favicon = url; saveAdminData('تم تحديث أيقونة المتصفح'); })" /></label>
+                </div>
+
+                <div class="pt-2 border-t border-[#262626] space-y-2">
+                  <div class="font-black text-[#E85F12]">3. بيانات التواصل والتأسيس</div>
+                  <div><label class="block font-bold mb-1">البريد الرسمي</label><input id="admEmail" value="${escAttr(c.email)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" /></div>
+                  <div><label class="block font-bold mb-1">الهاتف</label><input id="admPhone" value="${escAttr(c.phone)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" /></div>
+                  <div><label class="block font-bold mb-1">العنوان</label><input id="admAddress" value="${escAttr(c.address)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+                  <div><label class="block font-bold mb-1">تأسيس النادي</label><textarea id="admFound1" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding1)}</textarea></div>
+                  <div><label class="block font-bold mb-1">منشآت النادي</label><textarea id="admFound2" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding2)}</textarea></div>
+                </div>
+                <button type="submit" class="w-full btn-nz-solid py-2">حفظ الهوية و SEO</button>
+              </form>
+            </div>
+
+            <div class="p-3 bg-[#111] border border-[#E85F12]/50 rounded space-y-2">
+              <div class="font-black text-[#E85F12]">4. ربط النشر المباشر للموقع (GitHub Token)</div>
+              <p class="text-[11px] text-[#9CA3AF] leading-relaxed">أدخل الرمز مرة واحدة ليتم تحديث الموقع لجميع الزوار عند الضغط على زر نشر للموقع.</p>
+              <input id="admGhToken" type="password" value="${escAttr(ghTok)}" placeholder="github_pat_..." class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="saveGitHubTokenAdmin()" class="py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded font-bold">حفظ الرمز</button>
+                <button type="button" onclick="publishToGitHubLive()" class="btn-nz-solid py-1.5">نشر للموقع الآن</button>
+              </div>
+            </div>
+          </div>
+        `;
       }
 
       return `
@@ -2575,7 +2645,7 @@
         <div class="w-full bg-[#141414] border-b border-[#2B2B2B] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-[67px] z-30">
           <div class="flex items-center gap-3">
             <span class="px-2 py-0.5 bg-[#E85F12] text-black font-black text-xs rounded">/admin</span>
-            <span class="font-black text-sm hidden sm:inline">محرر طواحين نجد (نمط قوقل سايت)</span>
+            <span class="font-black text-sm hidden sm:inline">محرر طواحين نجد</span>
           </div>
           <div class="flex items-center gap-1.5 bg-[#0B0B0B] p-1 rounded border border-[#2B2B2B]">
             <button type="button" onclick="adminUndo()" title="تراجع" class="p-1.5 hover:text-[#E85F12]"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
@@ -2591,15 +2661,16 @@
           </div>
         </div>
 
-        <!-- GOOGLE SITES SPLIT WORKSPACE: RIGHT SIDEBAR (3 TABS) + LEFT LIVE PREVIEW -->
+        <!-- GOOGLE SITES SPLIT WORKSPACE: RIGHT SIDEBAR (4 TABS) + LEFT LIVE PREVIEW -->
         <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[80vh]">
           ${state.adminPreviewOnly ? '' : `
-          <!-- Right Sidebar: إدراج | الصفحات | المظاهر -->
+          <!-- Right Sidebar: إدراج | الصفحات | المظاهر | الإعدادات -->
           <aside class="lg:col-span-4 xl:col-span-3 bg-[#0B0B0B] border-l border-[#262626] p-4 flex flex-col">
-            <div class="grid grid-cols-3 border-b border-[#262626] mb-4 text-xs font-black">
+            <div class="grid grid-cols-4 border-b border-[#262626] mb-4 text-[11px] font-black">
               <button type="button" onclick="state.adminTab='insert'; render();" class="py-2.5 border-b-2 ${state.adminTab==='insert'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">إدراج</button>
               <button type="button" onclick="state.adminTab='pages'; render();" class="py-2.5 border-b-2 ${state.adminTab==='pages'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">الصفحات</button>
               <button type="button" onclick="state.adminTab='themes'; render();" class="py-2.5 border-b-2 ${state.adminTab==='themes'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">المظاهر</button>
+              <button type="button" onclick="state.adminTab='settings'; render();" class="py-2.5 border-b-2 ${state.adminTab==='settings'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">الإعدادات</button>
             </div>
             <div class="flex-1 overflow-y-auto pr-1">
               ${sidebarContent}
@@ -2708,10 +2779,9 @@
       let token = "";
       try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
       if (!token) {
-        state.adminTab = "insert";
-        state.adminInsertSection = "settings";
+        state.adminTab = "settings";
         render();
-        showToast("أدخل GitHub Token مرة واحدة في الإعدادات لتفعيل النشر المباشر للجميع");
+        showToast("أدخل GitHub Token مرة واحدة في تبويب الإعدادات لتفعيل النشر المباشر للجميع");
         return;
       }
       showToast("جاري النشر المباشر للموقع...");
