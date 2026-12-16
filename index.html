@@ -236,11 +236,11 @@
     <div class="max-w-[1320px] mx-auto px-3 sm:px-4">
       <div id="sponsorsTitleEl" class="text-center font-black text-sm tracking-wide mb-4 sm:mb-5">شركاء ومنصات طواحين نجد</div>
       <div class="flex items-center justify-between gap-2 sm:gap-4">
-        <button type="button" onclick="cyclePartners(-1)" aria-label="السابق" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
+        <button id="partnerPrevBtn" type="button" onclick="cyclePartners(-1)" aria-label="السابق" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
           <i data-lucide="arrow-right" class="w-5 h-5"></i>
         </button>
         <div id="partnersTrack" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 sm:gap-6 flex-1"></div>
-        <button type="button" onclick="cyclePartners(1)" aria-label="التالي" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
+        <button id="partnerNextBtn" type="button" onclick="cyclePartners(1)" aria-label="التالي" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
           <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </button>
       </div>
@@ -276,14 +276,14 @@
 
   <!-- VIDEO PLAYER MODAL -->
   <div id="videoModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
-    <div class="w-full max-w-4xl ittihad-card p-4 sm:p-6">
+    <div id="videoModalBox" class="w-full max-w-4xl ittihad-card p-4 sm:p-6">
       <div class="flex items-center justify-between gap-4 mb-4">
         <h3 id="videoModalTitle" class="text-base sm:text-xl font-black text-white truncate"></h3>
         <button type="button" onclick="closeVideoModal()" class="p-1.5 text-[#9CA3AF] hover:text-[#E85F12]">
           <i data-lucide="x" class="w-6 h-6"></i>
         </button>
       </div>
-      <div class="relative w-full aspect-video bg-black rounded overflow-hidden border border-[#2B2B2B]">
+      <div id="videoModalAspect" class="relative w-full aspect-video bg-black rounded overflow-hidden border border-[#2B2B2B]">
         <iframe id="videoModalFrame" class="w-full h-full" src="" title="فيديو طواحين نجد" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
     </div>
@@ -362,15 +362,71 @@
       `;
     }
 
+    function fallbackZulfiLogo(imgEl, size) {
+      if (!imgEl || !imgEl.parentNode) return;
+      const wrap = document.createElement("span");
+      wrap.innerHTML = getZulfiCrestSVG(size);
+      imgEl.parentNode.replaceChild(wrap.firstElementChild, imgEl);
+    }
+
     function getTeamCrestOrLogo(name, logoUrl, fallbackInitials = "", size = 44) {
-      if (name === "الزلفي" && APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo) {
-        return getZulfiCrestSVG(size);
+      if (name === "الزلفي") {
+        const zUrl = logoUrl || get365LogoUrl(19111);
+        return `<img src="${escAttr(zUrl)}" alt="${escAttr(name)}" onerror="fallbackZulfiLogo(this, ${size})" style="width:${size}px;height:${size}px;object-fit:contain;" class="shrink-0" />`;
       }
       if (logoUrl) {
         return `<img src="${escAttr(logoUrl)}" alt="${escAttr(name)}" style="width:${size}px;height:${size}px;object-fit:contain;" class="shrink-0" />`;
       }
-      if (name === "الزلفي") return getZulfiCrestSVG(size);
       return getOpponentBadgeSVG(fallbackInitials || (name || "").slice(0, 3), "#1F2937", "");
+    }
+
+    function getVenueBadgeHTML(home, away) {
+      if (home === "الزلفي") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#E85F12] text-black text-[11px] font-black rounded-sm"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>على ملعبنا</span></span>`;
+      }
+      if (away === "الزلفي") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#E85F12] text-black text-[11px] font-black rounded-sm"><i data-lucide="plane-takeoff" class="w-3.5 h-3.5"></i><span>خارج ملعبنا</span></span>`;
+      }
+      return "";
+    }
+
+    function isTikTokVideo(v) {
+      return (v && v.platform === "tiktok") || /^\d{15,22}$/.test(String((v && v.ytId) || ""));
+    }
+
+    function getVideoThumb(v) {
+      if (!v) return IMAGES.stadiumHero;
+      const defaults = [IMAGES.stadiumHero, IMAGES.trainingHero, IMAGES.tuwaiqClub];
+      if (v.thumb && !defaults.includes(v.thumb)) return v.thumb;
+      if (!isTikTokVideo(v) && v.ytId) {
+        return "https" + "://i.ytimg" + ".com/vi/" + v.ytId + "/hqdefault.jpg";
+      }
+      return v.thumb || IMAGES.stadiumHero;
+    }
+
+    async function fetchTikTokThumbs() {
+      const list = APP_DATA.videos || [];
+      const defaults = [IMAGES.stadiumHero, IMAGES.trainingHero, IMAGES.tuwaiqClub];
+      let changed = false;
+      const tkHost = "https" + "://www.tiktok" + ".com";
+      for (const v of list) {
+        if (!isTikTokVideo(v)) continue;
+        if (v.thumb && !defaults.includes(v.thumb)) continue;
+        const tkUrl = v.rawUrl || (tkHost + "/@najdzulfi/video/" + v.ytId);
+        try {
+          const res = await fetch(tkHost + "/oembed?url=" + encodeURIComponent(tkUrl));
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && data.thumbnail_url) {
+            v.thumb = data.thumbnail_url;
+            changed = true;
+            document.querySelectorAll('img[data-tk-id="' + v.ytId + '"]').forEach(img => { img.src = data.thumbnail_url; });
+          }
+        } catch (e) {}
+      }
+      if (changed) {
+        try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+      }
     }
 
     const APP_DATA = {
@@ -416,6 +472,7 @@
         away: "الأخدود",
         homeLogo: get365LogoUrl(19111),
         awayBadge: "أخد",
+        bgImg: "",
         dateText: "22 ديسمبر | الساعة 12:15 م بتوقيت السعودية",
         stadium: "ملعب نادي الزلفي (سفح طويق) — دوري يلو الجولة 16",
         targetIso: "2026-12-22T12:15:00+03:00"
@@ -584,7 +641,8 @@
       adminPreviewOnly: false,
       undoStack: [],
       predictions: [],
-      countdownTimer: null
+      countdownTimer: null,
+      autoSynced365: false
     };
 
     try {
@@ -669,11 +727,18 @@
         return `<div title="${escAttr(sp.name)}" class="p-1.5">${inner}</div>`;
       }).join("");
 
+      const showNav = APP_DATA.partners.length > 3;
+      const prevBtn = document.getElementById("partnerPrevBtn");
+      const nextBtn = document.getElementById("partnerNextBtn");
+      if (prevBtn) prevBtn.style.display = showNav ? "" : "none";
+      if (nextBtn) nextBtn.style.display = showNav ? "" : "none";
+
       const dotsEl = document.getElementById("partnerDotsEl");
       if (dotsEl) {
-        dotsEl.innerHTML = Array.from({ length: totalPages }, (_, i) =>
+        dotsEl.style.display = showNav ? "" : "none";
+        dotsEl.innerHTML = showNav ? Array.from({ length: totalPages }, (_, i) =>
           `<span class="w-6 h-[3px] ${i === state.partnerPage ? 'bg-black' : 'bg-black/30'} inline-block"></span>`
-        ).join("");
+        ).join("") : "";
       }
     }
 
@@ -698,7 +763,12 @@
       function tick() {
         const now = Date.now();
         const target = new Date(APP_DATA.nextMatch.targetIso).getTime();
-        let diff = Math.max(0, Math.floor((target - now) / 1000));
+        const rawDiff = Math.floor((target - now) / 1000);
+        if (!isNaN(rawDiff) && rawDiff < -7200 && !state.autoSynced365) {
+          state.autoSynced365 = true;
+          syncFrom365Scores(true);
+        }
+        let diff = Math.max(0, isNaN(rawDiff) ? 0 : rawDiff);
         if (diff === 0) diff = 95420;
         const d = Math.floor(diff / 86400);
         const h = Math.floor((diff % 86400) / 3600);
@@ -722,9 +792,10 @@
       const m = APP_DATA.nextMatch;
       return `
         <section class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${IMAGES.stadiumHero}" alt="ملعب نادي الزلفي" class="absolute inset-0 w-full h-full object-cover opacity-35" />
+          <img src="${m.bgImg || IMAGES.stadiumHero}" alt="ملعب نادي الزلفي" class="absolute inset-0 w-full h-full object-cover opacity-35" />
           <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/75 to-black"></div>
           <div class="relative max-w-[900px] mx-auto px-4 py-12 sm:py-16 text-center">
+            <div class="mb-3 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
             <h1 class="text-3xl sm:text-5xl font-black mb-6">${state.lang === "ar" ? "المباراة القادمة" : "NEXT MATCH"}</h1>
             <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4">
               <div class="flex items-center gap-2.5">
@@ -781,31 +852,34 @@
               </tr>
             </thead>
             <tbody>
-              ${rows.map(r => `
-                <tr class="border-b border-[#1A1A1A] ${r.isZulfi ? 'bg-[#262626] border-r-4 border-r-[#E85F12]' : 'hover:bg-[#121212]'} transition-colors">
+              ${rows.map(r => {
+                const isZ = r.isZulfi || r.club === "الزلفي";
+                return `
+                <tr class="border-b border-[#1A1A1A] ${isZ ? 'bg-[#262626] border-r-4 border-r-[#E85F12]' : 'hover:bg-[#121212]'} transition-colors">
                   <td class="py-3.5 px-2 font-bold">
-                    <span class="inline-block w-1.5 h-1.5 rounded-full ml-1.5 ${r.pos <= 2 ? 'bg-[#22C55E]' : (r.isZulfi ? 'bg-[#E85F12]' : 'bg-[#6B7280]')}"></span>
+                    <span class="inline-block w-1.5 h-1.5 rounded-full ml-1.5 ${r.pos <= 2 ? 'bg-[#22C55E]' : (isZ ? 'bg-[#E85F12]' : 'bg-[#6B7280]')}"></span>
                     ${r.pos}
                   </td>
                   <td class="py-3.5 px-2 font-extrabold flex items-center gap-2">
-                    ${r.isZulfi ? getZulfiCrestSVG(22) : `<span class="w-[22px] h-[22px] rounded-full bg-[#1F2937] inline-flex items-center justify-center text-[9px] font-black">${r.club.slice(0,2)}</span>`}
-                    <span class="${r.isZulfi ? 'text-[#E85F12]' : 'text-white'}">${r.club}</span>
+                    ${getTeamCrestOrLogo(r.club, r.logo, (r.club || "").slice(0,2), 22)}
+                    <span class="${isZ ? 'text-[#E85F12]' : 'text-white'}">${r.club}</span>
                   </td>
                   <td class="py-3.5 px-2 text-center">${r.p}</td>
                   <td class="py-3.5 px-2 text-center">${r.w}</td>
                   <td class="py-3.5 px-2 text-center">${r.d}</td>
                   <td class="py-3.5 px-2 text-center">${r.l}</td>
-                  <td class="py-3.5 px-2 text-center hidden sm:table-cell">${r.gf}</td>
-                  <td class="py-3.5 px-2 text-center hidden sm:table-cell">${r.ga}</td>
+                  <td class="py-3.5 px-2 text-center hidden sm:table-cell">${r.gf != null ? r.gf : '-'}</td>
+                  <td class="py-3.5 px-2 text-center hidden sm:table-cell">${r.ga != null ? r.ga : '-'}</td>
                   <td class="py-3.5 px-2 text-center" dir="ltr">${r.gd > 0 ? '+' + r.gd : r.gd}</td>
                   <td class="py-3.5 px-2 text-center font-black text-base">${r.pts}</td>
                   <td class="py-3.5 px-2 text-left whitespace-nowrap">
                     <div class="inline-flex items-center gap-1" dir="ltr">
-                      ${r.form.map(f => `<span class="form-box" style="background:${colorMap[f] || '#555'}"></span>`).join("")}
+                      ${(r.form || []).map(f => `<span class="form-box" style="background:${colorMap[f] || '#555'}"></span>`).join("")}
                     </div>
                   </td>
                 </tr>
-              `).join("")}
+              `;
+              }).join("")}
             </tbody>
           </table>
         </div>
@@ -924,9 +998,10 @@
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             ${upcomingFour.map(f => `
               <div class="ittihad-card p-5 flex flex-col justify-between text-center">
+                <div class="mb-3 flex justify-center">${getVenueBadgeHTML(f.home, f.away)}</div>
                 <div class="flex items-center justify-center gap-3 mb-4">
                   <div class="text-center">
-                    ${getZulfiCrestSVG(38)}
+                    ${getTeamCrestOrLogo(f.home, f.homeLogo, f.home.slice(0,3), 38)}
                     <div class="text-[10px] text-[#9CA3AF] mt-1">${f.home}</div>
                   </div>
                   <span class="font-black text-base">ضد</span>
@@ -953,11 +1028,14 @@
             <h2 class="text-3xl sm:text-4xl font-black">مقاطع طواحين نجد</h2>
             <button type="button" onclick="navigate('videos')" class="btn-nz-solid px-5 py-2 text-xs sm:text-sm">عرض جميع المقاطع</button>
           </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-            ${APP_DATA.videos.slice(0, 4).map(v => `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 items-start">
+            ${APP_DATA.videos.slice(0, 4).map(v => {
+              const isTk = isTikTokVideo(v);
+              const thumbSrc = getVideoThumb(v);
+              return `
               <div onclick="openVideoModal('${v.ytId}', '${v.title.replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
-                <div class="relative h-44 overflow-hidden">
-                  <img src="${v.thumb}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80" />
+                <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
+                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
                   <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
                     <div class="w-12 h-12 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                       <i data-lucide="play" class="w-5 h-5 fill-current"></i>
@@ -970,7 +1048,8 @@
                   <div class="text-[11px] text-[#9CA3AF]">شاهد المقطع ↗</div>
                 </div>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </section>
 
@@ -1035,11 +1114,12 @@
             <img src="${IMAGES.stadiumHero}" alt="آخر نتيجة" class="absolute inset-0 w-full h-full object-cover opacity-30" />
             <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/75 to-black"></div>
             <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
+              <div class="mb-3 flex justify-center">${getVenueBadgeHTML(lr.home, lr.away)}</div>
               <h1 class="text-3xl sm:text-4xl font-black mb-6">آخر نتيجة</h1>
               <div class="flex items-center justify-center gap-5 sm:gap-8 mb-4">
-                ${getZulfiCrestSVG(48)}
+                ${getTeamCrestOrLogo(lr.home, lr.homeLogo, lr.home.slice(0,3), 48)}
                 <div class="bg-white text-black px-5 py-1.5 rounded font-black text-2xl sm:text-3xl tracking-widest" dir="ltr">${lr.homeScore} - ${lr.awayScore}</div>
-                ${getOpponentBadgeSVG("ضمك", "#991B1B")}
+                ${getTeamCrestOrLogo(lr.away, lr.awayLogo, lr.away.slice(0,3), 48)}
               </div>
               <p class="text-xs sm:text-sm text-[#D1D5DB] mb-6">${lr.dateText} | ${lr.stadium}</p>
               <button type="button" onclick="navigate('match-detail', null, '${lr.id}')" class="btn-nz-solid px-10 py-2.5 text-sm">معلومات المباراة</button>
@@ -1053,8 +1133,9 @@
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                   ${APP_DATA.results.filter(r => r.month === month).map(r => `
                     <div class="ittihad-card p-5 flex flex-col justify-between text-center">
+                      <div class="mb-3 flex justify-center">${getVenueBadgeHTML(r.home, r.away)}</div>
                       <div class="flex items-center justify-center gap-3 mb-4">
-                        ${getZulfiCrestSVG(36)}
+                        ${getTeamCrestOrLogo(r.home, r.homeLogo, r.home.slice(0,3), 36)}
                         <div class="bg-white text-black px-3 py-1 rounded font-black text-lg" dir="ltr">${r.hs} - ${r.as}</div>
                         ${getTeamCrestOrLogo(r.away, r.awayLogo, r.awayBadge, 40)}
                       </div>
@@ -1081,9 +1162,10 @@
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 ${APP_DATA.fixtures.filter(f => f.month === month).map(f => `
                   <div class="ittihad-card p-5 flex flex-col justify-between text-center">
+                    <div class="mb-3 flex justify-center">${getVenueBadgeHTML(f.home, f.away)}</div>
                     <div class="flex items-center justify-center gap-3 mb-4">
                       <div class="text-center">
-                        ${getZulfiCrestSVG(38)}
+                        ${getTeamCrestOrLogo(f.home, f.homeLogo, f.home.slice(0,3), 38)}
                         <div class="text-[10px] text-[#9CA3AF] mt-1">${f.home}</div>
                       </div>
                       <span class="font-black text-base">ضد</span>
@@ -1221,13 +1303,14 @@
         </div>
 
         <section class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${IMAGES.stadiumHero}" alt="تفاصيل المباراة" class="absolute inset-0 w-full h-full object-cover opacity-35" />
+          <img src="${m.bgImg || IMAGES.stadiumHero}" alt="تفاصيل المباراة" class="absolute inset-0 w-full h-full object-cover opacity-35" />
           <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/75 to-black"></div>
           <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
+            <div class="mb-3 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
             <p class="text-xs sm:text-sm text-[#D1D5DB] mb-4">${m.date || m.dateText} ${m.time ? '| ' + m.time : ''}</p>
             <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4">
               <span class="font-black text-lg sm:text-2xl">${m.home}</span>
-              ${getZulfiCrestSVG(48)}
+              ${getTeamCrestOrLogo(m.home, m.homeLogo, m.home.slice(0,3), 48)}
               ${isResult ? `<span class="bg-white text-black px-4 py-1 rounded font-black text-2xl" dir="ltr">${m.hs} - ${m.as}</span>` : `<span class="text-2xl font-black">ضد</span>`}
               ${getTeamCrestOrLogo(m.away, m.awayLogo, m.awayBadge || m.away.slice(0,3), 48)}
               <span class="font-black text-lg sm:text-2xl">${m.away}</span>
@@ -1477,9 +1560,13 @@
       const m = document.getElementById("videoModal");
       const f = document.getElementById("videoModalFrame");
       const t = document.getElementById("videoModalTitle");
+      const box = document.getElementById("videoModalBox");
+      const asp = document.getElementById("videoModalAspect");
       if (!m || !f || !t) return;
       t.textContent = title;
       const isTikTok = /^\d{15,22}$/.test(String(ytId));
+      if (box) box.className = `w-full ${isTikTok ? 'max-w-sm' : 'max-w-4xl'} ittihad-card p-4 sm:p-6`;
+      if (asp) asp.className = `relative w-full ${isTikTok ? 'aspect-[9/16]' : 'aspect-video'} bg-black rounded overflow-hidden border border-[#2B2B2B]`;
       f.src = isTikTok ? ("https://www.tiktok.com/embed/v2/" + ytId) : ("https://www.youtube.com/embed/" + ytId + "?autoplay=1");
       m.classList.remove("hidden");
     }
@@ -1501,11 +1588,14 @@
           </div>
         </section>
         <section class="max-w-[1320px] mx-auto px-4 py-12">
-          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-            ${APP_DATA.videos.map(v => `
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-start">
+            ${APP_DATA.videos.map(v => {
+              const isTk = isTikTokVideo(v);
+              const thumbSrc = getVideoThumb(v);
+              return `
               <div onclick="openVideoModal('${v.ytId}', '${v.title.replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
-                <div class="relative h-52 overflow-hidden">
-                  <img src="${v.thumb}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80" />
+                <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
+                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
                   <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
                     <div class="w-14 h-14 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                       <i data-lucide="play" class="w-6 h-6 fill-current"></i>
@@ -1518,7 +1608,8 @@
                   <div class="text-xs text-[#9CA3AF]">${v.date} · اضغط للمشاهدة</div>
                 </div>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </section>
       `;
@@ -1586,7 +1677,7 @@
         const dataUrl = ev.target.result;
         const img = new Image();
         img.onload = () => {
-          const maxDim = 900;
+          const maxDim = 640;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -1598,7 +1689,7 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
           const isPng = file.type === "image/png";
-          const compressed = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.82);
+          const compressed = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.72);
           callback(compressed.length < dataUrl.length ? compressed : dataUrl);
         };
         img.onerror = () => callback(dataUrl);
@@ -1631,8 +1722,8 @@
       return await res2.json();
     }
 
-    async function syncFrom365Scores() {
-      showToast("جاري سحب الشعارات ومعلومات المباريات من 365Scores...");
+    async function syncFrom365Scores(silent = false) {
+      if (!silent) showToast("جاري سحب الشعارات ومعلومات المباريات من 365Scores...");
       try {
         const [fixData, resData, stdData] = await Promise.all([
           fetch365JSON("/web/games/fixtures/?competitors=19111&langId=27"),
@@ -1723,32 +1814,39 @@
             pos: r.position,
             club: (r.competitor && r.competitor.name) || "",
             logo: get365LogoUrl(r.competitor && r.competitor.id),
+            isZulfi: (r.competitor && r.competitor.id === 19111) || (r.competitor && r.competitor.name === "الزلفي"),
             p: r.gamePlayed || 0,
             w: r.gamesWon || 0,
             d: r.gamesEven || 0,
             l: r.gamesLost || 0,
+            gf: r.for || 0,
+            ga: r.against || 0,
             gd: (r.for || 0) - (r.against || 0),
-            pts: r.points || 0
+            pts: r.points || 0,
+            form: []
           }));
           updated = true;
         }
 
         if (updated) {
           saveAdminData("تم سحب الشعارات ومعلومات المباريات كاملة من 365Scores");
-        } else {
+        } else if (!silent) {
           showToast("لم يتم العثور على بيانات جديدة من 365Scores");
         }
       } catch (err) {
-        showToast("تعذر الاتصال بـ 365Scores حالياً — حاول مرة أخرى");
+        if (!silent) showToast("تعذر الاتصال بـ 365Scores حالياً — حاول مرة أخرى");
       }
     }
 
     function saveAdminData(msg = "تم حفظ التعديلات وتطبيقها على الموقع") {
+      let savedOk = true;
       try {
-        localStorage.setItem("nz_official_data_v1", JSON.stringify(APP_DATA));
-      } catch (e) {}
+        localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA));
+      } catch (e) {
+        savedOk = false;
+      }
       applySiteTheme();
-      showToast(msg);
+      showToast(savedOk ? msg : "تنبيه: مساحة التخزين المحلية ممتلئة — استخدم تصدير JSON لحفظ التعديلات");
       render();
     }
 
@@ -1799,10 +1897,11 @@
       }
 
       renderPartners();
+      if (window.lucide) window.lucide.createIcons();
     }
 
     function resetAdminData() {
-      try { localStorage.removeItem("nz_official_data_v1"); } catch (e) {}
+      try { localStorage.removeItem("nz_official_data_v2"); } catch (e) {}
       showToast("تمت استعادة البيانات الافتراضية — أعد تحميل الصفحة إذا لزم");
     }
 
@@ -1917,8 +2016,9 @@
         title,
         excerpt: document.getElementById("admNewsExcerpt").value.trim() || title,
         body: [document.getElementById("admNewsBody").value.trim() || title],
-        img: document.getElementById("admNewsImg").value || IMAGES.stadiumHero
+        img: window._tempNewNewsImg || IMAGES.stadiumHero
       });
+      window._tempNewNewsImg = "";
       saveAdminData("تم نشر الخبر الجديد في الموقع");
     }
 
@@ -2001,8 +2101,12 @@
     }
 
     function extractYtId(input) {
-      const m = input.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
-      return m ? m[1] : input.trim();
+      const tk = input.match(/tiktok\.com.*\/video\/(\d+)/i);
+      if (tk) return { id: tk[1], isTikTok: true };
+      const m = input.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+      if (m) return { id: m[1], isTikTok: false };
+      const trimmed = input.trim();
+      return { id: trimmed, isTikTok: /^\d{15,22}$/.test(trimmed) };
     }
 
     function addVideoAdmin(e) {
@@ -2010,15 +2114,19 @@
       const rawUrl = document.getElementById("admVidUrl").value.trim();
       const title = document.getElementById("admVidTitle").value.trim();
       if (!rawUrl || !title) return;
+      const parsed = extractYtId(rawUrl);
       APP_DATA.videos.unshift({
         id: "v-" + Date.now(),
-        ytId: extractYtId(rawUrl),
+        platform: parsed.isTikTok ? "tiktok" : "youtube",
+        ytId: parsed.id,
+        rawUrl,
         title,
         category: document.getElementById("admVidCat").value.trim() || "ملخصات وأهداف",
         date: "2026",
-        thumb: IMAGES.stadiumHero
+        thumb: ""
       });
       saveAdminData("تمت إضافة المقطع الجديد");
+      if (parsed.isTikTok) fetchTikTokThumbs();
     }
 
     function deleteVideoAdmin(id) {
@@ -2204,7 +2312,7 @@
             <input id="admAntiCopy" type="checkbox" class="hidden" ${c.antiCopy ? "checked" : ""} />
             <div>
               <label class="block font-bold mb-1">رفع شعار النادي (Logo)</label>
-              <input type="file" accept="image/*" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.customLogo = url; document.getElementById('headerCrest').innerHTML = getZulfiCrestSVG(40); document.getElementById('footerCrest').innerHTML = getZulfiCrestSVG(44); saveAdminData('تم تحديث الشعار'); })" class="w-full text-[11px] text-[#9CA3AF]" />
+              <input type="file" accept="image/*" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.customLogo = url; const hc = document.getElementById('headerCrest'); if (hc) hc.innerHTML = getZulfiCrestSVG(40); const fc = document.getElementById('footerCrest'); if (fc) fc.innerHTML = getZulfiCrestSVG(44); saveAdminData('تم تحديث الشعار'); })" class="w-full text-[11px] text-[#9CA3AF]" />
             </div>
             <button type="submit" class="w-full btn-nz-solid py-2">حفظ النصوص</button>
           </form>
@@ -2229,7 +2337,7 @@
               <input id="admNewsTitle" placeholder="عنوان الخبر" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
               <select id="admNewsCat" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white"><option>الفريق الأول</option><option>النادي</option><option>المسؤولية الاجتماعية</option></select>
               <input id="admNewsDate" value="16 ديسمبر 2026" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
-              <select id="admNewsImg" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white"><option value="${IMAGES.stadiumHero}">صورة الإستاد</option><option value="${IMAGES.trainingHero}">صورة التدريبات</option><option value="${IMAGES.tuwaiqClub}">صورة طويق</option></select>
+              <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع صورة الخبر<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewNewsImg = url; showToast('تم تجهيز صورة الخبر — اضغط نشر الخبر'); })" /></label>
               <input id="admNewsExcerpt" placeholder="مقتطف قصير" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
               <textarea id="admNewsBody" rows="2" placeholder="نص الخبر" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white"></textarea>
               <button type="submit" class="w-full btn-nz-solid py-1.5">نشر الخبر</button>
@@ -2253,6 +2361,7 @@
               <input id="admNmDate" value="${nm.dateText}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
               <input id="admNmStadium" value="${nm.stadium}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
               <input id="admNmIso" value="${nm.targetIso}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+              <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع خلفية المباراة القادمة<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.nextMatch.bgImg = url; saveAdminData('تم تحديث خلفية المباراة القادمة'); })" /></label>
               <button type="submit" class="w-full btn-nz-solid py-1.5">حفظ المباراة القادمة</button>
             </form>
             <form onsubmit="pushUndoSnapshot(); addFixtureAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
@@ -2322,7 +2431,7 @@
         formHTML = `
           <div class="space-y-3 text-xs">
             <form onsubmit="pushUndoSnapshot(); addVideoAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
-              <input id="admVidUrl" placeholder="رابط يوتيوب" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+              <input id="admVidUrl" placeholder="رابط يوتيوب أو تيك توك" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
               <input id="admVidTitle" placeholder="عنوان المقطع" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
               <input id="admVidCat" value="ملخصات وأهداف" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
               <button type="submit" class="w-full btn-nz-solid py-1.5">إضافة مقطع</button>
@@ -2448,7 +2557,7 @@
           <div class="flex items-center gap-2 text-xs">
             <button type="button" onclick="exportAdminJSON()" class="px-3 py-1.5 bg-[#1C1C1C] border border-[#333] rounded font-bold hover:border-[#E85F12]">تصدير</button>
             <button type="button" onclick="state.adminPreviewOnly=!state.adminPreviewOnly; render();" class="px-3 py-1.5 bg-[#1C1C1C] border border-[#333] rounded font-bold hover:border-[#E85F12]">${state.adminPreviewOnly ? 'العودة للمحرر' : 'معاينة'}</button>
-            <button type="button" onclick="saveAdminData('تم حفظ ونشر التغييرات');" class="btn-nz-solid px-4 py-1.5">نشر</button>
+            <button type="button" onclick="saveAdminData('تم الحفظ محلياً في متصفحك — للنشر للجميع اضغط تصدير ثم git push');" class="btn-nz-solid px-4 py-1.5">نشر</button>
           </div>
         </div>
 
@@ -2535,17 +2644,28 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("headerCrest").innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
-      document.getElementById("drawerCrest").innerHTML = getZulfiCrestSVG(36);
-      document.getElementById("footerCrest").innerHTML = getZulfiCrestSVG(44);
+      const hc = document.getElementById("headerCrest");
+      if (hc) hc.innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
+      const dc = document.getElementById("drawerCrest");
+      if (dc) dc.innerHTML = getZulfiCrestSVG(36);
       try {
-        const savedData = localStorage.getItem("nz_official_data_v1");
-        if (savedData) Object.assign(APP_DATA, JSON.parse(savedData));
+        const savedData = localStorage.getItem("nz_official_data_v2");
+        if (savedData) {
+          const parsed = JSON.parse(savedData);
+          if (parsed.siteConfig) Object.assign(APP_DATA.siteConfig, parsed.siteConfig);
+          if (parsed.nextMatch) Object.assign(APP_DATA.nextMatch, parsed.nextMatch);
+          if (parsed.lastResult) Object.assign(APP_DATA.lastResult, parsed.lastResult);
+          ["hubCards","fixtures","results","standings","news","players","videos","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
+            if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
+          });
+          if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
+        }
       } catch (e) {}
       if (window.location.hash === "#/admin" || window.location.hash === "#admin") state.view = "admin";
       applySiteTheme();
       renderPartners();
       render();
+      fetchTikTokThumbs();
     });
 
     window.addEventListener("hashchange", () => {
