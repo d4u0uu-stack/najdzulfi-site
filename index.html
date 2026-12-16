@@ -47,6 +47,20 @@
     @media print {
       body { display: none !important; }
     }
+    @keyframes nzPartnerMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .nz-partners-marquee {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      width: max-content;
+      animation: nzPartnerMarquee 22s linear infinite;
+    }
+    .nz-partners-marquee:hover {
+      animation-play-state: paused;
+    }
     .ittihad-card {
       background-color: var(--nz-card);
       background-image: repeating-linear-gradient(
@@ -239,7 +253,9 @@
         <button id="partnerPrevBtn" type="button" onclick="cyclePartners(-1)" aria-label="السابق" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
           <i data-lucide="arrow-right" class="w-5 h-5"></i>
         </button>
-        <div id="partnersTrack" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 sm:gap-6 flex-1"></div>
+        <div id="partnersViewport" class="flex-1 overflow-hidden" dir="ltr">
+          <div id="partnersTrack" class="flex items-center justify-center gap-4 sm:gap-6"></div>
+        </div>
         <button id="partnerNextBtn" type="button" onclick="cyclePartners(1)" aria-label="التالي" class="p-1.5 sm:p-2 hover:bg-black/10 rounded-full transition-colors shrink-0">
           <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </button>
@@ -703,8 +719,8 @@
 
     function cyclePartners(dir) {
       ensurePartnersArray();
-      const totalPages = Math.max(1, Math.ceil(APP_DATA.partners.length / 6));
-      state.partnerPage = (state.partnerPage + dir + totalPages) % totalPages;
+      const len = APP_DATA.partners.length || 1;
+      state.partnerPage = (state.partnerPage + dir + len) % len;
       renderPartners();
     }
 
@@ -712,32 +728,37 @@
       const track = document.getElementById("partnersTrack");
       if (!track) return;
       ensurePartnersArray();
-      const perPage = 6;
-      const totalPages = Math.max(1, Math.ceil(APP_DATA.partners.length / perPage));
-      if (state.partnerPage >= totalPages) state.partnerPage = 0;
-      const items = APP_DATA.partners.slice(state.partnerPage * perPage, (state.partnerPage + 1) * perPage);
+      const list = APP_DATA.partners;
+      const isMarquee = list.length > 3;
+      const offset = state.partnerPage % list.length;
+      const rotated = isMarquee ? [...list.slice(offset), ...list.slice(0, offset)] : list;
+      const items = isMarquee ? [...rotated, ...rotated] : rotated;
+
+      track.className = isMarquee
+        ? "nz-partners-marquee py-1"
+        : "flex flex-wrap sm:flex-nowrap items-center justify-center gap-4 sm:gap-8 w-full";
+      track.style.animationDuration = isMarquee ? Math.max(14, list.length * 4) + "s" : "";
 
       track.innerHTML = items.map(sp => {
         const inner = sp.logo
           ? `<img src="${sp.logo}" alt="${escAttr(sp.name)}" class="h-12 sm:h-16 max-w-[140px] sm:max-w-[170px] object-contain mx-auto" />`
           : `<div class="w-28 sm:w-36 h-12 sm:h-14 bg-black/15 border border-black/25 rounded flex items-center justify-center gap-1.5 mx-auto opacity-75"><i data-lucide="image" class="w-4 h-4"></i><span class="text-[11px] font-bold">شعار راعٍ</span></div>`;
         if (sp.url && sp.url.trim()) {
-          return `<a href="${escAttr(sp.url.trim())}" target="_blank" rel="noopener noreferrer" title="${escAttr(sp.name)}" class="block p-1.5 hover:scale-105 transition-transform">${inner}</a>`;
+          return `<a href="${escAttr(sp.url.trim())}" target="_blank" rel="noopener noreferrer" title="${escAttr(sp.name)}" class="block shrink-0 p-1.5 hover:scale-105 transition-transform">${inner}</a>`;
         }
-        return `<div title="${escAttr(sp.name)}" class="p-1.5">${inner}</div>`;
+        return `<div title="${escAttr(sp.name)}" class="shrink-0 p-1.5">${inner}</div>`;
       }).join("");
 
-      const showNav = APP_DATA.partners.length > 3;
       const prevBtn = document.getElementById("partnerPrevBtn");
       const nextBtn = document.getElementById("partnerNextBtn");
-      if (prevBtn) prevBtn.style.display = showNav ? "" : "none";
-      if (nextBtn) nextBtn.style.display = showNav ? "" : "none";
+      if (prevBtn) prevBtn.style.display = isMarquee ? "" : "none";
+      if (nextBtn) nextBtn.style.display = isMarquee ? "" : "none";
 
       const dotsEl = document.getElementById("partnerDotsEl");
       if (dotsEl) {
-        dotsEl.style.display = showNav ? "" : "none";
-        dotsEl.innerHTML = showNav ? Array.from({ length: totalPages }, (_, i) =>
-          `<span class="w-6 h-[3px] ${i === state.partnerPage ? 'bg-black' : 'bg-black/30'} inline-block"></span>`
+        dotsEl.style.display = isMarquee ? "" : "none";
+        dotsEl.innerHTML = isMarquee ? list.map((_, i) =>
+          `<span class="w-5 h-[3px] ${i === offset ? 'bg-black' : 'bg-black/30'} inline-block transition-colors"></span>`
         ).join("") : "";
       }
     }
