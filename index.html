@@ -329,7 +329,7 @@
       const nameObj = trPlayerName(p);
       return `
         <div onclick="navigate('player-detail', null, '${p.id}')" class="relative h-72 sm:h-80 cursor-pointer group overflow-hidden" style="background: linear-gradient(180deg, #525252 0%, #3A3A3A 55%, #0D0D0D 100%); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);">
-          ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(nameObj.first + ' ' + nameObj.last)}" onerror="this.outerHTML=getPlayerSilhouetteSVG('${p.id}')" class="absolute inset-x-0 bottom-0 mx-auto w-full h-[92%] object-cover object-top pointer-events-none transition-transform duration-300 group-hover:scale-105" />` : getPlayerSilhouetteSVG(p.id)}
+          ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(nameObj.first + ' ' + nameObj.last)}" loading="lazy" decoding="async" onerror="this.outerHTML=getPlayerSilhouetteSVG('${p.id}')" class="absolute inset-x-0 bottom-0 mx-auto w-full h-[92%] object-cover object-top pointer-events-none transition-transform duration-300 group-hover:scale-105" />` : getPlayerSilhouetteSVG(p.id)}
           <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black via-black/70 to-transparent"></div>
           <div class="absolute bottom-4 right-4 left-4 flex items-end justify-between gap-2">
             <div class="${state.lang === 'en' ? 'text-left' : 'text-right'} leading-tight">
@@ -1031,7 +1031,7 @@
       return `
         <!-- 0. FULL-BLEED HERO NEWS SLIDER -->
         <section data-admin-sec="news" class="relative w-full h-[360px] sm:h-[540px] overflow-hidden border-b border-[#1A1A1A]">
-          <img src="${activeHero.img}" alt="${escAttr(activeHeroTr.title)}" onclick="navigate('article-detail', null, '${activeHero.id}')" class="w-full h-full object-cover cursor-pointer" />
+          <img src="${activeHero.img}" alt="${escAttr(activeHeroTr.title)}" fetchpriority="high" decoding="async" onclick="navigate('article-detail', null, '${activeHero.id}')" class="w-full h-full object-cover cursor-pointer" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/25 pointer-events-none"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-3 sm:px-4 pb-4 sm:pb-8">
             <div onclick="navigate('article-detail', null, '${activeHero.id}')" class="cursor-pointer max-w-3xl mb-4 sm:mb-6">
@@ -1056,7 +1056,7 @@
           <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
             ${zulfiHubCards.map((card, i) => `
               <div onclick="${card.action}" class="ittihad-card relative h-32 sm:h-48 overflow-hidden cursor-pointer group ${i === zulfiHubCards.length - 1 && zulfiHubCards.length % 2 === 1 ? 'col-span-2 lg:col-span-1' : ''}">
-                <img src="${card.img}" alt="${escAttr(isEn ? card.en : card.ar)}" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" />
+                <img src="${card.img}" alt="${escAttr(isEn ? card.en : card.ar)}" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
                 <div class="absolute bottom-2.5 sm:bottom-4 right-3 sm:right-5 left-3 sm:left-5 flex items-end justify-between gap-2">
                   <div class="min-w-0">
@@ -1082,7 +1082,7 @@
                 const nTr = trNews(n);
                 return `
                 <article onclick="navigate('article-detail', null, '${n.id}')" class="relative news-card-aspect ittihad-card overflow-hidden cursor-pointer group border-0">
-                  <img src="${n.img}" alt="${escAttr(nTr.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
                   <div class="absolute bottom-0 right-0 left-0 p-5 sm:p-6">
                     <div class="text-[11px] text-[#D1D5DB] mb-1.5">${trCat(n.category)} - ${n.date}</div>
@@ -1155,7 +1155,7 @@
               return `
               <div onclick="openVideoModal('${v.ytId}', '${(v.title || '').replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
                 <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
-                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
+                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
                   <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
                     <div class="w-12 h-12 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                       <i data-lucide="play" class="w-5 h-5 fill-current"></i>
@@ -1514,7 +1514,7 @@
 
         <section data-admin-sec="news" class="max-w-[1320px] mx-auto px-4 py-8">
           <div onclick="navigate('article-detail', null, '${lead.id}')" class="relative w-full h-[340px] sm:h-[440px] rounded-md overflow-hidden cursor-pointer group mb-6 border border-[#262626]">
-            <img src="${lead.img}" alt="${escAttr(leadTr.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <img src="${lead.img}" alt="${escAttr(leadTr.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
             <div class="absolute bottom-0 right-0 left-0 p-6 sm:p-8">
               <div class="text-xs text-[#E85F12] font-bold mb-2">${trCat(lead.category)} · ${leadTr.date || lead.date}</div>
@@ -1528,7 +1528,7 @@
               const nTr = trNews(n);
               return `
               <article onclick="navigate('article-detail', null, '${n.id}')" class="relative news-card-aspect rounded-md overflow-hidden cursor-pointer group border border-[#262626]">
-                <img src="${n.img}" alt="${escAttr(nTr.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
                 <div class="absolute bottom-0 right-0 left-0 p-5">
                   <div class="text-[11px] text-[#9CA3AF] mb-1.5">${trCat(n.category)} · ${nTr.date || n.date}</div>
@@ -1554,7 +1554,7 @@
 
       return `
         <section data-admin-sec="news" class="relative w-full h-[360px] sm:h-[460px] overflow-hidden">
-          <img src="${a.img}" alt="${escAttr(aTr.title)}" class="w-full h-full object-cover" />
+          <img src="${a.img}" alt="${escAttr(aTr.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/30"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1000px] mx-auto px-4 pb-8">
             <div class="text-xs text-[#E85F12] font-bold mb-2">${trCat(a.category)} · ${aTr.date || a.date}</div>
@@ -1586,7 +1586,7 @@
                 const rTr = trNews(r);
                 return `
                 <article onclick="navigate('article-detail', null, '${r.id}')" class="relative h-72 rounded overflow-hidden cursor-pointer border border-[#262626]">
-                  <img src="${r.img}" alt="${escAttr(rTr.title)}" class="w-full h-full object-cover" />
+                  <img src="${r.img}" alt="${escAttr(rTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
                   <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
                   <div class="absolute bottom-0 right-0 left-0 p-4">
                     <div class="text-[11px] text-[#9CA3AF] mb-1">${trCat(r.category)} · ${rTr.date || r.date}</div>
@@ -1784,7 +1784,7 @@
               return `
               <div onclick="openVideoModal('${v.ytId}', '${v.title.replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
                 <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
-                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
+                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
                   <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
                     <div class="w-14 h-14 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                       <i data-lucide="play" class="w-6 h-6 fill-current"></i>
@@ -1859,7 +1859,7 @@
     // =========================================================================
     // FULL /ADMIN CONTROL PANEL ENGINE
     // =========================================================================
-    function handleAdminImageUpload(inputEl, callback) {
+    function handleAdminImageUpload(inputEl, callback, opts = {}) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1867,7 +1867,7 @@
         const dataUrl = ev.target.result;
         const img = new Image();
         img.onload = () => {
-          const maxDim = 640;
+          const maxDim = opts.maxDim || 1600;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -1877,9 +1877,17 @@
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
-          const isPng = file.type === "image/png";
-          const compressed = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.72);
+          let compressed = "";
+          if (opts.keepPng) {
+            compressed = canvas.toDataURL("image/png");
+          } else {
+            const q = opts.quality || 0.86;
+            const webp = canvas.toDataURL("image/webp", q);
+            compressed = webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", q);
+          }
           callback(compressed.length < dataUrl.length ? compressed : dataUrl);
         };
         img.onerror = () => callback(dataUrl);
@@ -2640,7 +2648,7 @@
                     ${s.iconImg ? `<img src="${escAttr(s.iconImg)}" class="w-7 h-7 object-cover rounded border border-[#333] shrink-0" />` : ''}
                     <label class="flex-1 text-center py-1 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer text-[11px]">
                       ${s.iconImg ? 'تغيير خلفية/أيقونة التطبيق' : 'رفع خلفية/أيقونة التطبيق (64×64 px)'}
-                      <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.socialLinks[${i}].iconImg = url; saveAdminData('تم تحديث أيقونة التطبيق'); })" />
+                      <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.socialLinks[${i}].iconImg = url; saveAdminData('تم تحديث أيقونة التطبيق'); }, { maxDim: 256, keepPng: true })" />
                     </label>
                     ${s.iconImg ? `<button type="button" onclick="APP_DATA.socialLinks[${i}].iconImg=''; saveAdminData('تمت استعادة الأيقونة الافتراضية');" class="px-2 py-1 bg-[#1C1C1C] border border-[#333] rounded text-red-400 font-bold text-[11px]">افتراضي</button>` : ''}
                   </div>
@@ -2665,7 +2673,7 @@
               <input id="admNewSpUrl" placeholder="رابط الراعي (اختياري)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
               <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
                 رفع صورة الشعار
-                <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewSponsorLogo = url; showToast('تم تجهيز الشعار — اضغط إضافة'); })" />
+                <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewSponsorLogo = url; showToast('تم تجهيز الشعار — اضغط إضافة'); }, { maxDim: 512, keepPng: true })" />
               </label>
               <button type="submit" class="w-full btn-nz-solid py-1.5">إضافة الراعي</button>
             </form>
@@ -2681,7 +2689,7 @@
                 <input value="${escAttr(sp.url || '')}" placeholder="رابط الراعي (اختياري)" onchange="updateSponsorField(${i}, 'url', this.value)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
                 <label class="block text-center py-1 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
                   تغيير / رفع صورة الشعار
-                  <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { updateSponsorField(${i}, 'logo', url); saveAdminData('تم تحديث شعار الراعي'); })" />
+                  <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { updateSponsorField(${i}, 'logo', url); saveAdminData('تم تحديث شعار الراعي'); }, { maxDim: 512, keepPng: true })" />
                 </label>
               </div>
             `).join("")}
@@ -2854,7 +2862,7 @@
               <div class="flex items-center justify-between p-2 bg-[#111] rounded border border-[#222]">
                 <span class="truncate font-bold">#${p.num} ${p.first} ${p.last}</span>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <label class="px-2 py-0.5 bg-[#E85F12] text-black rounded font-bold cursor-pointer">صورة<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => updatePlayerPhoto(APP_DATA.players.findIndex(x=>x.id==='${p.id}'), url))" /></label>
+                  <label class="px-2 py-0.5 bg-[#E85F12] text-black rounded font-bold cursor-pointer">صورة<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => updatePlayerPhoto(APP_DATA.players.findIndex(x=>x.id==='${p.id}'), url), { maxDim: 900 })" /></label>
                   <button type="button" onclick="deletePlayerAdmin('${p.id}')" class="text-red-400 font-bold">×</button>
                 </div>
               </div>
@@ -3033,7 +3041,7 @@
               <div class="flex items-center gap-3 p-2 bg-[#0B0B0B] rounded border border-[#222]">
                 <div class="shrink-0">${getZulfiCrestSVG(38)}</div>
                 <div class="flex-1 space-y-1.5">
-                  <label class="block text-center py-1 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع شعار الموقع (فوق)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.customLogo = url; saveAdminData('تم تحديث شعار الموقع'); })" /></label>
+                  <label class="block text-center py-1 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع شعار الموقع (فوق)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.customLogo = url; saveAdminData('تم تحديث شعار الموقع'); }, { maxDim: 512, keepPng: true })" /></label>
                   ${c.customLogo ? `<button type="button" onclick="APP_DATA.siteConfig.customLogo=''; saveAdminData('تمت استعادة الشعار الافتراضي');" class="w-full py-1 bg-[#1C1C1C] border border-[#333] rounded text-[#9CA3AF] hover:text-white">استعادة الشعار الافتراضي</button>` : ''}
                 </div>
               </div>
@@ -3047,7 +3055,7 @@
                   <div><label class="block font-bold mb-1">عنوان الموقع في قوقل (Title)</label><input id="admSeoTitle" value="${escAttr(c.seoTitle || 'نادي الزلفي السعودي | طواحين نجد — الموقع الرسمي')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
                   <div><label class="block font-bold mb-1">وصف الموقع في قوقل (Description)</label><textarea id="admSeoDesc" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.seoDescription || 'الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري يلو، النتائج، الترتيب، والإحصائيات.')}</textarea></div>
                   <div><label class="block font-bold mb-1">الكلمات المفتاحية (Keywords)</label><input id="admSeoKeys" value="${escAttr(c.seoKeywords || 'نادي الزلفي، طواحين نجد، دوري يلو، أخبار الزلفي')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-                  <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded text-white font-bold cursor-pointer">رفع أيقونة المتصفح (Favicon)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.favicon = url; saveAdminData('تم تحديث أيقونة المتصفح'); })" /></label>
+                  <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded text-white font-bold cursor-pointer">رفع أيقونة المتصفح (Favicon)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.favicon = url; saveAdminData('تم تحديث أيقونة المتصفح'); }, { maxDim: 256, keepPng: true })" /></label>
                 </div>
 
                 <div class="pt-2 border-t border-[#262626] space-y-2">
