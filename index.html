@@ -2019,7 +2019,13 @@
         }
 
         if (updated) {
-          saveAdminData("تم سحب الشعارات والجدول واللاعبين كاملة من 365Scores");
+          if (silent) {
+            try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+            applySiteTheme();
+            render();
+          } else {
+            saveAdminData("تم سحب الشعارات والجدول واللاعبين كاملة من 365Scores");
+          }
         } else if (!silent) {
           showToast("لم يتم العثور على بيانات جديدة من 365Scores");
         }
@@ -3092,19 +3098,24 @@
     async function loadLiveSiteData() {
       try {
         const res = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) return;
-        const remote = await res.json();
-        const remoteTs = Number(remote._updatedAt || 0);
-        const localTs = Number(APP_DATA._updatedAt || 0);
-        if (remoteTs >= localTs) {
-          mergeAppData(remote);
-          try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
-          applySiteTheme();
-          renderPartners();
-          render();
-          fetchTikTokThumbs();
+        if (res.ok) {
+          const remote = await res.json();
+          const remoteTs = Number(remote._updatedAt || 0);
+          const localTs = Number(APP_DATA._updatedAt || 0);
+          if (remoteTs >= localTs) {
+            mergeAppData(remote);
+            try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+            applySiteTheme();
+            renderPartners();
+            render();
+            fetchTikTokThumbs();
+          }
         }
       } catch (e) {}
+      if (!state.autoSynced365 && (!APP_DATA.standings.some(r => r.logo) || !APP_DATA.players.some(p => p.photo) || !APP_DATA.fixtures.some(f => f.awayLogo))) {
+        state.autoSynced365 = true;
+        syncFrom365Scores(true);
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
