@@ -2337,6 +2337,15 @@
             </div>
             <button type="submit" class="w-full btn-nz-solid py-2">حفظ النصوص</button>
           </form>
+          <div class="mt-4 p-3 bg-[#111] border border-[#E85F12]/50 rounded space-y-2 text-xs">
+            <div class="font-black text-[#E85F12]">ربط النشر المباشر للموقع (مرة واحدة فقط)</div>
+            <p class="text-[11px] text-[#9CA3AF] leading-relaxed">أدخل GitHub Token بصلاحية Contents (Read & Write) لمستودع najdzulfi-site ليتم تحديث الموقع لجميع الزوار عند الضغط على نشر.</p>
+            <input id="admGhToken" type="password" value="${escAttr((() => { try { return localStorage.getItem('nz_gh_token') || ''; } catch(e){ return ''; } })())}" placeholder="github_pat_..." class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="saveGitHubTokenAdmin()" class="py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded font-bold">حفظ الرمز</button>
+              <button type="button" onclick="publishToGitHubLive()" class="btn-nz-solid py-1.5">نشر للموقع الآن</button>
+            </div>
+          </div>
         `;
       } else if (sec === "cards") {
         formHTML = `
@@ -2578,7 +2587,7 @@
           <div class="flex items-center gap-2 text-xs">
             <button type="button" onclick="exportAdminJSON()" class="px-3 py-1.5 bg-[#1C1C1C] border border-[#333] rounded font-bold hover:border-[#E85F12]">تصدير</button>
             <button type="button" onclick="state.adminPreviewOnly=!state.adminPreviewOnly; render();" class="px-3 py-1.5 bg-[#1C1C1C] border border-[#333] rounded font-bold hover:border-[#E85F12]">${state.adminPreviewOnly ? 'العودة للمحرر' : 'معاينة'}</button>
-            <button type="button" onclick="saveAdminData('تم الحفظ محلياً في متصفحك — للنشر للجميع اضغط تصدير ثم git push');" class="btn-nz-solid px-4 py-1.5">نشر</button>
+            <button type="button" onclick="publishToGitHubLive();" class="btn-nz-solid px-4 py-1.5">نشر للموقع</button>
           </div>
         </div>
 
@@ -2664,6 +2673,101 @@
       }
     });
 
+    function mergeAppData(parsed) {
+      if (!parsed || typeof parsed !== "object") return;
+      if (parsed.siteConfig) Object.assign(APP_DATA.siteConfig, parsed.siteConfig);
+      if (parsed.nextMatch) Object.assign(APP_DATA.nextMatch, parsed.nextMatch);
+      if (parsed.lastResult) Object.assign(APP_DATA.lastResult, parsed.lastResult);
+      ["hubCards","fixtures","results","standings","news","players","videos","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
+        if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
+      });
+      if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
+      if (parsed._updatedAt) APP_DATA._updatedAt = parsed._updatedAt;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function saveGitHubTokenAdmin() {
+      const el = document.getElementById("admGhToken");
+      const tok = el ? el.value.trim() : "";
+      try {
+        if (tok) localStorage.setItem("nz_gh_token", tok);
+        else localStorage.removeItem("nz_gh_token");
+      } catch (e) {}
+      showToast(tok ? "تم حفظ رمز GitHub بنجاح — يمكنك الآن النشر مباشرة" : "تم مسح الرمز");
+    }
+
+    async function publishToGitHubLive() {
+      APP_DATA._updatedAt = Date.now();
+      saveAdminData("جاري الحفظ...");
+      let token = "";
+      try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
+      if (!token) {
+        state.adminTab = "insert";
+        state.adminInsertSection = "settings";
+        render();
+        showToast("أدخل GitHub Token مرة واحدة في الإعدادات لتفعيل النشر المباشر للجميع");
+        return;
+      }
+      showToast("جاري النشر المباشر للموقع...");
+      const apiUrl = "https" + "://api.github" + ".com/repos/d4u0uu-stack/najdzulfi-site/contents/data.json";
+      try {
+        let sha = null;
+        const getRes = await fetch(apiUrl + "?ref=main", {
+          headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
+        });
+        if (getRes.ok) {
+          const getJson = await getRes.json();
+          sha = getJson.sha || null;
+        }
+        const payload = {
+          message: "Update site data from Admin",
+          content: utf8ToBase64(JSON.stringify(APP_DATA, null, 2)),
+          branch: "main"
+        };
+        if (sha) payload.sha = sha;
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (putRes.ok) {
+          showToast("تم النشر للموقع المباشر! سيظهر للجميع خلال ~30 ثانية");
+        } else {
+          showToast("تعذر النشر — تأكد من صلاحية GitHub Token (Contents: Read & Write)");
+        }
+      } catch (err) {
+        showToast("خطأ في الاتصال بـ GitHub أثناء النشر");
+      }
+    }
+
+    async function loadLiveSiteData() {
+      try {
+        const res = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = await res.json();
+        const remoteTs = Number(remote._updatedAt || 0);
+        const localTs = Number(APP_DATA._updatedAt || 0);
+        if (remoteTs >= localTs) {
+          mergeAppData(remote);
+          try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+          applySiteTheme();
+          renderPartners();
+          render();
+          fetchTikTokThumbs();
+        }
+      } catch (e) {}
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const hc = document.getElementById("headerCrest");
       if (hc) hc.innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
@@ -2671,22 +2775,14 @@
       if (dc) dc.innerHTML = getZulfiCrestSVG(36);
       try {
         const savedData = localStorage.getItem("nz_official_data_v2");
-        if (savedData) {
-          const parsed = JSON.parse(savedData);
-          if (parsed.siteConfig) Object.assign(APP_DATA.siteConfig, parsed.siteConfig);
-          if (parsed.nextMatch) Object.assign(APP_DATA.nextMatch, parsed.nextMatch);
-          if (parsed.lastResult) Object.assign(APP_DATA.lastResult, parsed.lastResult);
-          ["hubCards","fixtures","results","standings","news","players","videos","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
-            if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
-          });
-          if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
-        }
+        if (savedData) mergeAppData(JSON.parse(savedData));
       } catch (e) {}
       if (window.location.hash === "#/admin" || window.location.hash === "#admin") state.view = "admin";
       applySiteTheme();
       renderPartners();
       render();
       fetchTikTokThumbs();
+      loadLiveSiteData();
     });
 
     window.addEventListener("hashchange", () => {
