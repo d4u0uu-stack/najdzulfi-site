@@ -400,10 +400,10 @@
       const isZHome = home === "الزلفي" || home === "Al-Zulfi";
       const isZAway = away === "الزلفي" || away === "Al-Zulfi";
       if (isZHome) {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-sm" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>${tr('على ملعبنا', 'Home')}</span></span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-sm" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>${tr('أرض الطواحين', 'Home')}</span></span>`;
       }
       if (isZAway) {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-sm" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="plane-takeoff" class="w-3.5 h-3.5"></i><span>${tr('خارج ملعبنا', 'Away')}</span></span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-sm" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="plane-takeoff" class="w-3.5 h-3.5"></i><span>${tr('خارج الأرض', 'Away')}</span></span>`;
       }
       return "";
     }
@@ -649,6 +649,7 @@
       selectedPlayerId: "p-21",
       newsCategory: "الكل",
       teamPositionFilter: "الكل",
+      playerStatsTab: "scorers",
       season: "2026/27",
       lang: "ar",
       partnerPage: 0,
@@ -943,7 +944,12 @@
     }
 
     function renderStandingsTable(limit = null) {
-      const rows = limit ? APP_DATA.standings.slice(0, limit) : APP_DATA.standings;
+      const bySeason = APP_DATA.standingsBySeason || {};
+      const seasonList = Array.isArray(bySeason[state.season]) ? bySeason[state.season] : (state.season === "2026/27" ? APP_DATA.standings : []);
+      if (!seasonList.length) {
+        return `<div class="ittihad-card p-8 text-center space-y-2"><div class="text-lg font-black text-[#E85F12]">${tr("جدول موسم " + state.season, "Season " + state.season + " Table")}</div><p class="text-xs text-[#9CA3AF]">${tr("بيانات ترتيب هذا الموسم غير مضافة بعد — يمكنك إضافتها أو استيرادها عبر data.json (standingsBySeason).", "Standings for this season are not loaded yet.")}</p></div>`;
+      }
+      const rows = limit ? seasonList.slice(0, limit) : seasonList;
       const colorMap = { W: "#22C55E", D: "#FACC15", L: "#EF4444" };
       const isEn = state.lang === "en";
       return `
@@ -1208,9 +1214,10 @@
             <button type="button" onclick="state.matchesTab='results'; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='results' ? 'active' : ''}">${tr("النتائج", "RESULTS")}</button>
             <button type="button" onclick="state.matchesTab='standings'; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='standings' ? 'active' : ''}">${tr("الجداول", "TABLES")}</button>
           </div>
-          <select onchange="state.season=this.value; showToast(tr('تم اختيار موسم ', 'Season selected: ') + this.value);" class="bg-[#0B0B0B] border border-[#333] text-white text-xs font-bold px-3 py-1.5 rounded">
+          <select onchange="state.season=this.value; render();" class="bg-[#0B0B0B] border border-[#333] text-white text-xs font-bold px-3 py-1.5 rounded">
             <option value="2026/27" ${state.season==='2026/27' ? 'selected' : ''}>2026/27</option>
             <option value="2025/26" ${state.season==='2025/26' ? 'selected' : ''}>2025/26</option>
+            <option value="2024/25" ${state.season==='2024/25' ? 'selected' : ''}>2024/25</option>
           </select>
         </div>
       `;
@@ -1238,7 +1245,7 @@
               <h1 class="text-3xl sm:text-4xl font-black mb-6">${tr("آخر نتيجة", "LAST RESULT")}</h1>
               <div class="flex items-center justify-center gap-5 sm:gap-8 mb-4">
                 ${getTeamCrestOrLogo(lr.home, lr.homeLogo, lr.home.slice(0,3), 48)}
-                <div class="bg-white text-black px-5 py-1.5 rounded font-black text-2xl sm:text-3xl tracking-widest" dir="ltr">${lr.homeScore} - ${lr.awayScore}</div>
+                <div class="bg-white text-black px-5 py-1.5 rounded font-black text-2xl sm:text-3xl inline-flex items-center gap-2"><span>${lr.homeScore}</span><span>-</span><span>${lr.awayScore}</span></div>
                 ${getTeamCrestOrLogo(lr.away, lr.awayLogo, lr.away.slice(0,3), 48)}
               </div>
               <p class="text-xs sm:text-sm text-[#D1D5DB] mb-6">${lr.dateText} | ${lr.stadium}</p>
@@ -1256,7 +1263,7 @@
                       <div class="mb-3 flex justify-center">${getVenueBadgeHTML(r.home, r.away)}</div>
                       <div class="flex items-center justify-center gap-3 mb-4">
                         ${getTeamCrestOrLogo(r.home, r.homeLogo, r.home.slice(0,3), 36)}
-                        <div class="bg-white text-black px-3 py-1 rounded font-black text-lg" dir="ltr">${r.hs} - ${r.as}</div>
+                        <div class="bg-white text-black px-3 py-1 rounded font-black text-lg inline-flex items-center gap-1.5"><span>${r.hs}</span><span>-</span><span>${r.as}</span></div>
                         ${getTeamCrestOrLogo(r.away, r.awayLogo, r.awayBadge, 40)}
                       </div>
                       <div class="font-black text-sm mb-1">${trClub(r.home)} × ${trClub(r.away)}</div>
@@ -1324,7 +1331,11 @@
     function renderMatchDetailView() {
       const m = APP_DATA.fixtures.find(x => x.id === state.selectedMatchId) || APP_DATA.results.find(x => x.id === state.selectedMatchId) || APP_DATA.nextMatch;
       const isResult = m.hs !== undefined;
+      if (isResult && state.matchDetailTab === "predictions") state.matchDetailTab = "stats";
       const matchLabel = `${trClub(m.home)} × ${trClub(m.away)}`;
+      if (m.id && /^(m365|r365)-\d+$/.test(m.id) && !m._detailLoaded && !m._detailLoading) {
+        fetchMatchDetailLive(m);
+      }
 
       let tabBody = "";
       if (state.matchDetailTab === "predictions") {
@@ -1365,11 +1376,27 @@
           </div>
         `;
       } else if (state.matchDetailTab === "lineup") {
-        tabBody = `
+        if (m.matchLineups && ((m.matchLineups.home && m.matchLineups.home.length) || (m.matchLineups.away && m.matchLineups.away.length))) {
+          const renderSide = (teamName, arr) => `
+            <div class="space-y-2">
+              <h4 class="font-black text-base text-[#E85F12] mb-2">${trClub(teamName)}</h4>
+              ${(arr || []).map(pl => `
+                <div class="flex items-center justify-between p-2.5 bg-[#121212] rounded border border-[#262626] text-xs">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded bg-[#E85F12] text-black font-black flex items-center justify-center text-[11px]">${escAttr(pl.num || '-')}</span>
+                    <div><div class="font-bold">${escAttr(pl.name)}</div><div class="text-[10px] text-[#9CA3AF]">${escAttr(pl.pos)}</div></div>
+                  </div>
+                  ${pl.rating ? `<span class="font-black text-[#E85F12]">${escAttr(pl.rating)}</span>` : ''}
+                </div>
+              `).join("")}
+            </div>`;
+          tabBody = `<div class="max-w-4xl mx-auto ittihad-card p-6 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين", "Match Lineups")}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderSide(m.home, m.matchLineups.home)}${renderSide(m.away, m.matchLineups.away)}</div></div>`;
+        } else {
+          tabBody = `
           <div class="max-w-3xl mx-auto ittihad-card p-6 sm:p-8">
             <h3 class="text-xl font-black mb-4">${tr("التشكيلة المتوقعة والأسماء البارزة", "Expected Lineup & Key Players")}</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${APP_DATA.players.slice(0, 10).map(p => {
+              ${APP_DATA.players.slice(0, 11).map(p => {
                 const pn = trPlayerName(p);
                 return `
                 <div onclick="navigate('player-detail', null, '${p.id}')" class="flex items-center justify-between p-3 bg-[#121212] rounded border border-[#262626] cursor-pointer hover:border-[#E85F12]">
@@ -1387,6 +1414,7 @@
             </div>
           </div>
         `;
+        }
       } else if (state.matchDetailTab === "media") {
         tabBody = `
           <div class="max-w-2xl mx-auto text-center py-10">
@@ -1395,10 +1423,27 @@
             <button type="button" onclick="navigate('news')" class="btn-nz-solid px-6 py-2.5 text-xs">${tr("مشاهدة المزيد من الأخبار والوسائط", "MORE NEWS & MEDIA")}</button>
           </div>
         `;
-      } else {
+      } else if (m.matchStats && m.matchStats.length) {
         tabBody = `
           <div class="max-w-2xl mx-auto ittihad-card p-6 sm:p-8 space-y-4">
-            <h3 class="text-xl font-black mb-4">${tr("إحصائيات الزلفي في دوري يلو", "Al-Zulfi Yelo League Stats")}</h3>
+            <div class="flex items-center justify-between text-xs font-black text-[#E85F12] pb-2 border-b border-[#2B2B2B]">
+              <span>${trClub(m.home)}</span><span>${tr("إحصائيات المباراة", "Match Stats")}</span><span>${trClub(m.away)}</span>
+            </div>
+            ${m.matchStats.map(st => `
+              <div class="flex items-center justify-between py-2 border-b border-[#262626] text-xs sm:text-sm">
+                <span class="font-black text-white w-16 text-right">${escAttr(st.home)}</span>
+                <span class="text-[#9CA3AF] text-center flex-1">${escAttr(st.name)}</span>
+                <span class="font-black text-white w-16 text-left">${escAttr(st.away)}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        const zRow = (APP_DATA.standings || []).find(r => r.isZulfi || r.club === "الزلفي");
+        tabBody = `
+          <div class="max-w-2xl mx-auto ittihad-card p-6 sm:p-8 space-y-4">
+            <h3 class="text-xl font-black mb-4">${isResult ? tr("ملخص وإحصائيات المباراة", "Match Summary & Stats") : tr("إحصائيات الزلفي في دوري يلو", "Al-Zulfi Yelo League Stats")}</h3>
+            ${isResult ? `<div class="flex items-center justify-between py-2.5 border-b border-[#262626] text-xs sm:text-sm"><span class="text-[#9CA3AF]">${tr("النتيجة النهائية", "Final Score")}</span><span class="font-black text-[#E85F12]">${trClub(m.home)} ${m.hs} - ${m.as} ${trClub(m.away)}</span></div>` : ''}
             ${[
               [tr("المركز في الدوري", "League Position"), tr("المركز 4 (24 نقطة)", "4th Place (24 pts)")],
               [tr("المباريات الملعوبة", "Matches Played"), tr("14 مباراة (6 فوز · 6 تعادل · 2 خسارة)", "14 Matches (6W · 6D · 2L)")],
@@ -1434,7 +1479,7 @@
             <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4">
               <span class="font-black text-lg sm:text-2xl">${trClub(m.home)}</span>
               ${getTeamCrestOrLogo(m.home, m.homeLogo, m.home.slice(0,3), 48)}
-              ${isResult ? `<span class="bg-white text-black px-4 py-1 rounded font-black text-2xl" dir="ltr">${m.hs} - ${m.as}</span>` : `<span class="text-2xl font-black">${tr("ضد", "VS")}</span>`}
+              ${isResult ? `<span class="bg-white text-black px-4 py-1 rounded font-black text-2xl inline-flex items-center gap-2"><span>${m.hs}</span><span>-</span><span>${m.as}</span></span>` : `<span class="text-2xl font-black">${tr("ضد", "VS")}</span>`}
               ${getTeamCrestOrLogo(m.away, m.awayLogo, m.awayBadge || m.away.slice(0,3), 48)}
               <span class="font-black text-lg sm:text-2xl">${trClub(m.away)}</span>
             </div>
@@ -1444,11 +1489,11 @@
         </section>
 
         <section class="max-w-[1320px] mx-auto px-4 py-8">
-          <div class="max-w-2xl mx-auto grid grid-cols-4 bg-[#181818] border border-[#2B2B2B] rounded overflow-hidden mb-10 text-xs font-black">
+          <div class="max-w-2xl mx-auto grid ${isResult ? 'grid-cols-3' : 'grid-cols-4'} bg-[#181818] border border-[#2B2B2B] rounded overflow-hidden mb-10 text-xs font-black">
             <button type="button" onclick="state.matchDetailTab='media'; render();" class="py-3 ${state.matchDetailTab==='media' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الوسائط", "MEDIA")}</button>
             <button type="button" onclick="state.matchDetailTab='lineup'; render();" class="py-3 ${state.matchDetailTab==='lineup' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("التشكيلة", "LINEUP")}</button>
             <button type="button" onclick="state.matchDetailTab='stats'; render();" class="py-3 ${state.matchDetailTab==='stats' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الإحصائيات", "STATS")}</button>
-            <button type="button" onclick="state.matchDetailTab='predictions'; render();" class="py-3 ${state.matchDetailTab==='predictions' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("التوقعات", "PREDICTIONS")}</button>
+            ${isResult ? '' : `<button type="button" onclick="state.matchDetailTab='predictions'; render();" class="py-3 ${state.matchDetailTab==='predictions' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("التوقعات", "PREDICTIONS")}</button>`}
           </div>
           ${tabBody}
         </section>
@@ -1523,7 +1568,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
             ${rest.map(n => {
               const nTr = trNews(n);
               return `
@@ -1602,6 +1647,99 @@
       `;
     }
 
+    function parsePlayerNumStat(p, kind) {
+      if (kind === "goals") {
+        if (p.goals != null) return Number(p.goals) || 0;
+        const m = String(p.stats || "").match(/(\d+)\s*(?:هدف|أهداف|G)/i);
+        return m ? Number(m[1]) : 0;
+      }
+      if (kind === "assists") {
+        if (p.assists != null) return Number(p.assists) || 0;
+        const m = String(p.stats || "").match(/(\d+)\s*(?:صناعة|أسيست|A)/i);
+        return m ? Number(m[1]) : 0;
+      }
+      return parseFloat(p.rating) || 0;
+    }
+
+    function renderPlayerStatsLeaderboard() {
+      const squad = (APP_DATA.players || []).filter(p => p.group !== "الجهاز الفني");
+      if (!squad.length) return "";
+      const tab = state.playerStatsTab || "scorers";
+      const rows = [...squad].map(p => ({
+        p,
+        val: parsePlayerNumStat(p, tab === "scorers" ? "goals" : (tab === "assists" ? "assists" : "rating"))
+      })).sort((a, b) => b.val - a.val).slice(0, 10);
+      const unitLbl = tab === "scorers" ? tr("هدف", "Goals") : (tab === "assists" ? tr("صناعة", "Assists") : tr("التقييم", "Rating"));
+      return `
+        <section class="max-w-[1320px] mx-auto px-4 pt-10">
+          <div class="ittihad-card p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-xl sm:text-2xl font-black">${tr("إحصائيات اللاعبين (FotMob)", "Player Stats (FotMob)")}</h2>
+              <div class="flex items-center gap-1.5 text-xs font-black">
+                <button type="button" onclick="state.playerStatsTab='scorers'; render();" class="px-3 py-1.5 rounded ${tab==='scorers'?'bg-[#E85F12] text-black':'bg-[#141414] text-[#D1D5DB] border border-[#333]'}">${tr("الهدافين", "Top Scorers")}</button>
+                <button type="button" onclick="state.playerStatsTab='assists'; render();" class="px-3 py-1.5 rounded ${tab==='assists'?'bg-[#E85F12] text-black':'bg-[#141414] text-[#D1D5DB] border border-[#333]'}">${tr("الصانعين", "Assists")}</button>
+                <button type="button" onclick="state.playerStatsTab='rating'; render();" class="px-3 py-1.5 rounded ${tab==='rating'?'bg-[#E85F12] text-black':'bg-[#141414] text-[#D1D5DB] border border-[#333]'}">${tr("الأعلى تقييماً", "Top Rated")}</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${rows.map((item, idx) => {
+                const pn = trPlayerName(item.p);
+                return `
+                  <div onclick="navigate('player-detail', null, '${item.p.id}')" class="flex items-center justify-between gap-3 p-3 bg-[#111] border border-[#262626] hover:border-[#E85F12] rounded cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-6 text-center font-black text-sm ${idx < 3 ? 'text-[#E85F12]' : 'text-[#9CA3AF]'}">${idx + 1}</span>
+                      ${item.p.photo ? `<img src="${escAttr(item.p.photo)}" loading="lazy" class="w-9 h-9 rounded-full object-cover object-top bg-[#222] shrink-0" />` : `<span class="w-9 h-9 rounded-full bg-[#222] flex items-center justify-center text-xs font-black shrink-0">${escAttr(item.p.num)}</span>`}
+                      <div class="min-w-0">
+                        <div class="font-bold text-sm truncate">${pn.first} ${pn.last}</div>
+                        <div class="text-[11px] text-[#9CA3AF]">${trPos(item.p.pos)}</div>
+                      </div>
+                    </div>
+                    <div class="text-left shrink-0">
+                      <div class="font-black text-base text-[#E85F12]">${tab==='rating' ? item.val.toFixed(2) : item.val}</div>
+                      <div class="text-[10px] text-[#9CA3AF]">${unitLbl}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    async function fetchMatchDetailLive(m) {
+      const gameId = String(m.id || "").replace(/^(m365|r365)-/, "");
+      if (!/^\d+$/.test(gameId)) return;
+      m._detailLoading = true;
+      try {
+        const det = await fetch365JSON("/web/game/?gameId=" + gameId + "&langId=27");
+        const gm = (det && det.game) ? det.game : null;
+        if (gm) {
+          if (Array.isArray(gm.statistics) && gm.statistics.length) {
+            m.matchStats = gm.statistics.map(s => ({
+              name: s.name || "",
+              home: s.homeCompetitorStat || s.homeValue || "0",
+              away: s.awayCompetitorStat || s.awayValue || "0"
+            })).filter(s => s.name);
+          }
+          const hc = gm.homeCompetitor || {};
+          const ac = gm.awayCompetitor || {};
+          const extractLineup = (comp) => ((comp.lineups && comp.lineups.members) || []).map(x => ({
+            name: x.athleteName || x.name || "",
+            num: x.jerseyNumber != null ? String(x.jerseyNumber) : "",
+            pos: (x.position && x.position.name) || "",
+            rating: x.ranking != null ? String(x.ranking) : ""
+          })).filter(x => x.name);
+          const hl = extractLineup(hc);
+          const al = extractLineup(ac);
+          if (hl.length || al.length) m.matchLineups = { home: hl, away: al };
+        }
+      } catch (e) {}
+      m._detailLoaded = true;
+      m._detailLoading = false;
+      if (state.view === "match-detail" && state.selectedMatchId === m.id) render();
+    }
+
     function renderTeamView() {
       const groups = ["حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
       const activeGroups = state.teamPositionFilter === "الكل" ? groups : [state.teamPositionFilter];
@@ -1623,6 +1761,7 @@
           </select>
         </div>
 
+        ${renderPlayerStatsLeaderboard()}
         <section data-admin-sec="players" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
           ${activeGroups.map(g => {
             const list = APP_DATA.players.filter(p => p.group === g);
@@ -1691,18 +1830,24 @@
 
     function renderClubView() {
       const isEn = state.lang === "en";
+      const cfg = APP_DATA.siteConfig || {};
+      const heroImg = cfg.clubHeroImg || IMAGES.tuwaiqClub;
+      const aboutImg = cfg.clubAboutImg || IMAGES.tuwaiqClub;
+      const fac1Img = cfg.clubFacility1Img || IMAGES.stadiumHero;
+      const fac2Img = cfg.clubFacility2Img || IMAGES.trainingHero;
+      const fac3Img = cfg.clubFacility3Img || IMAGES.tuwaiqClub;
       const facilities = isEn ? [
-        ["Main Stadium", "Natural grass pitch (3,080 capacity) at Mount Tuwaiq", IMAGES.stadiumHero],
-        ["First Team Training", "Auxiliary pitches and integrated fitness facilities", IMAGES.trainingHero],
-        ["Sports Complex", "Indoor hall and Olympic pool spanning 75,000 m²", IMAGES.tuwaiqClub]
+        ["Main Stadium", "Natural grass pitch (3,080 capacity) at Mount Tuwaiq", fac1Img],
+        ["First Team Training", "Auxiliary pitches and integrated fitness facilities", fac2Img],
+        ["Sports Complex", "Indoor hall and Olympic pool spanning 75,000 m²", fac3Img]
       ] : [
-        ["الإستاد الرئيسي", "ملعب عشب طبيعي بسعة 3,080 متفرج بسفح طويق", IMAGES.stadiumHero],
-        ["تدريبات الفريق الأول", "ملاعب رديفة وتجهيزات بدنية متكاملة", IMAGES.trainingHero],
-        ["المجمع الرياضي", "صالة مغلقة ومسبح أولمبي على مساحة 75,000 م²", IMAGES.tuwaiqClub]
+        ["الإستاد الرئيسي", "ملعب عشب طبيعي بسعة 3,080 متفرج بسفح طويق", fac1Img],
+        ["تدريبات الفريق الأول", "ملاعب رديفة وتجهيزات بدنية متكاملة", fac2Img],
+        ["المجمع الرياضي", "صالة مغلقة ومسبح أولمبي على مساحة 75,000 م²", fac3Img]
       ];
       return `
         <section data-admin-sec="club_info" class="relative w-full h-[300px] sm:h-[400px] overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${IMAGES.tuwaiqClub}" alt="${tr('نادي الزلفي', 'Al-Zulfi Club')}" class="w-full h-full object-cover opacity-65" />
+          <img src="${escAttr(heroImg)}" alt="${tr('نادي الزلفي', 'Al-Zulfi Club')}" class="w-full h-full object-cover opacity-65" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/30"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-8">
             <h1 class="text-4xl sm:text-6xl font-black">${tr("النادي", "THE CLUB")}</h1>
@@ -1723,7 +1868,7 @@
             </p>
           </div>
           <div class="rounded overflow-hidden border border-[#262626]">
-            <img src="${IMAGES.tuwaiqClub}" alt="${tr('منشأة نادي الزلفي بسفح طويق', 'Al-Zulfi Facility at Mount Tuwaiq')}" class="w-full h-80 object-cover" />
+            <img src="${escAttr(aboutImg)}" alt="${tr('منشأة نادي الزلفي بسفح طويق', 'Al-Zulfi Facility at Mount Tuwaiq')}" class="w-full h-80 object-cover" />
           </div>
         </section>
 
@@ -1767,39 +1912,96 @@
       if (m) m.classList.add("hidden");
     }
 
-    function renderVideosView() {
+    function ensureVideoSections() {
+      if (!Array.isArray(APP_DATA.videoSections) || !APP_DATA.videoSections.length) {
+        const cats = [...new Set((APP_DATA.videos || []).map(v => v.category).filter(Boolean))];
+        APP_DATA.videoSections = cats.length ? cats : ["#ماقبل_الـ90", "#ملخص_الطواحين"];
+      }
+      return APP_DATA.videoSections;
+    }
+
+    function addVideoSectionAdmin() {
+      const el = document.getElementById("admNewVidSec");
+      const name = el ? el.value.trim() : "";
+      if (!name) return;
+      ensureVideoSections();
+      if (!APP_DATA.videoSections.includes(name)) APP_DATA.videoSections.push(name);
+      saveAdminData("تمت إضافة الفقرة: " + name);
+    }
+
+    function renameVideoSectionAdmin(idx, newName) {
+      ensureVideoSections();
+      const clean = String(newName || "").trim();
+      if (!clean || !APP_DATA.videoSections[idx]) return;
+      const oldName = APP_DATA.videoSections[idx];
+      APP_DATA.videoSections[idx] = clean;
+      (APP_DATA.videos || []).forEach(v => { if (v.category === oldName) v.category = clean; });
+      saveAdminData("تم تعديل اسم الفقرة");
+    }
+
+    function deleteVideoSectionAdmin(idx) {
+      ensureVideoSections();
+      APP_DATA.videoSections.splice(idx, 1);
+      saveAdminData("تم حذف الفقرة");
+    }
+
+    function renderVideoCardHTML(v) {
+      const isTk = isTikTokVideo(v);
+      const thumbSrc = getVideoThumb(v);
       return `
-        <section data-admin-sec="videos" class="relative w-full h-[260px] sm:h-[320px] overflow-hidden border-b border-[#1E1E1E]">
+        <div onclick="openVideoModal('${v.ytId}', '${(v.title || '').replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
+          <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
+            <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
+            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+              <div class="w-14 h-14 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+              </div>
+            </div>
+            <span class="absolute top-3 right-3 px-2.5 py-0.5 bg-black/80 text-[#E85F12] text-xs font-bold rounded">${trCat(v.category)}</span>
+          </div>
+          <div class="p-4 sm:p-5">
+            <h3 class="text-sm sm:text-base font-black leading-snug mb-2 group-hover:text-[#E85F12]">${v.title}</h3>
+            <div class="text-xs text-[#9CA3AF]">${v.date || ''} · ${tr("اضغط للمشاهدة", "Click to Watch")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVideosView() {
+      const secs = ensureVideoSections();
+      const allVids = APP_DATA.videos || [];
+      const extraVids = allVids.filter(v => !secs.includes(v.category));
+      return `
+        <section data-admin-sec="videos" class="relative w-full h-[240px] sm:h-[300px] overflow-hidden border-b border-[#1E1E1E]">
           <img src="${IMAGES.stadiumHero}" alt="${tr('مقاطع طواحين نجد', 'Najd Zulfi Clips')}" class="w-full h-full object-cover opacity-45" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/30"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-8">
             <h1 class="text-3xl sm:text-5xl font-black">${tr("مقاطع وفيديوهات طواحين نجد", "NAJD ZULFI CLIPS & VIDEOS")}</h1>
           </div>
         </section>
-        <section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-4 py-12">
-          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-start">
-            ${APP_DATA.videos.map(v => {
-              const isTk = isTikTokVideo(v);
-              const thumbSrc = getVideoThumb(v);
-              return `
-              <div onclick="openVideoModal('${v.ytId}', '${v.title.replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
-                <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
-                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
-                  <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
-                    <div class="w-14 h-14 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                      <i data-lucide="play" class="w-6 h-6 fill-current"></i>
-                    </div>
-                  </div>
-                  <span class="absolute top-3 right-3 px-2.5 py-0.5 bg-black/80 text-[#E85F12] text-xs font-bold rounded">${trCat(v.category)}</span>
+        <section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
+          ${secs.map(secName => {
+            const list = allVids.filter(v => v.category === secName);
+            return `
+              <div class="space-y-5">
+                <div class="flex items-center gap-3 border-b border-[#262626] pb-3">
+                  <span class="w-2 h-6 bg-[#E85F12] rounded-sm shrink-0"></span>
+                  <h2 class="text-2xl sm:text-3xl font-black text-white">${escAttr(secName)}</h2>
+                  <span class="text-xs text-[#9CA3AF] font-bold">(${list.length})</span>
                 </div>
-                <div class="p-5">
-                  <h3 class="text-base font-black leading-snug mb-2 group-hover:text-[#E85F12]">${v.title}</h3>
-                  <div class="text-xs text-[#9CA3AF]">${v.date} · ${tr("اضغط للمشاهدة", "Click to Watch")}</div>
-                </div>
+                ${list.length ? `<div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-start">${list.map(renderVideoCardHTML).join("")}</div>` : `<div class="ittihad-card p-6 text-center text-xs text-[#9CA3AF]">${tr("لا توجد مقاطع في هذه الفقرة بعد — أضف مقاطع من لوحة التحكم.", "No clips in this section yet.")}</div>`}
               </div>
             `;
-            }).join("")}
-          </div>
+          }).join("")}
+          ${extraVids.length ? `
+            <div class="space-y-5">
+              <div class="flex items-center gap-3 border-b border-[#262626] pb-3">
+                <span class="w-2 h-6 bg-[#6B7280] rounded-sm shrink-0"></span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">${tr("مقاطع أخرى", "Other Clips")}</h2>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-start">${extraVids.map(renderVideoCardHTML).join("")}</div>
+            </div>
+          ` : ''}
         </section>
       `;
     }
@@ -1816,24 +2018,7 @@
       const isEn = state.lang === "en";
       return `
         <section data-admin-sec="club_info" class="max-w-[1320px] mx-auto px-4 py-14 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <div class="ittihad-card p-8 space-y-5">
-            <h1 class="text-3xl font-black">${tr("تواصل مع نادي الزلفي", "CONTACT AL-ZULFI CLUB")}</h1>
-            <p class="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">${tr("القنوات الرسمية للتواصل مع إدارة نادي الزلفي السعودي والمركز الإعلامي.", "Official channels to reach Al-Zulfi Saudi Club management and media center.")}</p>
-            <div class="space-y-3 text-sm pt-2">
-              <div class="flex items-center justify-between py-2.5 border-b border-[#2B2B2B]">
-                <span class="text-[#9CA3AF]">${tr("البريد الرسمي", "Official Email")}</span>
-                <span class="font-bold text-[#E85F12]" dir="ltr">${APP_DATA.siteConfig.email}</span>
-              </div>
-              <div class="flex items-center justify-between py-2.5 border-b border-[#2B2B2B]">
-                <span class="text-[#9CA3AF]">${tr("الهاتف الرسمي", "Official Phone")}</span>
-                <span class="font-bold" dir="ltr">${APP_DATA.siteConfig.phone}</span>
-              </div>
-              <div class="flex items-center justify-between py-2.5 border-b border-[#2B2B2B]">
-                <span class="text-[#9CA3AF]">${tr("المقر الرئيسي", "Headquarters")}</span>
-                <span class="font-bold">${isEn ? "King Fahd Rd, Mount Tuwaiq — Al-Zulfi" : APP_DATA.siteConfig.address}</span>
-              </div>
-            </div>
-          </div>
+          ${renderStayCloseCard(false)}
           <div class="ittihad-card p-8">
             <h2 class="text-2xl font-black mb-4">${tr("أرسل رسالة مباشرة", "SEND A DIRECT MESSAGE")}</h2>
             <form onsubmit="handleContactSubmit(event)" class="space-y-4">
@@ -1947,7 +2132,7 @@
           if (g0.startTime) {
             APP_DATA.nextMatch.targetIso = g0.startTime;
             const dt = new Date(g0.startTime);
-            APP_DATA.nextMatch.dateText = dt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }) + " | الساعة " + dt.toLocaleTimeString("ar-u-nu-latn", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية";
+            APP_DATA.nextMatch.dateText = formatGregAr(dt, "date") + " | الساعة " + formatGregAr(dt, "time") + " بتوقيت السعودية";
             APP_DATA.nextMatch.dateTextEn = dt.toLocaleDateString("en-US", { day: "numeric", month: "short" }) + " | " + dt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + " KSA";
           }
 
@@ -1964,19 +2149,19 @@
             } catch (e) {}
           }
 
-          APP_DATA.fixtures = gamesFix.slice(0, 12).map((g, i) => {
+          APP_DATA.fixtures = gamesFix.slice(0, 30).map((g, i) => {
             const dt = g.startTime ? new Date(g.startTime) : new Date();
             const hc = g.homeCompetitor || {};
             const ac = g.awayCompetitor || {};
             return {
               id: "m365-" + (g.id || i),
-              month: dt.toLocaleDateString("ar-u-nu-latn", { month: "long", year: "numeric" }),
+              month: formatGregAr(dt, "monthYear"),
               home: hc.name || "الزلفي",
               away: ac.name || "المنافس",
               homeLogo: get365LogoUrl(hc.id),
               awayLogo: get365LogoUrl(ac.id),
-              date: dt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }),
-              time: "الساعة " + dt.toLocaleTimeString("ar-u-nu-latn", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية",
+              date: formatGregAr(dt, "date"),
+              time: "الساعة " + formatGregAr(dt, "time") + " بتوقيت السعودية",
               stadium: ((g.venue && g.venue.name) || "دوري الدرجة الأولى") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
               awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
             };
@@ -1998,23 +2183,23 @@
             awayLogo: get365LogoUrl(lac.id),
             homeScore: Number(lhc.score != null ? lhc.score : 0),
             awayScore: Number(lac.score != null ? lac.score : 0),
-            dateText: ldt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }),
+            dateText: formatGregAr(ldt, "date"),
             stadium: (lr0.competitionDisplayName || "دوري يلو") + (lr0.roundNum ? " — الجولة " + lr0.roundNum : "")
           };
-          APP_DATA.results = gamesRes.slice(0, 12).map((g, i) => {
+          APP_DATA.results = gamesRes.map((g, i) => {
             const dt = g.startTime ? new Date(g.startTime) : new Date();
             const hc = g.homeCompetitor || {};
             const ac = g.awayCompetitor || {};
             return {
               id: "r365-" + (g.id || i),
-              month: dt.toLocaleDateString("ar-u-nu-latn", { month: "long", year: "numeric" }),
+              month: formatGregAr(dt, "monthYear"),
               home: hc.name || "الزلفي",
               away: ac.name || "المنافس",
               homeLogo: get365LogoUrl(hc.id),
               awayLogo: get365LogoUrl(ac.id),
               hs: Number(hc.score != null ? hc.score : 0),
               as: Number(ac.score != null ? ac.score : 0),
-              date: dt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }),
+              date: formatGregAr(dt, "date"),
               stadium: (g.competitionDisplayName || "دوري يلو") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
               awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
             };
@@ -2024,7 +2209,7 @@
 
         const rows = (stdData && stdData.standings && stdData.standings[0] && stdData.standings[0].rows) ? stdData.standings[0].rows : [];
         if (rows.length) {
-          APP_DATA.standings = rows.map(r => ({
+          const mappedStd = rows.map(r => ({
             pos: r.position,
             club: (r.competitor && r.competitor.name) || "",
             logo: get365LogoUrl(r.competitor && r.competitor.id),
@@ -2039,6 +2224,9 @@
             pts: r.points || 0,
             form: []
           }));
+          APP_DATA.standings = mappedStd;
+          if (!APP_DATA.standingsBySeason) APP_DATA.standingsBySeason = {};
+          APP_DATA.standingsBySeason["2026/27"] = mappedStd;
           updated = true;
         }
 
@@ -2870,8 +3058,24 @@
           </div>
         `;
       } else if (sec === "videos") {
+        ensureVideoSections();
         formHTML = `
           <div class="space-y-3 text-xs">
+            <div class="p-2.5 bg-[#111] border border-[#E85F12]/50 rounded space-y-2">
+              <div class="font-bold text-[#E85F12]">فقرات المقاطع (كل فقرة بصف مستقل)</div>
+              <div class="flex items-center gap-1.5">
+                <input id="admNewVidSec" placeholder="مثال: #ملخص_الطواحين" class="flex-1 bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
+                <button type="button" onclick="addVideoSectionAdmin()" class="px-3 py-1 btn-nz-solid font-bold">إضافة</button>
+              </div>
+              <div class="space-y-1.5">
+                ${APP_DATA.videoSections.map((sn, si) => `
+                  <div class="flex items-center gap-1.5">
+                    <input value="${escAttr(sn)}" onchange="renameVideoSectionAdmin(${si}, this.value)" class="flex-1 bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" />
+                    <button type="button" onclick="deleteVideoSectionAdmin(${si})" class="px-2 py-1 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
             <form onsubmit="pushUndoSnapshot(); addVideoAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
               <div class="font-bold text-[#E85F12]">إضافة مقطع جديد</div>
               <input id="admVidUrl" placeholder="رابط يوتيوب أو تيك توك" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
@@ -3065,6 +3269,23 @@
                   <div><label class="block font-bold mb-1">العنوان</label><input id="admAddress" value="${escAttr(c.address)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
                   <div><label class="block font-bold mb-1">تأسيس النادي</label><textarea id="admFound1" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding1)}</textarea></div>
                   <div><label class="block font-bold mb-1">منشآت النادي</label><textarea id="admFound2" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding2)}</textarea></div>
+                  <div class="pt-2 border-t border-[#262626] space-y-1.5">
+                    <div class="font-black text-[#E85F12]">صور صفحة النادي ومرافقه</div>
+                    ${[
+                      ["clubHeroImg", "صورة غلاف صفحة النادي"],
+                      ["clubAboutImg", "صورة قسم نبذة عن النادي"],
+                      ["clubFacility1Img", "صورة الإستاد الرئيسي"],
+                      ["clubFacility2Img", "صورة تدريبات الفريق الأول"],
+                      ["clubFacility3Img", "صورة المجمع الرياضي"]
+                    ].map(([key, lbl]) => `
+                      <div class="flex items-center gap-1.5">
+                        <label class="flex-1 text-center py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded text-white font-bold cursor-pointer">${lbl}
+                          <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.${key} = url; saveAdminData('تم تحديث ${lbl}'); })" />
+                        </label>
+                        ${c[key] ? `<button type="button" onclick="APP_DATA.siteConfig.${key}=''; saveAdminData('تمت استعادة الصورة الافتراضية');" class="px-2 py-1.5 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>` : ''}
+                      </div>
+                    `).join("")}
+                  </div>
                 </div>
                 <div class="pt-2 border-t border-[#262626] flex items-center gap-2">
                   <input type="checkbox" id="setAntiCopy" ${c.antiCopy ? "checked" : ""} onchange="APP_DATA.siteConfig.antiCopy=this.checked; saveAdminData('تم تحديث حالة الحماية');" class="w-4 h-4 accent-[#E85F12]" />
@@ -3140,6 +3361,22 @@
     function toEnDigits(s) {
       return String(s == null ? "" : s).replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
     }
+    const GREG_MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    function formatGregAr(dt, mode = "date") {
+      if (!(dt instanceof Date) || isNaN(dt.getTime())) return "";
+      const day = dt.getDate();
+      const mon = GREG_MONTHS_AR[dt.getMonth()];
+      const yr = dt.getFullYear();
+      if (mode === "monthYear") return `${mon} ${yr}`;
+      if (mode === "time") {
+        let h = dt.getHours();
+        const m = String(dt.getMinutes()).padStart(2, "0");
+        const ampm = h >= 12 ? "م" : "ص";
+        h = h % 12 || 12;
+        return `${String(h).padStart(2, "0")}:${m} ${ampm}`;
+      }
+      return `${day} ${mon} ${yr}`;
+    }
 
     function render() {
       const root = document.getElementById("appRoot");
@@ -3209,9 +3446,12 @@
       ["hubCards","fixtures","standings","news","players"].forEach(k => {
         if (Array.isArray(parsed[k]) && parsed[k].length > 0) APP_DATA[k] = parsed[k];
       });
-      ["results","videos","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
+      ["results","videos","videoSections","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
         if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
       });
+      if (parsed.standingsBySeason && typeof parsed.standingsBySeason === "object") {
+        APP_DATA.standingsBySeason = parsed.standingsBySeason;
+      }
       if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
       if (parsed._updatedAt) APP_DATA._updatedAt = parsed._updatedAt;
     }
@@ -3273,7 +3513,9 @@
         if (putRes.ok) {
           showToast("تم النشر للموقع المباشر! سيظهر للجميع خلال ~30 ثانية");
         } else {
-          showToast("تعذر النشر — تأكد من صلاحية GitHub Token (Contents: Read & Write)");
+          let errTxt = "";
+          try { const ej = await putRes.json(); errTxt = ej.message || ""; } catch (e) {}
+          showToast("خطأ " + putRes.status + (errTxt ? ": " + errTxt : " — تأكد من صلاحية GitHub Token"));
         }
       } catch (err) {
         showToast("خطأ في الاتصال بـ GitHub أثناء النشر");

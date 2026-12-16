@@ -220,6 +220,21 @@ def merge_squad_stats(existing_players: list, team_data: dict) -> tuple[list, in
                 target["fotmobId"] = mid
                 if jersey is not None and str(jersey).strip() != "":
                     target["num"] = str(jersey)
+                if goals is not None:
+                    try:
+                        target["goals"] = int(goals)
+                    except (TypeError, ValueError):
+                        pass
+                if assists is not None:
+                    try:
+                        target["assists"] = int(assists)
+                    except (TypeError, ValueError):
+                        pass
+                if age:
+                    try:
+                        target["age"] = int(age)
+                    except (TypeError, ValueError):
+                        pass
                 if rating is not None:
                     try:
                         target["rating"] = f"{float(rating):.2f}"
@@ -301,6 +316,8 @@ def main() -> int:
         standings = extract_standings(league_data)
         if standings:
             data["standings"] = standings
+            data.setdefault("standingsBySeason", {})
+            data["standingsBySeason"]["2026/27"] = standings
             changed = True
             print(f"[OK] Standings updated from FotMob ({len(standings)} teams)")
         else:
