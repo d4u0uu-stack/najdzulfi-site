@@ -2448,15 +2448,39 @@
         title,
         category: document.getElementById("admVidCat").value.trim() || "ملخصات وأهداف",
         date: "2026",
-        thumb: ""
+        thumb: window._tempNewVidThumb || ""
       });
+      window._tempNewVidThumb = "";
       saveAdminData("تمت إضافة المقطع الجديد");
-      if (parsed.isTikTok) fetchTikTokThumbs();
+      if (parsed.isTikTok && !APP_DATA.videos[0].thumb) fetchTikTokThumbs();
     }
 
     function deleteVideoAdmin(id) {
       APP_DATA.videos = APP_DATA.videos.filter(x => x.id !== id);
       saveAdminData("تم حذف المقطع");
+    }
+
+    function updateVideoField(idx, field, val) {
+      if (!APP_DATA.videos[idx]) return;
+      APP_DATA.videos[idx][field] = val;
+    }
+
+    function saveVideoItemAdmin(idx) {
+      const v = APP_DATA.videos[idx];
+      if (!v) return;
+      pushUndoSnapshot();
+      const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+      v.title = g("admVTitle_" + idx) || v.title;
+      const newUrl = g("admVUrl_" + idx);
+      if (newUrl) {
+        const parsed = extractYtId(newUrl);
+        v.rawUrl = newUrl;
+        v.ytId = parsed.id;
+        v.platform = parsed.isTikTok ? "tiktok" : "youtube";
+      }
+      v.category = g("admVCat_" + idx) || v.category;
+      v.date = g("admVDate_" + idx) || v.date;
+      saveAdminData("تم حفظ تعديلات المقطع");
     }
 
     function pushUndoSnapshot() {
@@ -2841,16 +2865,43 @@
         formHTML = `
           <div class="space-y-3 text-xs">
             <form onsubmit="pushUndoSnapshot(); addVideoAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
+              <div class="font-bold text-[#E85F12]">إضافة مقطع جديد</div>
               <input id="admVidUrl" placeholder="رابط يوتيوب أو تيك توك" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
               <input id="admVidTitle" placeholder="عنوان المقطع" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <input id="admVidCat" value="ملخصات وأهداف" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
+              <input id="admVidCat" type="text" placeholder="التصنيف (اكتب ما تريد)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
+              <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع صورة غلاف للمقطع (اختياري)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewVidThumb = url; showToast('تم تجهيز صورة المقطع — اضغط إضافة مقطع'); })" /></label>
               <button type="submit" class="w-full btn-nz-solid py-1.5">إضافة مقطع</button>
             </form>
-            ${APP_DATA.videos.map(v => `
-              <div class="flex items-center justify-between gap-2 p-2 bg-[#111] rounded border border-[#222]">
-                <span class="truncate font-bold">${v.title}</span>
-                <button type="button" onclick="deleteVideoAdmin('${v.id}')" class="text-red-400 font-bold">حذف</button>
-              </div>
+            <div class="font-bold text-[#9CA3AF] pt-1">المقاطع الحالية (تعديل الصورة والنصوص والرابط)</div>
+            ${APP_DATA.videos.map((v, i) => `
+              <details class="p-2.5 bg-[#111] rounded border border-[#2B2B2B]" ${i === 0 ? 'open' : ''}>
+                <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <img src="${escAttr(getVideoThumb(v))}" class="w-8 h-8 object-cover rounded shrink-0 border border-[#333]" />
+                    <span class="truncate">${escAttr(v.title)}</span>
+                  </div>
+                  <span class="text-[#E85F12] text-[10px] shrink-0">تعديل ▾</span>
+                </summary>
+                <div class="space-y-2 mt-2.5 pt-2.5 border-t border-[#222]">
+                  <div class="flex items-center gap-1.5">
+                    <label class="flex-1 text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
+                      تغيير / رفع صورة المقطع
+                      <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { updateVideoField(${i}, 'thumb', url); saveAdminData('تم تحديث صورة المقطع'); })" />
+                    </label>
+                    ${v.thumb ? `<button type="button" onclick="updateVideoField(${i}, 'thumb', ''); saveAdminData('تمت استعادة الصورة التلقائية');" class="px-2 py-1.5 bg-[#1C1C1C] border border-[#333] rounded text-[#9CA3AF] hover:text-white font-bold">تلقائي</button>` : ''}
+                  </div>
+                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">عنوان المقطع</label><input id="admVTitle_${i}" value="${escAttr(v.title)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" /></div>
+                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">رابط يوتيوب أو تيك توك</label><input id="admVUrl_${i}" value="${escAttr(v.rawUrl || v.ytId || '')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" /></div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التصنيف</label><input id="admVCat_${i}" type="text" value="${escAttr(v.category || '')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
+                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التاريخ</label><input id="admVDate_${i}" value="${escAttr(v.date || '2026')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
+                  </div>
+                  <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="saveVideoItemAdmin(${i})" class="flex-1 btn-nz-solid py-1.5">حفظ التعديلات</button>
+                    <button type="button" onclick="deleteVideoAdmin('${v.id}')" class="px-3 py-1.5 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>
+                  </div>
+                </div>
+              </details>
             `).join("")}
           </div>
         `;
