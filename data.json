@@ -1137,7 +1137,68 @@
       "جبل طويق"
     ]
   ],
-  "_updatedAt": 1797463289910,
+  "_updatedAt": 1797464048596,
+  "navItems": [
+    {
+      "label": "الرئيسية",
+      "en": "Home",
+      "target": "home",
+      "highlight": false
+    },
+    {
+      "label": "النادي والنشأة (1969)",
+      "en": "Club & History (1969)",
+      "target": "club",
+      "highlight": false
+    },
+    {
+      "label": "الأخبار والإعلام",
+      "en": "News & Media",
+      "target": "news",
+      "highlight": false
+    },
+    {
+      "label": "المقاطع والفيديوهات",
+      "en": "Videos & Clips",
+      "target": "videos",
+      "highlight": false
+    },
+    {
+      "label": "المباريات",
+      "en": "Fixtures",
+      "target": "matches:fixtures",
+      "highlight": false
+    },
+    {
+      "label": "النتائج",
+      "en": "Results",
+      "target": "matches:results",
+      "highlight": false
+    },
+    {
+      "label": "جدول ترتيب دوري يلو",
+      "en": "Yelo League Standings",
+      "target": "matches:standings",
+      "highlight": false
+    },
+    {
+      "label": "الفريق الأول",
+      "en": "First Team",
+      "target": "team",
+      "highlight": false
+    },
+    {
+      "label": "تواصل معنا",
+      "en": "Contact Us",
+      "target": "contact",
+      "highlight": true
+    }
+  ],
+  "subTabLabels": {
+    "fixtures": "المباريات",
+    "results": "النتائج",
+    "standings": "الجداول"
+  },
   "videoSections": [
     "#ماقبل_الـ90",
     "#ملخص_الطواحين"
