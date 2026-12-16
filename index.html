@@ -141,10 +141,7 @@
 
   <div class="w-full bg-[#0A0A0A] border-b border-[#1E1E1E] mt-[3px]">
     <div class="max-w-[1320px] mx-auto px-4 h-8 flex items-center justify-between text-xs">
-      <div class="flex items-center gap-2 text-[#9CA3AF]">
-        <span class="w-2 h-2 rounded-full bg-[#22C55E] inline-block"></span>
-        <span id="syncStatusText" class="truncate max-w-[200px] sm:max-w-none">متصل بقاعدة البيانات الحية</span>
-      </div>
+      <div></div>
       <div class="flex items-center border border-[#333] rounded overflow-hidden text-[11px] font-bold">
         <button type="button" id="langArBtn" onclick="setLanguage('ar')" class="px-2 py-0.5 bg-white text-black">ع</button>
         <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-0.5 bg-black text-[#9CA3AF] hover:text-white">EN</button>
@@ -219,14 +216,12 @@
           <button type="button" onclick="navigate('contact'); toggleDrawer(false)" class="text-right py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-base flex items-center justify-between text-[#E85F12]">
             <span>تواصل معنا</span><i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <button type="button" onclick="navigate('admin'); toggleDrawer(false)" class="text-right py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-sm flex items-center justify-between text-[#9CA3AF]">
-            <span>لوحة التحكم (/admin)</span><i data-lucide="settings" class="w-4 h-4 text-[#E85F12]"></i>
-          </button>
+
         </nav>
       </div>
       <div class="pt-6 border-t border-[#222] text-xs text-[#9CA3AF] space-y-2">
         <p>الموقع الرسمي لنادي الزلفي السعودي — طواحين نجد</p>
-        <p class="text-[#E85F12] font-bold">بوت التحكم: @FRS288_bot</p>
+        <p class="text-[#E85F12] font-bold">طواحين نجد · NajdZulfi.com</p>
       </div>
     </aside>
   </div>
@@ -274,11 +269,12 @@
           </div>
         </div>
         <div class="flex flex-col items-center md:items-end gap-2">
-          <span id="footerTgLblEl" class="text-xs text-[#9CA3AF]">إدارة المحتوى الفورية عبر تلقرام</span>
-          <a id="footerTgLinkEl" href="https://t.me/FRS288_bot" target="_blank" rel="noopener noreferrer" class="px-4 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12] flex items-center gap-2">
-            <i data-lucide="send" class="w-3.5 h-3.5 text-[#E85F12]"></i>
-            <span id="footerTgHandleEl">@FRS288_bot</span>
-          </a>
+          <span class="text-xs text-[#9CA3AF]">حسابات طواحين نجد الرسمية</span>
+          <div class="flex items-center gap-2">
+            <a href="https://x.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12]">تويتر (X)</a>
+            <a href="https://www.tiktok.com/@najdzulfi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12]">تيك توك</a>
+            <a href="https://www.instagram.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#141414] border border-[#333] rounded text-xs font-bold hover:border-[#E85F12]">إنستقرام</a>
+          </div>
         </div>
       </div>
 
@@ -294,14 +290,15 @@
       </div>
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#8E8E93]">
-        <div class="flex items-center gap-3">
-          <a href="https://t.me/FRS288_bot" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12]" aria-label="Telegram"><i data-lucide="send" class="w-3.5 h-3.5"></i></a>
-          <a href="https://alzulficlub.sa/" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12]" aria-label="Website"><i data-lucide="globe" class="w-3.5 h-3.5"></i></a>
+        <div class="flex items-center gap-2.5">
+          <a href="https://x.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12] font-black text-xs" aria-label="X">𝕏</a>
+          <a href="https://www.tiktok.com/@najdzulfi" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12]" aria-label="TikTok"><i data-lucide="music-2" class="w-3.5 h-3.5"></i></a>
+          <a href="https://www.instagram.com/najdzulfi" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-white text-black rounded flex items-center justify-center hover:bg-[#E85F12]" aria-label="Instagram"><i data-lucide="instagram" class="w-3.5 h-3.5"></i></a>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-4">
           <span>الموقع الرسمي لنادي الزلفي السعودي | محمي ضد النسخ</span>
           <span id="footerCopyEl">© نادي الزلفي الرياضي — طواحين نجد 2026</span>
-          <button type="button" onclick="navigate('admin')" class="text-[#6B7280] hover:text-[#E85F12] underline">/admin</button>
+
         </div>
       </div>
     </div>
@@ -547,13 +544,15 @@
         { id: "p-coach", num: "HC", first: "الحبيب", last: "بن رمضان", pos: "المدير الفني", group: "الجهاز الفني", nat: "تونس", joined: "2025", stats: "نسبة الفوز 43%", rating: "7.60", bio: "المدير الفني للفريق الأول لكرة القدم بنادي الزلفي." }
       ],
       videos: [
-        { id: "v1", ytId: "ccMbYE0hfiA", title: "أهداف مباراة الزلفي 1-0 الجندل | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.stadiumHero },
-        { id: "v2", ytId: "lUPoH3lYOFk", title: "ملخص مباراة الزلفي 2-2 الأنوار | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.trainingHero },
-        { id: "v3", ytId: "ZjPVVDwO04c", title: "ملخص مباراة العلا 0 × 0 الزلفي | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.tuwaiqClub },
-        { id: "v4", ytId: "-pAj5mwJrWE", title: "مطير الزهراني | أبرز ماقدمه مع نادي الزلفي", category: "نجوم الطواحين", date: "2026", thumb: IMAGES.trainingHero }
+        { id: "tk1", platform: "tiktok", ytId: "7711029263922662677", title: "كواليس ولقطات طواحين نجد — @najdzulfi", category: "تيك توك الطواحين", date: "2026", thumb: IMAGES.stadiumHero },
+        { id: "tk2", platform: "tiktok", ytId: "7704749877892517141", title: "تغطية ومقاطع نادي الزلفي الحصرية", category: "تيك توك الطواحين", date: "2026", thumb: IMAGES.trainingHero },
+        { id: "tk3", platform: "tiktok", ytId: "7703204632604052742", title: "أجواء الجماهير بسفح طويق", category: "تيك توك الطواحين", date: "2026", thumb: IMAGES.tuwaiqClub },
+        { id: "tk4", platform: "tiktok", ytId: "7701360758659058964", title: "ملخص وإحصائيات طواحين نجد", category: "تيك توك الطواحين", date: "2026", thumb: IMAGES.stadiumHero },
+        { id: "v1", platform: "youtube", ytId: "ccMbYE0hfiA", title: "أهداف مباراة الزلفي 1-0 الجندل | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.stadiumHero },
+        { id: "v2", platform: "youtube", ytId: "lUPoH3lYOFk", title: "ملخص مباراة الزلفي 2-2 الأنوار | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.trainingHero }
       ],
       partnersSets: [
-        ["طواحين نجد", "موقع الزلفي الرسمي", "منصة ثمانية", "دوري يلو", "جبل طويق", "بوت @FRS288_bot"],
+        ["طواحين نجد", "موقع الزلفي الرسمي", "منصة ثمانية", "دوري يلو", "جبل طويق", "حساب @najdzulfi"],
         ["نادي الزلفي 1969", "إحصائيات حية", "توقعات الجماهير", "سفح طويق", "أخبار طواحين نجد", "NajdZulfi.com"]
       ]
     };
@@ -1436,7 +1435,8 @@
       const t = document.getElementById("videoModalTitle");
       if (!m || !f || !t) return;
       t.textContent = title;
-      f.src = "https://www.youtube.com/embed/" + ytId + "?autoplay=1";
+      const isTikTok = /^\d{15,22}$/.test(String(ytId));
+      f.src = isTikTok ? ("https://www.tiktok.com/embed/v2/" + ytId) : ("https://www.youtube.com/embed/" + ytId + "?autoplay=1");
       m.classList.remove("hidden");
     }
 
@@ -2148,10 +2148,10 @@
             APP_DATA.videos = data.videos;
           }
           render();
-          if (statusEl) statusEl.textContent = "متصل ومحدّث من Google Sheet";
+          
         }
       } catch (err) {
-        if (statusEl) statusEl.textContent = "وضع العرض السريع (بيانات الزلفي الموثقة)";
+        
       }
     }
 
