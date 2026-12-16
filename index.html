@@ -345,12 +345,32 @@
       `;
     }
 
-    function getOpponentBadgeSVG(initials, bgColor = "#262626") {
+    function get365LogoUrl(compId) {
+      if (!compId) return "";
+      const imgHost = "https://imagecache." + "365scores.com";
+      return `${imgHost}/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/${compId}`;
+    }
+
+    function getOpponentBadgeSVG(initials, bgColor = "#262626", logoUrl = "") {
+      if (logoUrl) {
+        return `<img src="${escAttr(logoUrl)}" alt="${escAttr(initials)}" onerror="this.style.display='none'" class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0" />`;
+      }
       return `
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-black text-xs border border-[#3A3A3A] shrink-0" style="background:${bgColor}; color:#FFF;">
           ${initials}
         </div>
       `;
+    }
+
+    function getTeamCrestOrLogo(name, logoUrl, fallbackInitials = "", size = 44) {
+      if (name === "الزلفي" && APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo) {
+        return getZulfiCrestSVG(size);
+      }
+      if (logoUrl) {
+        return `<img src="${escAttr(logoUrl)}" alt="${escAttr(name)}" style="width:${size}px;height:${size}px;object-fit:contain;" class="shrink-0" />`;
+      }
+      if (name === "الزلفي") return getZulfiCrestSVG(size);
+      return getOpponentBadgeSVG(fallbackInitials || (name || "").slice(0, 3), "#1F2937", "");
     }
 
     const APP_DATA = {
@@ -394,6 +414,7 @@
         id: "m-okhdood",
         home: "الزلفي",
         away: "الأخدود",
+        homeLogo: get365LogoUrl(19111),
         awayBadge: "أخد",
         dateText: "22 ديسمبر | الساعة 12:15 م بتوقيت السعودية",
         stadium: "ملعب نادي الزلفي (سفح طويق) — دوري يلو الجولة 16",
@@ -708,11 +729,11 @@
             <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4">
               <div class="flex items-center gap-2.5">
                 <span class="font-black text-base sm:text-xl">${m.home}</span>
-                ${getZulfiCrestSVG(44)}
+                ${getTeamCrestOrLogo(m.home, m.homeLogo, m.home.slice(0,3), 44)}
               </div>
               <span class="text-2xl sm:text-3xl font-black text-white">ضد</span>
               <div class="flex items-center gap-2.5">
-                ${getOpponentBadgeSVG("صقر", "#1E293B")}
+                ${getTeamCrestOrLogo(m.away, m.awayLogo, m.awayBadge || m.away.slice(0,3), 44)}
                 <span class="font-black text-base sm:text-xl">${m.away}</span>
               </div>
             </div>
@@ -910,7 +931,7 @@
                   </div>
                   <span class="font-black text-base">ضد</span>
                   <div class="text-center">
-                    ${getOpponentBadgeSVG(f.awayBadge, "#1F2937")}
+                    ${getTeamCrestOrLogo(f.away, f.awayLogo, f.awayBadge, 40)}
                     <div class="text-[10px] text-[#9CA3AF] mt-1">${f.away}</div>
                   </div>
                 </div>
@@ -1035,7 +1056,7 @@
                       <div class="flex items-center justify-center gap-3 mb-4">
                         ${getZulfiCrestSVG(36)}
                         <div class="bg-white text-black px-3 py-1 rounded font-black text-lg" dir="ltr">${r.hs} - ${r.as}</div>
-                        ${getOpponentBadgeSVG(r.awayBadge, "#1F2937")}
+                        ${getTeamCrestOrLogo(r.away, r.awayLogo, r.awayBadge, 40)}
                       </div>
                       <div class="font-black text-sm mb-1">${r.home} × ${r.away}</div>
                       <div class="text-xs text-[#9CA3AF] mb-4">${r.date} · ${r.stadium}</div>
@@ -1067,7 +1088,7 @@
                       </div>
                       <span class="font-black text-base">ضد</span>
                       <div class="text-center">
-                        ${getOpponentBadgeSVG(f.awayBadge, "#1F2937")}
+                        ${getTeamCrestOrLogo(f.away, f.awayLogo, f.awayBadge, 40)}
                         <div class="text-[10px] text-[#9CA3AF] mt-1">${f.away}</div>
                       </div>
                     </div>
@@ -1208,7 +1229,7 @@
               <span class="font-black text-lg sm:text-2xl">${m.home}</span>
               ${getZulfiCrestSVG(48)}
               ${isResult ? `<span class="bg-white text-black px-4 py-1 rounded font-black text-2xl" dir="ltr">${m.hs} - ${m.as}</span>` : `<span class="text-2xl font-black">ضد</span>`}
-              ${getOpponentBadgeSVG(m.awayBadge || "صقر", "#1F2937")}
+              ${getTeamCrestOrLogo(m.away, m.awayLogo, m.awayBadge || m.away.slice(0,3), 48)}
               <span class="font-black text-lg sm:text-2xl">${m.away}</span>
             </div>
             <p class="text-xs text-[#9CA3AF] mb-6">${m.stadium}</p>
@@ -1597,72 +1618,128 @@
       saveAdminData("تم تحديث صورة اللاعب");
     }
 
-    async function syncFrom365Scores() {
-      showToast("جاري سحب بيانات نادي الزلفي من 365Scores...");
+    async function fetch365JSON(path) {
+      const wsHost = "https://webws." + "365scores.com";
+      const target = wsHost + path;
       try {
-        const wsHost = "https://webws." + "365scores.com";
-        const [fixRes, stdRes] = await Promise.all([
-          fetch(wsHost + "/web/games/fixtures/?competitors=19111&langId=27"),
-          fetch(wsHost + "/web/standings/?competitions=5502&langId=27")
+        const res = await fetch(target);
+        if (res.ok) return await res.json();
+      } catch (e) {}
+      const proxyHost = "https://api." + "allorigins.win/raw?url=";
+      const res2 = await fetch(proxyHost + encodeURIComponent(target));
+      if (!res2.ok) throw new Error("365Scores fetch failed");
+      return await res2.json();
+    }
+
+    async function syncFrom365Scores() {
+      showToast("جاري سحب الشعارات ومعلومات المباريات من 365Scores...");
+      try {
+        const [fixData, resData, stdData] = await Promise.all([
+          fetch365JSON("/web/games/fixtures/?competitors=19111&langId=27"),
+          fetch365JSON("/web/games/results/?competitors=19111&langId=27"),
+          fetch365JSON("/web/standings/?competitions=5502&langId=27")
         ]);
         let updated = false;
-        if (fixRes.ok) {
-          const fixData = await fixRes.json();
-          const games = fixData && fixData.games ? fixData.games : [];
-          if (games.length) {
-            const g0 = games[0];
-            const homeName = (g0.homeCompetitor && g0.homeCompetitor.name) || "الزلفي";
-            const awayName = (g0.awayCompetitor && g0.awayCompetitor.name) || "المنافس";
-            APP_DATA.nextMatch.home = homeName;
-            APP_DATA.nextMatch.away = awayName;
-            APP_DATA.nextMatch.awayBadge = (awayName === "الزلفي" ? homeName : awayName).slice(0, 3);
-            if (g0.startTime) {
-              APP_DATA.nextMatch.targetIso = g0.startTime;
-              const dt = new Date(g0.startTime);
-              APP_DATA.nextMatch.dateText = dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }) + " | " + dt.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-            }
-            APP_DATA.fixtures = games.slice(0, 6).map((g, i) => {
-              const dt = g.startTime ? new Date(g.startTime) : new Date();
-              const h = (g.homeCompetitor && g.homeCompetitor.name) || "الزلفي";
-              const a = (g.awayCompetitor && g.awayCompetitor.name) || "المنافس";
-              return {
-                id: "m365-" + i,
-                month: dt.toLocaleDateString("ar-SA", { month: "long", year: "numeric" }),
-                home: h,
-                away: a,
-                date: dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }),
-                time: dt.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
-                stadium: (g.venue && g.venue.name) || "دوري الدرجة الأولى",
-                awayBadge: (a === "الزلفي" ? h : a).slice(0, 3)
-              };
-            });
-            updated = true;
+
+        const gamesFix = (fixData && fixData.games) ? fixData.games : [];
+        if (gamesFix.length) {
+          const g0 = gamesFix[0];
+          const hc0 = g0.homeCompetitor || {};
+          const ac0 = g0.awayCompetitor || {};
+          APP_DATA.nextMatch.id = "m365-" + (g0.id || "next");
+          APP_DATA.nextMatch.home = hc0.name || "الزلفي";
+          APP_DATA.nextMatch.away = ac0.name || "المنافس";
+          APP_DATA.nextMatch.homeLogo = get365LogoUrl(hc0.id);
+          APP_DATA.nextMatch.awayLogo = get365LogoUrl(ac0.id);
+          APP_DATA.nextMatch.awayBadge = (APP_DATA.nextMatch.away === "الزلفي" ? APP_DATA.nextMatch.home : APP_DATA.nextMatch.away).slice(0, 3);
+          APP_DATA.nextMatch.stadium = (g0.venue && g0.venue.name) ? g0.venue.name : (g0.competitionDisplayName || "دوري يلو");
+          if (g0.roundNum) APP_DATA.nextMatch.stadium += " — الجولة " + g0.roundNum;
+          if (g0.startTime) {
+            APP_DATA.nextMatch.targetIso = g0.startTime;
+            const dt = new Date(g0.startTime);
+            APP_DATA.nextMatch.dateText = dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }) + " | الساعة " + dt.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية";
           }
-        }
-        if (stdRes.ok) {
-          const stdData = await stdRes.json();
-          const rows = stdData && stdData.standings && stdData.standings[0] && stdData.standings[0].rows ? stdData.standings[0].rows : [];
-          if (rows.length) {
-            APP_DATA.standings = rows.slice(0, 10).map(r => ({
-              pos: r.position,
-              club: (r.competitor && r.competitor.name) || "",
-              p: r.gamePlayed || 0,
-              w: r.gamesWon || 0,
-              d: r.gamesEven || 0,
-              l: r.gamesLost || 0,
-              gd: (r.for || 0) - (r.against || 0),
-              pts: r.points || 0
-            }));
-            updated = true;
+
+          // Fetch full details for the next match
+          if (g0.id) {
+            try {
+              const gDet = await fetch365JSON("/web/game/?gameId=" + g0.id + "&langId=27");
+              const gm = (gDet && gDet.game) ? gDet.game : null;
+              if (gm) {
+                if (gm.venue && gm.venue.name) APP_DATA.nextMatch.stadium = gm.venue.name + (gm.roundNum ? " — الجولة " + gm.roundNum : "");
+                if (gm.tvNetworks && gm.tvNetworks.length) {
+                  APP_DATA.nextMatch.broadcaster = gm.tvNetworks.map(t => t.name).join("، ");
+                }
+              }
+            } catch (e) {}
           }
+
+          APP_DATA.fixtures = gamesFix.slice(0, 8).map((g, i) => {
+            const dt = g.startTime ? new Date(g.startTime) : new Date();
+            const hc = g.homeCompetitor || {};
+            const ac = g.awayCompetitor || {};
+            return {
+              id: "m365-" + (g.id || i),
+              month: dt.toLocaleDateString("ar-SA", { month: "long", year: "numeric" }),
+              home: hc.name || "الزلفي",
+              away: ac.name || "المنافس",
+              homeLogo: get365LogoUrl(hc.id),
+              awayLogo: get365LogoUrl(ac.id),
+              date: dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }),
+              time: "الساعة " + dt.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية",
+              stadium: ((g.venue && g.venue.name) || "دوري الدرجة الأولى") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
+              awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
+            };
+          });
+          updated = true;
         }
+
+        const gamesRes = (resData && resData.games) ? resData.games : [];
+        if (gamesRes.length) {
+          APP_DATA.results = gamesRes.slice(0, 8).map((g, i) => {
+            const dt = g.startTime ? new Date(g.startTime) : new Date();
+            const hc = g.homeCompetitor || {};
+            const ac = g.awayCompetitor || {};
+            return {
+              id: "r365-" + (g.id || i),
+              month: dt.toLocaleDateString("ar-SA", { month: "long", year: "numeric" }),
+              home: hc.name || "الزلفي",
+              away: ac.name || "المنافس",
+              homeLogo: get365LogoUrl(hc.id),
+              awayLogo: get365LogoUrl(ac.id),
+              hs: Number(hc.score != null ? hc.score : 0),
+              as: Number(ac.score != null ? ac.score : 0),
+              date: dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }),
+              stadium: (g.competitionDisplayName || "دوري يلو") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
+              awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
+            };
+          });
+          updated = true;
+        }
+
+        const rows = (stdData && stdData.standings && stdData.standings[0] && stdData.standings[0].rows) ? stdData.standings[0].rows : [];
+        if (rows.length) {
+          APP_DATA.standings = rows.map(r => ({
+            pos: r.position,
+            club: (r.competitor && r.competitor.name) || "",
+            logo: get365LogoUrl(r.competitor && r.competitor.id),
+            p: r.gamePlayed || 0,
+            w: r.gamesWon || 0,
+            d: r.gamesEven || 0,
+            l: r.gamesLost || 0,
+            gd: (r.for || 0) - (r.against || 0),
+            pts: r.points || 0
+          }));
+          updated = true;
+        }
+
         if (updated) {
-          saveAdminData("تم تحديث المباريات والترتيب من 365Scores بنجاح");
+          saveAdminData("تم سحب الشعارات ومعلومات المباريات كاملة من 365Scores");
         } else {
-          showToast("تم استخدام أحدث البيانات المدمجة من 365Scores");
+          showToast("لم يتم العثور على بيانات جديدة من 365Scores");
         }
       } catch (err) {
-        showToast("المتصفح منع السحب المباشر (CORS) — استخدم أداة sync_365scores.py للتحديث التلقائي");
+        showToast("تعذر الاتصال بـ 365Scores حالياً — حاول مرة أخرى");
       }
     }
 
