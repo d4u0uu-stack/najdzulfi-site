@@ -104,12 +104,12 @@
     "id": "r365-4795655",
     "home": "الصقر",
     "away": "الزلفي",
+    "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55669",
+    "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
     "homeScore": 0,
     "awayScore": 3,
     "dateText": "٥ رجب",
-    "stadium": "دوري الدرجة الأولى السعودي — الجولة 15",
-    "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55669",
-    "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111"
+    "stadium": "دوري الدرجة الأولى السعودي — الجولة 15"
   },
   "fixtures": [
     {
@@ -1168,5 +1168,5 @@
       "جبل طويق"
     ]
   ],
-  "_updatedAt": 1797455633120
+  "_updatedAt": 1797455695610
 }
