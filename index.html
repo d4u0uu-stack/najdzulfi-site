@@ -2707,18 +2707,10 @@
       } else if (sec === "news") {
         formHTML = `
           <div class="space-y-3 text-xs">
-            <datalist id="nzNewsCats">
-              <option value="استعدادات الفريق"></option>
-              <option value="مشروع جديد"></option>
-              <option value="القيمة السوقية"></option>
-              <option value="الفريق الأول"></option>
-              <option value="النادي"></option>
-              <option value="المسؤولية الاجتماعية"></option>
-            </datalist>
             <form onsubmit="pushUndoSnapshot(); addNewsAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
               <div class="font-bold text-[#E85F12]">إضافة خبر جديد</div>
               <input id="admNewsTitle" placeholder="عنوان الخبر" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
-              <input id="admNewsCat" list="nzNewsCats" value="استعدادات الفريق" placeholder="التصنيف" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
+              <input id="admNewsCat" type="text" placeholder="التصنيف (اكتب ما تريد)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
               <input id="admNewsDate" value="ديسمبر 2026" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
               <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع صورة الخبر<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewNewsImg = url; showToast('تم تجهيز صورة الخبر — اضغط نشر الخبر'); })" /></label>
               <input id="admNewsExcerpt" placeholder="مقتطف قصير" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
@@ -2742,7 +2734,7 @@
                   </label>
                   <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">العنوان</label><input id="admNTitle_${i}" value="${escAttr(n.title)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" /></div>
                   <div class="grid grid-cols-2 gap-1.5">
-                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التصنيف</label><input id="admNCat_${i}" list="nzNewsCats" value="${escAttr(n.category)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
+                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التصنيف</label><input id="admNCat_${i}" type="text" value="${escAttr(n.category)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
                     <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التاريخ</label><input id="admNDate_${i}" value="${escAttr(n.date)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
                   </div>
                   <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">المقتطف القصير</label><textarea id="admNExcerpt_${i}" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white">${escAttr(n.excerpt)}</textarea></div>
