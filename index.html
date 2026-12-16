@@ -746,9 +746,14 @@
     }
     function trNews(n) {
       if (state.lang !== "en") return n;
-      const e = NEWS_EN_MAP[n.id];
-      if (e) return { ...n, title: e.title, excerpt: e.excerpt, date: e.date, body: e.body };
-      return { ...n, title: n.titleEn || n.title, excerpt: n.excerptEn || n.excerpt, date: n.dateEn || n.date, body: n.bodyEn || n.body };
+      const e = NEWS_EN_MAP[n.id] || {};
+      return {
+        ...n,
+        title: n.titleEn || e.title || n.title,
+        excerpt: n.excerptEn || e.excerpt || n.excerpt,
+        date: n.dateEn || e.date || n.date,
+        body: (n.bodyEn && n.bodyEn.length) ? n.bodyEn : (e.body || n.body)
+      };
     }
 
     const STATIC_I18N = {
@@ -2320,6 +2325,31 @@
       saveAdminData("تم حذف الخبر");
     }
 
+    function updateNewsField(idx, field, val) {
+      if (!APP_DATA.news[idx]) return;
+      APP_DATA.news[idx][field] = val;
+    }
+
+    function saveNewsItemAdmin(idx) {
+      const n = APP_DATA.news[idx];
+      if (!n) return;
+      pushUndoSnapshot();
+      const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+      n.title = g("admNTitle_" + idx) || n.title;
+      n.category = g("admNCat_" + idx) || n.category;
+      n.date = g("admNDate_" + idx) || n.date;
+      n.excerpt = g("admNExcerpt_" + idx) || n.excerpt;
+      const bodyRaw = g("admNBody_" + idx);
+      if (bodyRaw) n.body = bodyRaw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const tEn = g("admNTitleEn_" + idx);
+      const exEn = g("admNExcerptEn_" + idx);
+      const bdEn = g("admNBodyEn_" + idx);
+      if (tEn) n.titleEn = tEn;
+      if (exEn) n.excerptEn = exEn;
+      if (bdEn) n.bodyEn = bdEn.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      saveAdminData("تم حفظ تعديلات الخبر");
+    }
+
     function addFixtureAdmin(e) {
       e.preventDefault();
       const away = document.getElementById("admFixAway").value.trim();
@@ -2677,20 +2707,60 @@
       } else if (sec === "news") {
         formHTML = `
           <div class="space-y-3 text-xs">
+            <datalist id="nzNewsCats">
+              <option value="استعدادات الفريق"></option>
+              <option value="مشروع جديد"></option>
+              <option value="القيمة السوقية"></option>
+              <option value="الفريق الأول"></option>
+              <option value="النادي"></option>
+              <option value="المسؤولية الاجتماعية"></option>
+            </datalist>
             <form onsubmit="pushUndoSnapshot(); addNewsAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
+              <div class="font-bold text-[#E85F12]">إضافة خبر جديد</div>
               <input id="admNewsTitle" placeholder="عنوان الخبر" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
-              <select id="admNewsCat" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white"><option>الفريق الأول</option><option>النادي</option><option>المسؤولية الاجتماعية</option></select>
-              <input id="admNewsDate" value="16 ديسمبر 2026" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
+              <input id="admNewsCat" list="nzNewsCats" value="استعدادات الفريق" placeholder="التصنيف" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
+              <input id="admNewsDate" value="ديسمبر 2026" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
               <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع صورة الخبر<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewNewsImg = url; showToast('تم تجهيز صورة الخبر — اضغط نشر الخبر'); })" /></label>
               <input id="admNewsExcerpt" placeholder="مقتطف قصير" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
               <textarea id="admNewsBody" rows="2" placeholder="نص الخبر" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white"></textarea>
               <button type="submit" class="w-full btn-nz-solid py-1.5">نشر الخبر</button>
             </form>
-            ${APP_DATA.news.map(n => `
-              <div class="flex items-center justify-between gap-2 p-2 bg-[#111] rounded border border-[#222]">
-                <span class="truncate font-bold">${n.title}</span>
-                <button type="button" onclick="deleteNewsAdmin('${n.id}')" class="text-red-400 font-bold shrink-0">حذف</button>
-              </div>
+            <div class="font-bold text-[#9CA3AF] pt-1">الأخبار الحالية (تعديل النصوص والصور)</div>
+            ${APP_DATA.news.map((n, i) => `
+              <details class="p-2.5 bg-[#111] rounded border border-[#2B2B2B]" ${i === 0 ? 'open' : ''}>
+                <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${n.img ? `<img src="${escAttr(n.img)}" class="w-8 h-8 object-cover rounded shrink-0 border border-[#333]" />` : ''}
+                    <span class="truncate">${escAttr(n.title)}</span>
+                  </div>
+                  <span class="text-[#E85F12] text-[10px] shrink-0">تعديل ▾</span>
+                </summary>
+                <div class="space-y-2 mt-2.5 pt-2.5 border-t border-[#222]">
+                  <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
+                    تغيير / رفع صورة الخبر
+                    <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { updateNewsField(${i}, 'img', url); saveAdminData('تم تحديث صورة الخبر'); })" />
+                  </label>
+                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">العنوان</label><input id="admNTitle_${i}" value="${escAttr(n.title)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" /></div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التصنيف</label><input id="admNCat_${i}" list="nzNewsCats" value="${escAttr(n.category)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
+                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التاريخ</label><input id="admNDate_${i}" value="${escAttr(n.date)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
+                  </div>
+                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">المقتطف القصير</label><textarea id="admNExcerpt_${i}" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white">${escAttr(n.excerpt)}</textarea></div>
+                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">نص الخبر الكامل</label><textarea id="admNBody_${i}" rows="3" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white">${escAttr((n.body || []).join('\n\n'))}</textarea></div>
+                  <details class="p-1.5 bg-[#0B0B0B] rounded border border-[#222]">
+                    <summary class="cursor-pointer text-[10px] text-[#9CA3AF] font-bold">الترجمة الإنجليزية (EN) — اختياري</summary>
+                    <div class="space-y-1.5 mt-1.5">
+                      <input id="admNTitleEn_${i}" value="${escAttr(n.titleEn || '')}" placeholder="Title (EN)" class="w-full bg-[#111] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
+                      <textarea id="admNExcerptEn_${i}" rows="2" placeholder="Excerpt (EN)" class="w-full bg-[#111] border border-[#333] rounded px-2 py-1 text-white" dir="ltr">${escAttr(n.excerptEn || '')}</textarea>
+                      <textarea id="admNBodyEn_${i}" rows="2" placeholder="Full Body (EN)" class="w-full bg-[#111] border border-[#333] rounded px-2 py-1 text-white" dir="ltr">${escAttr((n.bodyEn || []).join('\n\n'))}</textarea>
+                    </div>
+                  </details>
+                  <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="saveNewsItemAdmin(${i})" class="flex-1 btn-nz-solid py-1.5">حفظ التعديلات</button>
+                    <button type="button" onclick="deleteNewsAdmin('${n.id}')" class="px-3 py-1.5 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>
+                  </div>
+                </div>
+              </details>
             `).join("")}
           </div>
         `;
