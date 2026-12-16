@@ -1315,7 +1315,7 @@
       const name = document.getElementById("predName").value.trim() || tr("مشجع طواحين نجد", "Najd Zulfi Fan");
       const hs = document.getElementById("predHome").value;
       const as = document.getElementById("predAway").value;
-      state.predictions.unshift({ match: matchLabel, name, score: `${hs} - ${as}`, time: new Date().toLocaleTimeString(state.lang === "en" ? "en-US" : "ar-SA") });
+      state.predictions.unshift({ match: matchLabel, name, score: `${hs} - ${as}`, time: new Date().toLocaleTimeString(state.lang === "en" ? "en-US" : "ar-u-nu-latn") });
       try { localStorage.setItem("nz_predictions", JSON.stringify(state.predictions.slice(0, 15))); } catch (err) {}
       showToast(tr(`تم تسجيل توقعك (${hs} - ${as}) بنجاح!`, `Prediction (${hs} - ${as}) submitted!`));
       render();
@@ -1939,7 +1939,7 @@
           if (g0.startTime) {
             APP_DATA.nextMatch.targetIso = g0.startTime;
             const dt = new Date(g0.startTime);
-            APP_DATA.nextMatch.dateText = dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }) + " | الساعة " + dt.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية";
+            APP_DATA.nextMatch.dateText = dt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }) + " | الساعة " + dt.toLocaleTimeString("ar-u-nu-latn", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية";
             APP_DATA.nextMatch.dateTextEn = dt.toLocaleDateString("en-US", { day: "numeric", month: "short" }) + " | " + dt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + " KSA";
           }
 
@@ -1962,13 +1962,13 @@
             const ac = g.awayCompetitor || {};
             return {
               id: "m365-" + (g.id || i),
-              month: dt.toLocaleDateString("ar-SA", { month: "long", year: "numeric" }),
+              month: dt.toLocaleDateString("ar-u-nu-latn", { month: "long", year: "numeric" }),
               home: hc.name || "الزلفي",
               away: ac.name || "المنافس",
               homeLogo: get365LogoUrl(hc.id),
               awayLogo: get365LogoUrl(ac.id),
-              date: dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }),
-              time: "الساعة " + dt.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية",
+              date: dt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }),
+              time: "الساعة " + dt.toLocaleTimeString("ar-u-nu-latn", { hour: "2-digit", minute: "2-digit" }) + " بتوقيت السعودية",
               stadium: ((g.venue && g.venue.name) || "دوري الدرجة الأولى") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
               awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
             };
@@ -1990,7 +1990,7 @@
             awayLogo: get365LogoUrl(lac.id),
             homeScore: Number(lhc.score != null ? lhc.score : 0),
             awayScore: Number(lac.score != null ? lac.score : 0),
-            dateText: ldt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }),
+            dateText: ldt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }),
             stadium: (lr0.competitionDisplayName || "دوري يلو") + (lr0.roundNum ? " — الجولة " + lr0.roundNum : "")
           };
           APP_DATA.results = gamesRes.slice(0, 12).map((g, i) => {
@@ -1999,14 +1999,14 @@
             const ac = g.awayCompetitor || {};
             return {
               id: "r365-" + (g.id || i),
-              month: dt.toLocaleDateString("ar-SA", { month: "long", year: "numeric" }),
+              month: dt.toLocaleDateString("ar-u-nu-latn", { month: "long", year: "numeric" }),
               home: hc.name || "الزلفي",
               away: ac.name || "المنافس",
               homeLogo: get365LogoUrl(hc.id),
               awayLogo: get365LogoUrl(ac.id),
               hs: Number(hc.score != null ? hc.score : 0),
               as: Number(ac.score != null ? ac.score : 0),
-              date: dt.toLocaleDateString("ar-SA", { day: "numeric", month: "long" }),
+              date: dt.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long" }),
               stadium: (g.competitionDisplayName || "دوري يلو") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
               awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
             };
@@ -3078,6 +3078,10 @@
 
 
 
+    function toEnDigits(s) {
+      return String(s == null ? "" : s).replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
+    }
+
     function render() {
       const root = document.getElementById("appRoot");
       if (!root) return;
@@ -3094,6 +3098,7 @@
         else if (state.view === "contact") root.innerHTML = renderContactView();
         else if (state.view === "admin") root.innerHTML = renderAdminView();
         else root.innerHTML = renderHomeView();
+        if (/[٠-٩]/.test(root.innerHTML)) root.innerHTML = toEnDigits(root.innerHTML);
       } catch (err) {
         console.error("Render error:", err);
         root.innerHTML = `<div class="max-w-xl mx-auto my-12 p-6 bg-[#141414] border border-[#E85F12] rounded text-center space-y-3"><div class="text-lg font-black text-[#E85F12]">حدث خطأ أثناء عرض الصفحة</div><div class="text-xs text-[#9CA3AF]" dir="ltr">${escAttr(err && err.message ? err.message : String(err))}</div><button type="button" onclick="try{localStorage.removeItem('nz_official_data_v2');}catch(e){} location.reload();" class="btn-nz-solid px-5 py-2 text-xs">إصلاح وإعادة التحميل</button></div>`;
