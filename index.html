@@ -2027,75 +2027,343 @@ img[src*="/players/"],
       `;
     }
 
+    function nzFormatMarketValue(val) {
+      const n = Number(val || 0);
+      if (!n) return "";
+      if (state.lang === "en") {
+        if (n >= 1000000) return "€" + (n / 1000000).toFixed(2).replace(/\.00$/, "") + "M";
+        if (n >= 1000) return "€" + Math.round(n / 1000) + "K";
+        return "€" + n;
+      }
+      if (n >= 1000000) return (n / 1000000).toFixed(2).replace(/\.00$/, "") + " مليون €";
+      if (n >= 1000) return Math.round(n / 1000) + " ألف €";
+      return n + " €";
+    }
+
+    function nzDetailedStatMeta(key) {
+      const map = {
+        mins_played: ["الدقائق الملعوبة", "Minutes played", "general", 1400],
+        goals: ["أهداف", "Goals", "shooting", 10],
+        expected_goals: ["الأهداف المتوقعة (xG)", "Expected goals (xG)", "shooting", 8],
+        total_scoring_att: ["التسديدات", "Shots", "shooting", 40],
+        ontarget_scoring_att: ["تسديدات على المرمى", "Shots on target", "shooting", 20],
+        _goals_per_90: ["أهداف / 90 دقيقة", "Goals / 90", "shooting", 1.0],
+        goal_assist: ["صناعة الأهداف", "Assists", "passing", 8],
+        expected_assists: ["تمريرات متوقعة (xA)", "Expected assists (xA)", "passing", 5],
+        accurate_pass: ["تمريرات ناجحة", "Accurate passes", "passing", 500],
+        _accurate_pass_pct: ["دقة التمرير %", "Pass accuracy %", "passing", 100],
+        accurate_long_balls: ["كرات طويلة دقيقة", "Accurate long balls", "passing", 60],
+        _long_balls_accuracy: ["دقة الكرات الطويلة %", "Long ball accuracy %", "passing", 100],
+        chances_created: ["صناعة الفرص", "Chances created", "passing", 25],
+        big_chance_created: ["فرص محققة صُنعت", "Big chances created", "passing", 8],
+        total_cross: ["العرضيات", "Crosses", "passing", 40],
+        accurate_cross: ["عرضيات ناجحة", "Accurate crosses", "passing", 15],
+        won_contest: ["مراوغات ناجحة", "Successful dribbles", "possession", 30],
+        duel_won: ["ثنائيات فائزة", "Duels won", "possession", 100],
+        _duel_won_pct: ["نسبة الفوز بالثنائيات %", "Duels won %", "possession", 100],
+        aerial_won: ["التحامات هوائية فائزة", "Aerials won", "possession", 45],
+        _aerial_won_pct: ["نسبة الهوائيات %", "Aerials won %", "possession", 100],
+        touches: ["اللمسات", "Touches", "possession", 700],
+        touches_in_opp_box: ["لمسات داخل المنطقة", "Touches in opp. box", "possession", 50],
+        dispossessed: ["فقدان الكرة", "Dispossessed", "possession", 30],
+        ball_recovery: ["استعادة الكرة", "Ball recoveries", "defense", 80],
+        won_tackle: ["افتكاكات ناجحة", "Tackles won", "defense", 30],
+        interception: ["اعتراضات", "Interceptions", "defense", 30],
+        effective_clearance: ["إبعاد الكرات", "Clearances", "defense", 60],
+        blocked_scoring_att: ["تسديدات تم صدها", "Blocks", "defense", 15],
+        fouls: ["مخالفات", "Fouls", "defense", 25],
+        dribbled_past: ["تمت مراوغته", "Dribbled past", "defense", 20],
+        clean_sheet: ["شباك نظيفة", "Clean sheets", "gk", 10],
+        saves: ["تصديات", "Saves", "gk", 45],
+        _save_percentage: ["نسبة التصدي %", "Save percentage %", "gk", 100],
+        goals_conceded: ["أهداف مستقبلة", "Goals conceded", "gk", 20],
+        total_high_claim: ["التقاط كرات عالية", "High claims", "gk", 20],
+        total_keeper_sweeper: ["خروج ناجح (ليبرو)", "Sweeper actions", "gk", 15],
+        yellow_card: ["بطاقات صفراء", "Yellow cards", "general", 5],
+        red_card: ["بطاقات حمراء", "Red cards", "general", 2]
+      };
+      return map[key] || null;
+    }
+
+    function nzBuildPlayerRadarSVG(p) {
+      const ds = p.detailedStats || {};
+      const g = (k) => {
+        const v = ds[k];
+        if (v == null) return 0;
+        const n = parseFloat(String(v).replace(/[^0-9.]/g, ""));
+        return isNaN(n) ? 0 : n;
+      };
+      const isGK = (p.group || "").includes("حراس") || (p.pos || "").includes("حارس");
+      const clamp = (x) => Math.max(8, Math.min(100, Math.round(x)));
+      const axes = isGK ? [
+        { lbl: tr("التصديات", "Saves"), val: clamp(g("_save_percentage") || (g("saves") * 2.4)) },
+        { lbl: tr("شباك نظيفة", "Clean Sheets"), val: clamp((g("clean_sheet") || Number(p.cleanSheets || 0)) * 12) },
+        { lbl: tr("كرات عالية", "High Claims"), val: clamp(g("total_high_claim") * 6) },
+        { lbl: tr("التمرير", "Passing"), val: clamp(g("_accurate_pass_pct") || 62) },
+        { lbl: tr("الاستعادة", "Recovery"), val: clamp(g("ball_recovery") * 3.5) },
+        { lbl: tr("التقييم", "Rating"), val: clamp((parseFloat(p.rating) || 7.0) * 11) }
+      ] : [
+        { lbl: tr("الأهداف", "Goals"), val: clamp((Number(p.goals || g("goals")) / 5) * 100) },
+        { lbl: tr("صناعة الفرص", "Chances"), val: clamp((Number(p.assists || g("goal_assist")) * 22) + (g("chances_created") * 3)) },
+        { lbl: tr("التمريرات", "Passing"), val: clamp(g("_accurate_pass_pct") || (g("accurate_pass") ? (g("accurate_pass") / 4) : 55)) },
+        { lbl: tr("المبارزات", "Duels"), val: clamp(g("_duel_won_pct") || (g("duel_won") * 1.4) || 50) },
+        { lbl: tr("الدفاع", "Defense"), val: clamp((g("ball_recovery") + g("won_tackle") * 2 + g("interception") * 2 + g("effective_clearance")) / 1.4 || 35) },
+        { lbl: tr("الاستمرارية", "Minutes"), val: clamp((Number(p.starts || 0) / 16) * 100 || (parseFloat(p.rating) || 6.5) * 10) }
+      ];
+      const cx = 130, cy = 112, R = 74;
+      const pt = (idx, pct) => {
+        const ang = (-Math.PI / 2) + (idx * 2 * Math.PI / 6);
+        const r = R * (pct / 100);
+        return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+      };
+      const gridPolys = [25, 50, 75, 100].map(lv => {
+        const pts = [0,1,2,3,4,5].map(i => pt(i, lv).map(n => n.toFixed(1)).join(",")).join(" ");
+        return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`;
+      }).join("");
+      const spokes = [0,1,2,3,4,5].map(i => {
+        const [x, y] = pt(i, 100);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+      }).join("");
+      const dataPts = axes.map((a, i) => pt(i, a.val).map(n => n.toFixed(1)).join(",")).join(" ");
+      const dots = axes.map((a, i) => {
+        const [x, y] = pt(i, a.val);
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#E85F12"/>`;
+      }).join("");
+      const labels = axes.map((a, i) => {
+        const [x, y] = pt(i, 127);
+        const anchor = x < cx - 10 ? "end" : (x > cx + 10 ? "start" : "middle");
+        return `<text x="${x.toFixed(1)}" y="${(y - 2).toFixed(1)}" text-anchor="${anchor}" fill="#D1D5DB" font-size="10.5" font-weight="700">${a.lbl}</text>
+                <text x="${x.toFixed(1)}" y="${(y + 11).toFixed(1)}" text-anchor="${anchor}" fill="#E85F12" font-size="10" font-weight="900">${a.val}%</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 260 225" class="w-full max-w-[290px] mx-auto" role="img" aria-label="Player Radar">${gridPolys}${spokes}<polygon points="${dataPts}" fill="rgba(232,95,18,0.38)" stroke="#E85F12" stroke-width="2"/>${dots}${labels}</svg>`;
+    }
+
     function renderPlayerDetailView() {
       const p = APP_DATA.players.find(x => x.id === state.selectedPlayerId) || APP_DATA.players[0];
       const pn = trPlayerName(p);
       const isEn = state.lang === "en";
       const rawStats = String(p.stats || "");
       const ageMatch = rawStats.match(/(\d{2})\s*سنة/);
-      const mvMatch = rawStats.match(/(\d+(?:\.\d+)?\s*[KM]?€)/i);
+      const ageVal = p.age || (ageMatch ? ageMatch[1] : "");
+      const mvText = p.marketValue ? nzFormatMarketValue(p.marketValue) : ((rawStats.match(/(\d+(?:\.\d+)?\s*[KM]?€)/i) || [])[1] || "");
       const winMatch = rawStats.match(/(\d+)\s*%/);
       const goalsVal = parsePlayerNumStat(p, "goals");
       const assistsVal = parsePlayerNumStat(p, "assists");
       const ratingVal = parsePlayerNumStat(p, "rating");
       const isStaff = isCoachRecord(p);
+      const appsVal = p.appearances != null ? Number(p.appearances) : null;
+      const startsVal = p.starts != null ? Number(p.starts) : null;
+      const subsInVal = p.subsIn != null ? Number(p.subsIn) : null;
+      const benchVal = p.benchUnused != null ? Number(p.benchUnused) : null;
+      const minsVal = p.minutes || (p.detailedStats && p.detailedStats.mins_played) || null;
+      const ycVal = p.yellowCards != null ? Number(p.yellowCards) : null;
+      const rcVal = p.redCards != null ? Number(p.redCards) : null;
+      const csVal = p.cleanSheets != null ? Number(p.cleanSheets) : (p.detailedStats && p.detailedStats.clean_sheet != null ? Number(p.detailedStats.clean_sheet) : null);
 
-      const tiles = [];
-      if (p.matches != null && p.matches !== "") {
-        tiles.push({ val: p.matches, lbl: tr("المباريات", "Matches") });
-      }
+      const infoRows = [
+        p.height ? { lbl: tr("الطول", "Height"), val: p.height + (isEn ? " cm" : " سم") } : null,
+        p.num && p.num !== "--" ? { lbl: tr("القميص", "Shirt"), val: "#" + p.num, ltr: true } : null,
+        ageVal ? { lbl: p.dateOfBirth ? p.dateOfBirth : tr("العمر", "Age"), val: ageVal + (isEn ? " yrs" : " سنة") } : null,
+        { lbl: tr("الدولة", "Nationality"), val: trNat(p.nat) },
+        mvText ? { lbl: tr("قيمة الانتقال", "Market Value"), val: mvText, accent: true, ltr: true } : null,
+        { lbl: tr("المركز", "Position"), val: trPos(p.pos) + (p.positionCode ? ` (${p.positionCode})` : "") },
+        p.joined ? { lbl: tr("سنة الانضمام", "Joined"), val: p.joined, ltr: true } : null
+      ].filter(Boolean);
+
+      const seasonTiles = [];
       if (!isStaff) {
-        tiles.push({ val: goalsVal, lbl: tr("الأهداف", "Goals"), accent: goalsVal > 0 });
-        tiles.push({ val: assistsVal, lbl: tr("الصناعات", "Assists"), accent: assistsVal > 0 });
-      } else if (winMatch) {
-        tiles.push({ val: winMatch[1] + "%", lbl: tr("نسبة الفوز", "Win Rate"), accent: true });
+        if (appsVal !== null) seasonTiles.push({ val: appsVal, lbl: tr("المباريات", "Matches") });
+        if (startsVal !== null) seasonTiles.push({ val: startsVal, lbl: tr("شارك كأساسي", "Starts"), accent: startsVal > 0 });
+        if (subsInVal !== null) seasonTiles.push({ val: subsInVal, lbl: tr("شارك كبديل", "Subbed In") });
+        if (benchVal !== null) seasonTiles.push({ val: benchVal, lbl: tr("على الدكة", "Unused Bench") });
+        seasonTiles.push({ val: goalsVal, lbl: tr("الأهداف", "Goals"), accent: goalsVal > 0 });
+        seasonTiles.push({ val: assistsVal, lbl: tr("صناعة الأهداف", "Assists"), accent: assistsVal > 0 });
+        if (minsVal) seasonTiles.push({ val: minsVal, lbl: tr("الدقائق الملعوبة", "Minutes") });
+        seasonTiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), badge: true });
+        if (ycVal !== null) seasonTiles.push({ val: ycVal, lbl: tr("بطاقات صفراء", "Yellow Cards"), dot: "#FACC15" });
+        if (rcVal !== null) seasonTiles.push({ val: rcVal, lbl: tr("بطاقات حمراء", "Red Cards"), dot: "#EF4444" });
+        if (csVal !== null && ((p.group || "").includes("حراس") || (p.pos || "").includes("حارس"))) {
+          seasonTiles.push({ val: csVal, lbl: tr("شباك نظيفة", "Clean Sheets"), accent: csVal > 0 });
+        }
+        if (p.penalties && Number(p.penalties) > 0) {
+          seasonTiles.push({ val: Number(p.penalties), lbl: tr("ضربات جزاء", "Penalties") });
+        }
+      } else {
+        if (winMatch) seasonTiles.push({ val: winMatch[1] + "%", lbl: tr("نسبة الفوز", "Win Rate"), accent: true });
+        seasonTiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), badge: true });
+        if (p.joined) seasonTiles.push({ val: p.joined, lbl: tr("سنة الانضمام", "Joined") });
       }
-      tiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), accent: true });
-      if (ageMatch) tiles.push({ val: ageMatch[1], lbl: tr("العمر", "Age") });
-      if (mvMatch) tiles.push({ val: mvMatch[1], lbl: tr("القيمة السوقية", "Market Value") });
-      if (p.joined) tiles.push({ val: p.joined, lbl: tr("سنة الانضمام", "Joined") });
+
+      // Build grouped detailed stats bars
+      const ds = p.detailedStats || {};
+      const groups = {
+        shooting: { title: tr("التسديد والهجوم", "Shooting & Attack"), items: [] },
+        passing: { title: tr("التمرير وصناعة اللعب", "Passing & Creation"), items: [] },
+        possession: { title: tr("الاستحواذ والثنائيات", "Possession & Duels"), items: [] },
+        defense: { title: tr("الدفاع واستعادة الكرة", "Defense & Recovery"), items: [] },
+        gk: { title: tr("حراسة المرمى", "Goalkeeping"), items: [] }
+      };
+      for (const [k, rawV] of Object.entries(ds)) {
+        const meta = nzDetailedStatMeta(k);
+        if (!meta || rawV == null || rawV === "") continue;
+        const [lblAr, lblEn, grp, maxRef] = meta;
+        if (!groups[grp]) continue;
+        const numV = parseFloat(String(rawV).replace(/[^0-9.]/g, ""));
+        if (isNaN(numV)) continue;
+        const isPct = String(lblAr).includes("%") || String(k).includes("pct") || String(k).includes("percentage") || String(k).includes("accuracy");
+        const pct = Math.max(4, Math.min(100, Math.round((numV / (isPct ? 100 : maxRef)) * 100)));
+        const barColor = pct >= 65 ? "#22C55E" : (pct >= 35 ? "#E85F12" : "#EF4444");
+        groups[grp].items.push({
+          lbl: isEn ? lblEn : lblAr,
+          val: isPct ? (numV.toFixed(1).replace(/\.0$/, "") + "%") : rawV,
+          pct,
+          barColor
+        });
+      }
+      const nonEmptyGroups = Object.values(groups).filter(g => g.items.length > 0);
+
+      // Optional career / trophies sections (shown automatically if populated in data.json)
+      const careerList = Array.isArray(p.career) ? p.career : [];
+      const trophyList = Array.isArray(p.trophies) ? p.trophies : [];
 
       return `
         <section data-admin-sec="players" class="w-full ittihad-pattern-hero border-b border-[#262626]">
-          <div class="max-w-[1100px] mx-auto px-4 py-10 sm:py-14 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div class="order-2 md:order-1 ${isEn ? 'text-left' : 'text-right'} space-y-2">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#E85F12]/15 border border-[#E85F12]/40 text-[#E85F12] text-xs font-black">
-                <span>${trPos(p.pos)}</span>
-                ${p.num && p.num !== '--' ? `<span>· #${escAttr(p.num)}</span>` : ''}
-              </div>
-              <div class="text-lg sm:text-xl font-bold text-[#D1D5DB] pt-1">${pn.first}</div>
-              <h1 class="text-4xl sm:text-6xl font-black">${pn.last}</h1>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[#9CA3AF] pt-2">
-                <span>${tr("الجنسية:", "Nationality:")} <strong class="text-white">${trNat(p.nat)}</strong></span>
-                ${ageMatch ? `<span>${tr("العمر:", "Age:")} <strong class="text-white">${ageMatch[1]} ${tr("سنة", "yrs")}</strong></span>` : ''}
-                ${p.joined ? `<span>${tr("انضم:", "Joined:")} <strong class="text-white">${escAttr(p.joined)}</strong></span>` : ''}
-              </div>
-            </div>
-            <div class="order-1 md:order-2 flex justify-center">
-              <div class="w-56 sm:w-64 aspect-[3/4] ittihad-card flex flex-col items-center justify-end p-3 overflow-hidden relative bg-[#121212]">
-                ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(pn.first + ' ' + pn.last)}" onerror="this.style.display='none'" class="w-full h-full object-cover object-top rounded" />` : `<div class="m-auto">${getZulfiCrestSVG(72)}</div>`}
-                <div class="absolute top-3 ${isEn ? 'left-3' : 'right-3'} bg-[#E85F12] text-black font-black text-sm px-2.5 py-1 rounded shadow">${escAttr(p.num || '--')}</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="max-w-[960px] mx-auto px-4 -mt-7 relative z-10">
-          <div class="ittihad-card p-5 sm:p-7">
-            <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-4 ${isEn ? 'text-left' : 'text-right'}">${tr("إحصائيات اللاعب", "Player Statistics")}</h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-center">
-              ${tiles.map(t => `
-                <div class="bg-[#121212] border border-[#262626] rounded-lg p-3.5 sm:p-4">
-                  <div class="text-2xl sm:text-3xl font-black ${t.accent ? 'text-[#E85F12]' : 'text-white'}" dir="ltr">${escAttr(t.val)}</div>
-                  <div class="text-[11px] font-bold text-[#9CA3AF] mt-1">${t.lbl}</div>
+          <div class="max-w-[1160px] mx-auto px-4 py-8 sm:py-12">
+            <div class="rounded-2xl overflow-hidden border border-[#2B2B2B] bg-[#141417] shadow-2xl">
+              <div class="px-5 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row items-center gap-5 sm:gap-7" style="background: linear-gradient(135deg, #E85F12 0%, #B44106 100%);">
+                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-white/25 bg-[#16161a] shrink-0 shadow-lg relative">
+                  ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(pn.first + ' ' + pn.last)}" onerror="this.style.display='none'" class="w-full h-full object-cover nz-player-photo" style="object-position:center 12%;" />` : `<div class="w-full h-full flex items-center justify-center">${getZulfiCrestSVG(56)}</div>`}
                 </div>
-              `).join("")}
+                <div class="flex-1 ${isEn ? 'text-center sm:text-left' : 'text-center sm:text-right'} min-w-0">
+                  <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-black/25 text-white text-xs font-black mb-1.5">
+                    <span>${trPos(p.pos)}</span>
+                    ${p.num && p.num !== '--' ? `<span dir="ltr">#${escAttr(p.num)}</span>` : ''}
+                  </div>
+                  <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">${pn.first} ${pn.last}</h1>
+                  <div class="flex flex-wrap items-center justify-center ${isEn ? 'sm:justify-start' : 'sm:justify-end'} gap-2 mt-2 text-xs sm:text-sm font-bold text-white/90">
+                    <span>${tr("نادي الزلفي", "Al-Zulfi FC")}</span>
+                    ${p.injury ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-black">${tr("إصابة:", "Injury:")} ${escAttr(p.injury.reason || p.injury)}</span>` : ''}
+                  </div>
+                </div>
+                ${ratingVal ? `<div class="shrink-0 bg-black/30 border border-white/20 rounded-xl px-4 py-2.5 text-center">
+                  <div class="text-2xl sm:text-3xl font-black text-white" dir="ltr">${ratingVal.toFixed(2)}</div>
+                  <div class="text-[10px] font-bold text-white/80">${tr("التقييم", "Rating")}</div>
+                </div>` : ''}
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-4 sm:p-6 bg-[#111114]">
+                ${infoRows.map(ir => `
+                  <div class="bg-[#19191d] border border-[#26262b] rounded-xl px-3.5 py-3 ${isEn ? 'text-left' : 'text-right'}">
+                    <div class="text-sm sm:text-base font-black ${ir.accent ? 'text-[#E85F12]' : 'text-white'}" ${ir.ltr ? 'dir="ltr"' : ''}>${escAttr(ir.val)}</div>
+                    <div class="text-[11px] font-bold text-[#9CA3AF] mt-0.5">${ir.lbl}</div>
+                  </div>
+                `).join("")}
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="max-w-[820px] mx-auto px-4 py-10 text-center space-y-6">
-          <p class="text-sm sm:text-base text-[#D1D5DB] leading-relaxed">${escAttr(pn.bio)}</p>
+        <section class="max-w-[1160px] mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 space-y-5">
+            <div class="ittihad-card p-5 sm:p-6 rounded-2xl">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm sm:text-base font-black text-[#E85F12]">${tr("إحصائيات موسم 2026/27", "2026/27 Season Statistics")}</h2>
+                <span class="text-[11px] font-bold text-[#9CA3AF]">${tr("دوري الدرجة الأولى", "First Division")}</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-center">
+                ${seasonTiles.map(t => `
+                  <div class="bg-[#121216] border border-[#26262b] rounded-xl p-3.5">
+                    ${t.badge
+                      ? `<div class="inline-block px-2.5 py-0.5 rounded bg-[#E85F12] text-black font-black text-xl sm:text-2xl" dir="ltr">${escAttr(t.val)}</div>`
+                      : `<div class="text-2xl sm:text-3xl font-black ${t.accent ? 'text-[#E85F12]' : 'text-white'} flex items-center justify-center gap-1.5" dir="ltr">
+                          ${t.dot ? `<span class="inline-block w-2.5 h-3.5 rounded-[2px]" style="background:${t.dot}"></span>` : ''}
+                          <span>${escAttr(t.val)}</span>
+                        </div>`
+                    }
+                    <div class="text-[11px] font-bold text-[#9CA3AF] mt-1.5">${t.lbl}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            ${nonEmptyGroups.length ? `
+              <div class="ittihad-card p-5 sm:p-6 rounded-2xl space-y-6">
+                <div class="flex items-center justify-between border-b border-[#26262b] pb-3">
+                  <h2 class="text-sm sm:text-base font-black text-white">${tr("أداء الموسم التفصيلي", "Detailed Season Performance")}</h2>
+                  ${minsVal ? `<span class="text-[11px] font-bold text-[#9CA3AF]">${tr("الدقائق:", "Mins:")} <strong class="text-white">${escAttr(minsVal)}</strong></span>` : ''}
+                </div>
+                ${nonEmptyGroups.map(grp => `
+                  <div class="space-y-3">
+                    <h3 class="text-xs font-black text-[#E85F12] ${isEn ? 'text-left' : 'text-right'}">${grp.title}</h3>
+                    <div class="space-y-2.5">
+                      ${grp.items.map(it => `
+                        <div class="flex items-center gap-3 text-xs sm:text-sm">
+                          <span class="w-36 sm:w-44 shrink-0 font-bold text-[#D1D5DB] truncate ${isEn ? 'text-left' : 'text-right'}">${it.lbl}</span>
+                          <div class="flex-1 h-2 bg-[#232329] rounded-full overflow-hidden">
+                            <div class="h-full rounded-full" style="width:${it.pct}%;background:${it.barColor};"></div>
+                          </div>
+                          <span class="w-14 shrink-0 font-black text-white text-center" dir="ltr">${escAttr(it.val)}</span>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <div class="ittihad-card p-5 sm:p-6 rounded-2xl ${isEn ? 'text-left' : 'text-right'}">
+                <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-2">${tr("نبذة عن اللاعب", "Player Bio")}</h2>
+                <p class="text-sm text-[#D1D5DB] leading-relaxed">${escAttr(pn.bio)}</p>
+              </div>
+            `}
+          </div>
+
+          <div class="lg:col-span-4 space-y-5">
+            ${!isStaff ? `
+              <div class="ittihad-card p-5 rounded-2xl">
+                <h2 class="text-sm sm:text-base font-black text-white mb-1 ${isEn ? 'text-left' : 'text-right'}">${tr("صفات اللاعب", "Player Traits")}</h2>
+                <p class="text-[11px] text-[#9CA3AF] mb-3 ${isEn ? 'text-left' : 'text-right'}">${tr("تحليل بصري لأرقام اللاعب هذا الموسم", "Visual profile based on season stats")}</p>
+                ${nzBuildPlayerRadarSVG(p)}
+              </div>
+            ` : ''}
+
+            ${nonEmptyGroups.length ? `
+              <div class="ittihad-card p-5 rounded-2xl ${isEn ? 'text-left' : 'text-right'}">
+                <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-2">${tr("نبذة عن اللاعب", "Player Bio")}</h2>
+                <p class="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">${escAttr(pn.bio)}</p>
+              </div>
+            ` : ''}
+
+            ${careerList.length ? `
+              <div class="ittihad-card p-5 rounded-2xl space-y-3">
+                <h2 class="text-sm sm:text-base font-black text-white ${isEn ? 'text-left' : 'text-right'}">${tr("المسيرة والانتقالات", "Career & Transfers")}</h2>
+                <div class="space-y-2">
+                  ${careerList.map(c => `
+                    <div class="flex items-center justify-between gap-2 bg-[#141418] border border-[#26262b] rounded-lg px-3 py-2 text-xs">
+                      <span class="font-bold text-white">${escAttr(c.club || "")}</span>
+                      <span class="text-[#9CA3AF]" dir="ltr">${escAttr(c.period || "")}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ''}
+
+            ${trophyList.length ? `
+              <div class="ittihad-card p-5 rounded-2xl space-y-3">
+                <h2 class="text-sm sm:text-base font-black text-white ${isEn ? 'text-left' : 'text-right'}">${tr("الألقاب والإنجازات", "Trophies & Honours")}</h2>
+                <div class="space-y-2">
+                  ${trophyList.map(t => `
+                    <div class="flex items-center justify-between gap-2 bg-[#141418] border border-[#26262b] rounded-lg px-3 py-2 text-xs">
+                      <span class="font-bold text-white">${escAttr(t.title || "")}</span>
+                      <span class="text-[#E85F12] font-black">${escAttr(t.season || "")}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+
+        <section class="max-w-[1160px] mx-auto px-4 pb-12 text-center">
           <div class="flex flex-wrap items-center justify-center gap-3">
             <button type="button" onclick="navigate('team')" class="btn-nz-outline px-6 py-2 text-xs">${tr("العودة لقائمة الفريق", "BACK TO SQUAD")}</button>
             <button type="button" onclick="navigate('stats')" class="btn-nz-outline px-6 py-2 text-xs">${tr("كل الإحصائيات", "ALL STATS")}</button>
