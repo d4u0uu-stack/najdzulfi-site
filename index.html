@@ -3876,15 +3876,13 @@
     }
     function isPanelUnlocked() {
       try {
-        if (typeof sessionStorage !== "undefined") {
-          const ts = Number(sessionStorage.getItem(SEC_SESSION_KEY) || "0");
-          if (ts > 0 && (Date.now() - ts) < SEC_SESSION_TTL_MS) {
-            sessionStorage.setItem(SEC_SESSION_KEY, String(Date.now()));
+        if (typeof localStorage !== "undefined") {
+          const ts = localStorage.getItem(SEC_SESSION_KEY);
+          if (ts) {
             state.dbUnlocked = true;
             state.adminUnlocked = true;
             return true;
           }
-          if (ts > 0) sessionStorage.removeItem(SEC_SESSION_KEY);
         }
       } catch (e) {}
       if (state.adminUnlocked || state.dbUnlocked) return true;
@@ -3914,7 +3912,7 @@
           clearAuthFailures();
           state.adminUnlocked = true;
           state.dbUnlocked = true;
-          try { if (typeof sessionStorage !== "undefined") sessionStorage.setItem(SEC_SESSION_KEY, String(Date.now())); } catch (e) {}
+          try { if (typeof localStorage !== "undefined") localStorage.setItem(SEC_SESSION_KEY, String(Date.now())); } catch (e) {}
           if (inp) inp.value = "";
           showToast(successMsg || "تم التحقق بنجاح");
           render();
@@ -3932,7 +3930,7 @@
     function lockPrivateDb() {
       state.dbUnlocked = false;
       state.adminUnlocked = false;
-      try { if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(SEC_SESSION_KEY); } catch (e) {}
+      try { if (typeof localStorage !== "undefined") localStorage.removeItem(SEC_SESSION_KEY); } catch (e) {}
       render();
     }
     async function changePrivateDbPin() {
