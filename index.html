@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نادي الزلفي السعودي | طواحين نجد — الموقع الرسمي</title>
-  <meta id="metaDescEl" name="description" content="الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري يلو، النتائج، الترتيب، والإحصائيات." />
-  <meta id="metaKeysEl" name="keywords" content="نادي الزلفي، طواحين نجد، دوري يلو، أخبار الزلفي، مباريات الزلفي" />
+  <meta id="metaDescEl" name="description" content="الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري الأولى، النتائج، الترتيب، والإحصائيات." />
+  <meta id="metaKeysEl" name="keywords" content="نادي الزلفي، طواحين نجد، دوري الأولى، أخبار الزلفي، مباريات الزلفي" />
   <link id="faviconLink" rel="icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -233,6 +233,10 @@
     </div>
   </header>
 
+  <nav id="quickNavBar" aria-label="التنقل السريع" class="w-full bg-[#090909] border-b border-[#1E1E1E] sticky top-[59px] sm:top-[67px] z-30">
+    <div id="quickNavInner" class="max-w-[1320px] mx-auto px-2 sm:px-4 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5 whitespace-nowrap"></div>
+  </nav>
+
   <div id="navDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleDrawer(false)" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
     <aside class="relative w-80 max-w-[85vw] h-full bg-[#0B0B0B] border-l border-[#262626] p-6 flex flex-col justify-between overflow-y-auto">
@@ -269,7 +273,7 @@
             <span data-i18n="nav_results">النتائج</span><i data-lucide="chevron-left" class="w-4 h-4 text-[#E85F12]"></i>
           </button>
           <button type="button" onclick="navigate('matches', 'standings'); toggleDrawer(false)" class="text-start py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-base flex items-center justify-between">
-            <span data-i18n="nav_standings_full">جدول ترتيب دوري يلو</span><i data-lucide="chevron-left" class="w-4 h-4 text-[#E85F12]"></i>
+            <span data-i18n="nav_standings_full">جدول ترتيب دوري الأولى</span><i data-lucide="chevron-left" class="w-4 h-4 text-[#E85F12]"></i>
           </button>
           <button type="button" onclick="navigate('team'); toggleDrawer(false)" class="text-start py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-base flex items-center justify-between">
             <span data-i18n="nav_team_full">الفريق الأول</span><i data-lucide="chevron-left" class="w-4 h-4 text-[#E85F12]"></i>
@@ -343,6 +347,12 @@
       </div>
       <div id="videoModalAspect" class="relative w-full aspect-video bg-black rounded overflow-hidden border border-[#2B2B2B]">
         <iframe id="videoModalFrame" class="w-full h-full" src="" title="فيديو طواحين نجد" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <div id="videoModalFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center bg-gradient-to-b from-[#161616] to-black">
+          <div class="w-16 h-16 rounded-2xl bg-[#E85F12]/15 border border-[#E85F12]/40 flex items-center justify-center text-[#E85F12] text-2xl font-black">▶</div>
+          <div id="videoModalFallbackTitle" class="text-base sm:text-lg font-black text-white max-w-sm"></div>
+          <p id="videoModalFallbackDesc" class="text-xs text-[#9CA3AF] max-w-xs leading-relaxed">هذا المقطع مرفوع عبر رابط مختصر ولا يدعم التضمين المباشر — اضغط الزر لفتحه ومشاهدته مباشرة.</p>
+          <a id="videoModalFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-nz-solid px-6 py-2.5 text-xs sm:text-sm inline-flex items-center gap-2">فتح المقطع على تيك توك ↗</a>
+        </div>
       </div>
     </div>
   </div>
@@ -534,7 +544,7 @@
         awayBadge: "أخد",
         bgImg: "",
         dateText: "22 ديسمبر | الساعة 12:15 م بتوقيت السعودية",
-        stadium: "ملعب نادي الزلفي (سفح طويق) — دوري يلو الجولة 16",
+        stadium: "ملعب نادي الزلفي (سفح طويق) — دوري الأولى الجولة 16",
         targetIso: "2026-12-22T12:15:00+03:00"
       },
       lastResult: {
@@ -543,7 +553,7 @@
         away: "ضمك",
         homeScore: 2,
         awayScore: 0,
-        dateText: "9 ديسمبر 2026 | دوري يلو",
+        dateText: "9 ديسمبر 2026 | دوري الأولى",
         stadium: "ملعب نادي الزلفي"
       },
       fixtures: [
@@ -553,11 +563,11 @@
         { id: "m-jabalain", month: "يناير 2027", home: "الزلفي", away: "الجبلين", date: "14 يناير", time: "الساعة 6:00 م بتوقيت السعودية", stadium: "ملعب نادي الزلفي — الجولة 19", awayBadge: "جبل" }
       ],
       results: [
-        { id: "r1", month: "ديسمبر 2026", home: "الصقر", away: "الزلفي", hs: 0, as: 3, date: "14 ديسمبر", stadium: "دوري يلو — الجولة 15", awayBadge: "صقر" },
-        { id: "r2", month: "ديسمبر 2026", home: "ضمك", away: "الزلفي", hs: 2, as: 0, date: "7 ديسمبر", stadium: "دوري يلو — الجولة 14", awayBadge: "ضمك" },
-        { id: "r3", month: "نوفمبر 2026", home: "الأنوار", away: "الزلفي", hs: 0, as: 1, date: "30 نوفمبر", stadium: "دوري يلو — الجولة 13", awayBadge: "أنو" },
-        { id: "r4", month: "نوفمبر 2026", home: "الجبلين", away: "الزلفي", hs: 2, as: 1, date: "24 نوفمبر", stadium: "دوري يلو — الجولة 12", awayBadge: "جبل" },
-        { id: "r5", month: "نوفمبر 2026", home: "جدة", away: "الزلفي", hs: 1, as: 1, date: "6 نوفمبر", stadium: "دوري يلو — الجولة 11", awayBadge: "جدة" }
+        { id: "r1", month: "ديسمبر 2026", home: "الصقر", away: "الزلفي", hs: 0, as: 3, date: "14 ديسمبر", stadium: "دوري الأولى — الجولة 15", awayBadge: "صقر" },
+        { id: "r2", month: "ديسمبر 2026", home: "ضمك", away: "الزلفي", hs: 2, as: 0, date: "7 ديسمبر", stadium: "دوري الأولى — الجولة 14", awayBadge: "ضمك" },
+        { id: "r3", month: "نوفمبر 2026", home: "الأنوار", away: "الزلفي", hs: 0, as: 1, date: "30 نوفمبر", stadium: "دوري الأولى — الجولة 13", awayBadge: "أنو" },
+        { id: "r4", month: "نوفمبر 2026", home: "الجبلين", away: "الزلفي", hs: 2, as: 1, date: "24 نوفمبر", stadium: "دوري الأولى — الجولة 12", awayBadge: "جبل" },
+        { id: "r5", month: "نوفمبر 2026", home: "جدة", away: "الزلفي", hs: 1, as: 1, date: "6 نوفمبر", stadium: "دوري الأولى — الجولة 11", awayBadge: "جدة" }
       ],
       standings: [
         { pos: 1, club: "العلا", p: 14, w: 13, d: 1, l: 0, gd: 32, pts: 40 },
@@ -614,17 +624,17 @@
           excerpt: "ارتفعت القيمة السوقية لديالو إلى 650 ألف يورو، ليصبح أغلى لاعب في نادي الزلفي.",
           body: [
             "ارتفعت القيمة السوقية لمهاجم نادي الزلفي ديمبا ديالو إلى 650 ألف يورو، ليعتلي قائمة أعلى لاعبي الفريق قيمة سوقية.",
-            "ويقدم ديالو مستويات مميزة ومساهمات تهديفية مؤثرة مع طواحين نجد في منافسات دوري يلو هذا الموسم."
+            "ويقدم ديالو مستويات مميزة ومساهمات تهديفية مؤثرة مع طواحين نجد في منافسات دوري الأولى هذا الموسم."
           ],
           img: IMAGES.stadiumHero
         }
       ],
       players: [
-        { id: "p-22", num: "22", first: "سعد", last: "الصالح", pos: "حراسة المرمى", group: "حراسة المرمى", nat: "السعودية", joined: "2024", stats: "العمر: 33 سنة | تقييم 7.31", rating: "7.31", bio: "حارس مرمى أساسي بخبرة كبيرة في دوري يلو." },
+        { id: "p-22", num: "22", first: "سعد", last: "الصالح", pos: "حراسة المرمى", group: "حراسة المرمى", nat: "السعودية", joined: "2024", stats: "العمر: 33 سنة | تقييم 7.31", rating: "7.31", bio: "حارس مرمى أساسي بخبرة كبيرة في دوري الأولى." },
         { id: "p-44", num: "44", first: "عبدالله", last: "المشوح", pos: "حراسة المرمى", group: "حراسة المرمى", nat: "السعودية", joined: "2024", stats: "العمر: 35 سنة", rating: "7.05", bio: "حارس مرمى مخضرم يمثل صمام أمان في قائمة الفريق." },
         { id: "p-4", num: "4", first: "عبدالهادي", last: "النخلي", pos: "مدافع", group: "خط الدفاع", nat: "السعودية", joined: "2025", stats: "العمر: 21 سنة", rating: "7.08", bio: "مدافع شاب يجمع بين السرعة والالتزام التكتيكي." },
         { id: "p-5", num: "5", first: "سويلم", last: "المنهالي", pos: "مدافع", group: "خط الدفاع", nat: "السعودية", joined: "2025", stats: "العمر: 21 سنة", rating: "7.10", bio: "مدافع واعد يقدم مستويات ثابتة في الخط الخلفي." },
-        { id: "p-6", num: "6", first: "عبدالرحمن", last: "الحجري", pos: "مدافع", group: "خط الدفاع", nat: "السعودية", joined: "2024", stats: "العمر: 29 سنة | تقييم 7.34", rating: "7.34", bio: "قائد خط الدفاع وأحد أعلى لاعبي الفريق تقييماً في دوري يلو." },
+        { id: "p-6", num: "6", first: "عبدالرحمن", last: "الحجري", pos: "مدافع", group: "خط الدفاع", nat: "السعودية", joined: "2024", stats: "العمر: 29 سنة | تقييم 7.34", rating: "7.34", bio: "قائد خط الدفاع وأحد أعلى لاعبي الفريق تقييماً في دوري الأولى." },
         { id: "p-27", num: "27", first: "علي", last: "دقارشاوي", pos: "مدافع", group: "خط الدفاع", nat: "السعودية", joined: "2024", stats: "العمر: 24 سنة | تقييم 7.29", rating: "7.29", bio: "ظهير ومدافع متوازن يجيد المساندة الهجومية." },
         { id: "p-66", num: "66", first: "بندر", last: "فلاتة", pos: "مدافع", group: "خط الدفاع", nat: "السعودية", joined: "2025", stats: "العمر: 23 سنة", rating: "6.95", bio: "مدافع نشط في التغطية والالتحامات." },
         { id: "p-87", num: "87", first: "سعود", last: "تمبكتي", pos: "مدافع", group: "خط الدفاع", nat: "السعودية", joined: "2025", stats: "العمر: 20 سنة", rating: "6.90", bio: "موهبة دفاعية شابة في صفوف طواحين نجد." },
@@ -653,8 +663,8 @@
         { id: "tk2", platform: "tiktok", ytId: "7704749877892517141", title: "تغطية ومقاطع نادي الزلفي الحصرية", category: "تيك توك الطواحين", date: "2026", thumb: IMAGES.trainingHero },
         { id: "tk3", platform: "tiktok", ytId: "7703204632604052742", title: "أجواء الجماهير بسفح طويق", category: "تيك توك الطواحين", date: "2026", thumb: IMAGES.tuwaiqClub },
         { id: "tk4", platform: "tiktok", ytId: "7701360758659058964", title: "ملخص وإحصائيات طواحين نجد", category: "تيك توك الطواحين", date: "2026", thumb: IMAGES.stadiumHero },
-        { id: "v1", platform: "youtube", ytId: "ccMbYE0hfiA", title: "أهداف مباراة الزلفي 1-0 الجندل | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.stadiumHero },
-        { id: "v2", platform: "youtube", ytId: "lUPoH3lYOFk", title: "ملخص مباراة الزلفي 2-2 الأنوار | دوري يلو", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.trainingHero }
+        { id: "v1", platform: "youtube", ytId: "ccMbYE0hfiA", title: "أهداف مباراة الزلفي 1-0 الجندل | دوري الأولى", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.stadiumHero },
+        { id: "v2", platform: "youtube", ytId: "lUPoH3lYOFk", title: "ملخص مباراة الزلفي 2-2 الأنوار | دوري الأولى", category: "ملخصات وأهداف", date: "2026", thumb: IMAGES.trainingHero }
       ],
       footerBoxes: [
         { id: "fb-1", label: "الموقع", text: "NajdZulfi.com", url: "" },
@@ -669,13 +679,13 @@
       partners: [
         { id: "sp-1", name: "طواحين نجد", logo: "", url: "" },
         { id: "sp-2", name: "نادي الزلفي", logo: "", url: "" },
-        { id: "sp-3", name: "دوري يلو", logo: "", url: "" },
+        { id: "sp-3", name: "دوري الأولى", logo: "", url: "" },
         { id: "sp-4", name: "جبل طويق", logo: "", url: "" },
         { id: "sp-5", name: "أخبار النادي", logo: "", url: "" },
         { id: "sp-6", name: "المركز الإعلامي", logo: "", url: "" }
       ],
       partnersSets: [
-        ["طواحين نجد", "نادي الزلفي", "دوري يلو", "جبل طويق"]
+        ["طواحين نجد", "نادي الزلفي", "دوري الأولى", "جبل طويق"]
       ]
     };
 
@@ -735,10 +745,16 @@
       "نيوم": "NEOM", "أحد": "Ohod", "القادسية": "Al-Qadsiah", "العروبة": "Al-Orobah", "المنافس": "Opponent"
     };
     const CAT_EN_MAP = { "الكل": "All", "استعدادات الفريق": "Team Preparations", "مشروع جديد": "New Project", "القيمة السوقية": "Market Value", "الفريق الأول": "First Team", "النادي": "The Club", "المسؤولية الاجتماعية": "Social Responsibility", "تيك توك الطواحين": "Al-Tawaheen TikTok", "ملخصات وأهداف": "Highlights & Goals" };
-    const POS_EN_MAP = { "حراسة المرمى": "Goalkeepers", "خط الدفاع": "Defenders", "خط الوسط": "Midfielders", "خط الهجوم": "Forwards", "الجهاز الفني": "Coaching Staff", "مدافع": "Defender", "وسط": "Midfielder", "مهاجم": "Forward", "المدير الفني": "Head Coach", "لاعب": "Player" };
+    const POS_EN_MAP = {
+      "حراسة المرمى": "Goalkeepers", "حارس مرمى": "Goalkeeper", "حارس": "Goalkeeper",
+      "خط الدفاع": "Defenders", "الدفاع": "Defender", "مدافع": "Defender",
+      "خط الوسط": "Midfielders", "الوسط": "Midfielder", "وسط": "Midfielder",
+      "خط الهجوم": "Forwards", "الهجوم": "Forward", "مهاجم": "Forward",
+      "الجهاز الفني": "Coaching Staff", "المدير الفني": "Head Coach", "مدرب": "Coach", "لاعب": "Player"
+    };
     const NAT_EN_MAP = { "السعودية": "Saudi Arabia", "البرازيل": "Brazil", "الأرجنتين": "Argentina", "الأردن": "Jordan", "ساحل العاج": "Ivory Coast", "مالي": "Mali", "الكونغو": "DR Congo", "تونس": "Tunisia" };
     const PLAYER_EN_MAP = {
-      "p-22": ["Saad", "Al-Saleh", "Age: 33 | Rating 7.31", "Experienced first-team goalkeeper in the Yelo League."],
+      "p-22": ["Saad", "Al-Saleh", "Age: 33 | Rating 7.31", "Experienced first-team goalkeeper in the First Division."],
       "p-44": ["Abdullah", "Al-Meshouh", "Age: 35", "Veteran goalkeeper providing reliability in the squad."],
       "p-4": ["Abdulhadi", "Al-Nakhli", "Age: 21", "Young defender combining pace and tactical discipline."],
       "p-5": ["Suwailem", "Al-Manhali", "Age: 21", "Promising defender delivering consistent performances."],
@@ -770,7 +786,7 @@
       "n1": { title: "Al-Zulfi Prepares to Face Al-Saqer in Buraidah", excerpt: "Al-Zulfi Club continues its preparations to face Al-Saqer in Buraidah in the First Division League.", date: "Dec 2026", body: ["Al-Zulfi's first team continues its intensive preparations ahead of the upcoming clash against Al-Saqer in Buraidah.", "The coaching staff focused on tactical organization and set-piece execution during the latest training sessions."] },
       "n2": { title: "Inauguration of the Auxiliary Pitch Project", excerpt: "Al-Zulfi Club Company announced the inauguration of the auxiliary pitch project following preparation and turfing works.", date: "Dec 2026", body: ["Al-Zulfi Club Company officially inaugurated the new auxiliary training pitch after completing all preparation and natural turfing works.", "The new pitch provides additional training capacity for the first team and youth categories."] },
       "n3": { title: "Ali Abu Shaheen's Market Value Rises to €150K", excerpt: "Ali Abu Shaheen's market value rose to €150K, quadrupling his previous value to become Al-Zulfi's highest-valued center-back alongside Mohammed Baker.", date: "Dec 2026", body: ["Defender Ali Abu Shaheen saw his market value surge fourfold to €150,000 following strong performances with Al-Zulfi.", "He now shares the top valuation among Al-Zulfi center-backs alongside teammate Mohammed Baker."] },
-      "n4": { title: "Diallo Becomes Al-Zulfi's Most Valuable Player", excerpt: "Demba Diallo's market value rose to €650K, making him the highest-valued player at Al-Zulfi Club.", date: "Dec 2026", body: ["Forward Demba Diallo's market value climbed to €650,000, making him the most valuable player in Al-Zulfi Club's squad.", "Diallo has been one of Al-Tawaheen's standout attacking contributors in the Yelo League this season."] }
+      "n4": { title: "Diallo Becomes Al-Zulfi's Most Valuable Player", excerpt: "Demba Diallo's market value rose to €650K, making him the highest-valued player at Al-Zulfi Club.", date: "Dec 2026", body: ["Forward Demba Diallo's market value climbed to €650,000, making him the most valuable player in Al-Zulfi Club's squad.", "Diallo has been one of Al-Tawaheen's standout attacking contributors in the First Division this season."] }
     };
 
     function tr(ar, en) { return state.lang === "en" ? en : ar; }
@@ -778,11 +794,53 @@
     function trCat(cat) { return state.lang === "en" ? (CAT_EN_MAP[cat] || cat) : cat; }
     function trPos(pos) { return state.lang === "en" ? (POS_EN_MAP[pos] || pos) : pos; }
     function trNat(nat) { return state.lang === "en" ? (NAT_EN_MAP[nat] || nat) : nat; }
+    function trDate(s) {
+      if (state.lang !== "en" || !s) return s || "";
+      return String(s)
+        .replace(/دوري الأولى|دوري الأولى|دوري الأولى|دوري الأولى/g, "First Division")
+        .replace(/دوري الأولى/g, "First Division")
+        .replace(/كأس خادم الحرمين الشريفين|كأس الملك/g, "King's Cup")
+        .replace(/الجولة\s*(\d+)/g, "Round $1")
+        .replace(/دور الـ\s*(\d+)/g, "Round of $1")
+        .replace(/الساعة\s*(\d{1,2}:\d{2})\s*م\s*بتوقيت السعودية/g, "$1 PM KSA")
+        .replace(/الساعة\s*(\d{1,2}:\d{2})\s*ص\s*بتوقيت السعودية/g, "$1 AM KSA")
+        .replace(/بتوقيت السعودية/g, "KSA")
+        .replace(/يناير/g, "Jan").replace(/فبراير/g, "Feb").replace(/مارس/g, "Mar")
+        .replace(/أبريل/g, "Apr").replace(/ابريل/g, "Apr").replace(/مايو/g, "May")
+        .replace(/يونيو/g, "Jun").replace(/يوليو/g, "Jul").replace(/أغسطس/g, "Aug")
+        .replace(/اغسطس/g, "Aug").replace(/سبتمبر/g, "Sep").replace(/أكتوبر/g, "Oct")
+        .replace(/اكتوبر/g, "Oct").replace(/نوفمبر/g, "Nov").replace(/ديسمبر/g, "Dec")
+        .replace(/رجب/g, "Rajab").replace(/شعبان/g, "Sha'ban").replace(/رمضان/g, "Ramadan")
+        .replace(/(\d{1,2}:\d{2})\s*م/g, "$1 PM").replace(/(\d{1,2}:\d{2})\s*ص/g, "$1 AM")
+        .replace(/الساعة\s*/g, "");
+    }
+    function trTime(s) { return trDate(s); }
+    function trStadium(s) {
+      if (state.lang !== "en" || !s) return s || "";
+      return String(s)
+        .replace(/دوري الأولى|دوري الأولى|دوري الأولى|دوري الأولى|دوري الأولى/g, "First Division")
+        .replace(/كأس خادم الحرمين الشريفين|كأس الملك/g, "King's Cup")
+        .replace(/الجولة\s*(\d+)/g, "Round $1")
+        .replace(/دور الـ\s*(\d+)/g, "Round of $1")
+        .replace(/ملعب نادي الزلفي|أرض الطواحين/g, "Al Zulfi Stadium (Home)")
+        .replace(/خارج الأرض/g, "Away")
+        .replace(/استاد|ملعب/g, "Stadium");
+    }
+    function isCoachRecord(p) {
+      if (!p) return true;
+      if (p.id === "p-coach" || p.id === "p365-202197") return true;
+      if (p.group === "الجهاز الفني") return true;
+      const meta = (String(p.pos || "") + " " + String(p.first || "") + " " + String(p.last || "")).toLowerCase();
+      return /مدرب|مدير فني|بن رمضان|coach|romdhane/.test(meta);
+    }
     function trPlayerName(p) {
       if (state.lang !== "en") return { first: p.first, last: p.last, stats: p.stats, bio: p.bio };
       const e = PLAYER_EN_MAP[p.id];
-      if (e) return { first: e[0], last: e[1], stats: e[2], bio: e[3] };
-      return { first: p.firstEn || p.first, last: p.lastEn || p.last, stats: p.statsEn || p.stats, bio: p.bioEn || p.bio };
+      const first = p.firstEn || (e ? e[0] : p.first);
+      const last = p.lastEn || (e ? e[1] : p.last);
+      const stats = p.statsEn || (e ? e[2] : p.stats);
+      const bio = p.bioEn || (e ? e[3] : `${first} ${last} — ${trPos(p.pos)} at Al-Zulfi Club.`);
+      return { first, last, stats, bio };
     }
     function trNews(n) {
       if (state.lang !== "en") return n;
@@ -806,7 +864,7 @@
       nav_fixtures: ["المباريات", "Fixtures"],
       nav_results: ["النتائج", "Results"],
       nav_standings: ["الجدول", "Standings"],
-      nav_standings_full: ["جدول ترتيب دوري يلو", "Yelo League Standings"],
+      nav_standings_full: ["جدول ترتيب دوري الأولى", "First Division Standings"],
       nav_team: ["فريق", "Squad"],
       nav_team_full: ["الفريق الأول", "First Team"],
       nav_contact: ["تواصل معنا", "Contact Us"]
@@ -1006,7 +1064,7 @@
                 <span class="font-black text-sm sm:text-xl">${trClub(m.away || '')}</span>
               </div>
             </div>
-            <p class="text-[11px] sm:text-sm text-[#D1D5DB] mb-4 sm:mb-6">${isEn ? (m.dateTextEn || m.dateText) : m.dateText} | ${isEn ? (m.stadiumEn || m.stadium) : m.stadium}</p>
+            <p class="text-[11px] sm:text-sm text-[#D1D5DB] mb-4 sm:mb-6">${isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText} | ${isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium}</p>
 
             <div class="flex items-center justify-center gap-4 sm:gap-10 mb-5 sm:mb-8" dir="ltr">
               <div><div id="cdDays" class="text-xl sm:text-3xl font-black">01</div><div class="text-[10px] sm:text-[11px] text-[#9CA3AF]">${tr("يوم", "DAYS")}</div></div>
@@ -1052,12 +1110,24 @@
                 <th class="py-3 px-2 text-center font-bold hidden sm:table-cell">${tr("أ.ع", "GA")}</th>
                 <th class="py-3 px-2 text-center font-bold">${tr("ف.أ", "GD")}</th>
                 <th class="py-3 px-2 text-center font-bold">${tr("نقاط", "PTS")}</th>
-                <th class="py-3 px-2 ${isEn ? 'text-right' : 'text-left'} font-bold">${tr("آخر 5", "FORM")}</th>
+                <th class="py-3 px-2 text-center font-bold">${tr("آخر 5", "FORM")}</th>
+                <th class="py-3 px-2 text-center font-bold hidden md:table-cell">${tr("القادمة", "NEXT")}</th>
               </tr>
             </thead>
             <tbody>
               ${rows.map(r => {
                 const isZ = r.isZulfi || r.club === "الزلفي";
+                const formItems = Array.isArray(r.form) ? r.form.slice(-5) : [];
+                const formLabels = { W: tr("ف","W"), D: tr("ت","D"), L: tr("خ","L") };
+                let nextCell = '<span class="text-[#525252]">—</span>';
+                if (state.season === "2026/27" && isZ) {
+                  const nm = APP_DATA.nextMatch || (APP_DATA.fixtures || [])[0];
+                  if (nm) {
+                    const opp = (nm.home === "الزلفي") ? nm.away : nm.home;
+                    const oppLogo = (nm.home === "الزلفي") ? nm.awayLogo : nm.homeLogo;
+                    nextCell = `<div class="inline-flex items-center gap-1.5" title="${escAttr(trClub(opp))}">${getTeamCrestOrLogo(opp, oppLogo, (opp || "").slice(0,2), 18)}<span class="text-[11px] font-bold text-[#D1D5DB]">${trClub(opp)}</span></div>`;
+                  }
+                }
                 return `
                 <tr class="border-b border-[#1A1A1A] ${isZ ? (isEn ? 'bg-[#262626] border-l-4 border-l-[#E85F12]' : 'bg-[#262626] border-r-4 border-r-[#E85F12]') : 'hover:bg-[#121212]'} transition-colors">
                   <td class="py-3.5 px-2 font-bold">
@@ -1076,11 +1146,10 @@
                   <td class="py-3.5 px-2 text-center hidden sm:table-cell">${r.ga != null ? r.ga : '-'}</td>
                   <td class="py-3.5 px-2 text-center" dir="ltr">${r.gd > 0 ? '+' + r.gd : r.gd}</td>
                   <td class="py-3.5 px-2 text-center font-black text-base">${r.pts}</td>
-                  <td class="py-3.5 px-2 ${isEn ? 'text-right' : 'text-left'} whitespace-nowrap">
-                    <div class="inline-flex items-center gap-1" dir="ltr">
-                      ${(r.form || []).map(f => `<span class="form-box" style="background:${colorMap[f] || '#555'}"></span>`).join("")}
-                    </div>
+                  <td class="py-3.5 px-2 text-center whitespace-nowrap">
+                    ${formItems.length ? `<div class="inline-flex items-center gap-1" dir="ltr">${formItems.map(f => `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black text-black" style="background:${colorMap[f] || '#555'}">${formLabels[f] || f}</span>`).join("")}</div>` : '<span class="text-[#525252]">—</span>'}
                   </td>
+                  <td class="py-3.5 px-2 text-center hidden md:table-cell whitespace-nowrap">${nextCell}</td>
                 </tr>
               `;
               }).join("")}
@@ -1328,7 +1397,7 @@
         return `
           ${subNav}
           <section data-admin-sec="standings" class="max-w-[1320px] mx-auto px-4 py-10">
-            <h1 class="text-2xl sm:text-4xl font-black mb-8">${tr("ترتيب دوري يلو السعودي", "SAUDI YELO LEAGUE STANDINGS")}</h1>
+            <h1 class="text-2xl sm:text-4xl font-black mb-8">${tr("ترتيب دوري الأولى", "FIRST DIVISION STANDINGS")}</h1>
             ${renderStandingsTable()}
           </section>
         `;
@@ -1350,7 +1419,7 @@
                 <div class="bg-white text-black px-5 py-1.5 rounded font-black text-2xl sm:text-3xl inline-flex items-center gap-2"><span>${lr.homeScore}</span><span>-</span><span>${lr.awayScore}</span></div>
                 ${getTeamCrestOrLogo(lr.away, lr.awayLogo, lr.away.slice(0,3), 48)}
               </div>
-              <p class="text-xs sm:text-sm text-[#D1D5DB] mb-6">${lr.dateText} | ${lr.stadium}</p>
+              <p class="text-xs sm:text-sm text-[#D1D5DB] mb-6">${trDate(lr.dateText)} | ${trStadium(lr.stadium)}</p>
               <button type="button" onclick="navigate('match-detail', null, '${lr.id}')" class="btn-nz-solid px-10 py-2.5 text-sm">${tr("معلومات المباراة", "MATCH INFO")}</button>
             </div>
           </section>
@@ -1529,27 +1598,13 @@
           tabBody = `<div class="max-w-4xl mx-auto ittihad-card p-6 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين", "Match Lineups")}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderSide(m.home, m.matchLineups.home)}${renderSide(m.away, m.matchLineups.away)}</div></div>`;
         } else {
           tabBody = `
-          <div class="max-w-3xl mx-auto ittihad-card p-6 sm:p-8">
-            <h3 class="text-xl font-black mb-4">${tr("التشكيلة المتوقعة والأسماء البارزة", "Expected Lineup & Key Players")}</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${APP_DATA.players.slice(0, 11).map(p => {
-                const pn = trPlayerName(p);
-                return `
-                <div onclick="navigate('player-detail', null, '${p.id}')" class="flex items-center justify-between p-3 bg-[#121212] rounded border border-[#262626] cursor-pointer hover:border-[#E85F12]">
-                  <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded bg-[#E85F12] text-black font-black flex items-center justify-center text-xs">${p.num}</span>
-                    <div>
-                      <div class="font-bold text-sm">${pn.first} ${pn.last}</div>
-                      <div class="text-[11px] text-[#9CA3AF]">${trPos(p.pos)}</div>
-                    </div>
-                  </div>
-                  <span class="text-xs font-black text-[#E85F12]">${p.rating}</span>
-                </div>
-              `;
-              }).join("")}
+            <div class="max-w-2xl mx-auto ittihad-card p-8 text-center space-y-3">
+              <h3 class="text-xl font-black text-white">${tr("تشكيلة الفريقين للقاء", "Match Starting Lineups")}</h3>
+              <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${m._detailLoading
+                ? tr("جاري جلب تشكيلة الفريقين للقاء...", "Loading starting lineups for both teams...")
+                : tr("التشكيلة الرسمية الأساسية للفريقين غير متوفرة حالياً لهذه المباراة.", "Official starting XIs for both teams are not available yet for this match.")}</p>
             </div>
-          </div>
-        `;
+          `;
         }
       } else if (state.matchDetailTab === "media") {
         tabBody = `
@@ -1560,38 +1615,46 @@
           </div>
         `;
       } else if (m.matchStats && m.matchStats.length) {
+        const parsePct = (h, a) => {
+          const hn = parseFloat(String(h).replace(/[^0-9.]/g, "")) || 0;
+          const an = parseFloat(String(a).replace(/[^0-9.]/g, "")) || 0;
+          const tot = hn + an;
+          if (!tot) return [50, 50];
+          return [Math.round((hn / tot) * 100), Math.round((an / tot) * 100)];
+        };
         tabBody = `
-          <div class="max-w-2xl mx-auto ittihad-card p-6 sm:p-8 space-y-4">
-            <div class="flex items-center justify-between text-xs font-black text-[#E85F12] pb-2 border-b border-[#2B2B2B]">
-              <span>${trClub(m.home)}</span><span>${tr("إحصائيات المباراة", "Match Stats")}</span><span>${trClub(m.away)}</span>
+          <div class="max-w-2xl mx-auto ittihad-card p-6 sm:p-8 space-y-5">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-black pb-3 border-b border-[#2B2B2B]">
+              <span class="text-[#E85F12] flex items-center gap-2">${getTeamCrestOrLogo(m.home, m.homeLogo, (m.home||"").slice(0,2), 22)}${trClub(m.home)}</span>
+              <span class="text-[#9CA3AF]">${tr("إحصائيات المباراة", "Match Stats")}</span>
+              <span class="text-white flex items-center gap-2">${trClub(m.away)}${getTeamCrestOrLogo(m.away, m.awayLogo, (m.away||"").slice(0,2), 22)}</span>
             </div>
-            ${m.matchStats.map(st => `
-              <div class="flex items-center justify-between py-2 border-b border-[#262626] text-xs sm:text-sm">
-                <span class="font-black text-white w-16 text-right">${escAttr(st.home)}</span>
-                <span class="text-[#9CA3AF] text-center flex-1">${escAttr(st.name)}</span>
-                <span class="font-black text-white w-16 text-left">${escAttr(st.away)}</span>
-              </div>
-            `).join("")}
+            ${m.matchStats.map(st => {
+              const [hp, ap] = parsePct(st.home, st.away);
+              return `
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs sm:text-sm">
+                    <span class="font-black text-white w-14 text-right">${escAttr(st.home)}</span>
+                    <span class="text-[#9CA3AF] text-center flex-1 font-bold">${escAttr(st.name)}</span>
+                    <span class="font-black text-white w-14 text-left">${escAttr(st.away)}</span>
+                  </div>
+                  <div class="flex h-1.5 rounded-full overflow-hidden bg-[#222]" dir="rtl">
+                    <div style="width:${hp}%" class="bg-[#E85F12]"></div>
+                    <div style="width:${ap}%" class="bg-[#6B7280]"></div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
           </div>
         `;
       } else {
-        const zRow = (APP_DATA.standings || []).find(r => r.isZulfi || r.club === "الزلفي");
         tabBody = `
-          <div class="max-w-2xl mx-auto ittihad-card p-6 sm:p-8 space-y-4">
-            <h3 class="text-xl font-black mb-4">${isResult ? tr("ملخص وإحصائيات المباراة", "Match Summary & Stats") : tr("إحصائيات الزلفي في دوري يلو", "Al-Zulfi Yelo League Stats")}</h3>
-            ${isResult ? `<div class="flex items-center justify-between py-2.5 border-b border-[#262626] text-xs sm:text-sm"><span class="text-[#9CA3AF]">${tr("النتيجة النهائية", "Final Score")}</span><span class="font-black text-[#E85F12]">${trClub(m.home)} ${m.hs} - ${m.as} ${trClub(m.away)}</span></div>` : ''}
-            ${[
-              [tr("المركز في الدوري", "League Position"), tr("المركز 4 (24 نقطة)", "4th Place (24 pts)")],
-              [tr("المباريات الملعوبة", "Matches Played"), tr("14 مباراة (6 فوز · 6 تعادل · 2 خسارة)", "14 Matches (6W · 6D · 2L)")],
-              [tr("الأهداف المسجلة / المستقبلة", "Goals For / Against"), tr("21 هدفاً له / 10 أهداف عليه (+11)", "21 GF / 10 GA (+11)")],
-              [tr("هداف الفريق", "Top Scorer"), tr("ديمبا ديالو (3 أهداف · 3 صناعة)", "Demba Diallo (3G · 3A)")],
-              [tr("الأعلى تقييماً", "Highest Rated"), tr("مطير الزهراني (7.59)", "Mutair Al-Zahrani (7.59)")]
-            ].map(([k, v]) => `
-              <div class="flex items-center justify-between py-2.5 border-b border-[#262626] text-xs sm:text-sm">
-                <span class="text-[#9CA3AF]">${k}</span>
-                <span class="font-black text-white">${v}</span>
-              </div>
-            `).join("")}
+          <div class="max-w-2xl mx-auto ittihad-card p-8 text-center space-y-3">
+            ${isResult ? `<div class="inline-flex items-center gap-3 px-4 py-1.5 rounded bg-[#141414] border border-[#2B2B2B] text-sm font-black text-white mb-1"><span>${trClub(m.home)}</span><span class="text-[#E85F12]" dir="ltr">${m.hs} - ${m.as}</span><span>${trClub(m.away)}</span></div>` : ''}
+            <h3 class="text-xl font-black text-white">${tr("إحصائيات المباراة", "Match Statistics")}</h3>
+            <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${m._detailLoading
+              ? tr("جاري تحديث إحصائيات المباراة (الاستحواذ، التسديدات، التمريرات، الركنيات، الأخطاء، البطاقات)...", "Loading match stats (possession, shots, passes, corners, fouls, cards)...")
+              : tr("إحصائيات هذه المباراة التفصيلية (الاستحواذ، التسديدات، التمريرات، الركنيات، الأخطاء، البطاقات) غير متوفرة حالياً.", "Detailed match statistics (possession, shots, passes, corners, fouls, cards) are not available yet for this match.")}</p>
           </div>
         `;
       }
@@ -1611,7 +1674,7 @@
           <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/75 to-black"></div>
           <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
             <div class="mb-3 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
-            <p class="text-xs sm:text-sm text-[#D1D5DB] mb-4">${m.date || m.dateText} ${m.time ? '| ' + m.time : ''}</p>
+            <p class="text-xs sm:text-sm text-[#D1D5DB] mb-4">${trDate(m.date || m.dateText)} ${m.time ? '| ' + trTime(m.time) : ''}</p>
             <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4">
               <span class="font-black text-lg sm:text-2xl">${trClub(m.home)}</span>
               ${getTeamCrestOrLogo(m.home, m.homeLogo, m.home.slice(0,3), 48)}
@@ -1619,7 +1682,7 @@
               ${getTeamCrestOrLogo(m.away, m.awayLogo, m.awayBadge || m.away.slice(0,3), 48)}
               <span class="font-black text-lg sm:text-2xl">${trClub(m.away)}</span>
             </div>
-            <p class="text-xs text-[#9CA3AF] mb-6">${m.stadium}</p>
+            <p class="text-xs text-[#9CA3AF] mb-6">${trStadium(m.stadium)}</p>
             <button type="button" onclick="navigate('matches', 'fixtures')" class="btn-nz-outline px-6 py-2 text-xs">${tr("العودة لجدول المباريات", "BACK TO FIXTURES")}</button>
           </div>
         </section>
@@ -1798,19 +1861,20 @@
     }
 
     function renderPlayerStatsLeaderboard() {
-      const squad = (APP_DATA.players || []).filter(p => p.group !== "الجهاز الفني");
+      const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));
       if (!squad.length) return "";
       const tab = state.playerStatsTab || "scorers";
       const rows = [...squad].map(p => ({
         p,
         val: parsePlayerNumStat(p, tab === "scorers" ? "goals" : (tab === "assists" ? "assists" : "rating"))
-      })).sort((a, b) => b.val - a.val).slice(0, 10);
+      })).filter(item => (tab === "rating" ? item.val > 0 : item.val > 0))
+        .sort((a, b) => b.val - a.val).slice(0, 15);
       const unitLbl = tab === "scorers" ? tr("هدف", "Goals") : (tab === "assists" ? tr("صناعة", "Assists") : tr("التقييم", "Rating"));
       return `
         <section class="max-w-[1320px] mx-auto px-4 pt-10">
           <div class="ittihad-card p-5 sm:p-7 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <h2 class="text-xl sm:text-2xl font-black">${tr("إحصائيات اللاعبين (FotMob)", "Player Stats (FotMob)")}</h2>
+              <h2 class="text-xl sm:text-2xl font-black">${tr("إحصائيات اللاعبين", "Player Statistics")}</h2>
               <div class="flex items-center gap-1.5 text-xs font-black">
                 <button type="button" onclick="state.playerStatsTab='scorers'; render();" class="px-3 py-1.5 rounded ${tab==='scorers'?'bg-[#E85F12] text-black':'bg-[#141414] text-[#D1D5DB] border border-[#333]'}">${tr("الهدافين", "Top Scorers")}</button>
                 <button type="button" onclick="state.playerStatsTab='assists'; render();" class="px-3 py-1.5 rounded ${tab==='assists'?'bg-[#E85F12] text-black':'bg-[#141414] text-[#D1D5DB] border border-[#333]'}">${tr("الصانعين", "Assists")}</button>
@@ -1897,7 +1961,6 @@
           </select>
         </div>
 
-        ${renderPlayerStatsLeaderboard()}
         <section data-admin-sec="players" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
           ${activeGroups.map(g => {
             const list = APP_DATA.players.filter(p => p.group === g);
@@ -1914,50 +1977,102 @@
       `;
     }
 
+    function renderStatsView() {
+      return `
+        <section class="relative w-full h-[200px] sm:h-[260px] overflow-hidden border-b border-[#1E1E1E]">
+          <img src="${IMAGES.trainingHero}" alt="${tr('إحصائيات الفريق', 'Team Stats')}" class="w-full h-full object-cover opacity-45" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30"></div>
+          <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-7 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-black text-[#E85F12] mb-1">${tr("موسم " + state.season, "Season " + state.season)}</p>
+              <h1 class="text-3xl sm:text-5xl font-black">${tr("إحصائيات طواحين نجد", "Al-Tawaheen Stats")}</h1>
+            </div>
+            <button type="button" onclick="navigate('team')" class="btn-nz-outline px-4 py-2 text-xs whitespace-nowrap">${tr("قائمة الفريق", "SQUAD")}</button>
+          </div>
+        </section>
+        ${renderPlayerStatsLeaderboard()}
+        <section class="max-w-[1320px] mx-auto px-4 py-10">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl sm:text-2xl font-black">${tr("جدول ترتيب دوري الأولى", "First Division Standings")}</h2>
+            <button type="button" onclick="navigate('matches', 'standings')" class="btn-nz-outline px-4 py-1.5 text-xs">${tr("الجدول الكامل", "FULL TABLE")}</button>
+          </div>
+          ${renderStandingsTable(6)}
+        </section>
+      `;
+    }
+
     function renderPlayerDetailView() {
       const p = APP_DATA.players.find(x => x.id === state.selectedPlayerId) || APP_DATA.players[0];
       const pn = trPlayerName(p);
       const isEn = state.lang === "en";
+      const rawStats = String(p.stats || "");
+      const ageMatch = rawStats.match(/(\d{2})\s*سنة/);
+      const mvMatch = rawStats.match(/(\d+(?:\.\d+)?\s*[KM]?€)/i);
+      const winMatch = rawStats.match(/(\d+)\s*%/);
+      const goalsVal = parsePlayerNumStat(p, "goals");
+      const assistsVal = parsePlayerNumStat(p, "assists");
+      const ratingVal = parsePlayerNumStat(p, "rating");
+      const isStaff = isCoachRecord(p);
+
+      const tiles = [];
+      if (p.matches != null && p.matches !== "") {
+        tiles.push({ val: p.matches, lbl: tr("المباريات", "Matches") });
+      }
+      if (!isStaff) {
+        tiles.push({ val: goalsVal, lbl: tr("الأهداف", "Goals"), accent: goalsVal > 0 });
+        tiles.push({ val: assistsVal, lbl: tr("الصناعات", "Assists"), accent: assistsVal > 0 });
+      } else if (winMatch) {
+        tiles.push({ val: winMatch[1] + "%", lbl: tr("نسبة الفوز", "Win Rate"), accent: true });
+      }
+      tiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), accent: true });
+      if (ageMatch) tiles.push({ val: ageMatch[1], lbl: tr("العمر", "Age") });
+      if (mvMatch) tiles.push({ val: mvMatch[1], lbl: tr("القيمة السوقية", "Market Value") });
+      if (p.joined) tiles.push({ val: p.joined, lbl: tr("سنة الانضمام", "Joined") });
+
       return `
         <section data-admin-sec="players" class="w-full ittihad-pattern-hero border-b border-[#262626]">
-          <div class="max-w-[1320px] mx-auto px-4 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="max-w-[1100px] mx-auto px-4 py-10 sm:py-14 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div class="order-2 md:order-1 ${isEn ? 'text-left' : 'text-right'} space-y-2">
-              <div class="text-3xl sm:text-4xl font-black text-[#E85F12]">${p.num}</div>
-              <div class="text-lg sm:text-xl font-bold text-[#D1D5DB]">${pn.first}</div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#E85F12]/15 border border-[#E85F12]/40 text-[#E85F12] text-xs font-black">
+                <span>${trPos(p.pos)}</span>
+                ${p.num && p.num !== '--' ? `<span>· #${escAttr(p.num)}</span>` : ''}
+              </div>
+              <div class="text-lg sm:text-xl font-bold text-[#D1D5DB] pt-1">${pn.first}</div>
               <h1 class="text-4xl sm:text-6xl font-black">${pn.last}</h1>
-              <div class="text-xs sm:text-sm text-[#9CA3AF] pt-2">${tr("المركز:", "Position:")} <span class="text-white font-bold">${trPos(p.pos)}</span> &nbsp;|&nbsp; ${tr("الجنسية:", "Nationality:")} <span class="text-white font-bold">${trNat(p.nat)}</span></div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[#9CA3AF] pt-2">
+                <span>${tr("الجنسية:", "Nationality:")} <strong class="text-white">${trNat(p.nat)}</strong></span>
+                ${ageMatch ? `<span>${tr("العمر:", "Age:")} <strong class="text-white">${ageMatch[1]} ${tr("سنة", "yrs")}</strong></span>` : ''}
+                ${p.joined ? `<span>${tr("انضم:", "Joined:")} <strong class="text-white">${escAttr(p.joined)}</strong></span>` : ''}
+              </div>
             </div>
             <div class="order-1 md:order-2 flex justify-center">
-              <div class="w-56 h-64 sm:w-72 sm:h-80 ittihad-card flex flex-col items-center justify-center p-6 overflow-hidden relative">
-                ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(pn.first + ' ' + pn.last)}" onerror="this.style.display='none'" class="w-full h-48 object-cover object-top rounded mb-2" />` : getZulfiCrestSVG(72)}
-                <div class="mt-2 text-3xl font-black text-[#E85F12]">${p.num}</div>
-                <div class="mt-1 text-xs text-[#9CA3AF] font-bold">${p.stats}</div>
+              <div class="w-56 sm:w-64 aspect-[3/4] ittihad-card flex flex-col items-center justify-end p-3 overflow-hidden relative bg-[#121212]">
+                ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(pn.first + ' ' + pn.last)}" onerror="this.style.display='none'" class="w-full h-full object-cover object-top rounded" />` : `<div class="m-auto">${getZulfiCrestSVG(72)}</div>`}
+                <div class="absolute top-3 ${isEn ? 'left-3' : 'right-3'} bg-[#E85F12] text-black font-black text-sm px-2.5 py-1 rounded shadow">${escAttr(p.num || '--')}</div>
               </div>
             </div>
           </div>
         </section>
 
-        <section class="max-w-[960px] mx-auto px-4 -mt-8 relative z-10">
-          <div class="ittihad-card p-6 grid grid-cols-3 gap-4 text-center">
-            <div>
-              <div class="text-xl sm:text-2xl font-black">${p.joined}</div>
-              <div class="text-[11px] text-[#9CA3AF]">${tr("انضم", "Joined")}</div>
-            </div>
-            <div class="border-x border-[#2B2B2B]">
-              <div class="text-xl sm:text-2xl font-black text-[#E85F12]">${p.rating}</div>
-              <div class="text-[11px] text-[#9CA3AF]">${tr("التقييم", "Rating")}</div>
-            </div>
-            <div>
-              <div class="text-sm sm:text-lg font-black">${p.stats}</div>
-              <div class="text-[11px] text-[#9CA3AF]">${tr("أبرز الأرقام", "Key Stats")}</div>
+        <section class="max-w-[960px] mx-auto px-4 -mt-7 relative z-10">
+          <div class="ittihad-card p-5 sm:p-7">
+            <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-4 ${isEn ? 'text-left' : 'text-right'}">${tr("إحصائيات اللاعب", "Player Statistics")}</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-center">
+              ${tiles.map(t => `
+                <div class="bg-[#121212] border border-[#262626] rounded-lg p-3.5 sm:p-4">
+                  <div class="text-2xl sm:text-3xl font-black ${t.accent ? 'text-[#E85F12]' : 'text-white'}" dir="ltr">${escAttr(t.val)}</div>
+                  <div class="text-[11px] font-bold text-[#9CA3AF] mt-1">${t.lbl}</div>
+                </div>
+              `).join("")}
             </div>
           </div>
         </section>
 
-        <section class="max-w-[820px] mx-auto px-4 py-12 text-center space-y-6">
-          <p class="text-sm sm:text-base text-[#D1D5DB] leading-relaxed">${isEn ? `${pn.first} ${pn.last} — ${trPos(p.pos)} at Al-Zulfi Saudi Club.` : p.bio}</p>
-          <div class="flex items-center justify-center gap-3">
+        <section class="max-w-[820px] mx-auto px-4 py-10 text-center space-y-6">
+          <p class="text-sm sm:text-base text-[#D1D5DB] leading-relaxed">${escAttr(pn.bio)}</p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
             <button type="button" onclick="navigate('team')" class="btn-nz-outline px-6 py-2 text-xs">${tr("العودة لقائمة الفريق", "BACK TO SQUAD")}</button>
+            <button type="button" onclick="navigate('stats')" class="btn-nz-outline px-6 py-2 text-xs">${tr("كل الإحصائيات", "ALL STATS")}</button>
             <button type="button" onclick="navigate('news')" class="btn-nz-solid px-6 py-2 text-xs">${tr("أخبار النادي", "CLUB NEWS")}</button>
           </div>
         </section>
@@ -2000,7 +2115,7 @@
               ${isEn ? "The club's modern sports complex sits at the foot of Mount Tuwaiq over 75,000 m² and features a main stadium, training pitches, an indoor hall, and an Olympic swimming pool." : APP_DATA.siteConfig.clubFounding2}
             </p>
             <p class="text-xs text-[#9CA3AF]">
-              ${isEn ? '<strong class="text-white">Al-Zulfi Saudi Club — Najd Windmills</strong> continues its athletic, cultural, and community journey competing in the Saudi Yelo First Division League.' : 'يواصل <strong class="text-white">نادي الزلفي السعودي — طواحين نجد</strong> مسيرته الرياضية والثقافية والمجتمعية لخدمة رياضة المحافظة والمنافسة في دوري يلو للدرجة الأولى.'}
+              ${isEn ? '<strong class="text-white">Al-Zulfi Saudi Club — Najd Windmills</strong> continues its athletic, cultural, and community journey competing in the Saudi Yelo First Division League.' : 'يواصل <strong class="text-white">نادي الزلفي السعودي — طواحين نجد</strong> مسيرته الرياضية والثقافية والمجتمعية لخدمة رياضة المحافظة والمنافسة في دوري الأولى للدرجة الأولى.'}
             </p>
           </div>
           <div class="rounded overflow-hidden border border-[#262626]">
@@ -2032,19 +2147,55 @@
       const t = document.getElementById("videoModalTitle");
       const box = document.getElementById("videoModalBox");
       const asp = document.getElementById("videoModalAspect");
+      const fb = document.getElementById("videoModalFallback");
+      const fbTitle = document.getElementById("videoModalFallbackTitle");
+      const fbDesc = document.getElementById("videoModalFallbackDesc");
+      const fbLink = document.getElementById("videoModalFallbackLink");
       if (!m || !f || !t) return;
       t.textContent = title;
-      const isTikTok = /^\d{15,22}$/.test(String(ytId));
-      if (box) box.className = `w-full ${isTikTok ? 'max-w-sm' : 'max-w-4xl'} ittihad-card p-4 sm:p-6`;
-      if (asp) asp.className = `relative w-full ${isTikTok ? 'aspect-[9/16]' : 'aspect-video'} bg-black rounded overflow-hidden border border-[#2B2B2B]`;
-      f.src = isTikTok ? ("https://www.tiktok.com/embed/v2/" + ytId) : ("https://www.youtube.com/embed/" + ytId + "?autoplay=1");
+      const raw = String(ytId || "").trim();
+      const ttIdMatch = raw.match(/video\/(\d{15,22})/) || (/^\d{15,22}$/.test(raw) ? [raw, raw] : null);
+      const isTikTokUrl = /tiktok\.com/i.test(raw);
+      const isOtherUrl = /^https?:\/\//i.test(raw) && !/youtube\.com|youtu\.be/i.test(raw);
+
+      if (ttIdMatch) {
+        if (fb) fb.classList.add("hidden");
+        f.classList.remove("hidden");
+        if (box) box.className = "w-full max-w-sm ittihad-card p-4 sm:p-6";
+        if (asp) asp.className = "relative w-full aspect-[9/16] bg-black rounded overflow-hidden border border-[#2B2B2B]";
+        f.src = "https://www.tiktok.com/embed/v2/" + ttIdMatch[1];
+      } else if (isTikTokUrl || isOtherUrl) {
+        f.src = "";
+        f.classList.add("hidden");
+        if (box) box.className = "w-full max-w-md ittihad-card p-4 sm:p-6";
+        if (asp) asp.className = "relative w-full aspect-[4/3] bg-black rounded overflow-hidden border border-[#2B2B2B]";
+        if (fbTitle) fbTitle.textContent = title || tr("مقطع فيديو", "Video Clip");
+        if (fbDesc) fbDesc.textContent = isTikTokUrl
+          ? tr("هذا المقطع مرفوع عبر رابط تيك توك المختصر — اضغط الزر أدناه لفتحه ومشاهدته مباشرة بجودة كاملة.", "This clip uses a short TikTok link — tap below to watch it directly in full quality.")
+          : tr("اضغط الزر أدناه لفتح المقطع ومشاهدته مباشرة.", "Tap below to open and watch this video directly.");
+        if (fbLink) {
+          fbLink.href = raw;
+          fbLink.textContent = isTikTokUrl ? tr("فتح المقطع على تيك توك ↗", "Open on TikTok ↗") : tr("فتح المقطع ↗", "Open Video ↗");
+        }
+        if (fb) fb.classList.remove("hidden");
+      } else {
+        const ytMatch = raw.match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);
+        const cleanYt = ytMatch ? ytMatch[1] : raw;
+        if (fb) fb.classList.add("hidden");
+        f.classList.remove("hidden");
+        if (box) box.className = "w-full max-w-4xl ittihad-card p-4 sm:p-6";
+        if (asp) asp.className = "relative w-full aspect-video bg-black rounded overflow-hidden border border-[#2B2B2B]";
+        f.src = "https://www.youtube.com/embed/" + cleanYt + "?autoplay=1";
+      }
       m.classList.remove("hidden");
     }
 
     function closeVideoModal() {
       const m = document.getElementById("videoModal");
       const f = document.getElementById("videoModalFrame");
-      if (f) f.src = "";
+      const fb = document.getElementById("videoModalFallback");
+      if (f) { f.src = ""; f.classList.remove("hidden"); }
+      if (fb) fb.classList.add("hidden");
       if (m) m.classList.add("hidden");
     }
 
@@ -2263,7 +2414,7 @@
           APP_DATA.nextMatch.homeLogo = get365LogoUrl(hc0.id);
           APP_DATA.nextMatch.awayLogo = get365LogoUrl(ac0.id);
           APP_DATA.nextMatch.awayBadge = (APP_DATA.nextMatch.away === "الزلفي" ? APP_DATA.nextMatch.home : APP_DATA.nextMatch.away).slice(0, 3);
-          APP_DATA.nextMatch.stadium = (g0.venue && g0.venue.name) ? g0.venue.name : (g0.competitionDisplayName || "دوري يلو");
+          APP_DATA.nextMatch.stadium = (g0.venue && g0.venue.name) ? g0.venue.name : (g0.competitionDisplayName || "دوري الأولى");
           if (g0.roundNum) APP_DATA.nextMatch.stadium += " — الجولة " + g0.roundNum;
           if (g0.startTime) {
             APP_DATA.nextMatch.targetIso = g0.startTime;
@@ -2298,7 +2449,7 @@
               awayLogo: get365LogoUrl(ac.id),
               date: formatGregAr(dt, "date"),
               time: "الساعة " + formatGregAr(dt, "time") + " بتوقيت السعودية",
-              stadium: ((g.venue && g.venue.name) || "دوري الدرجة الأولى") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
+              stadium: ((g.venue && g.venue.name) || "دوري الأولى") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
               awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
             };
           });
@@ -2320,7 +2471,7 @@
             homeScore: Number(lhc.score != null ? lhc.score : 0),
             awayScore: Number(lac.score != null ? lac.score : 0),
             dateText: formatGregAr(ldt, "date"),
-            stadium: (lr0.competitionDisplayName || "دوري يلو") + (lr0.roundNum ? " — الجولة " + lr0.roundNum : "")
+            stadium: (lr0.competitionDisplayName || "دوري الأولى") + (lr0.roundNum ? " — الجولة " + lr0.roundNum : "")
           };
           APP_DATA.results = gamesRes.map((g, i) => {
             const dt = g.startTime ? new Date(g.startTime) : new Date();
@@ -2336,7 +2487,7 @@
               hs: Number(hc.score != null ? hc.score : 0),
               as: Number(ac.score != null ? ac.score : 0),
               date: formatGregAr(dt, "date"),
-              stadium: (g.competitionDisplayName || "دوري يلو") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
+              stadium: (g.competitionDisplayName || "دوري الأولى") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
               awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
             };
           });
@@ -2398,7 +2549,7 @@
               joined: matchOld ? matchOld.joined : "2025/26",
               rating: matchOld ? matchOld.rating : "7.00",
               stats: matchOld ? matchOld.stats : posText,
-              bio: matchOld ? matchOld.bio : (fullName + " — لاعب الفريق الأول بنادي الزلفي في دوري يلو السعودي."),
+              bio: matchOld ? matchOld.bio : (fullName + " — لاعب الفريق الأول بنادي الزلفي في دوري الأولى."),
               photo: customPhoto || (a.id ? get365AthleteUrl(a.id) : "")
             };
           });
@@ -2444,6 +2595,31 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    function renderQuickNav() {
+      const bar = document.getElementById("quickNavBar");
+      const inner = document.getElementById("quickNavInner");
+      if (!bar || !inner) return;
+      if (state.view === "admin") { bar.classList.add("hidden"); return; }
+      bar.classList.remove("hidden");
+      const items = [
+        { label: tr("الرئيسية", "Home"), target: "home", active: state.view === "home" },
+        { label: tr("المباريات", "Fixtures"), target: "matches:fixtures", active: state.view === "matches" && state.matchesTab === "fixtures" },
+        { label: tr("النتائج", "Results"), target: "matches:results", active: state.view === "matches" && state.matchesTab === "results" },
+        { label: tr("الجداول", "Standings"), target: "matches:standings", active: state.view === "matches" && state.matchesTab === "standings" },
+        { label: tr("الإحصائيات", "Stats"), target: "stats", active: state.view === "stats" },
+        { label: tr("الفريق", "Squad"), target: "team", active: state.view === "team" || state.view === "player-detail" },
+        { label: tr("الأخبار", "News"), target: "news", active: state.view === "news" || state.view === "article-detail" },
+        { label: tr("المقاطع", "Videos"), target: "videos", active: state.view === "videos" },
+        { label: tr("النادي", "Club"), target: "club", active: state.view === "club" },
+        { label: tr("تواصل", "Contact"), target: "contact", active: state.view === "contact" }
+      ];
+      inner.innerHTML = items.map(it => {
+        const [v, sub] = it.target.split(":");
+        const click = sub ? `navigate('${v}', '${sub}')` : `navigate('${v}')`;
+        return `<button type="button" onclick="${click}" class="px-3 py-1.5 rounded text-[11px] sm:text-xs font-black transition-colors shrink-0 ${it.active ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#1B1B1B] hover:text-white'}">${it.label}</button>`;
+      }).join("");
+    }
+
     const DEFAULT_NAV_ITEMS = [
       { label: "الرئيسية", en: "Home", target: "home", highlight: false },
       { label: "النادي والنشأة (1969)", en: "Club & History (1969)", target: "club", highlight: false },
@@ -2451,7 +2627,7 @@
       { label: "المقاطع والفيديوهات", en: "Videos & Clips", target: "videos", highlight: false },
       { label: "المباريات", en: "Fixtures", target: "matches:fixtures", highlight: false },
       { label: "النتائج", en: "Results", target: "matches:results", highlight: false },
-      { label: "جدول ترتيب دوري يلو", en: "Yelo League Standings", target: "matches:standings", highlight: false },
+      { label: "جدول ترتيب دوري الأولى", en: "First Division Standings", target: "matches:standings", highlight: false },
       { label: "الفريق الأول", en: "First Team", target: "team", highlight: false },
       { label: "تواصل معنا", en: "Contact Us", target: "contact", highlight: true }
     ];
@@ -3354,7 +3530,7 @@
         ["cards", "بطاقات الواجهة", "grid-3x3"],
         ["news", "الأخبار والواجهة", "newspaper"],
         ["matches", "المباريات والعد", "calendar"],
-        ["standings", "جدول دوري يلو", "table"],
+        ["standings", "جدول دوري الأولى", "table"],
         ["players", "اللاعبون والصور", "users"],
         ["videos", "المقاطع والفيديو", "play-square"]
       ];
@@ -3486,8 +3662,8 @@
                 <div class="pt-2 border-t border-[#262626] space-y-2">
                   <div class="font-black text-[#E85F12]">2. محسن البحث (SEO) وأيقونة المتصفح</div>
                   <div><label class="block font-bold mb-1">عنوان الموقع في قوقل (Title)</label><input id="admSeoTitle" value="${escAttr(c.seoTitle || 'نادي الزلفي السعودي | طواحين نجد — الموقع الرسمي')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-                  <div><label class="block font-bold mb-1">وصف الموقع في قوقل (Description)</label><textarea id="admSeoDesc" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.seoDescription || 'الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري يلو، النتائج، الترتيب، والإحصائيات.')}</textarea></div>
-                  <div><label class="block font-bold mb-1">الكلمات المفتاحية (Keywords)</label><input id="admSeoKeys" value="${escAttr(c.seoKeywords || 'نادي الزلفي، طواحين نجد، دوري يلو، أخبار الزلفي')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
+                  <div><label class="block font-bold mb-1">وصف الموقع في قوقل (Description)</label><textarea id="admSeoDesc" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.seoDescription || 'الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري الأولى، النتائج، الترتيب، والإحصائيات.')}</textarea></div>
+                  <div><label class="block font-bold mb-1">الكلمات المفتاحية (Keywords)</label><input id="admSeoKeys" value="${escAttr(c.seoKeywords || 'نادي الزلفي، طواحين نجد، دوري الأولى، أخبار الزلفي')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
                   <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded text-white font-bold cursor-pointer">رفع أيقونة المتصفح (Favicon)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.favicon = url; saveAdminData('تم تحديث أيقونة المتصفح'); }, { maxDim: 256, keepPng: true })" /></label>
                 </div>
 
@@ -3608,6 +3784,7 @@
     }
 
     function render() {
+      if (typeof renderQuickNav === "function") renderQuickNav();
       const root = document.getElementById("appRoot");
       if (!root) return;
       try {
@@ -3618,6 +3795,7 @@
         else if (state.view === "videos") root.innerHTML = renderVideosView();
         else if (state.view === "article-detail") root.innerHTML = renderArticleDetailView();
         else if (state.view === "team") root.innerHTML = renderTeamView();
+        else if (state.view === "stats") root.innerHTML = renderStatsView();
         else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
         else if (state.view === "club") root.innerHTML = renderClubView();
         else if (state.view === "contact") root.innerHTML = renderContactView();
