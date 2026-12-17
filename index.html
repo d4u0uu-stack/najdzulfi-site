@@ -4650,6 +4650,63 @@
               <button type="button" onclick="lockPrivateDb()" class="px-3 py-1.5 rounded bg-[#1E1E1E] border border-[#333] text-xs font-bold text-red-400">قفل</button>
             </div>
           </div>
+          ${(() => {
+            const byS = APP_DATA.standingsBySeason || {};
+            const getZ = (yr) => (byS[yr] || []).find(r => r.isZulfi || r.club === "الزلفي") || null;
+            const zCur = getZ(state.dbSeason === "all" ? "2026/27" : state.dbSeason) || getZ("2026/27");
+            const z26 = getZ("2026/27"), z25 = getZ("2025/26"), z24 = getZ("2024/25");
+            const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));
+            const topScorer = [...squad].sort((a,b) => parsePlayerNumStat(b,"goals") - parsePlayerNumStat(a,"goals"))[0];
+            const topAssist = [...squad].sort((a,b) => parsePlayerNumStat(b,"assists") - parsePlayerNumStat(a,"assists"))[0];
+            const topRated = [...squad].sort((a,b) => parsePlayerNumStat(b,"rating") - parsePlayerNumStat(a,"rating"))[0];
+            const scorersCount = squad.filter(p => parsePlayerNumStat(p,"goals") > 0).length;
+            const totalG = squad.reduce((s,p) => s + parsePlayerNumStat(p,"goals"), 0);
+            const cleanSheets = (APP_DATA.results || []).filter(m => {
+              const isH = m.home === "الزلفي";
+              const isA = m.away === "الزلفي";
+              if (!isH && !isA) return false;
+              return (isH ? Number(m.as) : Number(m.hs)) === 0;
+            }).length;
+            const ppg = (zCur && zCur.p) ? (zCur.pts / zCur.p).toFixed(2) : "—";
+            const leaderCard = (label, pl, val, unit) => {
+              if (!pl) return "";
+              const img = pl.photo ? `<img src="${escAttr(pl.photo)}" alt="${escAttr(pl.first+' '+pl.last)}" onerror="this.style.display='none'" class="w-11 h-11 rounded-xl object-cover object-top bg-[#1F1F26] border border-[#2E2E38] shrink-0" />` : `<div class="w-11 h-11 rounded-xl bg-[#24242D] flex items-center justify-center font-black text-xs shrink-0">${escAttr(pl.num||'—')}</div>`;
+              return `<div onclick="state.dbSelectedPlayerId='${pl.id}'; state.dbTab='players'; render();" class="p-3.5 rounded-xl bg-[#131317] border border-[#26262F] hover:border-[#E85F12] transition-colors cursor-pointer flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">${img}<div class="min-w-0"><div class="text-[10px] font-bold text-[#9CA3AF]">${label}</div><div class="text-sm font-black text-white truncate">${escAttr(pl.first)} ${escAttr(pl.last)}</div><span class="inline-block mt-0.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">مؤكد</span></div></div>
+                <div class="text-left shrink-0"><div class="text-xl font-black text-[#E85F12] leading-none" dir="ltr">${val}</div><div class="text-[10px] text-[#9CA3AF] mt-0.5">${unit}</div></div>
+              </div>`;
+            };
+            const barRow = (yr, z) => {
+              if (!z) return "";
+              const pct = Math.min(100, Math.round((Number(z.pts || 0) / 60) * 100));
+              return `<div class="space-y-1">
+                <div class="flex items-center justify-between text-xs"><span class="font-black text-white">${yr} <span class="text-[#9CA3AF] font-bold">(#${z.pos} · ${z.p}م)</span></span><span class="font-black text-[#E85F12]" dir="ltr">${z.pts} pts</span></div>
+                <div class="h-2.5 rounded-full bg-[#1E1E26] overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-[#E85F12] to-[#FF8A3D]" style="width:${pct}%"></div></div>
+              </div>`;
+            };
+            return `
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                <div class="p-4 rounded-xl bg-[#131317] border border-[#26262F]"><div class="text-[11px] font-bold text-[#9CA3AF]">المباريات</div><div class="text-2xl sm:text-3xl font-black text-white mt-1" dir="ltr">${zCur ? zCur.p : '—'}</div><div class="text-[10px] text-[#9CA3AF] mt-1">${zCur ? 'المركز #' + zCur.pos : '—'}</div></div>
+                <div class="p-4 rounded-xl bg-[#131317] border border-[#26262F]"><div class="text-[11px] font-bold text-[#9CA3AF]">ف / ت / خ</div><div class="text-2xl sm:text-3xl font-black text-white mt-1" dir="ltr">${zCur ? (zCur.w + '-' + zCur.d + '-' + zCur.l) : '—'}</div><div class="text-[10px] text-[#9CA3AF] mt-1" dir="ltr">W - D - L</div></div>
+                <div class="p-4 rounded-xl bg-[#131317] border border-[#26262F]"><div class="text-[11px] font-bold text-[#9CA3AF]">النقاط</div><div class="text-2xl sm:text-3xl font-black text-[#E85F12] mt-1" dir="ltr">${zCur ? zCur.pts : '—'}</div><div class="text-[10px] text-[#9CA3AF] mt-1">${ppg} نقطة/م</div></div>
+                <div class="p-4 rounded-xl bg-[#131317] border border-[#26262F]"><div class="text-[11px] font-bold text-[#9CA3AF]">الأهداف (له/عليه)</div><div class="text-2xl sm:text-3xl font-black text-white mt-1" dir="ltr">${zCur ? (zCur.gf + '/' + zCur.ga) : '—'}</div><div class="text-[10px] text-[#9CA3AF] mt-1" dir="ltr">GD ${zCur && zCur.gd > 0 ? '+'+zCur.gd : (zCur ? zCur.gd : '—')}</div></div>
+                <div class="p-4 rounded-xl bg-[#131317] border border-[#26262F] col-span-2 sm:col-span-1"><div class="text-[11px] font-bold text-[#9CA3AF]">الشباك النظيفة</div><div class="text-2xl sm:text-3xl font-black text-white mt-1" dir="ltr">${cleanSheets}</div><div class="text-[10px] text-[#9CA3AF] mt-1">${totalG} هدف من ${scorersCount} لاعبين</div></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                ${leaderCard("هداف الفريق", topScorer, topScorer ? parsePlayerNumStat(topScorer,"goals") : "—", "أهداف")}
+                ${leaderCard("أفضل صانع ألعاب", topAssist, topAssist ? parsePlayerNumStat(topAssist,"assists") : "—", "صناعة")}
+                ${leaderCard("الأعلى تقييماً", topRated, topRated ? parsePlayerNumStat(topRated,"rating").toFixed(2) : "—", "تقييم")}
+                <div class="p-3.5 rounded-xl bg-[#131317] border border-[#26262F] space-y-2">
+                  <div class="text-[10px] font-black text-[#E85F12]">تطور الزلفي في آخر 3 مواسم</div>
+                  ${barRow("2026/27", z26)}
+                  ${barRow("2025/26", z25)}
+                  ${barRow("2024/25", z24)}
+                </div>
+              </div>
+            </div>
+            `;
+          })()}
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
             ${tabs.map(([k, lbl]) => `
               <button type="button" onclick="state.dbTab='${k}'; render();" class="px-4 py-2 rounded-lg text-xs font-black shrink-0 ${state.dbTab===k ? 'bg-[#E85F12] text-black' : 'bg-[#141414] border border-[#2B2B2B] text-[#D1D5DB] hover:border-[#E85F12]'}">${lbl}</button>
