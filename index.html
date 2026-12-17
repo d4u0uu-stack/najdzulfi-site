@@ -4924,5 +4924,257 @@
       render();
     });
   </script>
+
+<script>
+window.NZ_WORKER_URL = "https://najdzulfi-live-sync.d4u0uu.workers.dev";
+(function () {
+  const WORKER = window.NZ_WORKER_URL.replace(/\/+$/, "");
+  let lastData = null;
+
+  function ensureUI() {
+    let host = document.getElementById("nz-live-lineup");
+    if (host) return host;
+    const btn = document.createElement("button");
+    btn.id = "nz-lineup-fab";
+    btn.type = "button";
+    btn.textContent = "التشكيلة";
+    btn.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:9998;background:#E85F12;color:#fff;border:none;border-radius:999px;padding:10px 16px;font:700 13px/1 inherit;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;display:none;";
+    const modal = document.createElement("div");
+    modal.id = "nz-lineup-modal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:16px;direction:rtl;";
+    modal.innerHTML = '<div style="width:100%;max-width:680px;max-height:85vh;overflow:auto;background:#111418;color:#f3f4f6;border-radius:16px;padding:18px;border:1px solid rgba(255,255,255,.12);position:relative;"><button type="button" id="nz-lineup-close" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;">×</button><div id="nz-live-lineup"></div></div>';
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
+    btn.addEventListener("click", () => { modal.style.display = "flex"; });
+    document.body.appendChild(btn);
+    document.body.appendChild(modal);
+    const close = document.getElementById("nz-lineup-close");
+    if (close) close.addEventListener("click", () => { modal.style.display = "none"; });
+    return document.getElementById("nz-live-lineup");
+  }
+
+  function rows(list) {
+    if (!Array.isArray(list) || !list.length) return "<p style='opacity:.6;font-size:12px'>—</p>";
+    return list.map(p => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;"><span><strong style="color:#ff9800;">${p.shirtNumber ?? "-"}</strong> ${p.name}${p.captain ? " (ق)" : ""}</span>${p.rating ? `<span style="opacity:.8">${p.rating}</span>` : ""}</div>`).join("");
+  }
+
+  function render(data) {
+    lastData = data;
+    const fab = document.getElementById("nz-lineup-fab");
+    const box = ensureUI();
+    if (!box) return;
+    if (!data || data.status === "pending" || (!data.home && !data.away)) {
+      if (fab) fab.style.display = "none";
+      box.innerHTML = `<div style="text-align:right;padding:8px 0;"><strong>التشكيلة المباشرة</strong><p style="opacity:.75;font-size:13px;margin:6px 0 0;">${data?.message || "بانتظار صدور التشكيلة المتوقعة أو الرسمية."}</p></div>`;
+      return;
+    }
+    const official = Boolean(data.isOfficial);
+    const badgeColor = official ? "#16a34a" : "#d97706";
+    const badgeLabel = official ? "تشكيلة رسمية" : "تشكيلة متوقعة";
+    if (fab) {
+      fab.style.display = "inline-flex";
+      fab.style.background = official ? "#16a34a" : "#E85F12";
+      fab.textContent = badgeLabel;
+    }
+    const zSide = (data.home?.nameEn || "").includes("Zulfi") ? data.home : data.away;
+    const oSide = zSide === data.home ? data.away : data.home;
+    const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) : "";
+    box.innerHTML = `<div style="text-align:right;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-left:36px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="background:${badgeColor};color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">${badgeLabel}</span>
+          <strong style="font-size:15px;">${zSide?.name || "الزلفي"} (${zSide?.formation || "—"})</strong>
+        </div>
+        <span style="font-size:12px;opacity:.65;">آخر تحديث: ${updated}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
+        <div><div style="font-size:13px;font-weight:700;color:#ff9800;margin-bottom:6px;">الأساسيون — ${zSide?.name || "الزلفي"}</div>${rows(zSide?.starters)}</div>
+        <div><div style="font-size:13px;font-weight:700;opacity:.85;margin-bottom:6px;">البدلاء</div>${rows(zSide?.subs)}</div>
+        ${oSide ? `<div><div style="font-size:13px;font-weight:700;opacity:.85;margin-bottom:6px;">${oSide.name} (${oSide.formation || "—"})</div>${rows(oSide.starters)}</div>` : ""}
+      </div>
+    </div>`;
+  }
+
+  async function poll() {
+    try {
+      const r = await fetch(`${WORKER}/api/lineup`, { cache: "no-store" });
+      if (!r.ok) return;
+      render(await r.json());
+    } catch (_) {}
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { ensureUI(); poll(); });
+  } else {
+    ensureUI();
+    poll();
+  }
+  setInterval(poll, 60000);
+})();
+</script>
+
+<script id="nz-full-bilingual-engine">
+(function () {
+  const AR_TO_EN = {"العلا": "Al-Ula FC", "الجبلين": "Al Jabalain", "الزلفي": "Al-Zulfi", "نادي الزلفي السعودي": "Al-Zulfi Saudi Club", "نادي الزلفي": "Al-Zulfi FC", "طواحين نجد": "Najd Mills", "طواحين نجد للإحصائيات": "Najd Mills Stats", "الأنوار": "Al Anwar", "الوحدة": "Al-Wehda", "النجمة": "Al Najma", "ضمك": "Damac FC", "العروبة": "Al-Orobah FC", "الرائد": "Al-Raed", "العدالة": "Al-Adalah", "الطائي": "Al Taee", "الصقر": "Al-Saqer FC", "الأخدود": "Al Akhdoud", "الجيل": "Al Jeel", "الجندل": "Al-Jandal", "هجر": "Hajer", "جدة": "Jeddah", "البكيرية": "Al Bukayriyah", "أبها": "Abha", "العربي": "Al Arabi", "العين": "Al Ain", "الصفا": "Al Safa", "الباطن": "Al Batin", "الجبيل": "Al Jubail", "الحزم": "Al Hazem", "الفيصلي": "Al Faisaly", "نيوم": "NEOM", "أحد": "Ohod", "القادسية": "Al Qadsiah", "الخلود": "Al Kholood", "سعد الصالح": "Saad Al-Saleh", "ريكاردو رايلر": "Ricardo Ryller", "عبدالعزيز الشريد": "Abdulaziz Al-Shareed", "نواف بوعامر": "Nawaf Bu Amer", "ماهر المطيري": "Maher Al-Mutairi", "أحمد العنزي": "Ahmed Al-Anazi", "بين مالانجو": "Ben Malango", "مطير الزهراني": "Mutair Al-Zahrani", "طلال الشمري": "Talal Al-Shammari", "عبدالرحمن الهاجري": "Abdulrahman Al-Hajri", "سويلم المنهالي": "Suwailem Al-Manhali", "محمد بكر": "Mohammed Bakr", "عقبة عامر المشوح": "Uqbah Al-Mashawwah", "ديفي بريغو": "Davy Brigo", "مهند سمرين": "Mohannad Samreen", "سعود التمبكتي": "Saud Al-Tambakti", "علي دقرشاوي": "Ali Daqashawi", "باسم الفنيطل": "Basem Al-Funitel", "بدر فلاتة": "Badr Fallatah", "ديمبا ديالو": "Demba Diallo", "ماجد مدني": "Majed Madani", "علي عبدالهادي النخلي": "Ali Al-Nakhli", "علي بوشاهين": "Ali Bushaheen", "فارس العتيبي": "Faris Al-Otaibi", "مهند الشهري": "Mohannad Al-Shehri", "الوليد زايد": "Al-Waleed Zayed", "فارس الحبدري": "Faris Al-Habdari", "ثيو يولو": "Theo Yolo", "سليمان جاولا": "Sulaiman Jawla", "الحبيب بن رمضان": "Habib Ben Romdhane", "حراسة المرمى": "Goalkeepers", "حارس مرمى": "Goalkeeper", "خط الدفاع": "Defenders", "مدافع": "Defender", "قلب دفاع": "Center Back", "ظهير أيمن": "Right Back", "ظهير أيسر": "Left Back", "خط الوسط": "Midfielders", "وسط": "Midfielder", "وسط دفاعي": "Defensive Midfielder", "وسط هجومي": "Attacking Midfielder", "خط الهجوم": "Forwards", "مهاجم": "Forward", "جناح أيمن": "Right Winger", "جناح أيسر": "Left Winger", "رأس حربة": "Striker", "الجهاز الفني": "Coaching Staff", "المدير الفني": "Head Coach", "السعودية": "Saudi Arabia", "البرازيل": "Brazil", "الكونغو": "DR Congo", "مالي": "Mali", "ألبانيا": "Albania", "تونس": "Tunisia", "المغرب": "Morocco", "الجزائر": "Algeria", "مصر": "Egypt", "الأردن": "Jordan", "سوريا": "Syria", "الكويت": "Kuwait", "الإمارات": "UAE", "قطر": "Qatar", "البحرين": "Bahrain", "عمان": "Oman", "العراق": "Iraq", "اليمن": "Yemen", "نيجيريا": "Nigeria", "السنغال": "Senegal", "غانا": "Ghana", "ساحل العاج": "Ivory Coast", "الكاميرون": "Cameroon", "البرتغال": "Portugal", "إسبانيا": "Spain", "فرنسا": "France", "الأرجنتين": "Argentina", "كولومبيا": "Colombia", "كرواتيا": "Croatia", "صربيا": "Serbia", "التقييم": "Rating", "الأهداف / مباراة": "Goals per match", "الأهداف المستقبلة / مباراة": "Goals conceded per match", "متوسط الاستحواذ": "Average possession", "شباك نظيفة": "Clean Sheets", "تسديدات على المرمى / مباراة": "Shots on target per match", "الفرص الكبيرة": "Big chances", "الفرص الكبيرة المهدرة": "Big chances missed", "التمريرات الصحيحة / مباراة": "Accurate passes per match", "الكرات الطولية الصحيحة / مباراة": "Accurate long balls per match", "العرضيات الصحيحة / مباراة": "Accurate crosses per match", "ركلات الجزاء المحتسبة": "Penalties awarded", "اللمسات داخل منطقة الجزاء": "Touches in opposition box", "الركنيات": "Corners", "أهداف الكرات الثابتة": "Set piece goals", "الاعتراضات / مباراة": "Interceptions per match", "الافتكاكات / مباراة": "Tackles per match", "التشتيتات / مباراة": "Clearances per match", "استعادة الكرة في الثلث الأخير / مباراة": "Possession won final 3rd per match", "أهداف مستقبلة من كرات ثابتة": "Set piece goals conceded", "ركلات الجزاء المرتكبة": "Penalties conceded", "التصديات / مباراة": "Saves per match", "الأخطاء / مباراة": "Fouls per match", "البطاقات الصفراء": "Yellow cards", "البطاقات الحمراء": "Red cards", "الهداف": "Top scorer", "الصناعات": "Assists", "الأهداف + الصناعات": "Goals + Assists", "الدقائق الملعوبة": "Minutes played", "الأهداف / 90 د": "Goals per 90", "تسديدات على المرمى / 90 د": "Shots on target per 90", "التسديدات / 90 د": "Shots per 90", "اللمسات بمنطقة الجزاء / 90 د": "Touches in opposition box per 90", "التمريرات الصحيحة / 90 د": "Accurate passes per 90", "الفرص الكبيرة المصنوعة": "Big chances created", "الفرص المصنوعة": "Chances created", "الكرات الطولية الصحيحة / 90 د": "Accurate long balls per 90", "المراوغات الناجحة / 90 د": "Successful dribbles per 90", "ركلات جزاء مكتسبة": "Penalties won", "الأدوار الدفاعية / 90 د": "Defensive actions per 90", "الافتكاكات / 90 د": "Tackles per 90", "الاعتراضات / 90 د": "Interceptions per 90", "التشتيتات / 90 د": "Clearances per 90", "التصديات الدفاعية / 90 د": "Blocks per 90", "استعادة الكرة / 90 د": "Recoveries per 90", "أخطاء أدت لتسديدة": "Errors led to shot", "استعادة الكرة بالثلث الأخير / 90 د": "Possession won final 3rd per 90", "نسبة التصديات": "Save percentage", "التصديات / 90 د": "Saves per 90", "الأهداف المستقبلة / 90 د": "Goals conceded per 90", "الإمساك بالعرضيات / 90 د": "High claims per 90", "خروج الحارس / 90 د": "Sweeper actions per 90", "الأخطاء المرتكبة / 90 د": "Fouls committed per 90", "الرئيسية": "Home", "النادي": "Club", "النادي والنشأة (1969)": "The Club (Est. 1969)", "الأخبار والإعلام": "News & Media", "الأخبار": "News", "المقاطع": "Videos", "المقاطع والفيديوهات": "Videos & Clips", "المباريات": "Fixtures", "النتائج": "Results", "الجدول": "Standings", "جدول الترتيب": "Standings", "جدول ترتيب دوري الأولى": "First Division Standings", "دوري الدرجة الأولى السعودي": "Saudi First Division", "دوري الدرجة الأولى": "Saudi First Division", "دوري يلو": "Yelo League", "كأس خادم الحرمين الشريفين": "King's Cup", "الفريق": "Squad", "فريق": "Squad", "الفريق الأول": "First Team", "قائمة الفريق": "Squad List", "تواصل معنا": "Contact Us", "المباراة القادمة": "Next Match", "آخر نتيجة": "Last Result", "آخر النتائج": "Recent Results", "جميع المباريات": "All Fixtures", "جميع النتائج": "All Results", "جميع الأخبار": "All News", "شاهد الكل": "View All", "اقرأ المزيد": "Read More", "تفاصيل أكثر": "More Details", "المزيد": "More", "إغلاق": "Close", "رجوع": "Back", "بحث": "Search", "ابحث": "Search", "ابحث عن لاعب أو نادي...": "Search player or club...", "ابحث هنا...": "Search here...", "التشكيلة": "Lineup", "التشكيلة المباشرة": "Live Lineup", "تشكيلة متوقعة": "Predicted Lineup", "تشكيلة رسمية": "Official Lineup", "الأساسيون": "Starting XI", "البدلاء": "Substitutes", "بانتظار صدور التشكيلة المتوقعة أو الرسمية.": "Waiting for predicted or official lineup.", "لم تُنشر التشكيلة المتوقعة أو الرسمية بعد.": "Lineup has not been published yet.", "المركز": "Pos", "الفريق / النادي": "Club", "لعب": "P", "فوز": "W", "ف": "W", "تعادل": "D", "خسارة": "L", "له": "GF", "عليه": "GA", "الفارق": "GD", "النقاط": "Pts", "نقاط": "Pts", "الشكل": "Form", "آخر 5": "Last 5", "آخر 5 مباريات": "Last 5 Matches", "الموسم": "Season", "اللاعبون": "Players", "اللاعبين": "Players", "المدرب": "Coach", "حبيب بن رمضان": "Habib Ben Romdhane", "ملعب نادي الزلفي": "Al Zulfi Stadium", "الأرضية": "Surface", "عشب طبيعي": "Grass", "السعة": "Capacity", "سنة الافتتاح": "Opened", "الإحصائيات": "Statistics", "إحصائيات الفريق": "Team Stats", "إحصائيات اللاعبين": "Player Stats", "الأرشيف": "Archive", "مقارنة": "Compare", "مقارنة اللاعبين": "Compare Players", "المتصدرون": "Leaderboards", "لوحة التحكم": "Admin", "نظرة عامة": "Overview", "داخل الأرض": "Home", "خارج الأرض": "Away", "الأهداف": "Goals", "الدقائق": "Minutes", "تقييم": "Rating", "مؤجلة": "Postponed", "منصة ثمانية": "Thmanyah Platform", "اشترك في حسابنا على إكس لتبقى على اطلاع": "Follow us on X to stay updated", "متابعة حسابنا على إكس (X)": "Follow us on X", "الشركاء": "Partners", "شركاؤنا": "Our Partners", "تابعنا": "Follow Us", "الموقع": "Website", "المنصة": "Platform", "البريد الإلكتروني": "Email", "الهاتف": "Phone", "العنوان": "Address", "الكل": "All", "الترتيب": "Standings", "المتصدر": "Leader", "الهدافون": "Top Scorers", "صناع اللعب": "Top Assists", "الأعلى تقييماً": "Highest Rated", "الأكثر مشاركة": "Most Minutes", "بتوقيت السعودية": "KSA Time", "الساعة": "at", "الجولة": "Round", "آخر تحديث": "Last updated", "طريق الملك فهد، سفح جبل طويق — الزلفي": "King Fahd Rd, Tuwaiq Mountain — Al-Zulfi", "الموقع لـطواحين نجد": "Powered by Najd Mills", "يناير": "January", "فبراير": "February", "مارس": "March", "أبريل": "April", "مايو": "May", "يونيو": "June", "يوليو": "July", "أغسطس": "August", "سبتمبر": "September", "أكتوبر": "October", "نوفمبر": "November", "ديسمبر": "December", "ص": "AM", "م": "PM", "يوم": "Day", "ساعة": "Hr", "دقيقة": "Min", "ثانية": "Sec", "أيام": "Days", "ساعات": "Hours", "دقائق": "Mins", "ثوانٍ": "Secs", "توقعات الطواحين": "Predictions", "جمهور الطواحين": "Fans", "سوق الانتقالات": "Transfers", "الانتقالات": "Transfers", "قادمون": "Arrivals", "مغادرون": "Departures"};
+  const SORTED_KEYS = Object.keys(AR_TO_EN).sort((a, b) => b.length - a.length);
+  const ORIG_TEXT = new WeakMap();
+  const ORIG_ATTR = new WeakMap();
+  let currentLang = localStorage.getItem("nz_lang") || "ar";
+  let observer = null;
+  let applying = false;
+
+  function translateText(src) {
+    if (!src || !/[\u0600-\u06FF]/.test(src)) return src;
+    const trimmed = src.trim();
+    if (!trimmed) return src;
+    if (Object.prototype.hasOwnProperty.call(AR_TO_EN, trimmed)) {
+      return src.replace(trimmed, AR_TO_EN[trimmed]);
+    }
+    let out = src;
+    // Structured patterns
+    out = out.replace(/العمر:\s*(\d+)\s*سنة/g, "Age: $1");
+    out = out.replace(/الأهداف:\s*(\d+)/g, "Goals: $1");
+    out = out.replace(/الصناعات:\s*(\d+)/g, "Assists: $1");
+    out = out.replace(/الدقائق:\s*(\d+)/g, "Minutes: $1");
+    out = out.replace(/شباك نظيفة:\s*(\d+)/g, "Clean sheets: $1");
+    out = out.replace(/تقييم\s*([0-9.]+)/g, "Rating $1");
+    out = out.replace(/الجولة\s*(\d+)/g, "Round $1");
+    out = out.replace(/\(مؤجلة\)/g, "(Postponed)");
+    out = out.replace(/الساعة\s*(\d{1,2}:\d{2})\s*ص\s*بتوقيت السعودية/g, "$1 AM KSA");
+    out = out.replace(/الساعة\s*(\d{1,2}:\d{2})\s*م\s*بتوقيت السعودية/g, "$1 PM KSA");
+    out = out.replace(/(\d{1,2})\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)\s+(\d{4})/g, (_, d, m, y) => `${AR_TO_EN[m] || m} ${d}, ${y}`);
+    // Word/phrase pass for remaining Arabic phrases
+    if (/[\u0600-\u06FF]/.test(out)) {
+      for (const k of SORTED_KEYS) {
+        if (k.length < 2) continue;
+        if (out.includes(k)) {
+          out = out.split(k).join(AR_TO_EN[k]);
+        }
+      }
+    }
+    return out;
+  }
+
+  function processNode(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || p.id === "langArBtn" || p.id === "langEnBtn" || p.dataset.noI18n === "1") {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n;
+    while ((n = walker.nextNode())) {
+      if (currentLang === "en") {
+        if (!ORIG_TEXT.has(n)) ORIG_TEXT.set(n, n.nodeValue);
+        const orig = ORIG_TEXT.get(n);
+        const tr = translateText(orig);
+        if (n.nodeValue !== tr) n.nodeValue = tr;
+      } else {
+        if (ORIG_TEXT.has(n)) {
+          const orig = ORIG_TEXT.get(n);
+          if (n.nodeValue !== orig) n.nodeValue = orig;
+        }
+      }
+    }
+
+    if (root.querySelectorAll) {
+      root.querySelectorAll("input[placeholder], textarea[placeholder], [title], [aria-label]").forEach(el => {
+        if (el.id === "langArBtn" || el.id === "langEnBtn") return;
+        let saved = ORIG_ATTR.get(el);
+        if (!saved) {
+          saved = {
+            placeholder: el.getAttribute("placeholder"),
+            title: el.getAttribute("title"),
+            ariaLabel: el.getAttribute("aria-label"),
+          };
+          ORIG_ATTR.set(el, saved);
+        }
+        if (currentLang === "en") {
+          if (saved.placeholder) el.setAttribute("placeholder", translateText(saved.placeholder));
+          if (saved.title) el.setAttribute("title", translateText(saved.title));
+          if (saved.ariaLabel) el.setAttribute("aria-label", translateText(saved.ariaLabel));
+        } else {
+          if (saved.placeholder !== null) el.setAttribute("placeholder", saved.placeholder);
+          if (saved.title !== null) el.setAttribute("title", saved.title);
+          if (saved.ariaLabel !== null) el.setAttribute("aria-label", saved.ariaLabel);
+        }
+      });
+    }
+  }
+
+  function applyLang(lang) {
+    currentLang = lang === "en" ? "en" : "ar";
+    try { localStorage.setItem("nz_lang", currentLang); } catch (_) {}
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+
+    const arBtn = document.getElementById("langArBtn");
+    const enBtn = document.getElementById("langEnBtn");
+    if (arBtn && enBtn) {
+      if (currentLang === "en") {
+        enBtn.className = "px-2 py-0.5 bg-white text-black font-bold rounded";
+        arBtn.className = "px-2 py-0.5 bg-black text-[#9CA3AF] hover:text-white rounded";
+      } else {
+        arBtn.className = "px-2 py-0.5 bg-white text-black font-bold rounded";
+        enBtn.className = "px-2 py-0.5 bg-black text-[#9CA3AF] hover:text-white rounded";
+      }
+    }
+
+    applying = true;
+    try {
+      processNode(document.body);
+    } finally {
+      applying = false;
+    }
+  }
+
+  function hookSiteSetLanguage() {
+    const prev = window.setLanguage;
+    if (typeof prev === "function" && !prev._nzHooked) {
+      const wrapped = function (lang) {
+        prev(lang);
+        applyLang(lang);
+      };
+      wrapped._nzHooked = true;
+      window.setLanguage = wrapped;
+    } else if (typeof prev !== "function") {
+      window.setLanguage = function (lang) {
+        applyLang(lang);
+      };
+    }
+  }
+
+  function startObserver() {
+    if (observer || !document.body) return;
+    observer = new MutationObserver(() => {
+      if (applying || currentLang !== "en") return;
+      applying = true;
+      try { processNode(document.body); } finally { applying = false; }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function init() {
+    hookSiteSetLanguage();
+    startObserver();
+    if (currentLang === "en") {
+      if (typeof window.state === "object" && window.state) window.state.lang = "en";
+      applyLang("en");
+    }
+  }
+
+  window.NZ_APPLY_LANG = applyLang;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
