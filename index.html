@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
   <title>نادي الزلفي السعودي | طواحين نجد — الموقع الرسمي</title>
   <meta id="metaDescEl" name="description" content="الموقع الرسمي لنادي الزلفي السعودي (طواحين نجد) — أخبار الفريق، جدول مباريات دوري الأولى، النتائج، الترتيب، والإحصائيات." />
   <meta id="metaKeysEl" name="keywords" content="نادي الزلفي، طواحين نجد، دوري الأولى، أخبار الزلفي، مباريات الزلفي" />
@@ -3576,6 +3579,14 @@
     }
 
     function renderAdminView() {
+      if (!isPanelUnlocked()) {
+        return renderLockedGateHTML(
+          "دخول لوحة الإدارة",
+          "منطقة محمية بتشفير PBKDF2-SHA256 وقفل تلقائي بعد المحاولات الخاطئة.",
+          "adminPinInput",
+          "unlockAdminPanel"
+        );
+      }
       const pagesList = [
         ["home", "الصفحة الرئيسية"],
         ["matches", "المباريات والنتائج والجدول"],
@@ -3793,47 +3804,164 @@
     // =========================================================================
     // PRIVATE HIDDEN DATABASE & CONTENT STUDIO (#/db)
     // =========================================================================
-    const DB_PIN_KEY = "nz_private_db_pin_v1";
-    const DB_SESSION_KEY = "nz_private_db_unlocked_v1";
+    const SEC_CUSTOM_HASH_KEY = "nz_sec_custom_hash_v2";
+    const SEC_SESSION_KEY = "nz_sec_session_v2";
+    const SEC_LOCK_KEY = "nz_sec_lock_v2";
     const DB_LOCAL_KEY = "nz_private_db_data_v1";
+    const SEC_SESSION_TTL_MS = 30 * 60 * 1000;
+    const SEC_MAX_ATTEMPTS = 5;
+    const SEC_LOCKOUT_MS = 5 * 60 * 1000;
+    const SEC_DEFAULT_SALT = "aa1a98d50a51d08f2dd354722bfcee7b";
+    const SEC_DEFAULT_ITER = 100000;
+    const SEC_DEFAULT_HASH = "302332612b1d052edf6d8224b4db161f5e8f17e441b86f352b5a23a156492c7a";
 
-    function getDbPin() {
-      try { return localStorage.getItem(DB_PIN_KEY) || "2026"; } catch (e) { return "2026"; }
+    function sanitizeUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      if (/^(https?:\/\/|\/|#|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(s)) return s;
+      return "";
     }
-    function isDbUnlocked() {
-      if (state.dbUnlocked) return true;
+    function _hexToBytes(hex) {
+      const out = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+      return out;
+    }
+    function _bytesToHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function _randSaltHex() {
+      const arr = new Uint8Array(16);
+      if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(arr);
+      else for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+      return _bytesToHex(arr);
+    }
+    async function hashPinPBKDF2(pin, saltHex, iterations) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: _hexToBytes(saltHex), iterations: iterations, hash: "SHA-256" },
+        keyMat, 256
+      );
+      return _bytesToHex(bits);
+    }
+    function getStoredAuthRecord() {
       try {
-        if (typeof sessionStorage !== "undefined" && sessionStorage.getItem(DB_SESSION_KEY) === "1") {
-          state.dbUnlocked = true;
-          return true;
+        const raw = localStorage.getItem(SEC_CUSTOM_HASH_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && obj.salt && obj.hash && obj.iter) return obj;
         }
       } catch (e) {}
+      return { salt: SEC_DEFAULT_SALT, iter: SEC_DEFAULT_ITER, hash: SEC_DEFAULT_HASH };
+    }
+    function getLockState() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(SEC_LOCK_KEY) || "{}");
+        if (obj.until && Date.now() >= obj.until) {
+          localStorage.removeItem(SEC_LOCK_KEY);
+          return { fails: 0, until: 0 };
+        }
+        return { fails: Number(obj.fails || 0), until: Number(obj.until || 0) };
+      } catch (e) { return { fails: 0, until: 0 }; }
+    }
+    function recordAuthFailure() {
+      const st = getLockState();
+      const fails = st.fails + 1;
+      const until = fails >= SEC_MAX_ATTEMPTS ? (Date.now() + SEC_LOCKOUT_MS) : 0;
+      try { localStorage.setItem(SEC_LOCK_KEY, JSON.stringify({ fails, until })); } catch (e) {}
+      return { fails, until };
+    }
+    function clearAuthFailures() {
+      try { localStorage.removeItem(SEC_LOCK_KEY); } catch (e) {}
+    }
+    function isPanelUnlocked() {
+      try {
+        if (typeof sessionStorage !== "undefined") {
+          const ts = Number(sessionStorage.getItem(SEC_SESSION_KEY) || "0");
+          if (ts > 0 && (Date.now() - ts) < SEC_SESSION_TTL_MS) {
+            sessionStorage.setItem(SEC_SESSION_KEY, String(Date.now()));
+            state.dbUnlocked = true;
+            state.adminUnlocked = true;
+            return true;
+          }
+          if (ts > 0) sessionStorage.removeItem(SEC_SESSION_KEY);
+        }
+      } catch (e) {}
+      if (state.adminUnlocked || state.dbUnlocked) return true;
       return false;
     }
-    function unlockPrivateDb() {
-      const inp = document.getElementById("dbPinInput");
+    function isDbUnlocked() { return isPanelUnlocked(); }
+    async function verifyAndUnlockPanel(inputId, successMsg) {
+      const ls = getLockState();
+      if (ls.until && Date.now() < ls.until) {
+        const secs = Math.ceil((ls.until - Date.now()) / 1000);
+        showToast("تم قفل الدخول مؤقتاً للحماية — حاول بعد " + secs + " ثانية");
+        return;
+      }
+      const inp = document.getElementById(inputId);
       const val = inp ? inp.value.trim() : "";
-      if (val === getDbPin()) {
-        state.dbUnlocked = true;
-        try { if (typeof sessionStorage !== "undefined") sessionStorage.setItem(DB_SESSION_KEY, "1"); } catch (e) {}
-        showToast("تم فتح قاعدة بيانات طواحين نجد");
-        render();
-      } else {
-        showToast("رمز الدخول غير صحيح");
+      if (!val) { showToast("أدخل رمز الدخول"); return; }
+      if (typeof crypto === "undefined" || !crypto.subtle) {
+        showToast("المتصفح لا يدعم التشفير الآمن — افتح الموقع عبر HTTPS");
+        return;
+      }
+      const btn = document.getElementById(inputId + "Btn");
+      if (btn) btn.disabled = true;
+      try {
+        const rec = getStoredAuthRecord();
+        const derived = await hashPinPBKDF2(val, rec.salt, rec.iter);
+        if (derived.length === rec.hash.length && derived === rec.hash) {
+          clearAuthFailures();
+          state.adminUnlocked = true;
+          state.dbUnlocked = true;
+          try { if (typeof sessionStorage !== "undefined") sessionStorage.setItem(SEC_SESSION_KEY, String(Date.now())); } catch (e) {}
+          if (inp) inp.value = "";
+          showToast(successMsg || "تم التحقق بنجاح");
+          render();
+        } else {
+          const r = recordAuthFailure();
+          if (r.until) showToast("تم قفل الدخول 5 دقائق بعد 5 محاولات خاطئة");
+          else showToast("رمز الدخول غير صحيح — متبقي " + (SEC_MAX_ATTEMPTS - r.fails) + " محاولات");
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
+    function unlockPrivateDb() { return verifyAndUnlockPanel("dbPinInput", "تم فتح قاعدة بيانات طواحين نجد"); }
+    function unlockAdminPanel() { return verifyAndUnlockPanel("adminPinInput", "تم فتح لوحة الإدارة"); }
     function lockPrivateDb() {
       state.dbUnlocked = false;
-      try { if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(DB_SESSION_KEY); } catch (e) {}
+      state.adminUnlocked = false;
+      try { if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(SEC_SESSION_KEY); } catch (e) {}
       render();
     }
-    function changePrivateDbPin() {
+    async function changePrivateDbPin() {
       const inp = document.getElementById("dbNewPin");
       const val = inp ? inp.value.trim() : "";
-      if (!val || val.length < 4) { showToast("أدخل رمزاً من 4 أرقام أو أحرف على الأقل"); return; }
-      try { localStorage.setItem(DB_PIN_KEY, val); } catch (e) {}
+      if (!val || val.length < 6) { showToast("أدخل رمزاً قوياً من 6 أرقام أو أحرف على الأقل"); return; }
+      if (typeof crypto === "undefined" || !crypto.subtle) { showToast("يتطلب التحديث فتح الموقع عبر HTTPS"); return; }
+      const salt = _randSaltHex();
+      const hash = await hashPinPBKDF2(val, salt, SEC_DEFAULT_ITER);
+      try { localStorage.setItem(SEC_CUSTOM_HASH_KEY, JSON.stringify({ salt, iter: SEC_DEFAULT_ITER, hash })); } catch (e) {}
       if (inp) inp.value = "";
-      showToast("تم تحديث رمز الدخول السري بنجاح");
+      showToast("تم تشفير وتحديث رمز الدخول بنجاح");
+    }
+    function renderLockedGateHTML(title, subtitle, inputId, fnName) {
+      const ls = getLockState();
+      const lockedSecs = (ls.until && Date.now() < ls.until) ? Math.ceil((ls.until - Date.now()) / 1000) : 0;
+      return `
+        <section class="min-h-[75vh] flex items-center justify-center px-4 py-12" dir="rtl" lang="ar">
+          <div class="w-full max-w-md ittihad-card p-7 sm:p-9 text-center space-y-5">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E85F12]/15 border border-[#E85F12]/40 flex items-center justify-center text-[#E85F12] text-2xl font-black">🔒</div>
+            <h1 class="text-2xl font-black text-white">${title}</h1>
+            <p class="text-xs text-[#9CA3AF] leading-relaxed">${subtitle}</p>
+            ${lockedSecs > 0 ? `<div class="text-xs font-black text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg p-3">تم قفل الدخول مؤقتاً للحماية — حاول بعد ${lockedSecs} ثانية</div>` : ''}
+            <input id="${inputId}" type="password" autocomplete="current-password" placeholder="أدخل رمز الدخول السري" onkeydown="if(event.key==='Enter') ${fnName}();" class="w-full bg-[#0B0B0B] border border-[#333] focus:border-[#E85F12] rounded-lg px-4 py-3 text-center text-white font-black tracking-widest outline-none" />
+            <button id="${inputId}Btn" type="button" onclick="${fnName}()" class="w-full btn-nz-solid py-3 text-sm font-black">تحقق ودخول</button>
+            <button type="button" onclick="navigate('home')" class="text-xs text-[#9CA3AF] hover:text-white">العودة للموقع العام</button>
+          </div>
+        </section>
+      `;
     }
 
     function ensureDbStores() {
@@ -4152,18 +4280,12 @@
     function renderPrivateDbView() {
       ensureDbStores();
       if (!isDbUnlocked()) {
-        return `
-          <section class="min-h-[75vh] flex items-center justify-center px-4 py-12" dir="rtl" lang="ar">
-            <div class="w-full max-w-md ittihad-card p-7 sm:p-9 text-center space-y-5">
-              <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E85F12]/15 border border-[#E85F12]/40 flex items-center justify-center text-[#E85F12] text-2xl font-black">🔒</div>
-              <h1 class="text-2xl font-black text-white">قاعدة بيانات طواحين نجد</h1>
-              <p class="text-xs text-[#9CA3AF] leading-relaxed">قسم خاص وسري لحساب طواحين نجد — يضم أرشيف 3 مواسم، ملفات اللاعبين، المقارنات، وصانع التغريدات.</p>
-              <input id="dbPinInput" type="password" inputmode="numeric" placeholder="أدخل رمز الدخول السري" onkeydown="if(event.key==='Enter') unlockPrivateDb();" class="w-full bg-[#0B0B0B] border border-[#333] focus:border-[#E85F12] rounded-lg px-4 py-3 text-center text-white font-black tracking-widest outline-none" />
-              <button type="button" onclick="unlockPrivateDb()" class="w-full btn-nz-solid py-3 text-sm font-black">دخول</button>
-              <button type="button" onclick="navigate('home')" class="text-xs text-[#9CA3AF] hover:text-white">العودة للموقع العام</button>
-            </div>
-          </section>
-        `;
+        return renderLockedGateHTML(
+          "قاعدة بيانات طواحين نجد",
+          "قسم خاص وسري محمي بتشفير PBKDF2-SHA256 وقفل تلقائي بعد المحاولات الخاطئة.",
+          "dbPinInput",
+          "unlockPrivateDb"
+        );
       }
 
       const tabs = [
