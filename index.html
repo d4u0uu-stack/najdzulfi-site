@@ -198,6 +198,23 @@
     ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--nz-orange); }
   </style>
+<style id="nz-uniform-player-photos">
+/* توحيد وزنية ومقاس جميع صور اللاعبين */
+img[src*="Athletes"],
+img[src*="/players/"],
+.nz-player-photo {
+  object-fit: cover !important;
+  object-position: center 12% !important;
+  background-color: #16161a !important;
+}
+.aspect-\[4\/5\] img,
+.player-card img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 12% !important;
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col bg-black text-white">
 
