@@ -3860,7 +3860,11 @@
         APP_DATA.subTabLabels = Object.assign({ fixtures: "المباريات", results: "النتائج", standings: "الجداول" }, parsed.subTabLabels);
       }
       if (parsed.standingsBySeason && typeof parsed.standingsBySeason === "object") {
-        APP_DATA.standingsBySeason = parsed.standingsBySeason;
+        if (!APP_DATA.standingsBySeason || typeof APP_DATA.standingsBySeason !== "object") APP_DATA.standingsBySeason = {};
+        Object.keys(parsed.standingsBySeason).forEach(k => {
+          const arr = parsed.standingsBySeason[k];
+          if (Array.isArray(arr) && arr.length > 0) APP_DATA.standingsBySeason[k] = arr;
+        });
       }
       if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
       if (parsed._updatedAt) APP_DATA._updatedAt = parsed._updatedAt;
