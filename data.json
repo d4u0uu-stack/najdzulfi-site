@@ -484,17 +484,17 @@
           "away": "3"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "2"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "6",
           "away": "7"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "4",
           "away": "8"
         },
@@ -504,27 +504,27 @@
           "away": "433"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "124",
           "away": "134"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "112",
           "away": "211"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "18 (33%)",
           "away": "34 (50%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "5 (38%)",
           "away": "5 (19%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "18",
           "away": "30"
         },
@@ -544,7 +544,7 @@
           "away": "9"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "4",
           "away": "2"
         },
@@ -559,22 +559,22 @@
           "away": "1"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "45",
           "away": "48"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "34 (47%)",
           "away": "38 (53%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "11 (52%)",
           "away": "10 (48%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "7 (41%)",
           "away": "9 (38%)"
         },
@@ -592,72 +592,72 @@
       "matchLineups": {
         "homeFormation": "4-1-4-1",
         "awayFormation": "4-2-3-1",
-        "homeCoach": "Habib Ben Romdhane",
+        "homeCoach": "الحبيب بن رمضان",
         "awayCoach": "Abderrazek Chebbi",
         "home": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "8.10"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.50"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "8.30"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "7.70"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "7.10"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "8.30"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "8.30"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "8.10"
           },
           {
             "num": "28",
-            "name": "Ben Malango",
+            "name": "بين مالانجو",
             "pos": "أساسي",
             "rating": "7.30"
           }
@@ -733,24 +733,24 @@
         "homeSubs": [
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "دخل 69'",
             "rating": "5.90"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "دخل 69'",
             "rating": "6.50"
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "دخل 88'"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "دخل 90'"
           },
           {
@@ -765,12 +765,12 @@
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "بديل"
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "بديل"
           },
           {
@@ -885,17 +885,17 @@
           "away": "6"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "1",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "7",
           "away": "11"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "3",
           "away": "6"
         },
@@ -905,27 +905,27 @@
           "away": "343"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "170",
           "away": "142"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "154",
           "away": "122"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "40 (56%)",
           "away": "28 (41%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "2 (11%)",
           "away": "5 (38%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "18",
           "away": "16"
         },
@@ -945,7 +945,7 @@
           "away": "6"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "8",
           "away": "3"
         },
@@ -960,22 +960,22 @@
           "away": "1"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "47",
           "away": "53"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "37 (47%)",
           "away": "41 (53%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "10 (45%)",
           "away": "12 (55%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "5 (26%)",
           "away": "8 (47%)"
         },
@@ -994,7 +994,7 @@
         "homeFormation": "4-1-4-1",
         "awayFormation": "4-1-4-1",
         "homeCoach": "Essa Al Mehyani",
-        "awayCoach": "Habib Ben Romdhane",
+        "awayCoach": "الحبيب بن رمضان",
         "home": [
           {
             "num": "1",
@@ -1066,67 +1066,67 @@
         "away": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "7.00"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "8.30"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "7.50"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "7.50"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "8.00"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "7.20"
           },
           {
             "num": "28",
-            "name": "Ben Malango",
+            "name": "بين مالانجو",
             "pos": "أساسي",
             "rating": "6.00"
           }
@@ -1183,23 +1183,23 @@
         "awaySubs": [
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "دخل 68'",
             "rating": "7.80"
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 86'"
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "دخل 86'"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "دخل 90'"
           },
           {
@@ -1214,7 +1214,7 @@
           },
           {
             "num": "99",
-            "name": "Bassem Al Fanaital",
+            "name": "باسم الفنيطل",
             "pos": "بديل"
           },
           {
@@ -1300,17 +1300,17 @@
           "away": "1"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "1",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "6",
           "away": "9"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "6",
           "away": "3"
         },
@@ -1320,27 +1320,27 @@
           "away": "203"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "199",
           "away": "51"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "175",
           "away": "78"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "23 (43%)",
           "away": "24 (40%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "6 (19%)",
           "away": "2 (17%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "27",
           "away": "15"
         },
@@ -1360,7 +1360,7 @@
           "away": "7"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "1",
           "away": "5"
         },
@@ -1375,22 +1375,22 @@
           "away": "1"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "45",
           "away": "49"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "33 (49%)",
           "away": "34 (51%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "12 (44%)",
           "away": "15 (56%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "7 (54%)",
           "away": "8 (62%)"
         },
@@ -1409,7 +1409,7 @@
         "homeFormation": "4-1-4-1",
         "awayFormation": "4-1-4-1",
         "homeCoach": "Filipe Gouveia",
-        "awayCoach": "Habib Ben Romdhane",
+        "awayCoach": "الحبيب بن رمضان",
         "home": [
           {
             "num": "30",
@@ -1481,67 +1481,67 @@
         "away": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "6.20"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "6.50"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "أساسي",
             "rating": "5.90"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "7.90"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "6.40"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "6.30"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "6.80"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "6.10"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "أساسي",
             "rating": "7.00"
           }
@@ -1599,29 +1599,29 @@
         "awaySubs": [
           {
             "num": "28",
-            "name": "Ben Malango",
+            "name": "بين مالانجو",
             "pos": "دخل 76'",
             "rating": "6.00"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "دخل 76'",
             "rating": "6.10"
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "دخل 85'"
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 86'"
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "دخل 90'"
           },
           {
@@ -1636,12 +1636,12 @@
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "بديل"
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "بديل"
           }
         ]
@@ -1717,17 +1717,17 @@
           "away": "0"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "8",
           "away": "5"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "6",
           "away": "0"
         },
@@ -1737,27 +1737,27 @@
           "away": "171"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "162",
           "away": "70"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "235",
           "away": "31"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "34 (49%)",
           "away": "18 (27%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "4 (12%)",
           "away": "4 (44%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "29",
           "away": "15"
         },
@@ -1777,7 +1777,7 @@
           "away": "13"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "0",
           "away": "1"
         },
@@ -1792,22 +1792,22 @@
           "away": "0"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "41",
           "away": "44"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "32 (49%)",
           "away": "33 (51%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "9 (45%)",
           "away": "11 (55%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "7 (58%)",
           "away": "4 (44%)"
         },
@@ -1825,72 +1825,72 @@
       "matchLineups": {
         "homeFormation": "4-1-4-1",
         "awayFormation": "5-4-1",
-        "homeCoach": "Habib Ben Romdhane",
+        "homeCoach": "الحبيب بن رمضان",
         "awayCoach": "Ian Foster",
         "home": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "6.80"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "أساسي",
             "rating": "6.40"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "6.60"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "7.60"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "6.80"
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "أساسي",
             "rating": "6.40"
           }
@@ -1966,13 +1966,13 @@
         "homeSubs": [
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 65'",
             "rating": "6.50"
           },
           {
             "num": "19",
-            "name": "Theo Yolou",
+            "name": "ثيو يولو",
             "pos": "دخل 81'"
           },
           {
@@ -1987,22 +1987,22 @@
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "بديل"
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "بديل"
           },
           {
             "num": "47",
-            "name": "Fares Al Habardi",
+            "name": "فارس الحبدري",
             "pos": "بديل"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "بديل"
           },
           {
@@ -2132,17 +2132,17 @@
           "away": "1"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "7",
           "away": "1"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "10",
           "away": "5"
         },
@@ -2152,27 +2152,27 @@
           "away": "343"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "183",
           "away": "135"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "194",
           "away": "132"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "21 (43%)",
           "away": "31 (48%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "5 (21%)",
           "away": "1 (7%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "25",
           "away": "20"
         },
@@ -2192,7 +2192,7 @@
           "away": "14"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "1",
           "away": "2"
         },
@@ -2207,22 +2207,22 @@
           "away": "5"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "44",
           "away": "33"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "37 (60%)",
           "away": "25 (40%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "7 (47%)",
           "away": "8 (53%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "7 (58%)",
           "away": "3 (25%)"
         },
@@ -2240,72 +2240,72 @@
       "matchLineups": {
         "homeFormation": "4-1-4-1",
         "awayFormation": "4-2-3-1",
-        "homeCoach": "Habib Ben Romdhane",
+        "homeCoach": "الحبيب بن رمضان",
         "awayCoach": "Ziyad Al Afar",
         "home": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "7.80"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.80"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "7.00"
           },
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "أساسي",
             "rating": "7.60"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "8.20"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "8.70"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "9.10"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "أساسي",
             "rating": "8.10"
           }
@@ -2381,28 +2381,28 @@
         "homeSubs": [
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 64'",
             "rating": "6.80"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "دخل 88'"
           },
           {
             "num": "99",
-            "name": "Bassem Al Fanaital",
+            "name": "باسم الفنيطل",
             "pos": "دخل 88'"
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "دخل 89'"
           },
           {
             "num": "47",
-            "name": "Fares Al Habardi",
+            "name": "فارس الحبدري",
             "pos": "دخل 90'"
           },
           {
@@ -2417,7 +2417,7 @@
           },
           {
             "num": "19",
-            "name": "Theo Yolou",
+            "name": "ثيو يولو",
             "pos": "بديل"
           },
           {
@@ -2536,17 +2536,17 @@
           "away": "4"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "8",
           "away": "7"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "5",
           "away": "3"
         },
@@ -2556,27 +2556,27 @@
           "away": "350"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "210",
           "away": "174"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "111",
           "away": "109"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "25 (44%)",
           "away": "25 (47%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "4 (40%)",
           "away": "3 (14%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "12",
           "away": "25"
         },
@@ -2596,7 +2596,7 @@
           "away": "5"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "4",
           "away": "1"
         },
@@ -2611,22 +2611,22 @@
           "away": "2"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "49",
           "away": "46"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "34 (47%)",
           "away": "38 (53%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "15 (65%)",
           "away": "8 (35%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "4 (36%)",
           "away": "9 (53%)"
         },
@@ -2645,7 +2645,7 @@
         "homeFormation": "4-4-2",
         "awayFormation": "4-1-4-1",
         "homeCoach": "Jorge Mendonça",
-        "awayCoach": "Habib Ben Romdhane",
+        "awayCoach": "الحبيب بن رمضان",
         "home": [
           {
             "num": "22",
@@ -2716,67 +2716,67 @@
         "away": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "6.80"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.00"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "6.80"
           },
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "أساسي",
             "rating": "6.30"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "6.60"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "6.30"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "6.20"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "5.90"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "6.80"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "أساسي",
             "rating": "6.00"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "أساسي",
             "rating": "5.70"
           }
@@ -2832,13 +2832,13 @@
         "awaySubs": [
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "دخل 46'",
             "rating": "6.50"
           },
           {
             "num": "19",
-            "name": "Theo Yolou",
+            "name": "ثيو يولو",
             "pos": "دخل 70'",
             "rating": "5.80"
           },
@@ -2850,7 +2850,7 @@
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "دخل 84'"
           },
           {
@@ -2870,7 +2870,7 @@
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "بديل"
           },
           {
@@ -2951,17 +2951,17 @@
           "away": "5"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "3",
           "away": "10"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "5",
           "away": "10"
         },
@@ -2971,27 +2971,27 @@
           "away": "498"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "91",
           "away": "217"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "92",
           "away": "219"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "19 (39%)",
           "away": "34 (61%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "3 (21%)",
           "away": "10 (23%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "22",
           "away": "24"
         },
@@ -3011,7 +3011,7 @@
           "away": "13"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "5",
           "away": "1"
         },
@@ -3026,22 +3026,22 @@
           "away": "2"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "33",
           "away": "39"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "26 (49%)",
           "away": "27 (51%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "7 (37%)",
           "away": "12 (63%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "4 (27%)",
           "away": "7 (50%)"
         },
@@ -3059,72 +3059,72 @@
       "matchLineups": {
         "homeFormation": "4-1-4-1",
         "awayFormation": "4-1-4-1",
-        "homeCoach": "Habib Ben Romdhane",
+        "homeCoach": "الحبيب بن رمضان",
         "awayCoach": "José Peseiro",
         "home": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "7.50"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "أساسي",
             "rating": "7.00"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "6.50"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "7.20"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "7.10"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "28",
-            "name": "Ben Malango",
+            "name": "بين مالانجو",
             "pos": "أساسي",
             "rating": "7.40"
           }
@@ -3200,18 +3200,18 @@
         "homeSubs": [
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "دخل 64'",
             "rating": "6.00"
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "دخل 88'"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "دخل 88'"
           },
           {
@@ -3236,12 +3236,12 @@
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "بديل"
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "بديل"
           }
         ],
@@ -3365,17 +3365,17 @@
           "away": "4"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "4",
           "away": "11"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "1",
           "away": "9"
         },
@@ -3385,27 +3385,27 @@
           "away": "350"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "153",
           "away": "162"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "103",
           "away": "132"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "27 (49%)",
           "away": "21 (49%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "3 (18%)",
           "away": "7 (44%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "14",
           "away": "10"
         },
@@ -3425,7 +3425,7 @@
           "away": "10"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "5",
           "away": "1"
         },
@@ -3440,22 +3440,22 @@
           "away": "3"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "41",
           "away": "41"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "32 (50%)",
           "away": "32 (50%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "9 (50%)",
           "away": "9 (50%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "5 (50%)",
           "away": "7 (58%)"
         },
@@ -3474,7 +3474,7 @@
         "homeFormation": "4-2-3-1",
         "awayFormation": "4-1-4-1",
         "homeCoach": "Thomas Brdarić",
-        "awayCoach": "Habib Ben Romdhane",
+        "awayCoach": "الحبيب بن رمضان",
         "home": [
           {
             "num": "17",
@@ -3546,67 +3546,67 @@
         "away": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "7.70"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.00"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "أساسي",
             "rating": "7.10"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "6.20"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "7.10"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "9.10"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "7.80"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "7.80"
           },
           {
             "num": "28",
-            "name": "Ben Malango",
+            "name": "بين مالانجو",
             "pos": "أساسي",
             "rating": "8.50"
           }
@@ -3665,13 +3665,13 @@
         "awaySubs": [
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "دخل 46'",
             "rating": "6.60"
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "دخل 77'",
             "rating": "6.10"
           },
@@ -3683,12 +3683,12 @@
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "دخل 90'"
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 90'"
           },
           {
@@ -3784,17 +3784,17 @@
           "away": "1"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "1",
           "away": "1"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "7",
           "away": "7"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "5",
           "away": "5"
         },
@@ -3804,27 +3804,27 @@
           "away": "512"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "116",
           "away": "262"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "98",
           "away": "185"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "11 (26%)",
           "away": "24 (56%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "2 (40%)",
           "away": "4 (20%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "18",
           "away": "15"
         },
@@ -3844,7 +3844,7 @@
           "away": "10"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "1",
           "away": "4"
         },
@@ -3859,22 +3859,22 @@
           "away": "2"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "25",
           "away": "37"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "23 (44%)",
           "away": "29 (56%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "2 (20%)",
           "away": "8 (80%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "2 (29%)",
           "away": "5 (50%)"
         },
@@ -3892,72 +3892,72 @@
       "matchLineups": {
         "homeFormation": "4-1-4-1",
         "awayFormation": "4-2-3-1",
-        "homeCoach": "Habib Ben Romdhane",
+        "homeCoach": "الحبيب بن رمضان",
         "awayCoach": "Reda Hakam",
         "home": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "7.40"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.10"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "7.20"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "9.30"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "8.30"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "8.00"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "8.60"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "أساسي",
             "rating": "8.20"
           }
@@ -4033,7 +4033,7 @@
         "homeSubs": [
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "دخل 78'",
             "rating": "6.10"
           },
@@ -4045,17 +4045,17 @@
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "دخل 84'"
           },
           {
             "num": "67",
-            "name": "Mohammed Bakr",
+            "name": "محمد بكر",
             "pos": "دخل 87'"
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "دخل 87'"
           },
           {
@@ -4070,12 +4070,12 @@
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "بديل"
           },
           {
             "num": "47",
-            "name": "Fares Al Habardi",
+            "name": "فارس الحبدري",
             "pos": "بديل"
           }
         ],
@@ -4200,17 +4200,17 @@
           "away": "4"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "9",
           "away": "7"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "1",
           "away": "8"
         },
@@ -4220,27 +4220,27 @@
           "away": "282"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "212",
           "away": "92"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "111",
           "away": "139"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "28 (49%)",
           "away": "12 (33%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "6 (32%)",
           "away": "3 (17%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "18",
           "away": "21"
         },
@@ -4260,7 +4260,7 @@
           "away": "10"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "4",
           "away": "4"
         },
@@ -4275,22 +4275,22 @@
           "away": "0"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "45",
           "away": "39"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "33 (51%)",
           "away": "32 (49%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "12 (63%)",
           "away": "7 (37%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "9 (50%)",
           "away": "8 (42%)"
         },
@@ -4309,7 +4309,7 @@
         "homeFormation": "3-4-2-1",
         "awayFormation": "4-1-4-1",
         "homeCoach": "Dinko Jeličić",
-        "awayCoach": "Habib Ben Romdhane",
+        "awayCoach": "الحبيب بن رمضان",
         "home": [
           {
             "num": "27",
@@ -4381,67 +4381,67 @@
         "away": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "6.80"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "6.80"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "7.20"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "أساسي",
             "rating": "6.20"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "أساسي",
             "rating": "6.70"
           }
@@ -4497,19 +4497,19 @@
         "awaySubs": [
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "دخل 66'",
             "rating": "6.60"
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "دخل 66'",
             "rating": "6.20"
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 79'",
             "rating": "6.30"
           },
@@ -4530,12 +4530,12 @@
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "بديل"
           },
           {
             "num": "99",
-            "name": "Bassem Al Fanaital",
+            "name": "باسم الفنيطل",
             "pos": "بديل"
           },
           {
@@ -4616,17 +4616,17 @@
           "away": "3"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "1",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "6",
           "away": "6"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "6",
           "away": "4"
         },
@@ -4636,27 +4636,27 @@
           "away": "283"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "121",
           "away": "94"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "172",
           "away": "113"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "36 (53%)",
           "away": "28 (47%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "7 (29%)",
           "away": "3 (14%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "28",
           "away": "28"
         },
@@ -4676,7 +4676,7 @@
           "away": "9"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "5",
           "away": "4"
         },
@@ -4691,22 +4691,22 @@
           "away": "1"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "33",
           "away": "35"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "25 (49%)",
           "away": "26 (51%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "8 (47%)",
           "away": "9 (53%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "2 (33%)",
           "away": "10 (53%)"
         },
@@ -4724,72 +4724,72 @@
       "matchLineups": {
         "homeFormation": "4-3-3",
         "awayFormation": "5-3-2",
-        "homeCoach": "Habib Ben Romdhane",
+        "homeCoach": "الحبيب بن رمضان",
         "awayCoach": "Abdullah Al Janoubi",
         "home": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "6.90"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "7.00"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "7.10"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "7.70"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "7.90"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "6.60"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "7.40"
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "أساسي",
             "rating": "6.40"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "6.70"
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "أساسي",
             "rating": "6.20"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "أساسي",
             "rating": "6.10"
           }
@@ -4865,30 +4865,30 @@
         "homeSubs": [
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "دخل 55'",
             "rating": "6.60"
           },
           {
             "num": "99",
-            "name": "Bassem Al Fanaital",
+            "name": "باسم الفنيطل",
             "pos": "دخل 55'",
             "rating": "5.90"
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 74'",
             "rating": "5.90"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "دخل 88'"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "دخل 88'"
           },
           {
@@ -4903,7 +4903,7 @@
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "بديل"
           },
           {
@@ -5033,17 +5033,17 @@
           "away": "5"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "8",
           "away": "15"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "2",
           "away": "10"
         },
@@ -5053,27 +5053,27 @@
           "away": "319"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "123",
           "away": "101"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "109",
           "away": "135"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "30 (42%)",
           "away": "35 (49%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "3 (27%)",
           "away": "2 (11%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "17",
           "away": "23"
         },
@@ -5093,7 +5093,7 @@
           "away": "10"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "5",
           "away": "2"
         },
@@ -5108,22 +5108,22 @@
           "away": "5"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "45",
           "away": "47"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "33 (49%)",
           "away": "35 (51%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "12 (50%)",
           "away": "12 (50%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "9 (53%)",
           "away": "11 (58%)"
         },
@@ -5142,7 +5142,7 @@
         "homeFormation": "5-4-1",
         "awayFormation": "4-2-3-1",
         "homeCoach": "Bruno Pereira",
-        "awayCoach": "Habib Ben Romdhane",
+        "awayCoach": "الحبيب بن رمضان",
         "home": [
           {
             "num": "26",
@@ -5214,67 +5214,67 @@
         "away": [
           {
             "num": "22",
-            "name": "Saad Al Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "7.40"
           },
           {
             "num": "27",
-            "name": "Ali Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "8.30"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "7.10"
           },
           {
             "num": "6",
-            "name": "Abdulrahman Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "7.00"
           },
           {
             "num": "4",
-            "name": "Ali Abdulhadi Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي",
             "rating": "6.80"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "6.50"
           },
           {
             "num": "70",
-            "name": "Ahmed Al Anzy",
+            "name": "أحمد العنزي",
             "pos": "أساسي",
             "rating": "7.30"
           },
           {
             "num": "15",
-            "name": "Mutair Al Zahrani",
+            "name": "مطير الزهراني",
             "pos": "أساسي",
             "rating": "7.50"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "6.60"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "6.80"
           },
           {
             "num": "28",
-            "name": "Ben Malango",
+            "name": "بين مالانجو",
             "pos": "أساسي",
             "rating": "6.40"
           }
@@ -5330,25 +5330,25 @@
         "awaySubs": [
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "دخل 55'",
             "rating": "6.90"
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "دخل 64'",
             "rating": "6.70"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "دخل 65'",
             "rating": "6.40"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "دخل 86'"
           },
           {
@@ -5368,12 +5368,12 @@
           },
           {
             "num": "7",
-            "name": "Maher Al Mutairi",
+            "name": "ماهر المطيري",
             "pos": "بديل"
           },
           {
             "num": "99",
-            "name": "Bassem Al Fanaital",
+            "name": "باسم الفنيطل",
             "pos": "بديل"
           }
         ]
@@ -5477,17 +5477,17 @@
           "away": "2"
         },
         {
-          "name": "Hit woodwork",
+          "name": "تسديدات في القائم/العارضة",
           "home": "0",
           "away": "0"
         },
         {
-          "name": "Shots inside box",
+          "name": "تسديدات داخل المنطقة",
           "home": "2",
           "away": "6"
         },
         {
-          "name": "Shots outside box",
+          "name": "تسديدات خارج المنطقة",
           "home": "9",
           "away": "4"
         },
@@ -5497,27 +5497,27 @@
           "away": "477"
         },
         {
-          "name": "Own half",
+          "name": "تمريرات في نصف الملعب",
           "home": "160",
           "away": "237"
         },
         {
-          "name": "Opposition half",
+          "name": "تمريرات في نصف ملعب الخصم",
           "home": "135",
           "away": "162"
         },
         {
-          "name": "Accurate long balls",
+          "name": "تمريرات طويلة صحيحة",
           "home": "22 (38%)",
           "away": "36 (51%)"
         },
         {
-          "name": "Accurate crosses",
+          "name": "عرضيات صحيحة",
           "home": "3 (23%)",
           "away": "3 (27%)"
         },
         {
-          "name": "Throws",
+          "name": "رميات تماس",
           "home": "17",
           "away": "16"
         },
@@ -5537,7 +5537,7 @@
           "away": "7"
         },
         {
-          "name": "Blocks",
+          "name": "تصديات دفاعية (بلوك)",
           "home": "2",
           "away": "2"
         },
@@ -5552,22 +5552,22 @@
           "away": "1"
         },
         {
-          "name": "Duels won",
+          "name": "صراعات ثنائية ناجحة",
           "home": "39",
           "away": "52"
         },
         {
-          "name": "Ground duels won",
+          "name": "صراعات أرضية ناجحة",
           "home": "35 (47%)",
           "away": "39 (53%)"
         },
         {
-          "name": "Aerial duels won",
+          "name": "صراعات هوائية ناجحة",
           "home": "4 (24%)",
           "away": "13 (76%)"
         },
         {
-          "name": "Successful dribbles",
+          "name": "مراوغات ناجحة",
           "home": "6 (46%)",
           "away": "9 (45%)"
         },
@@ -5590,67 +5590,67 @@
         "home": [
           {
             "num": "22",
-            "name": "Saad Al-Saleh",
+            "name": "سعد الصالح",
             "pos": "حارس مرمى",
             "rating": "5.60"
           },
           {
             "num": "27",
-            "name": "Ali Abdel Hadi Ahmed Daqarshawi",
+            "name": "علي دقرشاوي",
             "pos": "أساسي",
             "rating": "6.40"
           },
           {
             "num": "17",
-            "name": "Ali Bo Shahin",
+            "name": "علي بوشاهين",
             "pos": "أساسي",
             "rating": "6.40"
           },
           {
             "num": "6",
-            "name": "Abdul Al Hajri",
+            "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
             "rating": "6.60"
           },
           {
             "num": "66",
-            "name": "Bader Fallatah",
+            "name": "بدر فلاتة",
             "pos": "أساسي",
             "rating": "6.90"
           },
           {
             "num": "11",
-            "name": "Mohannad Semreen",
+            "name": "مهند سمرين",
             "pos": "أساسي",
             "rating": "6.30"
           },
           {
             "num": "70",
-            "name": "Ahmed Al-Anzi",
+            "name": "أحمد العنزي",
             "pos": "أساسي",
             "rating": "6.10"
           },
           {
             "num": "25",
-            "name": "Ricardo Ryller",
+            "name": "ريكاردو رايلر",
             "pos": "أساسي",
             "rating": "6.40"
           },
           {
             "num": "34",
-            "name": "Abdulaziz Al Sharid",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي",
             "rating": "6.30"
           },
           {
             "num": "10",
-            "name": "Dejvi Bregu",
+            "name": "ديفي بريغو",
             "pos": "أساسي",
             "rating": "6.20"
           },
           {
             "num": "91",
-            "name": "Nawaf Bouamer",
+            "name": "نواف بوعامر",
             "pos": "أساسي",
             "rating": "5.80"
           }
@@ -5731,36 +5731,36 @@
           },
           {
             "num": "4",
-            "name": "Ali Al Nakhli",
+            "name": "علي عبدالهادي النخلي",
             "pos": "بديل",
             "rating": "5.80"
           },
           {
             "num": "15",
-            "name": "Mutair Al-Zahrani",
+            "name": "مطير الزهراني",
             "pos": "بديل",
             "rating": "6.80"
           },
           {
             "num": "7",
-            "name": "Maher Al-Mutairi",
+            "name": "ماهر المطيري",
             "pos": "بديل",
             "rating": "6.00"
           },
           {
             "num": "77",
-            "name": "Majed Madani",
+            "name": "ماجد مدني",
             "pos": "بديل",
             "rating": "6.00"
           },
           {
             "num": "21",
-            "name": "Demba Diallo",
+            "name": "ديمبا ديالو",
             "pos": "بديل"
           },
           {
             "num": "28",
-            "name": "Ben Malango",
+            "name": "بين مالانجو",
             "pos": "بديل"
           },
           {
@@ -5770,17 +5770,17 @@
           },
           {
             "num": "67",
-            "name": "Mohammed Abdulrahman",
+            "name": "محمد بكر",
             "pos": "بديل"
           },
           {
             "num": "47",
-            "name": "Faris Hassan Al Otaibi",
+            "name": "فارس الحبدري",
             "pos": "بديل"
           },
           {
             "num": "99",
-            "name": "Bassem Al Fanaital",
+            "name": "باسم الفنيطل",
             "pos": "بديل",
             "rating": "6.40"
           },
