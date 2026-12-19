@@ -9167,7 +9167,7 @@
       }
     ]
   },
-  "_updatedAt": "2026-12-19T00:59:48Z",
+  "_updatedAt": "2026-12-19T01:05:05.270133+00:00",
   "coach": {
     "id": 1898658,
     "name": "الحبيب بن رمضان",
@@ -9229,5 +9229,7 @@
       "playersMatchedInSquad": 0,
       "totalValues": 0
     }
-  ]
+  ],
+  "resultsBySeason": {},
+  "fixturesBySeason": {}
 }

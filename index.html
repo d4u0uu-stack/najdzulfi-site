@@ -1250,7 +1250,7 @@ img[src*="/players/"],
         </section>
 
         <!-- 1. NEXT MATCH HERO + 4-COLUMN UPCOMING MATCH CARDS (Directly below hero news) -->
-        ${renderMatchHero()}
+        ${state.season === '2026/27' ? renderMatchHero() : ''}
         <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 -mt-4 sm:-mt-6 relative z-10 pb-8 sm:pb-10">
           <div class="nz-grid-2-4">
             ${upcomingFour.map(f => `
@@ -4413,17 +4413,55 @@ img[src*="/players/"],
       if (toastMsg) showToast(toastMsg);
     }
 
+    function getPlayerDbAvailableSeasons(player) {
+      if (!player) return ["2026/27"];
+      const mapFullToShort = { "2026/2027": "2026/27", "2025/2026": "2025/26", "2024/2025": "2024/25" };
+      const ordered = ["2026/27", "2025/26", "2024/25"];
+      const sbs = (player.statsBySeason && typeof player.statsBySeason === "object") ? player.statsBySeason : {};
+      const found = new Set();
+      Object.keys(sbs).forEach(k => {
+        const shortK = mapFullToShort[k] || k;
+        if (ordered.includes(shortK) && sbs[k] && typeof sbs[k] === "object" && Object.keys(sbs[k]).length) {
+          found.add(shortK);
+        }
+      });
+      ensureDbStores();
+      ordered.forEach(s => {
+        const lk = player.id + "__" + s;
+        if (APP_DATA.playerSeasonLogs && APP_DATA.playerSeasonLogs[lk]) found.add(s);
+      });
+      const res = ordered.filter(s => found.has(s));
+      return res.length ? res : ["2026/27"];
+    }
+
+    function getPlayerDbAllLabel(seasons) {
+      const n = seasons.length;
+      if (n === 2) return "إجمالي موسمين";
+      if (n >= 3) return "إجمالي " + n + " مواسم";
+      return "إجمالي الموسم";
+    }
+
     function getPlayerDbStats(playerId, season) {
       ensureDbStores();
       const p = (APP_DATA.players || []).find(x => x.id === playerId) || {};
+      const avail = getPlayerDbAvailableSeasons(p);
+      const mapShortToFull = { "2026/27": "2026/2027", "2025/26": "2025/2026", "2024/25": "2024/2025" };
       const key = playerId + "__" + season;
       const log = APP_DATA.playerSeasonLogs[key] || {};
-      const baseGoals = season === "2026/27" ? parsePlayerNumStat(p, "goals") : 0;
-      const baseAssists = season === "2026/27" ? parsePlayerNumStat(p, "assists") : 0;
-      const baseRating = season === "2026/27" ? parsePlayerNumStat(p, "rating") : 0;
+      const sbs = (p.statsBySeason && typeof p.statsBySeason === "object") ? p.statsBySeason : {};
+      const sData = sbs[mapShortToFull[season] || season] || sbs[season] || {};
+      const baseMatches = season === "2026/27" ? (p.appearances != null ? Number(p.appearances) : (p.matches != null ? Number(p.matches) : 0)) : Number(sData.appearances || sData.matches || 0);
+      const baseStarts = season === "2026/27" ? Number(p.starts || 0) : Number(sData.starts || 0);
+      const baseSubs = season === "2026/27" ? Number(p.subsIn || 0) : Number(sData.subsIn || 0);
+      const baseMinutes = season === "2026/27" ? Number(p.minutes || 0) : Number(sData.minutes || 0);
+      const baseGoals = season === "2026/27" ? parsePlayerNumStat(p, "goals") : Number(sData.goals || 0);
+      const baseAssists = season === "2026/27" ? parsePlayerNumStat(p, "assists") : Number(sData.assists || 0);
+      const baseYellow = season === "2026/27" ? Number(p.yellowCards || 0) : Number(sData.yellowCards || 0);
+      const baseRed = season === "2026/27" ? Number(p.redCards || 0) : Number(sData.redCards || 0);
+      const baseRating = season === "2026/27" ? parsePlayerNumStat(p, "rating") : Number(sData.rating || 0);
       const num = (v, fb) => (v !== undefined && v !== null && v !== "" ? Number(v) : fb);
       if (season === "all") {
-        const seasons = ["2026/27", "2025/26", "2024/25"];
+        const seasons = avail;
         const sum = { matches: 0, starts: 0, subs: 0, minutes: 0, goals: 0, assists: 0, yellow: 0, red: 0, subInMin: "", subOutMin: "", notes: "", ratingSum: 0, ratingCount: 0 };
         seasons.forEach(s => {
           const st = getPlayerDbStats(playerId, s);
@@ -4440,14 +4478,14 @@ img[src*="/players/"],
         };
       }
       return {
-        matches: num(log.matches, p.matches != null && season === "2026/27" ? Number(p.matches) : 0),
-        starts: num(log.starts, 0),
-        subs: num(log.subs, 0),
-        minutes: num(log.minutes, 0),
+        matches: num(log.matches, baseMatches),
+        starts: num(log.starts, baseStarts),
+        subs: num(log.subs, baseSubs),
+        minutes: num(log.minutes, baseMinutes),
         goals: num(log.goals, baseGoals),
         assists: num(log.assists, baseAssists),
-        yellow: num(log.yellow, 0),
-        red: num(log.red, 0),
+        yellow: num(log.yellow, baseYellow),
+        red: num(log.red, baseRed),
         rating: num(log.rating, baseRating),
         subInMin: log.subInMin || "",
         subOutMin: log.subOutMin || "",
@@ -4709,6 +4747,12 @@ img[src*="/players/"],
           return ((p.first || "") + " " + (p.last || "") + " " + (p.firstEn || "") + " " + (p.lastEn || "") + " " + (p.num || "")).toLowerCase().includes(q);
         });
         const sel = allPlayers.find(p => p.id === state.dbSelectedPlayerId) || filtered[0] || allPlayers[0];
+        const selSeasons = sel ? getPlayerDbAvailableSeasons(sel) : ["2026/27"];
+        if (sel && state.dbSeason !== "all" && !selSeasons.includes(state.dbSeason)) {
+          state.dbSeason = selSeasons[0];
+        } else if (sel && state.dbSeason === "all" && selSeasons.length < 2) {
+          state.dbSeason = selSeasons[0];
+        }
         const st = sel ? getPlayerDbStats(sel.id, state.dbSeason) : null;
         body = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -4752,10 +4796,8 @@ img[src*="/players/"],
                     </div>
                   </div>
                   <select onchange="state.dbSeason=this.value; render();" class="bg-[#0B0B0B] border border-[#E85F12] rounded px-3 py-1.5 text-xs font-black text-[#E85F12]">
-                    <option value="2026/27" ${state.dbSeason==='2026/27'?'selected':''}>موسم 2026/27</option>
-                    <option value="2025/26" ${state.dbSeason==='2025/26'?'selected':''}>موسم 2025/26</option>
-                    <option value="2024/25" ${state.dbSeason==='2024/25'?'selected':''}>موسم 2024/25</option>
-                    <option value="all" ${state.dbSeason==='all'?'selected':''}>إجمالي 3 مواسم</option>
+                    ${selSeasons.map(s => `<option value="${s}" ${state.dbSeason===s?'selected':''}>موسم ${s}</option>`).join("")}
+                    ${selSeasons.length >= 2 ? `<option value="all" ${state.dbSeason==='all'?'selected':''}>${getPlayerDbAllLabel(selSeasons)}</option>` : ''}
                   </select>
                 </div>
                 <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 text-center">
@@ -4794,7 +4836,7 @@ img[src*="/players/"],
                       <button type="button" onclick="state.dbTweetType='player_card'; state.dbTab='tweets'; render();" class="btn-nz-outline px-4 py-2 text-xs">تجهيز تغريدة للاعب</button>
                     </div>
                   </div>
-                ` : `<div class="text-xs text-[#9CA3AF] bg-[#111] border border-[#262626] rounded-lg p-3">هذا العرض يجمع إحصائيات المواسم الثلاثة تلقائياً. للتعديل، اختر موسماً محدداً من القائمة أعلاه.</div>`}
+                ` : `<div class="text-xs text-[#9CA3AF] bg-[#111] border border-[#262626] rounded-lg p-3">هذا العرض يجمع إحصائيات ${getPlayerDbAllLabel(selSeasons).replace('إجمالي ', '')} تلقائياً. للتعديل، اختر موسماً محدداً من القائمة أعلاه.</div>`}
               ` : ''}
             </div>
           </div>
