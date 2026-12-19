@@ -1074,7 +1074,7 @@ img[src*="/players/"],
       const isEn = state.lang === "en";
       return `
         <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${m.bgImg || IMAGES.stadiumHero}" alt="${tr('ملعب نادي الزلفي', 'Al-Zulfi Stadium')}" class="absolute inset-0 w-full h-full object-cover opacity-35" />
+          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.stadiumHero}" alt="${tr('ملعب نادي الزلفي', 'Al-Zulfi Stadium')}" class="absolute inset-0 w-full h-full object-cover opacity-35" />
           <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/75 to-black"></div>
           <div class="relative max-w-[900px] mx-auto px-3 sm:px-4 py-8 sm:py-14 text-center">
             <div class="mb-2.5 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
@@ -1455,7 +1455,7 @@ img[src*="/players/"],
           ${subNav}
           ${lr ? `
           <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-            <img src="${IMAGES.stadiumHero}" alt="${tr('آخر نتيجة', 'Last Result')}" class="absolute inset-0 w-full h-full object-cover opacity-30" />
+            <img src="${(APP_DATA.siteConfig && APP_DATA.siteConfig.resultsHeroImg) || IMAGES.stadiumHero}" alt="${tr('آخر نتيجة', 'Last Result')}" class="absolute inset-0 w-full h-full object-cover object-center opacity-30" />
             <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/75 to-black"></div>
             <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
               <div class="mb-3 flex justify-center">${getVenueBadgeHTML(lr.home, lr.away)}</div>
@@ -1773,7 +1773,7 @@ img[src*="/players/"],
         </div>
 
         <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${m.bgImg || IMAGES.stadiumHero}" alt="${tr('تفاصيل المباراة', 'Match Details')}" class="absolute inset-0 w-full h-full object-cover opacity-35" />
+          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.stadiumHero}" alt="${tr('تفاصيل المباراة', 'Match Details')}" class="absolute inset-0 w-full h-full object-cover opacity-35" />
           <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/75 to-black"></div>
           <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
             <div class="mb-3 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
@@ -2049,7 +2049,7 @@ img[src*="/players/"],
 
       return `
         <section data-admin-sec="players" class="relative w-full h-[300px] sm:h-[380px] overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${IMAGES.trainingHero}" alt="${tr('الفريق الأول', 'First Team')}" class="w-full h-full object-cover opacity-55" />
+          <img src="${(APP_DATA.siteConfig && APP_DATA.siteConfig.teamHeroImg) || IMAGES.trainingHero}" alt="${tr('الفريق الأول', 'First Team')}" class="w-full h-full object-cover object-center opacity-55" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/30"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-8">
             <h1 class="text-3xl sm:text-5xl font-black leading-tight">${state.lang === 'en' ? 'MEN\'S FIRST<br/>FOOTBALL TEAM' : 'فريق أول كرة<br/>قدم رجال'}</h1>
@@ -2083,7 +2083,7 @@ img[src*="/players/"],
     function renderStatsView() {
       return `
         <section class="relative w-full h-[200px] sm:h-[260px] overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${IMAGES.trainingHero}" alt="${tr('إحصائيات الفريق', 'Team Stats')}" class="w-full h-full object-cover opacity-45" />
+          <img src="${(APP_DATA.siteConfig && APP_DATA.siteConfig.statsHeroImg) || IMAGES.trainingHero}" alt="${tr('إحصائيات الفريق', 'Team Stats')}" class="w-full h-full object-cover object-center opacity-45" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-7 flex items-end justify-between gap-4">
             <div>
@@ -2691,7 +2691,7 @@ img[src*="/players/"],
       const extraVids = allVids.filter(v => !secs.includes(v.category));
       return `
         <section data-admin-sec="videos" class="relative w-full h-[240px] sm:h-[300px] overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${IMAGES.stadiumHero}" alt="${tr('مقاطع طواحين نجد', 'Najd Zulfi Clips')}" class="w-full h-full object-cover opacity-45" />
+          <img src="${(APP_DATA.siteConfig && APP_DATA.siteConfig.videosHeroImg) || IMAGES.stadiumHero}" alt="${tr('مقاطع طواحين نجد', 'Najd Zulfi Clips')}" class="w-full h-full object-cover object-center opacity-45" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/30"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-8">
             <h1 class="text-3xl sm:text-5xl font-black">${tr("مقاطع وفيديوهات طواحين نجد", "NAJD ZULFI CLIPS & VIDEOS")}</h1>
@@ -4115,8 +4115,13 @@ img[src*="/players/"],
                   <div><label class="block font-bold mb-1">تأسيس النادي</label><textarea id="admFound1" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding1)}</textarea></div>
                   <div><label class="block font-bold mb-1">منشآت النادي</label><textarea id="admFound2" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding2)}</textarea></div>
                   <div class="pt-2 border-t border-[#262626] space-y-1.5">
-                    <div class="font-black text-[#E85F12]">صور صفحة النادي ومرافقه</div>
+                    <div class="font-black text-[#E85F12]">صور أغلفة الصفحات ومرافق النادي</div>
                     ${[
+                      ["teamHeroImg", "صورة غلاف صفحة الفريق الأول"],
+                      ["statsHeroImg", "صورة غلاف صفحة الإحصائيات"],
+                      ["videosHeroImg", "صورة غلاف صفحة المقاطع"],
+                      ["resultsHeroImg", "صورة غلاف آخر نتيجة"],
+                      ["matchHeroImg", "صورة غلاف المباراة القادمة وتفاصيلها"],
                       ["clubHeroImg", "صورة غلاف صفحة النادي"],
                       ["clubAboutImg", "صورة قسم نبذة عن النادي"],
                       ["clubFacility1Img", "صورة الإستاد الرئيسي"],
