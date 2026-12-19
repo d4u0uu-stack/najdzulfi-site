@@ -1998,9 +1998,28 @@
       "subsIn": 8,
       "benchUnused": 0,
       "appearances": 12,
-      "yellowCards": 0,
+      "yellowCards": 2,
       "redCards": 0,
-      "statsEn": "12 apps (4 starts) | Rating 7.00"
+      "statsEn": "12 apps (4 starts) | Rating 7.00",
+      "fotmobId": 2510026,
+      "detailedStats": {
+        "mins_played": 248.0,
+        "ontarget_scoring_att": 0.4,
+        "total_scoring_att": 0.7,
+        "touches_in_opp_box": 2.2,
+        "accurate_pass": 16.0,
+        "total_att_assist": 1.0,
+        "won_contest": 0.7,
+        "defensive_contributions": 8.0,
+        "total_tackle": 4.7,
+        "interception": 2.2,
+        "effective_clearance": 1.1,
+        "ball_recovery": 4.4,
+        "poss_won_att_3rd": 1.1,
+        "fouls": 2.2,
+        "yellow_card": 2.0
+      },
+      "minutes": 248
     },
     {
       "id": "p365-222539",
@@ -2193,7 +2212,7 @@
       "pos": "الدفاع",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
+      "rating": "7.17",
       "stats": "16 مباراة (16 أساسي) | تقييم 7.00",
       "bio": "علي بوشاهين — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/244927",
@@ -2206,9 +2225,34 @@
       "subsIn": 0,
       "benchUnused": 0,
       "appearances": 16,
-      "yellowCards": 1,
+      "yellowCards": 2,
       "redCards": 0,
-      "statsEn": "16 apps (16 starts) | Rating 7.00"
+      "statsEn": "16 apps (16 starts) | Rating 7.00",
+      "fotmobId": 2510017,
+      "detailedStats": {
+        "rating": 7.17,
+        "mins_played": 1347.0,
+        "ontarget_scoring_att": 0.1,
+        "total_scoring_att": 0.7,
+        "touches_in_opp_box": 0.5,
+        "accurate_pass": 29.4,
+        "big_chance_created": 1.0,
+        "total_att_assist": 6.0,
+        "accurate_long_balls": 4.3,
+        "won_contest": 0.6,
+        "big_chance_missed": 1.0,
+        "defensive_contributions": 6.5,
+        "total_tackle": 1.4,
+        "interception": 1.1,
+        "effective_clearance": 3.5,
+        "outfielder_block": 0.5,
+        "ball_recovery": 3.3,
+        "error_lead_to_shot": 1.0,
+        "poss_won_att_3rd": 0.1,
+        "fouls": 0.7,
+        "yellow_card": 2.0
+      },
+      "minutes": 1347
     },
     {
       "id": "p365-244928",
@@ -3541,7 +3585,7 @@
       }
     ]
   },
-  "_updatedAt": "2026-12-19T00:30:57Z",
+  "_updatedAt": "2026-12-19T00:31:35Z",
   "coach": {
     "id": 1898658,
     "name": "الحبيب بن رمضان",
