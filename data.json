@@ -1109,7 +1109,42 @@
       "subsIn": 0,
       "benchUnused": 0,
       "appearances": 16,
-      "statsEn": "Age: 34 | 16 apps (16 starts) | Rating 7.31"
+      "statsEn": "Age: 34 | 16 apps (16 starts) | Rating 7.31",
+      "statsBySeason": {
+        "2026/2027": {
+          "rating": 7.23,
+          "mins_played": 1350.0,
+          "accurate_pass": 14.9,
+          "won_contest": 0.1,
+          "defensive_contributions": 1.3,
+          "effective_clearance": 1.3,
+          "ball_recovery": 11.0,
+          "clean_sheet": 10.0,
+          "_save_percentage": 84.1,
+          "saves": 2.5,
+          "goals_conceded": 0.5,
+          "total_high_claim": 0.9,
+          "total_keeper_sweeper": 0.4
+        },
+        "2025/2026": {
+          "rating": 6.6,
+          "mins_played": 3060.0,
+          "accurate_pass": 13.9,
+          "defensive_contributions": 0.9,
+          "total_tackle": 0.1,
+          "effective_clearance": 0.9,
+          "ball_recovery": 7.7,
+          "penalty_conceded": 1.0,
+          "clean_sheet": 7.0,
+          "_save_percentage": 61.9,
+          "saves": 2.1,
+          "goals_conceded": 1.3,
+          "total_high_claim": 0.6,
+          "total_keeper_sweeper": 0.4,
+          "fouls": 0.1,
+          "yellow_card": 2.0
+        }
+      }
     },
     {
       "id": "p365-40204",
@@ -1168,7 +1203,31 @@
       "benchUnused": 0,
       "appearances": 13,
       "statsEn": "Age: 32 | 13 apps (13 starts) | Rating 7.12",
-      "minutes": 1076
+      "minutes": 1076,
+      "statsBySeason": {
+        "2026/2027": {
+          "rating": 7.02,
+          "mins_played": 1076.0,
+          "ontarget_scoring_att": 0.3,
+          "total_scoring_att": 1.1,
+          "touches_in_opp_box": 0.8,
+          "accurate_pass": 31.2,
+          "big_chance_created": 1.0,
+          "total_att_assist": 7.0,
+          "accurate_long_balls": 3.7,
+          "won_contest": 0.3,
+          "defensive_contributions": 6.5,
+          "total_tackle": 2.8,
+          "interception": 1.3,
+          "effective_clearance": 1.8,
+          "outfielder_block": 0.6,
+          "ball_recovery": 4.8,
+          "error_lead_to_shot": 1.0,
+          "poss_won_att_3rd": 0.1,
+          "fouls": 1.5,
+          "yellow_card": 2.0
+        }
+      }
     },
     {
       "id": "p365-45700",
@@ -1229,7 +1288,60 @@
       "benchUnused": 0,
       "appearances": 16,
       "statsEn": "Age: 32 | 16 apps (15 starts) | Rating 7.32",
-      "minutes": 1260
+      "minutes": 1260,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 1.0,
+          "goal_assist": 4.0,
+          "_goals_and_goal_assist": 5.0,
+          "rating": 7.32,
+          "mins_played": 1260.0,
+          "goals_per_90": 0.07,
+          "ontarget_scoring_att": 0.4,
+          "total_scoring_att": 1.3,
+          "touches_in_opp_box": 1.3,
+          "accurate_pass": 38.1,
+          "big_chance_created": 6.0,
+          "total_att_assist": 24.0,
+          "accurate_long_balls": 2.5,
+          "won_contest": 0.4,
+          "defensive_contributions": 2.8,
+          "total_tackle": 1.6,
+          "interception": 0.6,
+          "effective_clearance": 0.3,
+          "outfielder_block": 0.2,
+          "ball_recovery": 4.9,
+          "penalty_conceded": 1.0,
+          "poss_won_att_3rd": 0.1,
+          "fouls": 1.7
+        },
+        "2025/2026": {
+          "goals": 1.0,
+          "goal_assist": 3.0,
+          "_goals_and_goal_assist": 4.0,
+          "rating": 6.87,
+          "mins_played": 2151.0,
+          "goals_per_90": 0.04,
+          "ontarget_scoring_att": 0.3,
+          "total_scoring_att": 0.9,
+          "touches_in_opp_box": 0.6,
+          "accurate_pass": 33.9,
+          "big_chance_created": 8.0,
+          "total_att_assist": 20.0,
+          "accurate_long_balls": 2.5,
+          "won_contest": 0.7,
+          "defensive_contributions": 3.1,
+          "total_tackle": 1.5,
+          "interception": 0.8,
+          "effective_clearance": 0.8,
+          "outfielder_block": 0.1,
+          "ball_recovery": 4.2,
+          "penalty_conceded": 1.0,
+          "poss_won_att_3rd": 0.2,
+          "fouls": 1.8,
+          "yellow_card": 6.0
+        }
+      }
     },
     {
       "id": "p365-55437",
@@ -1280,7 +1392,28 @@
         "fouls": 2.0
       },
       "assists": 1,
-      "minutes": 268
+      "minutes": 268,
+      "goals": 0,
+      "statsBySeason": {
+        "2026/2027": {
+          "goal_assist": 1.0,
+          "_goals_and_goal_assist": 1.0,
+          "mins_played": 268.0,
+          "ontarget_scoring_att": 1.0,
+          "total_scoring_att": 2.0,
+          "touches_in_opp_box": 4.0,
+          "accurate_pass": 8.1,
+          "total_att_assist": 3.0,
+          "won_contest": 0.3,
+          "big_chance_missed": 3.0,
+          "defensive_contributions": 2.7,
+          "total_tackle": 1.0,
+          "effective_clearance": 1.7,
+          "ball_recovery": 1.0,
+          "poss_won_att_3rd": 0.3,
+          "fouls": 2.0
+        }
+      }
     },
     {
       "id": "p365-61217",
@@ -1319,7 +1452,33 @@
       "detailedStats": {
         "mins_played": 13.0
       },
-      "minutes": 13
+      "minutes": 13,
+      "statsBySeason": {
+        "2026/2027": {
+          "mins_played": 13.0
+        },
+        "2025/2026": {
+          "goals": 1.0,
+          "_goals_and_goal_assist": 1.0,
+          "mins_played": 468.0,
+          "goals_per_90": 0.19,
+          "ontarget_scoring_att": 1.5,
+          "total_scoring_att": 3.1,
+          "touches_in_opp_box": 3.3,
+          "accurate_pass": 29.8,
+          "big_chance_created": 2.0,
+          "total_att_assist": 12.0,
+          "accurate_long_balls": 2.9,
+          "won_contest": 1.2,
+          "defensive_contributions": 1.3,
+          "total_tackle": 0.6,
+          "interception": 0.6,
+          "effective_clearance": 0.2,
+          "ball_recovery": 4.4,
+          "poss_won_att_3rd": 0.6,
+          "fouls": 0.4
+        }
+      }
     },
     {
       "id": "p365-69802",
@@ -1374,7 +1533,55 @@
       "benchUnused": 1,
       "appearances": 11,
       "statsEn": "Age: 27 | 11 apps (7 starts) | Rating 7.04",
-      "minutes": 491
+      "minutes": 491,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 1.0,
+          "_goals_and_goal_assist": 1.0,
+          "mins_played": 491.0,
+          "goals_per_90": 0.18,
+          "ontarget_scoring_att": 0.4,
+          "total_scoring_att": 1.5,
+          "touches_in_opp_box": 2.7,
+          "accurate_pass": 34.5,
+          "accurate_long_balls": 2.9,
+          "won_contest": 0.7,
+          "defensive_contributions": 2.6,
+          "total_tackle": 1.1,
+          "interception": 0.9,
+          "effective_clearance": 0.5,
+          "ball_recovery": 6.0,
+          "poss_won_att_3rd": 0.4,
+          "fouls": 1.5,
+          "yellow_card": 2.0
+        },
+        "2025/2026": {
+          "goal_assist": 1.0,
+          "_goals_and_goal_assist": 1.0,
+          "rating": 6.96,
+          "mins_played": 2556.0,
+          "ontarget_scoring_att": 0.1,
+          "total_scoring_att": 0.6,
+          "touches_in_opp_box": 0.7,
+          "accurate_pass": 33.7,
+          "big_chance_created": 2.0,
+          "total_att_assist": 18.0,
+          "accurate_long_balls": 2.4,
+          "won_contest": 0.5,
+          "big_chance_missed": 2.0,
+          "defensive_contributions": 5.7,
+          "total_tackle": 2.5,
+          "interception": 1.4,
+          "effective_clearance": 1.6,
+          "outfielder_block": 0.2,
+          "ball_recovery": 5.4,
+          "penalty_conceded": 2.0,
+          "poss_won_att_3rd": 0.2,
+          "fouls": 1.5,
+          "yellow_card": 8.0,
+          "red_card": 1.0
+        }
+      }
     },
     {
       "id": "p365-72313",
@@ -1435,7 +1642,42 @@
       "benchUnused": 1,
       "appearances": 8,
       "statsEn": "Age: 33 | 8 apps (6 starts) | Rating 7.00",
-      "minutes": 454
+      "minutes": 454,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 4.0,
+          "goal_assist": 1.0,
+          "_goals_and_goal_assist": 5.0,
+          "rating": 7.04,
+          "mins_played": 454.0,
+          "goals_per_90": 0.79,
+          "ontarget_scoring_att": 1.6,
+          "total_scoring_att": 3.8,
+          "touches_in_opp_box": 5.6,
+          "accurate_pass": 11.1,
+          "big_chance_created": 2.0,
+          "total_att_assist": 3.0,
+          "big_chance_missed": 3.0,
+          "defensive_contributions": 2.2,
+          "total_tackle": 0.4,
+          "interception": 0.2,
+          "effective_clearance": 1.4,
+          "outfielder_block": 0.2,
+          "ball_recovery": 0.8,
+          "poss_won_att_3rd": 0.2,
+          "fouls": 2.6,
+          "yellow_card": 1.0
+        },
+        "2025/2026": {
+          "goals": 9.0,
+          "_goals_and_goal_assist": 9.0,
+          "mins_played": 1004.0,
+          "total_att_assist": 10.0,
+          "big_chance_missed": 9.0,
+          "yellow_card": 1.0,
+          "red_card": 1.0
+        }
+      }
     },
     {
       "id": "p365-82615",
@@ -1498,35 +1740,63 @@
       "subsIn": 0,
       "benchUnused": 1,
       "appearances": 15,
-      "statsEn": "Age: 32 | 15 apps (15 starts) | Rating 7.61"
-    },
-    {
-      "id": "p365-100438",
-      "num": "24",
-      "first": "طلال",
-      "last": "الشمري",
-      "group": "خط الهجوم",
-      "pos": "الهجوم",
-      "nat": "السعودية",
-      "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "3 مباراة (0 أساسي) | تقييم 7.00",
-      "bio": "طلال الشمري — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/100438",
-      "firstEn": "Talal",
-      "lastEn": "Al-Shammari",
-      "groupEn": "Forwards",
-      "posEn": "الهجوم",
-      "natEn": "Saudi Arabia",
-      "starts": 0,
-      "subsIn": 3,
-      "benchUnused": 6,
-      "appearances": 3,
-      "yellowCards": 0,
-      "redCards": 0,
-      "goals": 0,
-      "assists": 0,
-      "statsEn": "3 apps (0 starts) | Rating 7.00"
+      "statsEn": "Age: 32 | 15 apps (15 starts) | Rating 7.61",
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 3.0,
+          "goal_assist": 3.0,
+          "_goals_and_goal_assist": 6.0,
+          "rating": 7.61,
+          "mins_played": 1311.0,
+          "goals_per_90": 0.21,
+          "ontarget_scoring_att": 0.3,
+          "total_scoring_att": 1.2,
+          "touches_in_opp_box": 1.9,
+          "accurate_pass": 31.3,
+          "big_chance_created": 3.0,
+          "total_att_assist": 29.0,
+          "accurate_long_balls": 2.6,
+          "won_contest": 1.8,
+          "big_chance_missed": 1.0,
+          "defensive_contributions": 3.8,
+          "total_tackle": 2.0,
+          "interception": 0.5,
+          "effective_clearance": 1.0,
+          "outfielder_block": 0.3,
+          "ball_recovery": 6.5,
+          "poss_won_att_3rd": 0.6,
+          "fouls": 1.1,
+          "yellow_card": 1.0
+        },
+        "2025/2026": {
+          "goals": 1.0,
+          "goal_assist": 1.0,
+          "_goals_and_goal_assist": 2.0,
+          "rating": 7.01,
+          "mins_played": 1627.0,
+          "goals_per_90": 0.06,
+          "ontarget_scoring_att": 0.3,
+          "total_scoring_att": 1.1,
+          "touches_in_opp_box": 1.7,
+          "accurate_pass": 31.1,
+          "big_chance_created": 3.0,
+          "total_att_assist": 25.0,
+          "accurate_long_balls": 1.5,
+          "won_contest": 1.3,
+          "big_chance_missed": 3.0,
+          "defensive_contributions": 7.0,
+          "total_tackle": 3.0,
+          "interception": 1.5,
+          "effective_clearance": 2.3,
+          "outfielder_block": 0.2,
+          "ball_recovery": 5.7,
+          "penalty_conceded": 2.0,
+          "poss_won_att_3rd": 0.2,
+          "fouls": 1.6,
+          "yellow_card": 3.0,
+          "red_card": 1.0
+        }
+      }
     },
     {
       "id": "p365-116525",
@@ -1582,75 +1852,52 @@
       "benchUnused": 1,
       "appearances": 12,
       "statsEn": "Age: 30 | 12 apps (11 starts) | Rating 7.00",
-      "minutes": 898
-    },
-    {
-      "id": "p365-118074",
-      "num": "5",
-      "first": "سويلم",
-      "last": "المنهالي",
-      "group": "خط الدفاع",
-      "pos": "الدفاع",
-      "nat": "السعودية",
-      "joined": "2025",
-      "rating": "7.10",
-      "stats": "العمر: 22 سنة | 0 مباراة (0 أساسي) | تقييم 7.10",
-      "bio": "مدافع واعد يقدم مستويات ثابتة في الخط الخلفي.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/118074",
-      "firstEn": "Suwailem",
-      "lastEn": "Al-Manhali",
-      "age": 22,
-      "height": 180,
-      "fotmobId": 1402078,
-      "groupEn": "Defenders",
-      "posEn": "الدفاع",
-      "natEn": "Saudi Arabia",
-      "dateOfBirth": "2004-04-17",
-      "positionCode": "LB",
-      "marketValue": 248505,
-      "goals": 0,
-      "assists": 0,
-      "penalties": 0,
-      "yellowCards": 0,
-      "redCards": 0,
-      "injury": null,
-      "starts": 0,
-      "subsIn": 0,
-      "benchUnused": 7,
-      "appearances": 0,
-      "statsEn": "Age: 22 | 0 apps (0 starts) | Rating 7.10",
-      "career": [
-        {
-          "club": "الزلفي (معار)",
-          "period": "2026 - 2027"
+      "minutes": 898,
+      "statsBySeason": {
+        "2026/2027": {
+          "rating": 7.16,
+          "mins_played": 898.0,
+          "ontarget_scoring_att": 0.1,
+          "total_scoring_att": 0.2,
+          "touches_in_opp_box": 0.6,
+          "accurate_pass": 24.6,
+          "total_att_assist": 1.0,
+          "accurate_long_balls": 2.9,
+          "won_contest": 0.1,
+          "defensive_contributions": 6.7,
+          "total_tackle": 1.5,
+          "interception": 0.3,
+          "effective_clearance": 4.3,
+          "outfielder_block": 0.6,
+          "ball_recovery": 3.7,
+          "poss_won_att_3rd": 0.1,
+          "fouls": 0.5,
+          "yellow_card": 2.0
         },
-        {
-          "club": "أبها (معار)",
-          "period": "2025 - 2026"
-        },
-        {
-          "club": "الرياض",
-          "period": "2024 - 2025"
-        },
-        {
-          "club": "الاتحاد",
-          "period": "2022 - 2024"
+        "2025/2026": {
+          "goals": 2.0,
+          "_goals_and_goal_assist": 2.0,
+          "rating": 6.89,
+          "mins_played": 1637.0,
+          "goals_per_90": 0.11,
+          "ontarget_scoring_att": 0.3,
+          "total_scoring_att": 0.5,
+          "touches_in_opp_box": 0.6,
+          "accurate_pass": 28.3,
+          "total_att_assist": 5.0,
+          "accurate_long_balls": 3.6,
+          "won_contest": 0.4,
+          "defensive_contributions": 6.3,
+          "total_tackle": 1.3,
+          "interception": 0.8,
+          "effective_clearance": 4.0,
+          "outfielder_block": 0.3,
+          "ball_recovery": 4.1,
+          "poss_won_att_3rd": 0.1,
+          "fouls": 0.3,
+          "yellow_card": 3.0
         }
-      ],
-      "trophies": [
-        {
-          "title": "دوري الدرجة الأولى (أبها)",
-          "season": "2025/26"
-        },
-        {
-          "title": "دوري روشن السعودي (الاتحاد)",
-          "season": "2022/23"
-        },
-        {
-          "title": "كأس السوبر السعودي (الاتحاد)",
-          "season": "2022/23"
-        }
-      ]
+      }
     },
     {
       "id": "p365-136016",
@@ -1706,37 +1953,39 @@
       "benchUnused": 1,
       "appearances": 8,
       "statsEn": "Age: 24 | 8 apps (6 starts) | Rating 7.00",
-      "minutes": 561
-    },
-    {
-      "id": "p365-136017",
-      "num": "44",
-      "first": "عقبة",
-      "last": "عامر المشوح",
-      "group": "حراسة المرمى",
-      "pos": "حارس مرمى",
-      "nat": "السعودية",
-      "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "العمر: 34 سنة | 0 مباراة (0 أساسي) | تقييم 7.00",
-      "bio": "عقبة عامر المشوح — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/136017",
-      "firstEn": "Uqbah",
-      "lastEn": "Al-Mashawwah",
-      "groupEn": "Goalkeepers",
-      "posEn": "Goalkeeper",
-      "natEn": "Saudi Arabia",
-      "fotmobId": 1524244,
-      "age": 34,
-      "dateOfBirth": "1992-01-06",
-      "positionCode": "GK",
-      "starts": 0,
-      "subsIn": 0,
-      "benchUnused": 16,
-      "appearances": 0,
-      "yellowCards": 0,
-      "redCards": 0,
-      "statsEn": "Age: 34 | 0 apps (0 starts) | Rating 7.00"
+      "minutes": 561,
+      "statsBySeason": {
+        "2026/2027": {
+          "rating": 6.61,
+          "mins_played": 561.0,
+          "ontarget_scoring_att": 0.2,
+          "total_scoring_att": 0.6,
+          "touches_in_opp_box": 0.6,
+          "accurate_pass": 26.0,
+          "accurate_long_balls": 1.8,
+          "won_contest": 0.2,
+          "defensive_contributions": 7.2,
+          "total_tackle": 0.8,
+          "interception": 0.3,
+          "effective_clearance": 5.8,
+          "outfielder_block": 0.3,
+          "ball_recovery": 2.1,
+          "poss_won_att_3rd": 0.2,
+          "fouls": 1.3,
+          "yellow_card": 1.0,
+          "red_card": 1.0
+        },
+        "2025/2026": {
+          "goal_assist": 1.0,
+          "_goals_and_goal_assist": 1.0,
+          "mins_played": 1131.0,
+          "big_chance_created": 1.0,
+          "total_att_assist": 3.0,
+          "big_chance_missed": 2.0,
+          "yellow_card": 2.0,
+          "red_card": 1.0
+        }
+      }
     },
     {
       "id": "p365-158999",
@@ -1798,7 +2047,35 @@
         "fouls": 0.3
       },
       "assists": 1,
-      "minutes": 927
+      "minutes": 927,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 3.0,
+          "goal_assist": 1.0,
+          "_goals_and_goal_assist": 4.0,
+          "rating": 7.16,
+          "mins_played": 927.0,
+          "goals_per_90": 0.29,
+          "ontarget_scoring_att": 1.1,
+          "total_scoring_att": 3.2,
+          "touches_in_opp_box": 3.0,
+          "accurate_pass": 20.7,
+          "big_chance_created": 2.0,
+          "total_att_assist": 20.0,
+          "accurate_long_balls": 1.0,
+          "won_contest": 0.7,
+          "big_chance_missed": 3.0,
+          "defensive_contributions": 1.5,
+          "total_tackle": 0.9,
+          "interception": 0.1,
+          "effective_clearance": 0.4,
+          "outfielder_block": 0.1,
+          "ball_recovery": 2.8,
+          "error_lead_to_shot": 1.0,
+          "poss_won_att_3rd": 0.3,
+          "fouls": 0.3
+        }
+      }
     },
     {
       "id": "p365-184477",
@@ -1848,42 +2125,29 @@
         "poss_won_att_3rd": 0.4,
         "fouls": 1.5
       },
-      "minutes": 244
-    },
-    {
-      "id": "p365-197633",
-      "num": "87",
-      "first": "سعود",
-      "last": "التمبكتي",
-      "group": "خط الدفاع",
-      "pos": "الدفاع",
-      "nat": "السعودية",
-      "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "العمر: 21 سنة | 0 مباراة (0 أساسي) | تقييم 7.00",
-      "bio": "سعود التمبكتي — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/197633",
-      "firstEn": "Saud",
-      "lastEn": "Al-Tambakti",
-      "age": 21,
-      "fotmobId": 1714409,
-      "groupEn": "Defenders",
-      "posEn": "الدفاع",
-      "natEn": "Saudi Arabia",
-      "dateOfBirth": "2005-01-28",
-      "positionCode": "CDM",
-      "marketValue": 211426,
+      "minutes": 244,
       "goals": 0,
       "assists": 0,
-      "penalties": 0,
-      "yellowCards": 0,
-      "redCards": 0,
-      "injury": null,
-      "starts": 0,
-      "subsIn": 0,
-      "benchUnused": 14,
-      "appearances": 0,
-      "statsEn": "Age: 21 | 0 apps (0 starts) | Rating 7.00"
+      "statsBySeason": {
+        "2026/2027": {
+          "rating": 6.4,
+          "mins_played": 244.0,
+          "ontarget_scoring_att": 1.1,
+          "total_scoring_att": 3.7,
+          "touches_in_opp_box": 7.7,
+          "accurate_pass": 23.2,
+          "total_att_assist": 4.0,
+          "accurate_long_balls": 2.2,
+          "won_contest": 0.7,
+          "defensive_contributions": 3.3,
+          "total_tackle": 1.1,
+          "interception": 1.5,
+          "effective_clearance": 0.7,
+          "ball_recovery": 4.4,
+          "poss_won_att_3rd": 0.4,
+          "fouls": 1.5
+        }
+      }
     },
     {
       "id": "p365-201843",
@@ -1940,7 +2204,33 @@
         "fouls": 0.7,
         "yellow_card": 2.0
       },
-      "minutes": 1349
+      "minutes": 1349,
+      "assists": 0,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 1.0,
+          "_goals_and_goal_assist": 1.0,
+          "rating": 7.29,
+          "mins_played": 1349.0,
+          "goals_per_90": 0.07,
+          "ontarget_scoring_att": 0.1,
+          "total_scoring_att": 0.3,
+          "touches_in_opp_box": 0.3,
+          "accurate_pass": 25.5,
+          "total_att_assist": 13.0,
+          "accurate_long_balls": 1.3,
+          "won_contest": 0.5,
+          "defensive_contributions": 6.1,
+          "total_tackle": 2.1,
+          "interception": 1.2,
+          "effective_clearance": 2.6,
+          "outfielder_block": 0.3,
+          "ball_recovery": 3.0,
+          "poss_won_att_3rd": 0.2,
+          "fouls": 0.7,
+          "yellow_card": 2.0
+        }
+      }
     },
     {
       "id": "p365-201940",
@@ -1974,7 +2264,20 @@
         "mins_played": 71.0,
         "big_chance_missed": 1.0
       },
-      "minutes": 71
+      "minutes": 71,
+      "goals": 0,
+      "assists": 0,
+      "statsBySeason": {
+        "2026/2027": {
+          "mins_played": 71.0,
+          "big_chance_missed": 1.0
+        },
+        "2025/2026": {
+          "goals": 1.0,
+          "_goals_and_goal_assist": 1.0,
+          "mins_played": 30.0
+        }
+      }
     },
     {
       "id": "p365-202179",
@@ -2019,7 +2322,28 @@
         "fouls": 2.2,
         "yellow_card": 2.0
       },
-      "minutes": 248
+      "minutes": 248,
+      "goals": 0,
+      "assists": 0,
+      "statsBySeason": {
+        "2026/2027": {
+          "mins_played": 248.0,
+          "ontarget_scoring_att": 0.4,
+          "total_scoring_att": 0.7,
+          "touches_in_opp_box": 2.2,
+          "accurate_pass": 16.0,
+          "total_att_assist": 1.0,
+          "won_contest": 0.7,
+          "defensive_contributions": 8.0,
+          "total_tackle": 4.7,
+          "interception": 2.2,
+          "effective_clearance": 1.1,
+          "ball_recovery": 4.4,
+          "poss_won_att_3rd": 1.1,
+          "fouls": 2.2,
+          "yellow_card": 2.0
+        }
+      }
     },
     {
       "id": "p365-222539",
@@ -2080,7 +2404,33 @@
       "benchUnused": 1,
       "appearances": 14,
       "statsEn": "Age: 26 | 14 apps (12 starts) | Rating 7.45",
-      "minutes": 1086
+      "minutes": 1086,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 4.0,
+          "goal_assist": 4.0,
+          "_goals_and_goal_assist": 8.0,
+          "rating": 7.23,
+          "mins_played": 1086.0,
+          "goals_per_90": 0.33,
+          "ontarget_scoring_att": 1.2,
+          "total_scoring_att": 2.3,
+          "touches_in_opp_box": 5.5,
+          "accurate_pass": 14.8,
+          "big_chance_created": 6.0,
+          "total_att_assist": 19.0,
+          "accurate_long_balls": 0.7,
+          "won_contest": 1.3,
+          "big_chance_missed": 2.0,
+          "penalty_won": 1.0,
+          "defensive_contributions": 0.9,
+          "total_tackle": 0.7,
+          "interception": 0.2,
+          "ball_recovery": 3.3,
+          "poss_won_att_3rd": 0.3,
+          "fouls": 0.7
+        }
+      }
     },
     {
       "id": "p365-224833",
@@ -2139,7 +2489,36 @@
       "benchUnused": 1,
       "appearances": 14,
       "statsEn": "Age: 22 | 14 apps (6 starts) | Rating 7.00",
-      "minutes": 597
+      "minutes": 597,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 3.0,
+          "_goals_and_goal_assist": 3.0,
+          "rating": 6.79,
+          "mins_played": 597.0,
+          "goals_per_90": 0.45,
+          "ontarget_scoring_att": 0.9,
+          "total_scoring_att": 2.3,
+          "touches_in_opp_box": 5.4,
+          "accurate_pass": 14.0,
+          "big_chance_created": 2.0,
+          "total_att_assist": 8.0,
+          "accurate_long_balls": 0.5,
+          "won_contest": 1.4,
+          "big_chance_missed": 1.0,
+          "defensive_contributions": 2.3,
+          "total_tackle": 1.5,
+          "interception": 0.2,
+          "effective_clearance": 0.6,
+          "ball_recovery": 4.5,
+          "poss_won_att_3rd": 0.8,
+          "fouls": 2.4,
+          "yellow_card": 2.0
+        },
+        "2025/2026": {
+          "mins_played": 4.0
+        }
+      }
     },
     {
       "id": "p365-244926",
@@ -2201,7 +2580,36 @@
       "benchUnused": 1,
       "appearances": 15,
       "statsEn": "Age: 22 | 15 apps (14 starts) | Rating 7.00",
-      "minutes": 1227
+      "minutes": 1227,
+      "statsBySeason": {
+        "2026/2027": {
+          "goals": 1.0,
+          "goal_assist": 2.0,
+          "_goals_and_goal_assist": 3.0,
+          "rating": 7.26,
+          "mins_played": 1227.0,
+          "goals_per_90": 0.07,
+          "ontarget_scoring_att": 0.1,
+          "total_scoring_att": 0.7,
+          "touches_in_opp_box": 1.7,
+          "accurate_pass": 17.6,
+          "big_chance_created": 1.0,
+          "total_att_assist": 5.0,
+          "accurate_long_balls": 1.5,
+          "won_contest": 0.1,
+          "big_chance_missed": 2.0,
+          "penalty_won": 1.0,
+          "defensive_contributions": 7.2,
+          "total_tackle": 2.9,
+          "interception": 1.2,
+          "effective_clearance": 2.8,
+          "outfielder_block": 0.2,
+          "ball_recovery": 3.2,
+          "poss_won_att_3rd": 0.1,
+          "fouls": 1.5,
+          "yellow_card": 3.0
+        }
+      }
     },
     {
       "id": "p365-244927",
@@ -2252,85 +2660,34 @@
         "fouls": 0.7,
         "yellow_card": 2.0
       },
-      "minutes": 1347
-    },
-    {
-      "id": "p365-244928",
-      "num": "48",
-      "first": "فارس",
-      "last": "العتيبي",
-      "group": "خط الوسط",
-      "pos": "الوسط",
-      "nat": "السعودية",
-      "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "0 مباراة (0 أساسي) | تقييم 7.00",
-      "bio": "فارس العتيبي — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/244928",
-      "firstEn": "Faris",
-      "lastEn": "Al-Otaibi",
-      "fotmobId": 1994783,
-      "groupEn": "Midfielders",
-      "posEn": "الوسط",
-      "natEn": "Saudi Arabia",
+      "minutes": 1347,
       "goals": 0,
       "assists": 0,
-      "penalties": 0,
-      "yellowCards": 0,
-      "redCards": 0,
-      "injury": null,
-      "starts": 0,
-      "subsIn": 0,
-      "benchUnused": 2,
-      "appearances": 0,
-      "statsEn": "0 apps (0 starts) | Rating 7.00"
-    },
-    {
-      "id": "p365-245169",
-      "num": "--",
-      "first": "مهند",
-      "last": "الشهري",
-      "group": "حراسة المرمى",
-      "pos": "حارس مرمى",
-      "nat": "السعودية",
-      "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "تقييم 7.00",
-      "bio": "مهند الشهري — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/245169",
-      "firstEn": "Mohannad",
-      "lastEn": "Al-Shehri",
-      "groupEn": "Goalkeepers",
-      "posEn": "Goalkeeper",
-      "natEn": "Saudi Arabia"
-    },
-    {
-      "id": "p365-245171",
-      "num": "18",
-      "first": "الوليد",
-      "last": "زايد",
-      "group": "خط الهجوم",
-      "pos": "الهجوم",
-      "nat": "السعودية",
-      "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "3 مباراة (0 أساسي) | تقييم 7.00",
-      "bio": "الوليد زايد — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/245171",
-      "firstEn": "Al-Waleed",
-      "lastEn": "Zayed",
-      "groupEn": "Forwards",
-      "posEn": "الهجوم",
-      "natEn": "Saudi Arabia",
-      "starts": 0,
-      "subsIn": 3,
-      "benchUnused": 7,
-      "appearances": 3,
-      "yellowCards": 0,
-      "redCards": 0,
-      "goals": 0,
-      "assists": 0,
-      "statsEn": "3 apps (0 starts) | Rating 7.00"
+      "statsBySeason": {
+        "2026/2027": {
+          "rating": 7.17,
+          "mins_played": 1347.0,
+          "ontarget_scoring_att": 0.1,
+          "total_scoring_att": 0.7,
+          "touches_in_opp_box": 0.5,
+          "accurate_pass": 29.4,
+          "big_chance_created": 1.0,
+          "total_att_assist": 6.0,
+          "accurate_long_balls": 4.3,
+          "won_contest": 0.6,
+          "big_chance_missed": 1.0,
+          "defensive_contributions": 6.5,
+          "total_tackle": 1.4,
+          "interception": 1.1,
+          "effective_clearance": 3.5,
+          "outfielder_block": 0.5,
+          "ball_recovery": 3.3,
+          "error_lead_to_shot": 1.0,
+          "poss_won_att_3rd": 0.1,
+          "fouls": 0.7,
+          "yellow_card": 2.0
+        }
+      }
     },
     {
       "id": "p365-248832",
@@ -2365,7 +2722,12 @@
       "detailedStats": {
         "mins_played": 1.0
       },
-      "minutes": 1
+      "minutes": 1,
+      "statsBySeason": {
+        "2026/2027": {
+          "mins_played": 1.0
+        }
+      }
     },
     {
       "id": "p365-245101",
@@ -2398,26 +2760,14 @@
       "detailedStats": {
         "mins_played": 29.0
       },
-      "minutes": 29
-    },
-    {
-      "id": "p365-245170",
-      "num": "--",
-      "first": "سليمان",
-      "last": "جاولا",
-      "group": "خط الوسط",
-      "pos": "الوسط",
-      "nat": "السعودية",
-      "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "تقييم 7.00",
-      "bio": "سليمان جاولا — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
-      "photo": "https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/245170",
-      "firstEn": "Sulaiman",
-      "lastEn": "Jawla",
-      "groupEn": "Midfielders",
-      "posEn": "الوسط",
-      "natEn": "Saudi Arabia"
+      "minutes": 29,
+      "goals": 0,
+      "assists": 0,
+      "statsBySeason": {
+        "2026/2027": {
+          "mins_played": 29.0
+        }
+      }
     },
     {
       "id": "p-coach",
@@ -3585,7 +3935,7 @@
       }
     ]
   },
-  "_updatedAt": "2026-12-19T00:31:35Z",
+  "_updatedAt": "2026-12-19T00:37:23Z",
   "coach": {
     "id": 1898658,
     "name": "الحبيب بن رمضان",
@@ -3618,5 +3968,34 @@
         "winPct": 47
       }
     ]
-  }
+  },
+  "playerSeasons": [
+    {
+      "season": "2026/2027",
+      "seasonId": "1000000444",
+      "categoriesOk": 34,
+      "categoriesFailed": 0,
+      "playersInArchive": 21,
+      "playersMatchedInSquad": 21,
+      "totalValues": 343
+    },
+    {
+      "season": "2025/2026",
+      "seasonId": "1000000351",
+      "categoriesOk": 34,
+      "categoriesFailed": 0,
+      "playersInArchive": 31,
+      "playersMatchedInSquad": 10,
+      "totalValues": 387
+    },
+    {
+      "season": "2024/2025",
+      "seasonId": "1000000350",
+      "categoriesOk": 0,
+      "categoriesFailed": 34,
+      "playersInArchive": 0,
+      "playersMatchedInSquad": 0,
+      "totalValues": 0
+    }
+  ]
 }

@@ -2097,7 +2097,19 @@ img[src*="/players/"],
         total_high_claim: ["التقاط كرات عالية", "High claims", "gk", 20],
         total_keeper_sweeper: ["خروج ناجح (ليبرو)", "Sweeper actions", "gk", 15],
         yellow_card: ["بطاقات صفراء", "Yellow cards", "general", 5],
-        red_card: ["بطاقات حمراء", "Red cards", "general", 2]
+        red_card: ["بطاقات حمراء", "Red cards", "general", 2],
+        rating: ["التقييم", "Rating", "general", 10],
+        _goals_and_goal_assist: ["أهداف + صناعة", "Goals + Assists", "shooting", 12],
+        goals_per_90: ["أهداف / 90 دقيقة", "Goals / 90", "shooting", 1.0],
+        big_chance_missed: ["فرص محققة مهدرة", "Big chances missed", "shooting", 6],
+        penalty_won: ["ضربات جزاء مكتسبة", "Penalties won", "shooting", 3],
+        total_att_assist: ["صناعة الفرص", "Chances created", "passing", 25],
+        defensive_contributions: ["مساهمات دفاعية / 90", "Defensive actions / 90", "defense", 12],
+        total_tackle: ["تدخلات / 90", "Tackles / 90", "defense", 5],
+        outfielder_block: ["تسديدات تم صدها / 90", "Blocks / 90", "defense", 3],
+        penalty_conceded: ["ضربات جزاء متسبب بها", "Penalties conceded", "defense", 2],
+        error_lead_to_shot: ["أخطاء أدت لتسديدة", "Errors led to shot", "defense", 3],
+        poss_won_att_3rd: ["استعادة الكرة بالثلث الأخير / 90", "Poss. won final 3rd / 90", "possession", 3]
       };
       return map[key] || null;
     }
@@ -2189,22 +2201,18 @@ img[src*="/players/"],
 
       const seasonTiles = [];
       if (!isStaff) {
-        if (appsVal !== null) seasonTiles.push({ val: appsVal, lbl: tr("المباريات", "Matches") });
-        if (startsVal !== null) seasonTiles.push({ val: startsVal, lbl: tr("شارك كأساسي", "Starts"), accent: startsVal > 0 });
-        if (subsInVal !== null) seasonTiles.push({ val: subsInVal, lbl: tr("شارك كبديل", "Subbed In") });
-        if (benchVal !== null) seasonTiles.push({ val: benchVal, lbl: tr("على الدكة", "Unused Bench") });
-        seasonTiles.push({ val: goalsVal, lbl: tr("الأهداف", "Goals"), accent: goalsVal > 0 });
-        seasonTiles.push({ val: assistsVal, lbl: tr("صناعة الأهداف", "Assists"), accent: assistsVal > 0 });
-        if (minsVal) seasonTiles.push({ val: minsVal, lbl: tr("الدقائق الملعوبة", "Minutes") });
-        seasonTiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), badge: true });
-        if (ycVal !== null) seasonTiles.push({ val: ycVal, lbl: tr("بطاقات صفراء", "Yellow Cards"), dot: "#FACC15" });
-        if (rcVal !== null) seasonTiles.push({ val: rcVal, lbl: tr("بطاقات حمراء", "Red Cards"), dot: "#EF4444" });
-        if (csVal !== null && ((p.group || "").includes("حراس") || (p.pos || "").includes("حارس"))) {
-          seasonTiles.push({ val: csVal, lbl: tr("شباك نظيفة", "Clean Sheets"), accent: csVal > 0 });
-        }
-        if (p.penalties && Number(p.penalties) > 0) {
-          seasonTiles.push({ val: Number(p.penalties), lbl: tr("ضربات جزاء", "Penalties") });
-        }
+        const contribVal = (Number(goalsVal) || 0) + (Number(assistsVal) || 0);
+        const minsDisplay = (minsVal != null && minsVal !== "" ? Number(minsVal) : 0) + "'";
+        seasonTiles.push({ val: appsVal ?? 0, lbl: tr("المباريات", "Matches"), accent: true });
+        seasonTiles.push({ val: startsVal ?? 0, lbl: tr("أساسي", "Starts"), accent: true });
+        seasonTiles.push({ val: subsInVal ?? 0, lbl: tr("بديل", "Subbed In"), accent: true });
+        seasonTiles.push({ val: minsDisplay, lbl: tr("الدقائق", "Minutes"), accent: true });
+        seasonTiles.push({ val: goalsVal ?? 0, lbl: tr("الأهداف", "Goals"), accent: true });
+        seasonTiles.push({ val: assistsVal ?? 0, lbl: tr("الصناعات", "Assists"), accent: true });
+        seasonTiles.push({ val: contribVal, lbl: tr("المساهمات", "G+A"), accent: true });
+        seasonTiles.push({ val: ycVal ?? 0, lbl: tr("صفراء", "Yellow"), accent: true });
+        seasonTiles.push({ val: rcVal ?? 0, lbl: tr("حمراء", "Red"), accent: true });
+        seasonTiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), accent: true });
       } else {
         if (winMatch) seasonTiles.push({ val: winMatch[1] + "%", lbl: tr("نسبة الفوز", "Win Rate"), accent: true });
         seasonTiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), badge: true });
@@ -2287,7 +2295,7 @@ img[src*="/players/"],
                 <h2 class="text-sm sm:text-base font-black text-[#E85F12]">${tr("إحصائيات موسم 2026/27", "2026/27 Season Statistics")}</h2>
                 <span class="text-[11px] font-bold text-[#9CA3AF]">${tr("دوري الدرجة الأولى", "First Division")}</span>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-center">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                 ${seasonTiles.map(t => `
                   <div class="bg-[#121216] border border-[#26262b] rounded-xl p-3.5">
                     ${t.badge
