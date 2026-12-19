@@ -1544,7 +1544,8 @@ img[src*="/players/"],
       const isResult = m.hs !== undefined;
       if (isResult && state.matchDetailTab === "predictions") state.matchDetailTab = "stats";
       const matchLabel = `${trClub(m.home)} × ${trClub(m.away)}`;
-      if (m.id && /^(m365|r365)-\d+$/.test(m.id) && !m._detailLoaded && !m._detailLoading) {
+      const hasFullCached = Boolean(m.matchLineups && m.matchStats && m.matchStats.length);
+      if (m.id && /^(m365|r365)-\d+$/.test(m.id) && !m._detailLoaded && !m._detailLoading && !hasFullCached) {
         fetchMatchDetailLive(m);
       }
 
@@ -1608,27 +1609,41 @@ img[src*="/players/"],
         `;
       } else if (state.matchDetailTab === "lineup") {
         if (m.matchLineups && ((m.matchLineups.home && m.matchLineups.home.length) || (m.matchLineups.away && m.matchLineups.away.length))) {
-          const renderSide = (teamName, arr) => `
-            <div class="space-y-2">
-              <h4 class="font-black text-base text-[#E85F12] mb-2">${trClub(teamName)}</h4>
-              ${(arr || []).map(pl => `
-                <div class="flex items-center justify-between p-2.5 bg-[#121212] rounded border border-[#262626] text-xs">
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded bg-[#E85F12] text-black font-black flex items-center justify-center text-[11px]">${escAttr(pl.num || '-')}</span>
-                    <div><div class="font-bold">${escAttr(pl.name)}</div><div class="text-[10px] text-[#9CA3AF]">${escAttr(pl.pos)}</div></div>
-                  </div>
-                  ${pl.rating ? `<span class="font-black text-[#E85F12]">${escAttr(pl.rating)}</span>` : ''}
-                </div>
-              `).join("")}
+          const renderPlayerRow = (pl, isSub = false) => `
+            <div class="flex items-center justify-between p-2.5 ${isSub ? 'bg-[#0E0E10]' : 'bg-[#121212]'} rounded border border-[#262626] text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded ${isSub ? 'bg-[#26262B] text-[#E5E7EB]' : 'bg-[#E85F12] text-black'} font-black flex items-center justify-center text-[11px] shrink-0">${escAttr(pl.num || '-')}</span>
+                <div class="min-w-0"><div class="font-bold truncate">${escAttr(pl.name)}</div><div class="text-[10px] text-[#9CA3AF] truncate">${escAttr(pl.pos || '')}</div></div>
+              </div>
+              ${pl.rating ? `<span class="font-black text-[#E85F12] shrink-0">${escAttr(pl.rating)}</span>` : ''}
             </div>`;
-          tabBody = `<div class="max-w-4xl mx-auto ittihad-card p-6 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين", "Match Lineups")}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderSide(m.home, m.matchLineups.home)}${renderSide(m.away, m.matchLineups.away)}</div></div>`;
+          const renderSide = (teamName, arr, subs, formation, coach) => `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262626] mb-2">
+                <div>
+                  <h4 class="font-black text-base text-[#E85F12]">${trClub(teamName)}</h4>
+                  ${coach ? `<div class="text-[10px] text-[#9CA3AF]">${tr("المدرب:", "Coach:")} ${escAttr(coach)}</div>` : ''}
+                </div>
+                ${formation ? `<span class="px-2 py-0.5 rounded bg-[#1F1F24] border border-[#333] text-[11px] font-black text-white" dir="ltr">${escAttr(formation)}</span>` : ''}
+              </div>
+              ${(arr || []).map(pl => renderPlayerRow(pl, false)).join("")}
+              ${(subs && subs.length) ? `
+                <div class="pt-3 mt-2 border-t border-[#222] space-y-2">
+                  <div class="text-[11px] font-black text-[#9CA3AF]">${tr("البدلاء", "Substitutes")}</div>
+                  ${subs.map(pl => renderPlayerRow(pl, true)).join("")}
+                </div>` : ''}
+            </div>`;
+          tabBody = `<div class="max-w-4xl mx-auto ittihad-card p-6 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderSide(m.home, m.matchLineups.home, m.matchLineups.homeSubs, m.matchLineups.homeFormation, m.matchLineups.homeCoach)}${renderSide(m.away, m.matchLineups.away, m.matchLineups.awaySubs, m.matchLineups.awayFormation, m.matchLineups.awayCoach)}</div></div>`;
         } else {
+          const lineupEmptyMsg = m._detailLoading
+            ? tr("جاري جلب تشكيلة الفريقين للقاء...", "Loading starting lineups for both teams...")
+            : (!isResult
+              ? tr("المباراة لم تُلعب بعد — ستُضاف التشكيلة الرسمية الأساسية فور إعلانها.", "This match hasn't been played yet — official lineups will be added once announced.")
+              : tr("التشكيلة التفصيلية لهذه المباراة قيد التحديث حالياً.", "Detailed lineups for this match are currently being updated."));
           tabBody = `
             <div class="max-w-2xl mx-auto ittihad-card p-8 text-center space-y-3">
               <h3 class="text-xl font-black text-white">${tr("تشكيلة الفريقين للقاء", "Match Starting Lineups")}</h3>
-              <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${m._detailLoading
-                ? tr("جاري جلب تشكيلة الفريقين للقاء...", "Loading starting lineups for both teams...")
-                : tr("التشكيلة الرسمية الأساسية للفريقين غير متوفرة حالياً لهذه المباراة.", "Official starting XIs for both teams are not available yet for this match.")}</p>
+              <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${lineupEmptyMsg}</p>
             </div>
           `;
         }
@@ -1680,7 +1695,9 @@ img[src*="/players/"],
             <h3 class="text-xl font-black text-white">${tr("إحصائيات المباراة", "Match Statistics")}</h3>
             <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${m._detailLoading
               ? tr("جاري تحديث إحصائيات المباراة (الاستحواذ، التسديدات، التمريرات، الركنيات، الأخطاء، البطاقات)...", "Loading match stats (possession, shots, passes, corners, fouls, cards)...")
-              : tr("إحصائيات هذه المباراة التفصيلية (الاستحواذ، التسديدات، التمريرات، الركنيات، الأخطاء، البطاقات) غير متوفرة حالياً.", "Detailed match statistics (possession, shots, passes, corners, fouls, cards) are not available yet for this match.")}</p>
+              : (!isResult
+                ? tr("المباراة لم تُلعب بعد — ستُضاف الإحصائيات التفصيلية فور انطلاقها وانتهائها.", "This match hasn't been played yet — detailed stats will be added once it's played.")
+                : tr("إحصائيات هذه المباراة التفصيلية قيد التحديث حالياً.", "Detailed match statistics for this match are currently being updated."))}</p>
           </div>
         `;
       }
