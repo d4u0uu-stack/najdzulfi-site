@@ -425,7 +425,395 @@
       "as": 0,
       "date": "7 ديسمبر 2026",
       "stadium": "دوري الأولى — الجولة 14",
-      "awayBadge": "ضمك"
+      "awayBadge": "ضمك",
+      "fotmobId": 1000018536,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "42%",
+          "away": "58%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "10",
+          "away": "15"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "3",
+          "away": "5"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "13",
+          "away": "29"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "236 (74%)",
+          "away": "345 (80%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "الركنيات",
+          "home": "3",
+          "away": "8"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "5",
+          "away": "7"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "2",
+          "away": "3"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "2"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "6",
+          "away": "7"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "4",
+          "away": "8"
+        },
+        {
+          "name": "التمريرات",
+          "home": "319",
+          "away": "433"
+        },
+        {
+          "name": "Own half",
+          "home": "124",
+          "away": "134"
+        },
+        {
+          "name": "Opposition half",
+          "home": "112",
+          "away": "211"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "18 (33%)",
+          "away": "34 (50%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "5 (38%)",
+          "away": "5 (19%)"
+        },
+        {
+          "name": "Throws",
+          "home": "18",
+          "away": "30"
+        },
+        {
+          "name": "التسلل",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "22",
+          "away": "14"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "8",
+          "away": "9"
+        },
+        {
+          "name": "Blocks",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "27",
+          "away": "10"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "4",
+          "away": "1"
+        },
+        {
+          "name": "Duels won",
+          "home": "45",
+          "away": "48"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "34 (47%)",
+          "away": "38 (53%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "11 (52%)",
+          "away": "10 (48%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "7 (41%)",
+          "away": "9 (38%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "17",
+          "away": "5"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-1-4-1",
+        "awayFormation": "4-2-3-1",
+        "homeCoach": "Habib Ben Romdhane",
+        "awayCoach": "Abderrazek Chebbi",
+        "home": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "8.10"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.50"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "8.30"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "7.70"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "8.30"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "8.30"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "8.10"
+          },
+          {
+            "num": "28",
+            "name": "Ben Malango",
+            "pos": "أساسي",
+            "rating": "7.30"
+          }
+        ],
+        "away": [
+          {
+            "num": "47",
+            "name": "Ahmed Al Rashidi",
+            "pos": "حارس مرمى",
+            "rating": "5.70"
+          },
+          {
+            "num": "12",
+            "name": "Sanousi Al Hawsawi",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "5",
+            "name": "Hassan Rabea",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "72",
+            "name": "Abdullah Al Yousif",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "23",
+            "name": "Jawad Al Hassan",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "6",
+            "name": "Issam Al Qarni",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "2",
+            "name": "Morlaye Sylla",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "15",
+            "name": "Ibrahim Al Harbi",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "10",
+            "name": "Abdulaziz Al Shahrani",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "99",
+            "name": "Freej Al Jizani",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "7",
+            "name": "Yahya Sunbul",
+            "pos": "أساسي",
+            "rating": "6.00"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "دخل 69'",
+            "rating": "5.90"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "دخل 69'",
+            "rating": "6.50"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "دخل 88'"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "بديل"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "بديل"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "80",
+            "name": "Yahya Naji",
+            "pos": "دخل 66'",
+            "rating": "6.20"
+          },
+          {
+            "num": "77",
+            "name": "Ahmed Namazi",
+            "pos": "دخل 76'",
+            "rating": "6.30"
+          },
+          {
+            "num": "30",
+            "name": "Naser Al Ghamdi",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "33",
+            "name": "Moataz Al Baqawi",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "78",
+            "name": "Ali Al Shuqayyiqi",
+            "pos": "بديل"
+          },
+          {
+            "num": "14",
+            "name": "Naif Al Ghamdi",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795543",
@@ -438,7 +826,409 @@
       "as": 1,
       "date": "30 نوفمبر 2026",
       "stadium": "دوري الأولى — الجولة 13",
-      "awayBadge": "الأ"
+      "awayBadge": "الأ",
+      "fotmobId": 1000018524,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "54%",
+          "away": "46%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "10",
+          "away": "17"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "18",
+          "away": "25"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "2",
+          "away": "5"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "2",
+          "away": "4"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "324 (83%)",
+          "away": "264 (77%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "الركنيات",
+          "home": "3",
+          "away": "5"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "6",
+          "away": "5"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "7",
+          "away": "11"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "3",
+          "away": "6"
+        },
+        {
+          "name": "التمريرات",
+          "home": "392",
+          "away": "343"
+        },
+        {
+          "name": "Own half",
+          "home": "170",
+          "away": "142"
+        },
+        {
+          "name": "Opposition half",
+          "home": "154",
+          "away": "122"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "40 (56%)",
+          "away": "28 (41%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "2 (11%)",
+          "away": "5 (38%)"
+        },
+        {
+          "name": "Throws",
+          "home": "18",
+          "away": "16"
+        },
+        {
+          "name": "التسلل",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "19",
+          "away": "23"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "11",
+          "away": "6"
+        },
+        {
+          "name": "Blocks",
+          "home": "8",
+          "away": "3"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "22",
+          "away": "21"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "name": "Duels won",
+          "home": "47",
+          "away": "53"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "37 (47%)",
+          "away": "41 (53%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "10 (45%)",
+          "away": "12 (55%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "5 (26%)",
+          "away": "8 (47%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "12",
+          "away": "13"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-1-4-1",
+        "awayFormation": "4-1-4-1",
+        "homeCoach": "Essa Al Mehyani",
+        "awayCoach": "Habib Ben Romdhane",
+        "home": [
+          {
+            "num": "1",
+            "name": "Khalid Sharahili",
+            "pos": "حارس مرمى",
+            "rating": "8.40"
+          },
+          {
+            "num": "16",
+            "name": "Mohammed Al Ghamdi",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "19",
+            "name": "Chamseddine Derradji",
+            "pos": "أساسي",
+            "rating": "7.50"
+          },
+          {
+            "num": "4",
+            "name": "Fahad Al Munaif",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "12",
+            "name": "Rashid Al Mutairi",
+            "pos": "أساسي",
+            "rating": "7.70"
+          },
+          {
+            "num": "8",
+            "name": "Appolinaire Kack",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "43",
+            "name": "Šime Gržan",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "77",
+            "name": "Khalid Kaabi",
+            "pos": "أساسي",
+            "rating": "5.90"
+          },
+          {
+            "num": "29",
+            "name": "Ahmed Bahusayn",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "7",
+            "name": "Issa Khalil Al Dhikr Allah",
+            "pos": "أساسي",
+            "rating": "5.80"
+          },
+          {
+            "num": "99",
+            "name": "Rida Bensayah",
+            "pos": "أساسي",
+            "rating": "6.50"
+          }
+        ],
+        "away": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "7.00"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "8.30"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.50"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "7.50"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "8.00"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "28",
+            "name": "Ben Malango",
+            "pos": "أساسي",
+            "rating": "6.00"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "24",
+            "name": "Mohammed Al Harthi",
+            "pos": "دخل 57'",
+            "rating": "6.70"
+          },
+          {
+            "num": "9",
+            "name": "Bruno",
+            "pos": "دخل 74'",
+            "rating": "6.20"
+          },
+          {
+            "num": "88",
+            "name": "Turki Al Mutairi",
+            "pos": "دخل 84'"
+          },
+          {
+            "num": "17",
+            "name": "Anas Al Qahtani",
+            "pos": "دخل 84'"
+          },
+          {
+            "num": "33",
+            "name": "Nawaf Al Dous",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "66",
+            "name": "Majed Sharrahi",
+            "pos": "بديل"
+          },
+          {
+            "num": "40",
+            "name": "Tamim Al Khalidi",
+            "pos": "بديل"
+          },
+          {
+            "num": "15",
+            "name": "Mohammed Al Hazmi",
+            "pos": "بديل"
+          },
+          {
+            "num": "87",
+            "name": "Abdullah Al Rashidi",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "دخل 68'",
+            "rating": "7.80"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 86'"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "دخل 86'"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "99",
+            "name": "Bassem Al Fanaital",
+            "pos": "بديل"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "بديل"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795550",
@@ -451,7 +1241,411 @@
       "as": 1,
       "date": "24 نوفمبر 2026",
       "stadium": "دوري الأولى — الجولة 12",
-      "awayBadge": "الج"
+      "awayBadge": "الج",
+      "fotmobId": 1000018516,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "68%",
+          "away": "32%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "12",
+          "away": "12"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "22",
+          "away": "18"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "0",
+          "away": "3"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "0",
+          "away": "2"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "374 (84%)",
+          "away": "129 (64%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "2",
+          "away": "0"
+        },
+        {
+          "name": "الركنيات",
+          "home": "6",
+          "away": "2"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "5",
+          "away": "5"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "5",
+          "away": "1"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "6",
+          "away": "9"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "6",
+          "away": "3"
+        },
+        {
+          "name": "التمريرات",
+          "home": "444",
+          "away": "203"
+        },
+        {
+          "name": "Own half",
+          "home": "199",
+          "away": "51"
+        },
+        {
+          "name": "Opposition half",
+          "home": "175",
+          "away": "78"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "23 (43%)",
+          "away": "24 (40%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "6 (19%)",
+          "away": "2 (17%)"
+        },
+        {
+          "name": "Throws",
+          "home": "27",
+          "away": "15"
+        },
+        {
+          "name": "التسلل",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "11",
+          "away": "16"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "8",
+          "away": "7"
+        },
+        {
+          "name": "Blocks",
+          "home": "1",
+          "away": "5"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "12",
+          "away": "26"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "5",
+          "away": "1"
+        },
+        {
+          "name": "Duels won",
+          "home": "45",
+          "away": "49"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "33 (49%)",
+          "away": "34 (51%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "12 (44%)",
+          "away": "15 (56%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "7 (54%)",
+          "away": "8 (62%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "10",
+          "away": "15"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-1-4-1",
+        "awayFormation": "4-1-4-1",
+        "homeCoach": "Filipe Gouveia",
+        "awayCoach": "Habib Ben Romdhane",
+        "home": [
+          {
+            "num": "30",
+            "name": "Mohammed Al Waked",
+            "pos": "حارس مرمى",
+            "rating": "7.70"
+          },
+          {
+            "num": "4",
+            "name": "Ahmad Al Mhemaid",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "87",
+            "name": "Ghassan Hawsawi",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "88",
+            "name": "Ibrahim Hussain Al Nakhli",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "33",
+            "name": "Abdulelah Al Bukhari",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "5",
+            "name": "Ibrahim Musa Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.50"
+          },
+          {
+            "num": "10",
+            "name": "Ênio",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "8",
+            "name": "Yannick Semedo",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "28",
+            "name": "Carlos Daniel",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "61",
+            "name": "Rasheed Akanbi",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "90",
+            "name": "Luvannor",
+            "pos": "أساسي",
+            "rating": "6.80"
+          }
+        ],
+        "away": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "6.20"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "أساسي",
+            "rating": "5.90"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.90"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "أساسي",
+            "rating": "6.10"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "أساسي",
+            "rating": "7.00"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "99",
+            "name": "Majed Khalifa",
+            "pos": "دخل 46'",
+            "rating": "7.20"
+          },
+          {
+            "num": "27",
+            "name": "Hussain Al Nuweqi",
+            "pos": "دخل 62'",
+            "rating": "6.60"
+          },
+          {
+            "num": "71",
+            "name": "Hussain Al Sultan",
+            "pos": "دخل 62'",
+            "rating": "6.70"
+          },
+          {
+            "num": "17",
+            "name": "Hassan Al Majhad",
+            "pos": "دخل 83'"
+          },
+          {
+            "num": "6",
+            "name": "Abdulmalik Al Harbi",
+            "pos": "دخل 83'"
+          },
+          {
+            "num": "1",
+            "name": "Abdul Rahman Al Ghubaini",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "7",
+            "name": "Sattam Al Ruqi",
+            "pos": "بديل"
+          },
+          {
+            "num": "18",
+            "name": "Khaled Al Shammari",
+            "pos": "بديل"
+          },
+          {
+            "num": "9",
+            "name": "Saleh Al Rahmani",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "28",
+            "name": "Ben Malango",
+            "pos": "دخل 76'",
+            "rating": "6.00"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "دخل 76'",
+            "rating": "6.10"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "دخل 85'"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 86'"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "بديل"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795559",
@@ -464,7 +1658,409 @@
       "as": 1,
       "date": "6 نوفمبر 2026",
       "stadium": "دوري الأولى — الجولة 11",
-      "awayBadge": "جدة"
+      "awayBadge": "جدة",
+      "fotmobId": 1000018505,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "74%",
+          "away": "26%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "14",
+          "away": "5"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "1",
+          "away": "3"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "32",
+          "away": "8"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "397 (82%)",
+          "away": "101 (59%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "0",
+          "away": "4"
+        },
+        {
+          "name": "الركنيات",
+          "home": "13",
+          "away": "2"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "12",
+          "away": "2"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "8",
+          "away": "5"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "6",
+          "away": "0"
+        },
+        {
+          "name": "التمريرات",
+          "home": "483",
+          "away": "171"
+        },
+        {
+          "name": "Own half",
+          "home": "162",
+          "away": "70"
+        },
+        {
+          "name": "Opposition half",
+          "home": "235",
+          "away": "31"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "34 (49%)",
+          "away": "18 (27%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "4 (12%)",
+          "away": "4 (44%)"
+        },
+        {
+          "name": "Throws",
+          "home": "29",
+          "away": "15"
+        },
+        {
+          "name": "التسلل",
+          "home": "3",
+          "away": "0"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "16",
+          "away": "16"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "5",
+          "away": "13"
+        },
+        {
+          "name": "Blocks",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "5",
+          "away": "51"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "2",
+          "away": "0"
+        },
+        {
+          "name": "Duels won",
+          "home": "41",
+          "away": "44"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "32 (49%)",
+          "away": "33 (51%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "9 (45%)",
+          "away": "11 (55%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "7 (58%)",
+          "away": "4 (44%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "15",
+          "away": "11"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-1-4-1",
+        "awayFormation": "5-4-1",
+        "homeCoach": "Habib Ben Romdhane",
+        "awayCoach": "Ian Foster",
+        "home": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "6.80"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "7.60"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "أساسي",
+            "rating": "6.40"
+          }
+        ],
+        "away": [
+          {
+            "num": "1",
+            "name": "Yasser Al Mosailem",
+            "pos": "حارس مرمى",
+            "rating": "6.30"
+          },
+          {
+            "num": "12",
+            "name": "Hassan Al Jubayri",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "5",
+            "name": "Naif Asiri",
+            "pos": "أساسي",
+            "rating": "7.60"
+          },
+          {
+            "num": "33",
+            "name": "Faisal Othman",
+            "pos": "أساسي",
+            "rating": "7.80"
+          },
+          {
+            "num": "66",
+            "name": "Mohammd Zamzami",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "99",
+            "name": "Rayan Fallatah",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "15",
+            "name": "Mohammed Al Dhafeeri",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "57",
+            "name": "Rafi Matmi",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "4",
+            "name": "Ahmed Al Shamrani",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "10",
+            "name": "Martin Šroler",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "8",
+            "name": "Evo Christ Ememe",
+            "pos": "أساسي",
+            "rating": "6.30"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 65'",
+            "rating": "6.50"
+          },
+          {
+            "num": "19",
+            "name": "Theo Yolou",
+            "pos": "دخل 81'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "5",
+            "name": "Suwailem Al Manhali",
+            "pos": "بديل"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "بديل"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "بديل"
+          },
+          {
+            "num": "47",
+            "name": "Fares Al Habardi",
+            "pos": "بديل"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "بديل"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "55",
+            "name": "Medwin Biteghé",
+            "pos": "دخل 63'",
+            "rating": "6.30"
+          },
+          {
+            "num": "19",
+            "name": "Hassan Mukhtar",
+            "pos": "دخل 63'",
+            "rating": "5.70"
+          },
+          {
+            "num": "6",
+            "name": "Fahad Al Sahafi",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "87",
+            "name": "Fares Al Johani",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "17",
+            "name": "Abdullah Al Amoudi",
+            "pos": "بديل"
+          },
+          {
+            "num": "70",
+            "name": "Mohammed Al Saiari",
+            "pos": "بديل"
+          },
+          {
+            "num": "90",
+            "name": "Hazzaa Al Ghamdi",
+            "pos": "بديل"
+          },
+          {
+            "num": "7",
+            "name": "Al Baraa Baazeem",
+            "pos": "بديل"
+          },
+          {
+            "num": "80",
+            "name": "Awadh Atiah Al Essa",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795562",
@@ -477,7 +2073,398 @@
       "as": 0,
       "date": "2 نوفمبر 2026",
       "stadium": "دوري الأولى — الجولة 10",
-      "awayBadge": "الج"
+      "awayBadge": "الج",
+      "fotmobId": 1000018501,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "58%",
+          "away": "42%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "17",
+          "away": "6"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "8",
+          "away": "3"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "20",
+          "away": "6"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "377 (82%)",
+          "away": "267 (78%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "الركنيات",
+          "home": "6",
+          "away": "5"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "7",
+          "away": "2"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "7",
+          "away": "1"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "10",
+          "away": "5"
+        },
+        {
+          "name": "التمريرات",
+          "home": "461",
+          "away": "343"
+        },
+        {
+          "name": "Own half",
+          "home": "183",
+          "away": "135"
+        },
+        {
+          "name": "Opposition half",
+          "home": "194",
+          "away": "132"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "21 (43%)",
+          "away": "31 (48%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "5 (21%)",
+          "away": "1 (7%)"
+        },
+        {
+          "name": "Throws",
+          "home": "25",
+          "away": "20"
+        },
+        {
+          "name": "التسلل",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "15",
+          "away": "13"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "5",
+          "away": "14"
+        },
+        {
+          "name": "Blocks",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "23",
+          "away": "29"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "3",
+          "away": "5"
+        },
+        {
+          "name": "Duels won",
+          "home": "44",
+          "away": "33"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "37 (60%)",
+          "away": "25 (40%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "7 (47%)",
+          "away": "8 (53%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "7 (58%)",
+          "away": "3 (25%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "10",
+          "away": "15"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-1-4-1",
+        "awayFormation": "4-2-3-1",
+        "homeCoach": "Habib Ben Romdhane",
+        "awayCoach": "Ziyad Al Afar",
+        "home": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "7.80"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.80"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "أساسي",
+            "rating": "7.60"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "8.20"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "8.70"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "9.10"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "أساسي",
+            "rating": "8.10"
+          }
+        ],
+        "away": [
+          {
+            "num": "1",
+            "name": "Abdurahman Al Shammari",
+            "pos": "حارس مرمى",
+            "rating": "6.60"
+          },
+          {
+            "num": "2",
+            "name": "Anwar Al Ruwaili",
+            "pos": "أساسي",
+            "rating": "5.70"
+          },
+          {
+            "num": "23",
+            "name": "Thibault Peyre",
+            "pos": "أساسي",
+            "rating": "6.00"
+          },
+          {
+            "num": "4",
+            "name": "Meshal Haddad",
+            "pos": "أساسي",
+            "rating": "6.00"
+          },
+          {
+            "num": "24",
+            "name": "Mansour Al Shammari",
+            "pos": "أساسي",
+            "rating": "5.90"
+          },
+          {
+            "num": "33",
+            "name": "Yaser Al Fallatah",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "8",
+            "name": "Abdulaziz Majrashi",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "26",
+            "name": "Munther Al Nakhli",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "10",
+            "name": "Hassimi Fadiga",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "19",
+            "name": "João Silva",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "99",
+            "name": "Fabinho",
+            "pos": "أساسي",
+            "rating": "6.00"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 64'",
+            "rating": "6.80"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "دخل 88'"
+          },
+          {
+            "num": "99",
+            "name": "Bassem Al Fanaital",
+            "pos": "دخل 88'"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "دخل 89'"
+          },
+          {
+            "num": "47",
+            "name": "Fares Al Habardi",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "5",
+            "name": "Suwailem Al Manhali",
+            "pos": "بديل"
+          },
+          {
+            "num": "19",
+            "name": "Theo Yolou",
+            "pos": "بديل"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "20",
+            "name": "Omar Al Rashed",
+            "pos": "دخل 66'",
+            "rating": "6.40"
+          },
+          {
+            "num": "94",
+            "name": "Nawaf Al Sehimai",
+            "pos": "دخل 83'"
+          },
+          {
+            "num": "9",
+            "name": "Fahad Al Johani",
+            "pos": "دخل 83'"
+          },
+          {
+            "num": "34",
+            "name": "Mohammad Al-Barih",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "11",
+            "name": "Saleh Al Harthi",
+            "pos": "بديل"
+          },
+          {
+            "num": "90",
+            "name": "Abdulkarim Al Abdullah",
+            "pos": "بديل"
+          },
+          {
+            "num": "66",
+            "name": "Hashem Al Saadi",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795570",
@@ -490,7 +2477,409 @@
       "as": 0,
       "date": "28 أكتوبر 2026",
       "stadium": "دوري الأولى — الجولة 9",
-      "awayBadge": "الن"
+      "awayBadge": "الن",
+      "fotmobId": 1000018493,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "51%",
+          "away": "49%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "13",
+          "away": "10"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "12",
+          "away": "20"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "3",
+          "away": "0"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "2",
+          "away": "0"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "321 (85%)",
+          "away": "283 (81%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "0",
+          "away": "3"
+        },
+        {
+          "name": "الركنيات",
+          "home": "2",
+          "away": "8"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "8",
+          "away": "4"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "1",
+          "away": "4"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "8",
+          "away": "7"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "5",
+          "away": "3"
+        },
+        {
+          "name": "التمريرات",
+          "home": "376",
+          "away": "350"
+        },
+        {
+          "name": "Own half",
+          "home": "210",
+          "away": "174"
+        },
+        {
+          "name": "Opposition half",
+          "home": "111",
+          "away": "109"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "25 (44%)",
+          "away": "25 (47%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "4 (40%)",
+          "away": "3 (14%)"
+        },
+        {
+          "name": "Throws",
+          "home": "12",
+          "away": "25"
+        },
+        {
+          "name": "التسلل",
+          "home": "0",
+          "away": "3"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "16",
+          "away": "14"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "11",
+          "away": "5"
+        },
+        {
+          "name": "Blocks",
+          "home": "4",
+          "away": "1"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "33",
+          "away": "10"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "name": "Duels won",
+          "home": "49",
+          "away": "46"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "34 (47%)",
+          "away": "38 (53%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "15 (65%)",
+          "away": "8 (35%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "4 (36%)",
+          "away": "9 (53%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "16",
+          "away": "14"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-4-2",
+        "awayFormation": "4-1-4-1",
+        "homeCoach": "Jorge Mendonça",
+        "awayCoach": "Habib Ben Romdhane",
+        "home": [
+          {
+            "num": "22",
+            "name": "Bader Al Khamali",
+            "pos": "حارس مرمى",
+            "rating": "7.50"
+          },
+          {
+            "num": "94",
+            "name": "Mubarak Al Rajeh",
+            "pos": "أساسي",
+            "rating": "7.80"
+          },
+          {
+            "num": "3",
+            "name": "Diogo Queirós",
+            "pos": "أساسي",
+            "rating": "7.70"
+          },
+          {
+            "num": "70",
+            "name": "Khalid Al Shuwayyi",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "13",
+            "name": "Khalid Al Khathlan",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "17",
+            "name": "Ahmad Al Badah",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "5",
+            "name": "Afonso Taira",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "7",
+            "name": "João Novais",
+            "pos": "أساسي",
+            "rating": "9.20"
+          },
+          {
+            "num": "92",
+            "name": "Souleymane Cissé",
+            "pos": "أساسي"
+          },
+          {
+            "num": "9",
+            "name": "Marcos André",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "16",
+            "name": "Mohammed Suhluli",
+            "pos": "أساسي",
+            "rating": "7.30"
+          }
+        ],
+        "away": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "6.80"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "5.90"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "أساسي",
+            "rating": "6.00"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "أساسي",
+            "rating": "5.70"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "77",
+            "name": "Suleiman Saeed",
+            "pos": "دخل 67'",
+            "rating": "6.60"
+          },
+          {
+            "num": "12",
+            "name": "Mohammed Al Kunaydiri",
+            "pos": "دخل 86'"
+          },
+          {
+            "num": "15",
+            "name": "Ammar Al Najjar",
+            "pos": "دخل 86'"
+          },
+          {
+            "num": "21",
+            "name": "Iyad Madani",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "8",
+            "name": "Abdulelah Al Shammry",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "72",
+            "name": "Salem Qaboos",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "6",
+            "name": "Khaled Al Shammari",
+            "pos": "بديل"
+          },
+          {
+            "num": "11",
+            "name": "Mohammed Al Marri",
+            "pos": "بديل"
+          },
+          {
+            "num": "66",
+            "name": "Muhammad Al Darwish",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "دخل 46'",
+            "rating": "6.50"
+          },
+          {
+            "num": "19",
+            "name": "Theo Yolou",
+            "pos": "دخل 70'",
+            "rating": "5.80"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "دخل 77'",
+            "rating": "6.00"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "دخل 84'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "5",
+            "name": "Suwailem Al Manhali",
+            "pos": "بديل"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "بديل"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795584",
@@ -503,7 +2892,408 @@
       "as": 1,
       "date": "19 أكتوبر 2026",
       "stadium": "دوري الأولى — الجولة 8",
-      "awayBadge": "الع"
+      "awayBadge": "الع",
+      "fotmobId": 1000018477,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "33%",
+          "away": "67%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "8",
+          "away": "20"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "3",
+          "away": "7"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "16",
+          "away": "29"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "0",
+          "away": "2"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "183 (73%)",
+          "away": "436 (88%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "2",
+          "away": "0"
+        },
+        {
+          "name": "الركنيات",
+          "home": "5",
+          "away": "7"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "3",
+          "away": "8"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "2",
+          "away": "5"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "3",
+          "away": "10"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "5",
+          "away": "10"
+        },
+        {
+          "name": "التمريرات",
+          "home": "249",
+          "away": "498"
+        },
+        {
+          "name": "Own half",
+          "home": "91",
+          "away": "217"
+        },
+        {
+          "name": "Opposition half",
+          "home": "92",
+          "away": "219"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "19 (39%)",
+          "away": "34 (61%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "3 (21%)",
+          "away": "10 (23%)"
+        },
+        {
+          "name": "Throws",
+          "home": "22",
+          "away": "24"
+        },
+        {
+          "name": "التسلل",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "15",
+          "away": "12"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "8",
+          "away": "13"
+        },
+        {
+          "name": "Blocks",
+          "home": "5",
+          "away": "1"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "44",
+          "away": "22"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "6",
+          "away": "2"
+        },
+        {
+          "name": "Duels won",
+          "home": "33",
+          "away": "39"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "26 (49%)",
+          "away": "27 (51%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "7 (37%)",
+          "away": "12 (63%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "4 (27%)",
+          "away": "7 (50%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "10",
+          "away": "7"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-1-4-1",
+        "awayFormation": "4-1-4-1",
+        "homeCoach": "Habib Ben Romdhane",
+        "awayCoach": "José Peseiro",
+        "home": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "7.50"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "28",
+            "name": "Ben Malango",
+            "pos": "أساسي",
+            "rating": "7.40"
+          }
+        ],
+        "away": [
+          {
+            "num": "13",
+            "name": "Abdulquddus Atiah",
+            "pos": "حارس مرمى",
+            "rating": "6.70"
+          },
+          {
+            "num": "14",
+            "name": "Fahad Jumayah",
+            "pos": "أساسي",
+            "rating": "7.90"
+          },
+          {
+            "num": "24",
+            "name": "Ammar Al Dohaim",
+            "pos": "أساسي",
+            "rating": "7.70"
+          },
+          {
+            "num": "5",
+            "name": "Yoann Barbet",
+            "pos": "أساسي",
+            "rating": "7.70"
+          },
+          {
+            "num": "2",
+            "name": "Yasser Yaqoub Ibrahim",
+            "pos": "أساسي",
+            "rating": "8.00"
+          },
+          {
+            "num": "29",
+            "name": "Mohammed Al Majhad",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "96",
+            "name": "Michael",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "7",
+            "name": "André Horta",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "8",
+            "name": "Abdulmajeed Al Sulayhim",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "67",
+            "name": "Romell Quioto",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "91",
+            "name": "Sylla Sow",
+            "pos": "أساسي",
+            "rating": "6.30"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "دخل 64'",
+            "rating": "6.00"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "دخل 88'"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "دخل 88'"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "5",
+            "name": "Suwailem Al Manhali",
+            "pos": "بديل"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "بديل"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "19",
+            "name": "Abdulaziz Al Hatila",
+            "pos": "دخل 75'",
+            "rating": "6.30"
+          },
+          {
+            "num": "1",
+            "name": "Ahmed Al Jubaya",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "23",
+            "name": "Abdulrahman Al Obaid",
+            "pos": "بديل"
+          },
+          {
+            "num": "4",
+            "name": "Yousef Haqawi",
+            "pos": "بديل"
+          },
+          {
+            "num": "88",
+            "name": "Sumayhan Al Nabit",
+            "pos": "بديل"
+          },
+          {
+            "num": "3",
+            "name": "Aseel Abdul Razzaq",
+            "pos": "بديل"
+          },
+          {
+            "num": "6",
+            "name": "Badr Al Omair",
+            "pos": "بديل"
+          },
+          {
+            "num": "10",
+            "name": "Ayman Al Khulaif",
+            "pos": "بديل"
+          },
+          {
+            "num": "16",
+            "name": "Yousef Al Honaifesh",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795587",
@@ -516,7 +3306,413 @@
       "as": 2,
       "date": "13 أكتوبر 2026",
       "stadium": "دوري الأولى — الجولة 7",
-      "awayBadge": "الب"
+      "awayBadge": "الب",
+      "fotmobId": 1000018473,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "48%",
+          "away": "52%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "5",
+          "away": "20"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "4",
+          "away": "10"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "7",
+          "away": "27"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "1",
+          "away": "5"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "1",
+          "away": "3"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "256 (82%)",
+          "away": "294 (84%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "الركنيات",
+          "home": "8",
+          "away": "11"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "1",
+          "away": "6"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "0",
+          "away": "4"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "4",
+          "away": "11"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "1",
+          "away": "9"
+        },
+        {
+          "name": "التمريرات",
+          "home": "314",
+          "away": "350"
+        },
+        {
+          "name": "Own half",
+          "home": "153",
+          "away": "162"
+        },
+        {
+          "name": "Opposition half",
+          "home": "103",
+          "away": "132"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "27 (49%)",
+          "away": "21 (49%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "3 (18%)",
+          "away": "7 (44%)"
+        },
+        {
+          "name": "Throws",
+          "home": "14",
+          "away": "10"
+        },
+        {
+          "name": "التسلل",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "12",
+          "away": "12"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "10",
+          "away": "10"
+        },
+        {
+          "name": "Blocks",
+          "home": "5",
+          "away": "1"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "22",
+          "away": "15"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "7",
+          "away": "3"
+        },
+        {
+          "name": "Duels won",
+          "home": "41",
+          "away": "41"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "32 (50%)",
+          "away": "32 (50%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "9 (50%)",
+          "away": "9 (50%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "5 (50%)",
+          "away": "7 (58%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "13",
+          "away": "15"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-2-3-1",
+        "awayFormation": "4-1-4-1",
+        "homeCoach": "Thomas Brdarić",
+        "awayCoach": "Habib Ben Romdhane",
+        "home": [
+          {
+            "num": "17",
+            "name": "Mansour Johar",
+            "pos": "حارس مرمى",
+            "rating": "7.50"
+          },
+          {
+            "num": "22",
+            "name": "Hussain Al Zabdani",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "19",
+            "name": "Fernando Piñero",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "14",
+            "name": "Manaf Abu Yabis",
+            "pos": "أساسي",
+            "rating": "5.90"
+          },
+          {
+            "num": "36",
+            "name": "Hazza Asseri",
+            "pos": "أساسي",
+            "rating": "4.60"
+          },
+          {
+            "num": "7",
+            "name": "Mohammed Al Mahmudi",
+            "pos": "أساسي",
+            "rating": "5.70"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Barakah",
+            "pos": "أساسي",
+            "rating": "5.90"
+          },
+          {
+            "num": "99",
+            "name": "Brandley Kuwas",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "8",
+            "name": "Hicham Faik",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "11",
+            "name": "Saad Al Muwallad",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "90",
+            "name": "Isaac Success",
+            "pos": "أساسي",
+            "rating": "6.20"
+          }
+        ],
+        "away": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "7.70"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "9.10"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "7.80"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "7.80"
+          },
+          {
+            "num": "28",
+            "name": "Ben Malango",
+            "pos": "أساسي",
+            "rating": "8.50"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "66",
+            "name": "Rayan Sharahili",
+            "pos": "دخل 20'",
+            "rating": "7.00"
+          },
+          {
+            "num": "13",
+            "name": "Ibrahim Al Sunaytan",
+            "pos": "دخل 46'",
+            "rating": "6.30"
+          },
+          {
+            "num": "23",
+            "name": "Mousa Al Harbi",
+            "pos": "دخل 76'",
+            "rating": "5.80"
+          },
+          {
+            "num": "2",
+            "name": "Abdulrahman Hawsawi",
+            "pos": "دخل 76'",
+            "rating": "5.80"
+          },
+          {
+            "num": "10",
+            "name": "Nasser Kaabi",
+            "pos": "دخل 85'"
+          },
+          {
+            "num": "45",
+            "name": "Mutaz Akjah",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "4",
+            "name": "Bandar Baajaj",
+            "pos": "بديل"
+          },
+          {
+            "num": "38",
+            "name": "Yazeed Jathemi",
+            "pos": "بديل"
+          },
+          {
+            "num": "15",
+            "name": "Azzam Al Bishi",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "دخل 46'",
+            "rating": "6.60"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "دخل 77'",
+            "rating": "6.10"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "دخل 77'",
+            "rating": "6.20"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "5",
+            "name": "Suwailem Al Manhali",
+            "pos": "بديل"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795597",
@@ -529,7 +3725,410 @@
       "as": 0,
       "date": "20 سبتمبر 2026",
       "stadium": "دوري الأولى — الجولة 6",
-      "awayBadge": "الر"
+      "awayBadge": "الر",
+      "fotmobId": 1000018463,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "35%",
+          "away": "65%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "12",
+          "away": "12"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "7",
+          "away": "3"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "14",
+          "away": "18"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "4",
+          "away": "4"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "1",
+          "away": "4"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "214 (77%)",
+          "away": "447 (87%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "الركنيات",
+          "home": "1",
+          "away": "3"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "2",
+          "away": "8"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "7",
+          "away": "7"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "5",
+          "away": "5"
+        },
+        {
+          "name": "التمريرات",
+          "home": "278",
+          "away": "512"
+        },
+        {
+          "name": "Own half",
+          "home": "116",
+          "away": "262"
+        },
+        {
+          "name": "Opposition half",
+          "home": "98",
+          "away": "185"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "11 (26%)",
+          "away": "24 (56%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "2 (40%)",
+          "away": "4 (20%)"
+        },
+        {
+          "name": "Throws",
+          "home": "18",
+          "away": "15"
+        },
+        {
+          "name": "التسلل",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "14",
+          "away": "11"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "10",
+          "away": "10"
+        },
+        {
+          "name": "Blocks",
+          "home": "1",
+          "away": "4"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "19",
+          "away": "6"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "3",
+          "away": "2"
+        },
+        {
+          "name": "Duels won",
+          "home": "25",
+          "away": "37"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "23 (44%)",
+          "away": "29 (56%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "2 (20%)",
+          "away": "8 (80%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "2 (29%)",
+          "away": "5 (50%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "14",
+          "away": "8"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-1-4-1",
+        "awayFormation": "4-2-3-1",
+        "homeCoach": "Habib Ben Romdhane",
+        "awayCoach": "Reda Hakam",
+        "home": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "7.40"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "9.30"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "8.30"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "8.00"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "8.60"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "أساسي",
+            "rating": "8.20"
+          }
+        ],
+        "away": [
+          {
+            "num": "88",
+            "name": "Mohammed Al Otaibi",
+            "pos": "حارس مرمى",
+            "rating": "5.30"
+          },
+          {
+            "num": "12",
+            "name": "Hassan Al Asmari",
+            "pos": "أساسي",
+            "rating": "5.90"
+          },
+          {
+            "num": "38",
+            "name": "Mohammed Al Dosari",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "13",
+            "name": "Redouane Mennioui",
+            "pos": "أساسي",
+            "rating": "5.60"
+          },
+          {
+            "num": "3",
+            "name": "Munif Dawshi",
+            "pos": "أساسي",
+            "rating": "6.00"
+          },
+          {
+            "num": "79",
+            "name": "Claude Gnolou",
+            "pos": "أساسي",
+            "rating": "5.80"
+          },
+          {
+            "num": "5",
+            "name": "Solomon Tweh",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "8",
+            "name": "Omar Shami",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "10",
+            "name": "Saad Al Salouli",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "7",
+            "name": "Khaled Naréy",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "20",
+            "name": "Hamoud Al Shammari",
+            "pos": "أساسي",
+            "rating": "6.00"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "دخل 78'",
+            "rating": "6.10"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "دخل 78'",
+            "rating": "6.00"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "دخل 84'"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Bakr",
+            "pos": "دخل 87'"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "دخل 87'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "بديل"
+          },
+          {
+            "num": "47",
+            "name": "Fares Al Habardi",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "9",
+            "name": "Moussa Koné",
+            "pos": "دخل 46'",
+            "rating": "6.70"
+          },
+          {
+            "num": "16",
+            "name": "Meshari Al Oufi",
+            "pos": "دخل 63'",
+            "rating": "5.80"
+          },
+          {
+            "num": "11",
+            "name": "Mohamed Al Sufyani",
+            "pos": "دخل 82'"
+          },
+          {
+            "num": "22",
+            "name": "Feras Al Rajhi",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "2",
+            "name": "Tamim Al Shuqayran",
+            "pos": "بديل"
+          },
+          {
+            "num": "24",
+            "name": "Bader Al Shardi",
+            "pos": "بديل"
+          },
+          {
+            "num": "77",
+            "name": "Nawaf Hazazi",
+            "pos": "بديل"
+          },
+          {
+            "num": "33",
+            "name": "Ziyad Al Refaei",
+            "pos": "بديل"
+          },
+          {
+            "num": "87",
+            "name": "Abdulrahman Sahhari",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795606",
@@ -542,7 +4141,410 @@
       "as": 0,
       "date": "14 سبتمبر 2026",
       "stadium": "دوري الأولى — الجولة 5",
-      "awayBadge": "الط"
+      "awayBadge": "الط",
+      "fotmobId": 1000018452,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "58%",
+          "away": "42%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "10",
+          "away": "15"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "0",
+          "away": "7"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "18",
+          "away": "21"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "2",
+          "away": "4"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "2",
+          "away": "4"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "323 (85%)",
+          "away": "231 (82%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "name": "الركنيات",
+          "home": "4",
+          "away": "3"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "6",
+          "away": "4"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "4",
+          "away": "4"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "9",
+          "away": "7"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "1",
+          "away": "8"
+        },
+        {
+          "name": "التمريرات",
+          "home": "380",
+          "away": "282"
+        },
+        {
+          "name": "Own half",
+          "home": "212",
+          "away": "92"
+        },
+        {
+          "name": "Opposition half",
+          "home": "111",
+          "away": "139"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "28 (49%)",
+          "away": "12 (33%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "6 (32%)",
+          "away": "3 (17%)"
+        },
+        {
+          "name": "Throws",
+          "home": "18",
+          "away": "21"
+        },
+        {
+          "name": "التسلل",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "14",
+          "away": "18"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "7",
+          "away": "10"
+        },
+        {
+          "name": "Blocks",
+          "home": "4",
+          "away": "4"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "20",
+          "away": "16"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "7",
+          "away": "0"
+        },
+        {
+          "name": "Duels won",
+          "home": "45",
+          "away": "39"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "33 (51%)",
+          "away": "32 (49%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "12 (63%)",
+          "away": "7 (37%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "9 (50%)",
+          "away": "8 (42%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "7",
+          "away": "11"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "3-4-2-1",
+        "awayFormation": "4-1-4-1",
+        "homeCoach": "Dinko Jeličić",
+        "awayCoach": "Habib Ben Romdhane",
+        "home": [
+          {
+            "num": "27",
+            "name": "Mohammed Al Dhulayfi",
+            "pos": "حارس مرمى",
+            "rating": "8.30"
+          },
+          {
+            "num": "44",
+            "name": "Mohammed Al Mutair",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "6",
+            "name": "Mateo Leš",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "66",
+            "name": "Hussein Freij",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "7",
+            "name": "Abduallah Al Dossari",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "15",
+            "name": "Hassan Al Habib",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "5",
+            "name": "Eduardo",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "12",
+            "name": "Abdullah Al Dosari",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "10",
+            "name": "Aitor López",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "11",
+            "name": "Nabil Alioui",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "9",
+            "name": "Simy",
+            "pos": "أساسي",
+            "rating": "6.00"
+          }
+        ],
+        "away": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "6.80"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "أساسي",
+            "rating": "6.70"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "14",
+            "name": "Salem Al Saleem",
+            "pos": "دخل 42'",
+            "rating": "7.10"
+          },
+          {
+            "num": "20",
+            "name": "Jaber Qarradi",
+            "pos": "دخل 89'"
+          },
+          {
+            "num": "46",
+            "name": "Saud Al Muqbil",
+            "pos": "دخل 89'"
+          },
+          {
+            "num": "22",
+            "name": "Ammar Al Ammar",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Musab Al Farhan",
+            "pos": "بديل"
+          },
+          {
+            "num": "24",
+            "name": "Basil Al Fayez",
+            "pos": "بديل"
+          },
+          {
+            "num": "16",
+            "name": "Sabr Al Shammari",
+            "pos": "بديل"
+          },
+          {
+            "num": "88",
+            "name": "Abdullah Ali Al Shaya",
+            "pos": "بديل"
+          },
+          {
+            "num": "84",
+            "name": "Jabr Al Jabr",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "دخل 66'",
+            "rating": "6.60"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "دخل 66'",
+            "rating": "6.20"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 79'",
+            "rating": "6.30"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "دخل 89'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "بديل"
+          },
+          {
+            "num": "99",
+            "name": "Bassem Al Fanaital",
+            "pos": "بديل"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r365-4795613",
@@ -555,7 +4557,411 @@
       "as": 0,
       "date": "8 سبتمبر 2026",
       "stadium": "دوري الأولى — الجولة 4",
-      "awayBadge": "هجر"
+      "awayBadge": "هجر",
+      "fotmobId": 1000018444,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "56%",
+          "away": "44%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "12",
+          "away": "10"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "16",
+          "away": "18"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "1",
+          "away": "3"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "1",
+          "away": "3"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "293 (79%)",
+          "away": "207 (73%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "name": "الركنيات",
+          "home": "5",
+          "away": "6"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "6",
+          "away": "5"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "5",
+          "away": "3"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "6",
+          "away": "6"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "6",
+          "away": "4"
+        },
+        {
+          "name": "التمريرات",
+          "home": "370",
+          "away": "283"
+        },
+        {
+          "name": "Own half",
+          "home": "121",
+          "away": "94"
+        },
+        {
+          "name": "Opposition half",
+          "home": "172",
+          "away": "113"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "36 (53%)",
+          "away": "28 (47%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "7 (29%)",
+          "away": "3 (14%)"
+        },
+        {
+          "name": "Throws",
+          "home": "28",
+          "away": "28"
+        },
+        {
+          "name": "التسلل",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "15",
+          "away": "9"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "6",
+          "away": "9"
+        },
+        {
+          "name": "Blocks",
+          "home": "5",
+          "away": "4"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "22",
+          "away": "28"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "Duels won",
+          "home": "33",
+          "away": "35"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "25 (49%)",
+          "away": "26 (51%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "8 (47%)",
+          "away": "9 (53%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "2 (33%)",
+          "away": "10 (53%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "9",
+          "away": "9"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-3-3",
+        "awayFormation": "5-3-2",
+        "homeCoach": "Habib Ben Romdhane",
+        "awayCoach": "Abdullah Al Janoubi",
+        "home": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "6.90"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "أساسي",
+            "rating": "7.70"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "7.90"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "أساسي",
+            "rating": "6.10"
+          }
+        ],
+        "away": [
+          {
+            "num": "40",
+            "name": "Basil Al Numair",
+            "pos": "حارس مرمى",
+            "rating": "6.80"
+          },
+          {
+            "num": "4",
+            "name": "Ayoub Derbal",
+            "pos": "أساسي",
+            "rating": "7.60"
+          },
+          {
+            "num": "5",
+            "name": "Murtadha Al Burayh",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "17",
+            "name": "Bakary Coulibaly",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "7",
+            "name": "Nasser Khalifa",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "8",
+            "name": "Abdullah Al Yousef",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "14",
+            "name": "Abdularahman Al Hurayb",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "6",
+            "name": "Hamad Al Harbi",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "10",
+            "name": "Wadhah Zaidi",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "99",
+            "name": "Albert Amoah",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "11",
+            "name": "Khalid Al Ibrahim",
+            "pos": "أساسي",
+            "rating": "6.80"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "دخل 55'",
+            "rating": "6.60"
+          },
+          {
+            "num": "99",
+            "name": "Bassem Al Fanaital",
+            "pos": "دخل 55'",
+            "rating": "5.90"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 74'",
+            "rating": "5.90"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "دخل 88'"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "دخل 88'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "بديل"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "47",
+            "name": "Rayan Al Bloushi",
+            "pos": "دخل 61'",
+            "rating": "6.00"
+          },
+          {
+            "num": "97",
+            "name": "Khader Al Haj",
+            "pos": "دخل 74'",
+            "rating": "6.20"
+          },
+          {
+            "num": "24",
+            "name": "Osama Al Mubairik",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "9",
+            "name": "Walid Al Ghazouani",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "1",
+            "name": "Basil Al Bahrani",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "18",
+            "name": "Hassan Jaafari",
+            "pos": "بديل"
+          },
+          {
+            "num": "87",
+            "name": "Ali Al Eissa",
+            "pos": "بديل"
+          },
+          {
+            "num": "81",
+            "name": "Abdullah Fuad Almakki",
+            "pos": "بديل"
+          },
+          {
+            "num": "77",
+            "name": "Karrar Al Qanbar",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r-g3",
@@ -568,7 +4974,410 @@
       "stadium": "دوري الأولى — الجولة 3",
       "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/13344",
       "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
-      "awayBadge": "الز"
+      "awayBadge": "الز",
+      "fotmobId": 1000018436,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "49%",
+          "away": "51%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "10",
+          "away": "25"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "6",
+          "away": "6"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "16",
+          "away": "33"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "232 (75%)",
+          "away": "236 (74%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "0",
+          "away": "2"
+        },
+        {
+          "name": "الركنيات",
+          "home": "3",
+          "away": "5"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "2",
+          "away": "14"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "2",
+          "away": "5"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "8",
+          "away": "15"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "2",
+          "away": "10"
+        },
+        {
+          "name": "التمريرات",
+          "home": "310",
+          "away": "319"
+        },
+        {
+          "name": "Own half",
+          "home": "123",
+          "away": "101"
+        },
+        {
+          "name": "Opposition half",
+          "home": "109",
+          "away": "135"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "30 (42%)",
+          "away": "35 (49%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "3 (27%)",
+          "away": "2 (11%)"
+        },
+        {
+          "name": "Throws",
+          "home": "17",
+          "away": "23"
+        },
+        {
+          "name": "التسلل",
+          "home": "1",
+          "away": "4"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "14",
+          "away": "12"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "12",
+          "away": "10"
+        },
+        {
+          "name": "Blocks",
+          "home": "5",
+          "away": "2"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "29",
+          "away": "19"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "5",
+          "away": "5"
+        },
+        {
+          "name": "Duels won",
+          "home": "45",
+          "away": "47"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "33 (49%)",
+          "away": "35 (51%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "12 (50%)",
+          "away": "12 (50%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "9 (53%)",
+          "away": "11 (58%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "15",
+          "away": "12"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "5-4-1",
+        "awayFormation": "4-2-3-1",
+        "homeCoach": "Bruno Pereira",
+        "awayCoach": "Habib Ben Romdhane",
+        "home": [
+          {
+            "num": "26",
+            "name": "Hatem Al Juhani",
+            "pos": "حارس مرمى",
+            "rating": "8.00"
+          },
+          {
+            "num": "6",
+            "name": "Abdulaziz Al Harabi",
+            "pos": "أساسي",
+            "rating": "7.20"
+          },
+          {
+            "num": "4",
+            "name": "Ziyad Al Hunaiti",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "5",
+            "name": "Mohammed Krishan",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "24",
+            "name": "Loay Al Shahrani",
+            "pos": "أساسي",
+            "rating": "6.70"
+          },
+          {
+            "num": "18",
+            "name": "Faraj Al Rashed",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "20",
+            "name": "Abdullah Othman Abaa Al Khail",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "80",
+            "name": "Fahad Al Rashidi",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "8",
+            "name": "Khaled Eid",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "50",
+            "name": "Mohammed Nizar",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "9",
+            "name": "Famara Diédhiou",
+            "pos": "أساسي",
+            "rating": "8.10"
+          }
+        ],
+        "away": [
+          {
+            "num": "22",
+            "name": "Saad Al Saleh",
+            "pos": "حارس مرمى",
+            "rating": "7.40"
+          },
+          {
+            "num": "27",
+            "name": "Ali Daqarshawi",
+            "pos": "أساسي",
+            "rating": "8.30"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "7.10"
+          },
+          {
+            "num": "6",
+            "name": "Abdulrahman Al Hajri",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "4",
+            "name": "Ali Abdulhadi Al Nakhli",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "6.50"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al Anzy",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al Zahrani",
+            "pos": "أساسي",
+            "rating": "7.50"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "6.80"
+          },
+          {
+            "num": "28",
+            "name": "Ben Malango",
+            "pos": "أساسي",
+            "rating": "6.40"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "99",
+            "name": "Hassan Al Solan",
+            "pos": "دخل 61'",
+            "rating": "6.30"
+          },
+          {
+            "num": "16",
+            "name": "Faris Al Zubaidi",
+            "pos": "دخل 87'"
+          },
+          {
+            "num": "17",
+            "name": "Rayan Al Hazmi",
+            "pos": "دخل 87'"
+          },
+          {
+            "num": "28",
+            "name": "Qassem Al Hussain",
+            "pos": "دخل 90'"
+          },
+          {
+            "num": "22",
+            "name": "Saud Al Ruwaili",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "42",
+            "name": "Raed Faraj",
+            "pos": "بديل"
+          },
+          {
+            "num": "41",
+            "name": "Osama Al Rashed",
+            "pos": "بديل"
+          },
+          {
+            "num": "19",
+            "name": "Omar Al Sharari",
+            "pos": "بديل"
+          },
+          {
+            "num": "14",
+            "name": "Mohammed Abdulaziz\tAl Mohaini",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "دخل 55'",
+            "rating": "6.90"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "دخل 64'",
+            "rating": "6.70"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "دخل 65'",
+            "rating": "6.40"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "دخل 86'"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "87",
+            "name": "Saud Al Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "5",
+            "name": "Suwailem Al Manhali",
+            "pos": "بديل"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al Mutairi",
+            "pos": "بديل"
+          },
+          {
+            "num": "99",
+            "name": "Bassem Al Fanaital",
+            "pos": "بديل"
+          }
+        ]
+      }
     },
     {
       "id": "r-g2",
@@ -581,7 +5390,8 @@
       "stadium": "دوري الأولى — الجولة 2",
       "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
       "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/9976",
-      "awayBadge": "وح"
+      "awayBadge": "وح",
+      "fotmobId": 1000018424
     },
     {
       "id": "r-g1",
@@ -594,7 +5404,8 @@
       "stadium": "دوري الأولى — الجولة 1",
       "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/13433",
       "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
-      "awayBadge": "الز"
+      "awayBadge": "الز",
+      "fotmobId": 1000018414
     },
     {
       "id": "r-kc1",
@@ -607,7 +5418,426 @@
       "stadium": "كأس الملك — دور الـ 32",
       "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
       "awayLogo": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/vkwdiTag6PnddLkDUll1Zg_500x500.png",
-      "awayBadge": "ريا"
+      "awayBadge": "ريا",
+      "fotmobId": 5853725,
+      "matchStats": [
+        {
+          "name": "الاستحواذ",
+          "home": "44%",
+          "away": "56%"
+        },
+        {
+          "name": "إجمالي التسديدات",
+          "home": "11",
+          "away": "10"
+        },
+        {
+          "name": "التسديدات على المرمى",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "name": "لمسات داخل منطقة الخصم",
+          "home": "13",
+          "away": "12"
+        },
+        {
+          "name": "فرص محققة",
+          "home": "1",
+          "away": "3"
+        },
+        {
+          "name": "فرص محققة ضائعة",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "name": "التمريرات الصحيحة",
+          "home": "295 (82%)",
+          "away": "399 (84%)"
+        },
+        {
+          "name": "بطاقات صفراء",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "الركنيات",
+          "home": "1",
+          "away": "0"
+        },
+        {
+          "name": "تسديدات خارج المرمى",
+          "home": "7",
+          "away": "6"
+        },
+        {
+          "name": "تسديدات متصدة",
+          "home": "3",
+          "away": "2"
+        },
+        {
+          "name": "Hit woodwork",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "Shots inside box",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "name": "Shots outside box",
+          "home": "9",
+          "away": "4"
+        },
+        {
+          "name": "التمريرات",
+          "home": "361",
+          "away": "477"
+        },
+        {
+          "name": "Own half",
+          "home": "160",
+          "away": "237"
+        },
+        {
+          "name": "Opposition half",
+          "home": "135",
+          "away": "162"
+        },
+        {
+          "name": "Accurate long balls",
+          "home": "22 (38%)",
+          "away": "36 (51%)"
+        },
+        {
+          "name": "Accurate crosses",
+          "home": "3 (23%)",
+          "away": "3 (27%)"
+        },
+        {
+          "name": "Throws",
+          "home": "17",
+          "away": "16"
+        },
+        {
+          "name": "التسلل",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "name": "الافتكاكات",
+          "home": "17",
+          "away": "16"
+        },
+        {
+          "name": "الاعتراضات",
+          "home": "7",
+          "away": "7"
+        },
+        {
+          "name": "Blocks",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "name": "التشتيتات",
+          "home": "23",
+          "away": "20"
+        },
+        {
+          "name": "تصديات الحارس",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "name": "Duels won",
+          "home": "39",
+          "away": "52"
+        },
+        {
+          "name": "Ground duels won",
+          "home": "35 (47%)",
+          "away": "39 (53%)"
+        },
+        {
+          "name": "Aerial duels won",
+          "home": "4 (24%)",
+          "away": "13 (76%)"
+        },
+        {
+          "name": "Successful dribbles",
+          "home": "6 (46%)",
+          "away": "9 (45%)"
+        },
+        {
+          "name": "بطاقات حمراء",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "name": "الأخطاء",
+          "home": "14",
+          "away": "13"
+        }
+      ],
+      "matchLineups": {
+        "homeFormation": "4-5-1",
+        "awayFormation": "4-3-3",
+        "homeCoach": "",
+        "awayCoach": "",
+        "home": [
+          {
+            "num": "22",
+            "name": "Saad Al-Saleh",
+            "pos": "حارس مرمى",
+            "rating": "5.60"
+          },
+          {
+            "num": "27",
+            "name": "Ali Abdel Hadi Ahmed Daqarshawi",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "17",
+            "name": "Ali Bo Shahin",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "6",
+            "name": "Abdul Al Hajri",
+            "pos": "أساسي",
+            "rating": "6.60"
+          },
+          {
+            "num": "66",
+            "name": "Bader Fallatah",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "11",
+            "name": "Mohannad Semreen",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "70",
+            "name": "Ahmed Al-Anzi",
+            "pos": "أساسي",
+            "rating": "6.10"
+          },
+          {
+            "num": "25",
+            "name": "Ricardo Ryller",
+            "pos": "أساسي",
+            "rating": "6.40"
+          },
+          {
+            "num": "34",
+            "name": "Abdulaziz Al Sharid",
+            "pos": "أساسي",
+            "rating": "6.30"
+          },
+          {
+            "num": "10",
+            "name": "Dejvi Bregu",
+            "pos": "أساسي",
+            "rating": "6.20"
+          },
+          {
+            "num": "91",
+            "name": "Nawaf Bouamer",
+            "pos": "أساسي",
+            "rating": "5.80"
+          }
+        ],
+        "away": [
+          {
+            "num": "82",
+            "name": "Milan Borjan",
+            "pos": "حارس مرمى",
+            "rating": "7.30"
+          },
+          {
+            "num": "2",
+            "name": "Sultan Al-Essa",
+            "pos": "أساسي",
+            "rating": "7.70"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Al-Khaibari",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "26",
+            "name": "Rodrigo Abascal",
+            "pos": "أساسي",
+            "rating": "7.00"
+          },
+          {
+            "num": "12",
+            "name": "Sulaiman Hazazi",
+            "pos": "أساسي",
+            "rating": "7.40"
+          },
+          {
+            "num": "79",
+            "name": "Fahad Al Jayzani",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "16",
+            "name": "Faisal Al-Sobhi",
+            "pos": "أساسي",
+            "rating": "7.30"
+          },
+          {
+            "num": "43",
+            "name": "Bernard Mensah",
+            "pos": "أساسي",
+            "rating": "8.50"
+          },
+          {
+            "num": "10",
+            "name": "Teddy Okou",
+            "pos": "أساسي",
+            "rating": "6.90"
+          },
+          {
+            "num": "77",
+            "name": "Leandro Antunes",
+            "pos": "أساسي",
+            "rating": "9.00"
+          },
+          {
+            "num": "7",
+            "name": "Trezeguet",
+            "pos": "أساسي",
+            "rating": "7.80"
+          }
+        ],
+        "homeSubs": [
+          {
+            "num": "87",
+            "name": "Saud Al-Tumbukti",
+            "pos": "بديل"
+          },
+          {
+            "num": "4",
+            "name": "Ali Al Nakhli",
+            "pos": "بديل",
+            "rating": "5.80"
+          },
+          {
+            "num": "15",
+            "name": "Mutair Al-Zahrani",
+            "pos": "بديل",
+            "rating": "6.80"
+          },
+          {
+            "num": "7",
+            "name": "Maher Al-Mutairi",
+            "pos": "بديل",
+            "rating": "6.00"
+          },
+          {
+            "num": "77",
+            "name": "Majed Madani",
+            "pos": "بديل",
+            "rating": "6.00"
+          },
+          {
+            "num": "21",
+            "name": "Demba Diallo",
+            "pos": "بديل"
+          },
+          {
+            "num": "28",
+            "name": "Ben Malango",
+            "pos": "بديل"
+          },
+          {
+            "num": "44",
+            "name": "Aqbah Al Mushawh",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "67",
+            "name": "Mohammed Abdulrahman",
+            "pos": "بديل"
+          },
+          {
+            "num": "47",
+            "name": "Faris Hassan Al Otaibi",
+            "pos": "بديل"
+          },
+          {
+            "num": "99",
+            "name": "Bassem Al Fanaital",
+            "pos": "بديل",
+            "rating": "6.40"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "بديل"
+          }
+        ],
+        "awaySubs": [
+          {
+            "num": "97",
+            "name": "Emad Al-Feda",
+            "pos": "حارس مرمى"
+          },
+          {
+            "num": "14",
+            "name": "Essam Bahri",
+            "pos": "بديل"
+          },
+          {
+            "num": "5",
+            "name": "Hussam Majrashi",
+            "pos": "بديل"
+          },
+          {
+            "num": "24",
+            "name": "Abdulilah Al Talae",
+            "pos": "بديل"
+          },
+          {
+            "num": "29",
+            "name": "Salman Matar",
+            "pos": "بديل"
+          },
+          {
+            "num": "19",
+            "name": "Hussain Al Shurafaa",
+            "pos": "بديل"
+          },
+          {
+            "num": "96",
+            "name": "Cheikh Fall",
+            "pos": "بديل"
+          },
+          {
+            "num": "11",
+            "name": "Hassan Al-Ali",
+            "pos": "بديل"
+          },
+          {
+            "num": "17",
+            "name": "Hussain Al-Raqwani",
+            "pos": "بديل"
+          }
+        ]
+      }
     }
   ],
   "standings": [
@@ -3935,7 +9165,7 @@
       }
     ]
   },
-  "_updatedAt": "2026-12-19T00:50:36Z",
+  "_updatedAt": "2026-12-19T00:52:57Z",
   "coach": {
     "id": 1898658,
     "name": "الحبيب بن رمضان",
