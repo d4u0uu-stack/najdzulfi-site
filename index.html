@@ -5273,13 +5273,17 @@ img[src*="/players/"],
       if (parsed.subTabLabels && typeof parsed.subTabLabels === "object") {
         APP_DATA.subTabLabels = Object.assign({ fixtures: "المباريات", results: "النتائج", standings: "الجداول" }, parsed.subTabLabels);
       }
-      if (parsed.standingsBySeason && typeof parsed.standingsBySeason === "object") {
-        if (!APP_DATA.standingsBySeason || typeof APP_DATA.standingsBySeason !== "object") APP_DATA.standingsBySeason = {};
-        Object.keys(parsed.standingsBySeason).forEach(k => {
-          const arr = parsed.standingsBySeason[k];
-          if (Array.isArray(arr) && arr.length > 0) APP_DATA.standingsBySeason[k] = arr;
-        });
-      }
+      ["standingsBySeason", "resultsBySeason", "fixturesBySeason"].forEach(mapKey => {
+        if (parsed[mapKey] && typeof parsed[mapKey] === "object") {
+          if (!APP_DATA[mapKey] || typeof APP_DATA[mapKey] !== "object") APP_DATA[mapKey] = {};
+          Object.keys(parsed[mapKey]).forEach(k => {
+            const arr = parsed[mapKey][k];
+            if (Array.isArray(arr) && arr.length > 0) APP_DATA[mapKey][k] = arr;
+          });
+        }
+      });
+      if (parsed.playerSeasons && typeof parsed.playerSeasons === "object") APP_DATA.playerSeasons = parsed.playerSeasons;
+      if (parsed.coach && typeof parsed.coach === "object") APP_DATA.coach = parsed.coach;
       if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
       if (parsed._updatedAt) APP_DATA._updatedAt = parsed._updatedAt;
     }
