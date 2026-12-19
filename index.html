@@ -1250,7 +1250,7 @@ img[src*="/players/"],
         </section>
 
         <!-- 1. NEXT MATCH HERO + 4-COLUMN UPCOMING MATCH CARDS (Directly below hero news) -->
-        ${state.season === '2026/27' ? renderMatchHero() : ''}
+        ${renderMatchHero()}
         <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 -mt-4 sm:-mt-6 relative z-10 pb-8 sm:pb-10">
           <div class="nz-grid-2-4">
             ${upcomingFour.map(f => `
@@ -1518,7 +1518,7 @@ img[src*="/players/"],
       const months = [...new Set(seasonFixtures.map(f => f.month))];
       return `
         ${subNav}
-        ${renderMatchHero()}
+        ${state.season === '2026/27' ? renderMatchHero() : ''}
         <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
           ${months.map(month => `
             <div>
@@ -1542,8 +1542,12 @@ img[src*="/players/"],
                     <div class="text-xs font-bold text-[#D1D5DB] mb-1">${f.time}</div>
                     <div class="text-[11px] text-[#9CA3AF] mb-4 truncate">${f.stadium}</div>
                     <div class="space-y-2">
-                      <button type="button" onclick="navigate('match-detail', null, '${f.id}'); state.matchDetailTab='predictions'; render();" class="w-full py-2 btn-nz-solid text-xs">${tr("توقعات الطواحين", "PREDICTIONS")}</button>
-                      <button type="button" onclick="navigate('match-detail', null, '${f.id}')" class="w-full py-2 btn-nz-outline text-xs">${tr("تعرف على المزيد", "MORE INFO")}</button>
+                      ${(f.hs !== undefined || String(f.time || "").startsWith("النتيجة:")) ? `
+                        <button type="button" onclick="navigate('match-detail', null, '${f.id}'); state.matchDetailTab='stats'; render();" class="w-full py-2 btn-nz-solid text-xs">${tr("معلومات المباراة", "MATCH INFO")}</button>
+                      ` : `
+                        <button type="button" onclick="navigate('match-detail', null, '${f.id}'); state.matchDetailTab='predictions'; render();" class="w-full py-2 btn-nz-solid text-xs">${tr("توقعات الطواحين", "PREDICTIONS")}</button>
+                        <button type="button" onclick="navigate('match-detail', null, '${f.id}')" class="w-full py-2 btn-nz-outline text-xs">${tr("تعرف على المزيد", "MORE INFO")}</button>
+                      `}
                     </div>
                   </div>
                 `).join("")}
@@ -1579,9 +1583,25 @@ img[src*="/players/"],
       render();
     }
 
+    function findMatchById(matchId) {
+      if (!matchId) return null;
+      const pools = [
+        APP_DATA.fixtures || [],
+        APP_DATA.results || [],
+        ...Object.values(APP_DATA.resultsBySeason || {}),
+        ...Object.values(APP_DATA.fixturesBySeason || {})
+      ];
+      for (const arr of pools) {
+        if (!Array.isArray(arr)) continue;
+        const found = arr.find(x => x && x.id === matchId);
+        if (found) return found;
+      }
+      return null;
+    }
+
     function renderMatchDetailView() {
-      const m = APP_DATA.fixtures.find(x => x.id === state.selectedMatchId) || APP_DATA.results.find(x => x.id === state.selectedMatchId) || APP_DATA.nextMatch;
-      const isResult = m.hs !== undefined;
+      const m = findMatchById(state.selectedMatchId) || APP_DATA.nextMatch;
+      const isResult = m.hs !== undefined || String(m.time || "").startsWith("النتيجة:");
       if (isResult && state.matchDetailTab === "predictions") state.matchDetailTab = "stats";
       const matchLabel = `${trClub(m.home)} × ${trClub(m.away)}`;
       const hasFullCached = Boolean(m.matchLineups && m.matchStats && m.matchStats.length);
