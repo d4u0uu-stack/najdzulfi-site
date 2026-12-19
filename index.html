@@ -2286,6 +2286,40 @@ img[src*="/players/"],
               </div>
             </div>
 
+            ${isStaff && Array.isArray(p.coachHistory) && p.coachHistory.length ? `
+              <div class="ittihad-card p-5 sm:p-6 rounded-2xl">
+                <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-4 ${isEn ? 'text-left' : 'text-right'}">${tr("سجل المدرب مع الزلفي", "Coaching Record with Al-Zulfi")}</h2>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs sm:text-sm ${isEn ? 'text-left' : 'text-right'} border-collapse">
+                    <thead>
+                      <tr class="border-b border-[#26262b] text-[#9CA3AF] text-[11px]">
+                        <th class="py-2 px-2">${tr("الموسم", "Season")}</th>
+                        <th class="py-2 px-2 text-center">${tr("ل", "M")}</th>
+                        <th class="py-2 px-2 text-center text-[#22C55E]">${tr("ف", "W")}</th>
+                        <th class="py-2 px-2 text-center text-[#FACC15]">${tr("ت", "D")}</th>
+                        <th class="py-2 px-2 text-center text-[#EF4444]">${tr("خ", "L")}</th>
+                        <th class="py-2 px-2 text-center">${tr("الفوز %", "Win %")}</th>
+                        <th class="py-2 px-2 text-center">${tr("نقطة/م", "PPG")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${p.coachHistory.map(ch => `
+                        <tr class="border-b border-[#1f1f24]">
+                          <td class="py-2.5 px-2 font-black text-white" dir="ltr">${escAttr(ch.season)}</td>
+                          <td class="py-2.5 px-2 text-center font-bold">${ch.matches}</td>
+                          <td class="py-2.5 px-2 text-center font-black text-[#22C55E]">${ch.win}</td>
+                          <td class="py-2.5 px-2 text-center font-black text-[#FACC15]">${ch.draw}</td>
+                          <td class="py-2.5 px-2 text-center font-black text-[#EF4444]">${ch.loss}</td>
+                          <td class="py-2.5 px-2 text-center font-black text-[#E85F12]" dir="ltr">${ch.winPct}%</td>
+                          <td class="py-2.5 px-2 text-center font-bold" dir="ltr">${ch.pointsPerGame}</td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ''}
+
             ${nonEmptyGroups.length ? `
               <div class="ittihad-card p-5 sm:p-6 rounded-2xl space-y-6">
                 <div class="flex items-center justify-between border-b border-[#26262b] pb-3">
