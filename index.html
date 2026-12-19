@@ -512,7 +512,7 @@ img[src*="/players/"],
         } catch (e) {}
       }
       if (changed) {
-        try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+        try { localStorage.setItem("nz_official_data_v3", JSON.stringify(APP_DATA)); } catch (e) {}
       }
     }
 
@@ -2950,18 +2950,19 @@ img[src*="/players/"],
             const customPhoto = (matchOld && matchOld.photo && matchOld.photo.startsWith("data:")) ? matchOld.photo : "";
             const posText = (a.positionName || (a.position && a.position.name) || "لاعب");
             return {
+              ...(matchOld || {}),
               id: pid,
               num: a.jerseyNumber != null ? String(a.jerseyNumber) : (matchOld ? matchOld.num : "--"),
-              first,
-              last,
-              group: mapGroup(posText),
-              pos: posText,
-              nat: (a.nationality && a.nationality.name) ? a.nationality.name : (matchOld ? matchOld.nat : "السعودية"),
-              joined: matchOld ? matchOld.joined : "2025/26",
-              rating: matchOld ? matchOld.rating : "7.00",
-              stats: matchOld ? matchOld.stats : posText,
-              bio: matchOld ? matchOld.bio : (fullName + " — لاعب الفريق الأول بنادي الزلفي في دوري الأولى."),
-              photo: customPhoto || (a.id ? get365AthleteUrl(a.id) : "")
+              first: (matchOld && matchOld.first) ? matchOld.first : first,
+              last: (matchOld && matchOld.last) ? matchOld.last : last,
+              group: (matchOld && matchOld.group) ? matchOld.group : mapGroup(posText),
+              pos: (matchOld && matchOld.pos) ? matchOld.pos : posText,
+              nat: (matchOld && matchOld.nat) ? matchOld.nat : ((a.nationality && a.nationality.name) ? a.nationality.name : "السعودية"),
+              joined: matchOld && matchOld.joined ? matchOld.joined : "2025/26",
+              rating: matchOld && matchOld.rating ? matchOld.rating : "7.00",
+              stats: matchOld && matchOld.stats ? matchOld.stats : posText,
+              bio: matchOld && matchOld.bio ? matchOld.bio : (fullName + " — لاعب الفريق الأول بنادي الزلفي في دوري الأولى."),
+              photo: customPhoto || (matchOld && matchOld.photo ? matchOld.photo : (a.id ? get365AthleteUrl(a.id) : ""))
             };
           });
           APP_DATA.players = [...mappedPlayers, ...coaches];
@@ -2970,7 +2971,7 @@ img[src*="/players/"],
 
         if (updated) {
           if (silent) {
-            try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+            try { localStorage.setItem("nz_official_data_v3", JSON.stringify(APP_DATA)); } catch (e) {}
             applySiteTheme();
             render();
           } else {
@@ -2987,7 +2988,7 @@ img[src*="/players/"],
     function saveAdminData(msg = "تم حفظ التعديلات وتطبيقها على الموقع") {
       let savedOk = true;
       try {
-        localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA));
+        localStorage.setItem("nz_official_data_v3", JSON.stringify(APP_DATA));
       } catch (e) {
         savedOk = false;
       }
@@ -3181,7 +3182,7 @@ img[src*="/players/"],
     }
 
     function resetAdminData() {
-      try { localStorage.removeItem("nz_official_data_v2"); } catch (e) {}
+      try { localStorage.removeItem("nz_official_data_v3"); } catch (e) {}
       showToast("تمت استعادة البيانات الافتراضية — أعد تحميل الصفحة إذا لزم");
     }
 
@@ -4453,11 +4454,11 @@ img[src*="/players/"],
       const baseMatches = season === "2026/27" ? (p.appearances != null ? Number(p.appearances) : (p.matches != null ? Number(p.matches) : 0)) : Number(sData.appearances || sData.matches || 0);
       const baseStarts = season === "2026/27" ? Number(p.starts || 0) : Number(sData.starts || 0);
       const baseSubs = season === "2026/27" ? Number(p.subsIn || 0) : Number(sData.subsIn || 0);
-      const baseMinutes = season === "2026/27" ? Number(p.minutes || 0) : Number(sData.minutes || 0);
+      const baseMinutes = season === "2026/27" ? Number(p.minutes || 0) : Number(sData.mins_played != null ? sData.mins_played : (sData.minutes || 0));
       const baseGoals = season === "2026/27" ? parsePlayerNumStat(p, "goals") : Number(sData.goals || 0);
-      const baseAssists = season === "2026/27" ? parsePlayerNumStat(p, "assists") : Number(sData.assists || 0);
-      const baseYellow = season === "2026/27" ? Number(p.yellowCards || 0) : Number(sData.yellowCards || 0);
-      const baseRed = season === "2026/27" ? Number(p.redCards || 0) : Number(sData.redCards || 0);
+      const baseAssists = season === "2026/27" ? parsePlayerNumStat(p, "assists") : Number(sData.goal_assist != null ? sData.goal_assist : (sData.assists || 0));
+      const baseYellow = season === "2026/27" ? Number(p.yellowCards || 0) : Number(sData.yellow_card != null ? sData.yellow_card : (sData.yellowCards || 0));
+      const baseRed = season === "2026/27" ? Number(p.redCards || 0) : Number(sData.red_card != null ? sData.red_card : (sData.redCards || 0));
       const baseRating = season === "2026/27" ? parsePlayerNumStat(p, "rating") : Number(sData.rating || 0);
       const num = (v, fb) => (v !== undefined && v !== null && v !== "" ? Number(v) : fb);
       if (season === "all") {
@@ -5182,7 +5183,7 @@ img[src*="/players/"],
         if (/[٠-٩]/.test(root.innerHTML)) root.innerHTML = toEnDigits(root.innerHTML);
       } catch (err) {
         console.error("Render error:", err);
-        root.innerHTML = `<div class="max-w-xl mx-auto my-12 p-6 bg-[#141414] border border-[#E85F12] rounded text-center space-y-3"><div class="text-lg font-black text-[#E85F12]">حدث خطأ أثناء عرض الصفحة</div><div class="text-xs text-[#9CA3AF]" dir="ltr">${escAttr(err && err.message ? err.message : String(err))}</div><button type="button" onclick="try{localStorage.removeItem('nz_official_data_v2');}catch(e){} location.reload();" class="btn-nz-solid px-5 py-2 text-xs">إصلاح وإعادة التحميل</button></div>`;
+        root.innerHTML = `<div class="max-w-xl mx-auto my-12 p-6 bg-[#141414] border border-[#E85F12] rounded text-center space-y-3"><div class="text-lg font-black text-[#E85F12]">حدث خطأ أثناء عرض الصفحة</div><div class="text-xs text-[#9CA3AF]" dir="ltr">${escAttr(err && err.message ? err.message : String(err))}</div><button type="button" onclick="try{localStorage.removeItem('nz_official_data_v3');}catch(e){} location.reload();" class="btn-nz-solid px-5 py-2 text-xs">إصلاح وإعادة التحميل</button></div>`;
       }
 
       document.querySelectorAll(".nav-link").forEach(btn => {
@@ -5329,7 +5330,7 @@ img[src*="/players/"],
           const localTs = Number(APP_DATA._updatedAt || 0);
           if (remoteTs >= localTs) {
             mergeAppData(remote);
-            try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+            try { localStorage.setItem("nz_official_data_v3", JSON.stringify(APP_DATA)); } catch (e) {}
             applySiteTheme();
             renderPartners();
             render();
@@ -5349,7 +5350,7 @@ img[src*="/players/"],
       const dc = document.getElementById("drawerCrest");
       if (dc) dc.innerHTML = getZulfiCrestSVG(36);
       try {
-        const savedData = localStorage.getItem("nz_official_data_v2");
+        const savedData = localStorage.getItem("nz_official_data_v3");
         if (savedData) mergeAppData(JSON.parse(savedData));
       } catch (e) {}
       applyRouteFromHash();
