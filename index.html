@@ -4414,6 +4414,22 @@ img[src*="/players/"],
       if (toastMsg) showToast(toastMsg);
     }
 
+    function selectDbPlayer(pid) {
+      const listEl = document.getElementById("dbPlayersList");
+      const listTop = listEl ? listEl.scrollTop : 0;
+      const winX = window.scrollX || 0;
+      const winY = window.scrollY || 0;
+      state.dbSelectedPlayerId = pid;
+      render();
+      const restore = () => {
+        const nl = document.getElementById("dbPlayersList");
+        if (nl) nl.scrollTop = listTop;
+        window.scrollTo(winX, winY);
+      };
+      restore();
+      requestAnimationFrame(restore);
+    }
+
     function getPlayerDbAvailableSeasons(player) {
       if (!player) return ["2026/27"];
       const mapFullToShort = { "2026/2027": "2026/27", "2025/2026": "2025/26", "2024/2025": "2024/25" };
@@ -4746,6 +4762,19 @@ img[src*="/players/"],
           if (state.dbPosFilter !== "الكل" && p.group !== state.dbPosFilter) return false;
           if (!q) return true;
           return ((p.first || "") + " " + (p.last || "") + " " + (p.firstEn || "") + " " + (p.lastEn || "") + " " + (p.num || "")).toLowerCase().includes(q);
+        }).sort((a, b) => {
+          const ca = isCoachRecord(a) ? 1 : 0;
+          const cb = isCoachRecord(b) ? 1 : 0;
+          if (ca !== cb) return ca - cb;
+          const sa = getPlayerDbStats(a.id, state.dbSeason);
+          const sb = getPlayerDbStats(b.id, state.dbSeason);
+          const ga = (sa.goals || 0) + (sa.assists || 0);
+          const gb = (sb.goals || 0) + (sb.assists || 0);
+          if (gb !== ga) return gb - ga;
+          if ((sb.goals || 0) !== (sa.goals || 0)) return (sb.goals || 0) - (sa.goals || 0);
+          if ((sb.rating || 0) !== (sa.rating || 0)) return (sb.rating || 0) - (sa.rating || 0);
+          if ((sb.minutes || 0) !== (sa.minutes || 0)) return (sb.minutes || 0) - (sa.minutes || 0);
+          return (sb.matches || 0) - (sa.matches || 0);
         });
         const sel = allPlayers.find(p => p.id === state.dbSelectedPlayerId) || filtered[0] || allPlayers[0];
         const selSeasons = sel ? getPlayerDbAvailableSeasons(sel) : ["2026/27"];
@@ -4764,12 +4793,12 @@ img[src*="/players/"],
                   ${posList.map(g => `<option value="${g}" ${state.dbPosFilter===g?'selected':''}>${g}</option>`).join("")}
                 </select>
               </div>
-              <div class="max-h-[540px] overflow-y-auto space-y-1.5 pr-1">
+              <div id="dbPlayersList" class="max-h-[540px] overflow-y-auto space-y-1.5 pr-1">
                 ${filtered.map(p => {
                   const ps = getPlayerDbStats(p.id, state.dbSeason);
                   const active = sel && sel.id === p.id;
                   return `
-                    <button type="button" onclick="state.dbSelectedPlayerId='${p.id}'; render();" class="w-full flex items-center justify-between gap-2 p-2.5 rounded-lg border text-right transition-colors ${active ? 'bg-[#E85F12]/15 border-[#E85F12]' : 'bg-[#111] border-[#262626] hover:border-[#444]'}">
+                    <button type="button" onclick="selectDbPlayer('${p.id}')" class="w-full flex items-center justify-between gap-2 p-2.5 rounded-lg border text-right transition-colors ${active ? 'bg-[#E85F12]/15 border-[#E85F12]' : 'bg-[#111] border-[#262626] hover:border-[#444]'}">
                       <div class="flex items-center gap-2.5 min-w-0">
                         ${p.photo ? `<img src="${escAttr(p.photo)}" class="w-9 h-9 rounded-full object-cover object-top bg-[#222] shrink-0" />` : `<span class="w-9 h-9 rounded-full bg-[#222] text-xs font-black flex items-center justify-center shrink-0">${escAttr(p.num || '--')}</span>`}
                         <div class="min-w-0">
