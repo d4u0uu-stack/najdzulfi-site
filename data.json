@@ -30,7 +30,11 @@
     "seoTitle": "طواحين نجد 𒈔 — الموقع الرسمي",
     "seoDescription": "هنا تبدأ الحكاية.. وهنا يجتمع عشاق الزلفي.\n\nطواحين نجد منصة إعلامية جماهيرية مستقلة، تُعنى بمتابعة نادي الزلفي وتغطية أخباره ومبارياته، ورصد نتائجه وإحصائياته، وتسليط الضوء على لاعبيه وإنجازاته، إلى جانب تقديم محتوى رياضي وتفاعلي يواكب شغف جماهير الطواحين ويوثق رحلتهم",
     "seoKeywords": "نادي الزلفي، طواحين نجد، دوري الأولى، أخبار الزلفي",
-    "sponsorsTitleColor": "#ffffff"
+    "sponsorsTitleColor": "#ffffff",
+    "clubHeroImg": "./assets/uploads/74d8a10338d71f43.jpg",
+    "clubAboutImg": "./assets/uploads/ff4b0a3f4acd5961.jpg",
+    "clubFacility2Img": "./assets/uploads/6994941040007cf9.jpg",
+    "clubFacility3Img": "./assets/uploads/7c7ed28240218cd0.jpg"
   },
   "hubCards": [
     {
@@ -63827,8 +63831,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798145168981,
-  "_adminAt": 1798145168981,
+  "_updatedAt": 1798146376836,
+  "_adminAt": 1798146376836,
   "textsEn": {
     "منصة جماهيرية مستقلة": "Independent fan platform",
     "الموقع لـطواحين نجد": "This site belongs to Najd Zulfi",
