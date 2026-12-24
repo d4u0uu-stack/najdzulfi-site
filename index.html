@@ -1566,8 +1566,8 @@ img[src*="/players/"],
           ${subNav}
           ${lr ? `
           <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-            <img src="${(APP_DATA.siteConfig && APP_DATA.siteConfig.resultsHeroImg) || IMAGES.stadiumHero}" alt="${tr('آخر نتيجة', 'Last Result')}" class="absolute inset-0 w-full h-full object-cover object-center opacity-30" />
-            <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/75 to-black"></div>
+            <img src="${(APP_DATA.siteConfig && APP_DATA.siteConfig.resultsHeroImg) || IMAGES.zulfiStadium}" alt="${tr('آخر نتيجة', 'Last Result')}" class="absolute inset-0 w-full h-full object-cover object-center opacity-80" />
+            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black"></div>
             <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
               <div class="mb-3 flex justify-center">${getVenueBadgeHTML(lr.home, lr.away)}</div>
               <h1 class="text-3xl sm:text-4xl font-black mb-6">${tr("آخر نتيجة", "LAST RESULT")}</h1>
@@ -4008,7 +4008,7 @@ img[src*="/players/"],
       ["clubFacility2Img", "تدريبات الفريق", "trainingHero", "club"],
       ["clubFacility3Img", "المجمع الرياضي", "tuwaiqClub", "club"],
       ["matchHeroImg", "المباراة القادمة", "zulfiStadium", "home"],
-      ["resultsHeroImg", "آخر نتيجة", "stadiumHero", "matches"]
+      ["resultsHeroImg", "آخر نتيجة", "zulfiStadium", "matches"]
     ];
 
     function adminPage() {
