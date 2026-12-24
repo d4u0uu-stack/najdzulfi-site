@@ -96,9 +96,11 @@
     "bgImg": "",
     "dateText": "30 ديسمبر 2026 | الساعة 05:40 م بتوقيت السعودية",
     "stadium": "دوري الدرجة الأولى — الجولة 17",
-    "targetIso": "2026-12-30T14:40:00+00:00",
+    "targetIso": "2026-12-30T14:40:00.000Z",
     "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
     "dateTextEn": "Dec 30 | 05:40 PM KSA",
+    "_detailLoading": false,
+    "_detailLoaded": true,
     "homeEn": "Al-Adalah",
     "awayEn": "Al-Zulfi",
     "stadiumEn": "Saudi First Division — Round 17"
@@ -107,12 +109,12 @@
     "id": "r365-4908544",
     "home": "الزلفي",
     "away": "الأخدود",
+    "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+    "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55794",
     "homeScore": 3,
     "awayScore": 2,
     "dateText": "22 ديسمبر 2026",
-    "stadium": "دوري الدرجة الأولى — الجولة 16",
-    "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
-    "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55794"
+    "stadium": "دوري الدرجة الأولى — الجولة 16"
   },
   "fixtures": [
     {
@@ -15610,6 +15612,16 @@
   ],
   "videos": [
     {
+      "rawUrl": "https://vt.tiktok.com/ZSt1RALyW/",
+      "title": "الزلفي x العلا | ماقبل الـ 90 ",
+      "category": "#ماقبل_الـ90",
+      "date": "2026",
+      "thumb": "",
+      "ytId": "7697682260555861268",
+      "platform": "tiktok",
+      "id": "v-1798143809022"
+    },
+    {
       "id": "v-1797460975620",
       "platform": "tiktok",
       "ytId": "7695466941753855253",
@@ -15683,7 +15695,10 @@
   ],
   "videoSections": [
     "#ماقبل_الـ90",
-    "#ملخص_الطواحين"
+    "#ملخص_الطواحين",
+    "#من_قلب_السعودية",
+    "#ماقبل_التوقف",
+    "#الموعد_الدولي"
   ],
   "navItems": [
     {
@@ -63343,6 +63358,6 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798140820802,
-  "_adminAt": 1798140820802
+  "_updatedAt": 1798143893523,
+  "_adminAt": 1798143893523
 }
