@@ -1,10 +1,9 @@
-name: Sync FotMob Data (11 PM & 12 AM KSA)
+name: Sync site data (hourly)
 
 on:
   schedule:
-    # مزامنة يومية كاملة: 11:00 م و12:00 ص بتوقيت السعودية
-    - cron: '0 20 * * *'
-    - cron: '0 21 * * *'
+    # كل ساعة: النتائج والترتيب والمواعيد والإحصائيات
+    - cron: '2 * * * *'
     # بعد المباريات: فحص كل 20 دقيقة من 4 م إلى 1 ص، ويخرج فوراً إذا لم تنته مباراة
     - cron: '7,27,47 13-21 * * *'
   # زر "تحديث شامل" في لوحة التحكم يشغّل هذا
@@ -37,7 +36,8 @@ jobs:
 
       - name: Commit and push updated data
         run: |
-          git add data.json assets/uploads 2>/dev/null || git add data.json
+          git add data.json names.json
+          git add assets/uploads 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0

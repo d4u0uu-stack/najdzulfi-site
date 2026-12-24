@@ -1,6 +1,6 @@
 {
   "siteConfig": {
-    "clubName": "نادي الزلفي السعودي",
+    "clubName": "منصة جماهيرية مستقلة",
     "brandName": "طواحين نجد",
     "accentColor": "#E85F12",
     "accentColor2": "#FF9800",
@@ -70,13 +70,13 @@
     },
     {
       "ar": "توقعات الطواحين",
-      "en": "Al-Tawaheen Prediction",
+      "en": "Al-Tawaheen Predictions",
       "img": "./assets/uploads/43c9a2ee364c0e69.jpg",
       "action": "navigate('match-detail', null, (APP_DATA.nextMatch && APP_DATA.nextMatch.id) || ''); state.matchDetailTab='predictions'; render();"
     },
     {
       "ar": "تواصل معنا",
-      "en": "Contact Club",
+      "en": "Contact Us",
       "img": "./assets/zulfi_media_2.jpg",
       "action": "navigate('contact')"
     },
@@ -146,10 +146,190 @@
       "away": "الزلفي",
       "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/9976",
       "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
-      "date": "3 يناير 2027 (مؤجلة)",
-      "time": "الساعة 06:30 م بتوقيت السعودية",
-      "stadium": "دوري الدرجة الأولى — مؤجلة",
+      "date": "19 يناير 2027",
+      "time": "الساعة 06:40 م بتوقيت السعودية",
+      "stadium": "دوري الدرجة الأولى — الجولة 19",
       "awayBadge": "ال"
+    },
+    {
+      "id": "saff-79564",
+      "home": "الزلفي",
+      "away": "العروبة",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/13344",
+      "stadium": "دوري الدرجة الأولى — الجولة 20",
+      "awayBadge": "الع",
+      "month": "يناير 2027",
+      "date": "26 يناير 2027",
+      "time": "الساعة 03:40 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79572",
+      "home": "هجر",
+      "away": "الزلفي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/8944",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "stadium": "دوري الدرجة الأولى — الجولة 21",
+      "awayBadge": "هجر",
+      "month": "فبراير 2027",
+      "date": "1 فبراير 2027",
+      "time": "الساعة 06:00 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79581",
+      "home": "الزلفي",
+      "away": "الطائي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/14904",
+      "stadium": "دوري الدرجة الأولى — الجولة 22",
+      "awayBadge": "الط",
+      "month": "فبراير 2027",
+      "date": "8 فبراير 2027",
+      "time": "الساعة 03:45 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79591",
+      "home": "الرائد",
+      "away": "الزلفي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/8228",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "stadium": "دوري الدرجة الأولى — الجولة 23",
+      "awayBadge": "الر",
+      "month": "فبراير 2027",
+      "date": "16 فبراير 2027",
+      "time": "الساعة 09:30 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79604",
+      "home": "الزلفي",
+      "away": "البكيرية",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55798",
+      "stadium": "دوري الدرجة الأولى — الجولة 24",
+      "awayBadge": "الب",
+      "month": "فبراير 2027",
+      "date": "24 فبراير 2027",
+      "time": "الساعة 09:30 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79610",
+      "home": "العلا",
+      "away": "الزلفي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/89752",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "stadium": "دوري الدرجة الأولى — الجولة 25",
+      "awayBadge": "الع",
+      "month": "مارس 2027",
+      "date": "14 مارس 2027",
+      "time": "الساعة 07:10 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79619",
+      "home": "الزلفي",
+      "away": "النجمة",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/24240",
+      "stadium": "دوري الدرجة الأولى — الجولة 26",
+      "awayBadge": "الن",
+      "month": "مارس 2027",
+      "date": "20 مارس 2027",
+      "time": "الساعة 06:50 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79626",
+      "home": "الجندل",
+      "away": "الزلفي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55796",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "stadium": "دوري الدرجة الأولى — الجولة 27",
+      "awayBadge": "الج",
+      "month": "أبريل 2027",
+      "date": "2 أبريل 2027",
+      "time": "الساعة 04:10 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79635",
+      "home": "جدة",
+      "away": "الزلفي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/49228",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "stadium": "دوري الدرجة الأولى — الجولة 28",
+      "awayBadge": "جدة",
+      "month": "أبريل 2027",
+      "date": "7 أبريل 2027",
+      "time": "الساعة 07:20 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79646",
+      "home": "الزلفي",
+      "away": "الجبلين",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/28905",
+      "stadium": "دوري الدرجة الأولى — الجولة 29",
+      "awayBadge": "الج",
+      "month": "أبريل 2027",
+      "date": "13 أبريل 2027",
+      "time": "الساعة 07:00 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79658",
+      "home": "الزلفي",
+      "away": "الأنوار",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/57363",
+      "stadium": "دوري الدرجة الأولى — الجولة 30",
+      "awayBadge": "الأ",
+      "month": "أبريل 2027",
+      "date": "19 أبريل 2027",
+      "time": "الساعة 07:05 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79665",
+      "home": "ضمك",
+      "away": "الزلفي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/24241",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "stadium": "دوري الدرجة الأولى — الجولة 31",
+      "awayBadge": "ضمك",
+      "month": "أبريل 2027",
+      "date": "25 أبريل 2027",
+      "time": "الساعة 07:10 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79671",
+      "home": "الزلفي",
+      "away": "الصقر",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55669",
+      "stadium": "دوري الدرجة الأولى — الجولة 32",
+      "awayBadge": "الص",
+      "month": "أبريل 2027",
+      "date": "30 أبريل 2027",
+      "time": "الساعة 07:10 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79683",
+      "home": "الأخدود",
+      "away": "الزلفي",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/55794",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "stadium": "دوري الدرجة الأولى — الجولة 33",
+      "awayBadge": "الأ",
+      "month": "مايو 2027",
+      "date": "6 مايو 2027",
+      "time": "الساعة 07:25 م بتوقيت السعودية"
+    },
+    {
+      "id": "saff-79696",
+      "home": "الزلفي",
+      "away": "العدالة",
+      "homeLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/19111",
+      "awayLogo": "https://imagecache.365scores.com/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/30662",
+      "stadium": "دوري الدرجة الأولى — الجولة 34",
+      "awayBadge": "الع",
+      "month": "مايو 2027",
+      "date": "11 مايو 2027",
+      "time": "الساعة 07:15 م بتوقيت السعودية"
     }
   ],
   "results": [
@@ -1117,12 +1297,12 @@
           },
           {
             "num": "4",
-            "name": "عبدالهادي النخلي",
+            "name": "علي عبدالهادي النخلي",
             "pos": "أساسي — صناعة 50'"
           },
           {
             "num": "17",
-            "name": "علي أبو شاهين",
+            "name": "علي بوشاهين",
             "pos": "أساسي"
           },
           {
@@ -1142,7 +1322,7 @@
           },
           {
             "num": "34",
-            "name": "عبدالله آل شريد",
+            "name": "عبدالعزيز الشريد",
             "pos": "أساسي"
           },
           {
@@ -1152,12 +1332,12 @@
           },
           {
             "num": "10",
-            "name": "ديفي بريجو",
+            "name": "ديفي بريغو",
             "pos": "أساسي — هدف 50'"
           },
           {
             "num": "28",
-            "name": "بين مالانغو",
+            "name": "بين مالانجو",
             "pos": "أساسي — هدفان 60'، 78' (ج)"
           }
         ],
@@ -1211,7 +1391,7 @@
         "awaySubs": [
           {
             "num": "7",
-            "name": "محمد المطيري",
+            "name": "ماهر المطيري",
             "pos": "دخل 88' بدل آل شريد"
           },
           {
@@ -1221,12 +1401,12 @@
           },
           {
             "num": "66",
-            "name": "بندر فلاتة",
+            "name": "بدر فلاتة",
             "pos": "دخل 86' بدل النخلي"
           },
           {
             "num": "77",
-            "name": "محمد مدني",
+            "name": "ماجد مدني",
             "pos": "دخل 83' بدل بريجو"
           },
           {
@@ -1241,7 +1421,7 @@
           },
           {
             "num": "44",
-            "name": "عبدالله المشوح",
+            "name": "عقبة عامر المشوح",
             "pos": "حارس بديل"
           },
           {
@@ -12963,7 +13143,7 @@
       "category": "اخبار النادي",
       "date": "ديسمبر 2026",
       "title": "الزلفي يفتتح الملعب الرديف ويسمّيه باسم الأستاذ محمد الذييب",
-      "excerpt": "أعلن نادي الزلفي افتتاح مشروع الملعب الرديف، وتسميته باسم الأستاذ محمد أحمد الذ",
+      "excerpt": "أعلن نادي الزلفي افتتاح مشروع الملعب الرديف، وتسميته باسم الأستاذ محمد أحمد الذييب.",
       "body": [
         "أعلن نادي الزلفي رسميًا افتتاح مشروع الملعب الرديف، وتسميته باسم الوجيه الأستاذ محمد أحمد الذييب، تقديرًا لدعمه السخي ومساندته للنادي وأهدافه، وإسهاماته في دعم خططه الاستراتيجية.",
         "وتأتي هذه الخطوة تقديرًا للدور الذي يقدمه الأستاذ محمد الذييب في دعم مسيرة النادي وتطوير منشآته."
@@ -63356,6 +63536,57 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798144079667,
-  "_adminAt": 1798143998726
+  "_updatedAt": 1798144107257,
+  "_adminAt": 1798143998726,
+  "textsEn": {
+    "منصة جماهيرية مستقلة": "Independent fan platform",
+    "الموقع لـطواحين نجد": "This site belongs to Najd Zulfi",
+    "طواحين نجد": "Najd Zulfi",
+    "توقعات الطواحين": "Al-Tawaheen Predictions",
+    "اشترك في حسابنا على إكس لتبقى على اطلاع": "Follow our X account to stay up to date",
+    "متابعة حسابنا على إكس (X)": "Follow us on X",
+    "شركاء طواحين نجد": "Najd Zulfi Partners",
+    "© طواحين نجد 2026": "© Najd Zulfi 2026",
+    "طواحين نجد 𒈔 — الموقع الرسمي": "Najd Zulfi 𒈔 — Official Website",
+    "تأسس نادي الزلفي في 19 / 5 / 1390 هـ، الموافق تقريبًا 23 يوليو 1970 م تحت مسمى نادي مرخ، نسبةً إلى وادي مرخ شرق المحافظة، قبل أن يتم تغيير مسماه إلى نادي الزلفي في موسم 2006–2007 م، ليصبح الواجهة الرياضية الأولى لأبناء المحافظة. 🧡": "Al-Zulfi Club was founded on 19/5/1390 AH, corresponding to approximately 23 July 1970, under the name Markh Club, after Wadi Markh east of the governorate. It was renamed Al-Zulfi Club in the 2006–2007 season and became the leading sporting face of the governorate's people. 🧡",
+    "تقع منشأة النادي الحديثة التي افتتحت عام 1407 هـ شمال طريق الملك فهد بسفح جبل طويق على مساحة 75,000 متر مربع وبتكلفة بلغت 165 مليون ريال، وتضم ملعباً عشبياً يتسع لـ 3,080 متفرج، وصالة مغلقة، ومسبحاً داخلياً (25×16 م)، ومبنى إدارياً ومتحفاً والمنشاة تتطور يومًا بعد يوم بعد الاستحواذ من قبل شركة نجوم السلام": "The club's modern facility, opened in 1407 AH, lies north of King Fahd Road at the foot of Mount Tuwaiq. It covers 75,000 square metres, cost 165 million riyals, and includes a grass pitch with room for 3,080 spectators, an indoor hall, an indoor swimming pool (25×16 m), an administration building and a museum. The facility keeps developing day by day following the acquisition by Nojoom Al-Salam Company.",
+    "الزلفي ينتصر بثلاثية على الصقر في بريدة": "Al-Zulfi Beat Al-Saqer 3–0 in Buraidah",
+    "واصل الزلفي نتائجه الإيجابية وحقق انتصارًا بثلاثة أهداف دون مقابل أمام الصقر في بريدة.": "Al-Zulfi continued their positive run with a 3–0 win over Al-Saqer in Buraidah.",
+    "حقق الفريق الأول لكرة القدم بنادي الزلفي انتصارًا مستحقًا على نظيره الصقر بنتيجة 3-0، ضمن منافسات دوري الأولى، في المواجهة التي جمعت الفريقين بمدينة بريدة.": "Al-Zulfi Club's first football team earned a deserved 3–0 win over Al-Saqer in the First Division League, in the match between the two sides in the city of Buraidah.",
+    "وقدم الطواحين أداءً مميزًا تُوّج بثلاثية نظيفة، ليضيفوا ثلاث نقاط جديدة إلى رصيدهم في مشوار المنافسة.": "Al-Tawaheen delivered an outstanding performance crowned by three goals without reply, adding three more points to their tally in the competition.",
+    "انتصار الفريق": "Team Victory",
+    "تدشين مشروع الملعب الرديف": "Reserve Pitch Project Launched",
+    "أعلنت شركة نادي الزلفي عن تدشين مشروع الملعب الرديف، بعد أعمال التجهيز والزراعة.": "Al-Zulfi Club Company has announced the launch of the reserve pitch project, following preparation and planting works.",
+    "أعلنت شركة نادي الزلفي عن تدشين مشروع الملعب الرديف بالنادي بعد اكتمال كافة أعمال التجهيز والزراعة.": "Al-Zulfi Club Company has announced the launch of the club's reserve pitch project after all preparation and planting works were completed.",
+    "ويمثل الملعب الرديف إضافة مهمة للبنية التحتية الرياضية لخدمة تدريبات الفريق الأول والفئات السنية.": "The reserve pitch is an important addition to the sports infrastructure, serving the training of the first team and the youth categories.",
+    "الزلفي يفتتح الملعب الرديف ويسمّيه باسم الأستاذ محمد الذييب": "Al-Zulfi Open the Reserve Pitch and Name It After Mr. Mohammed Al-Dhuyaib",
+    "أعلن نادي الزلفي افتتاح مشروع الملعب الرديف، وتسميته باسم الأستاذ محمد أحمد الذييب.": "Al-Zulfi Club has announced the opening of the reserve pitch project, naming it after Mr. Mohammed Ahmed Al-Dhuyaib.",
+    "أعلن نادي الزلفي رسميًا افتتاح مشروع الملعب الرديف، وتسميته باسم الوجيه الأستاذ محمد أحمد الذييب، تقديرًا لدعمه السخي ومساندته للنادي وأهدافه، وإسهاماته في دعم خططه الاستراتيجية.": "Al-Zulfi Club has officially announced the opening of the reserve pitch project, naming it after the notable Mr. Mohammed Ahmed Al-Dhuyaib in appreciation of his generous support for the club and its goals, and his contributions to its strategic plans.",
+    "وتأتي هذه الخطوة تقديرًا للدور الذي يقدمه الأستاذ محمد الذييب في دعم مسيرة النادي وتطوير منشآته.": "The step recognises the role Mr. Mohammed Al-Dhuyaib plays in supporting the club's journey and developing its facilities.",
+    "اخبار النادي": "Club News",
+    "ديالو أغلى لاعب في نادي الزلفي": "Diallo Is Al-Zulfi Club's Most Valuable Player",
+    "ارتفعت القيمة السوقية لديالو إلى 650 ألف يورو، ليصبح أغلى لاعب في نادي الزلفي.": "Diallo's market value has risen to €650,000, making him the most valuable player at Al-Zulfi Club.",
+    "ارتفعت القيمة السوقية لمهاجم نادي الزلفي ديمبا ديالو إلى 650 ألف يورو، ليعتلي قائمة أعلى لاعبي الفريق قيمة سوقية.": "The market value of Al-Zulfi Club forward Demba Diallo has risen to €650,000, putting him at the top of the squad's market value list.",
+    "ويقدم ديالو مستويات مميزة ومساهمات تهديفية مؤثرة مع طواحين نجد في منافسات دوري يلو هذا الموسم.": "Diallo has been delivering outstanding performances and influential goal contributions for Al-Tawaheen in the Yelo League this season.",
+    "البكيرية x الزلفي | ماقبل الـ90": "Al-Bukiryah x Al-Zulfi | Before the 90",
+    "الزلفي x الرياض | ماقبل الـ90": "Al-Zulfi x Al-Riyadh | Before the 90",
+    "الجداول": "Tables",
+    "المباريات": "Fixtures",
+    "النتائج": "Results",
+    "الموقع": "Website",
+    "المنصة": "Platform",
+    "حارس مرمى أساسي بخبرة كبيرة في دوري الأولى.": "First-choice goalkeeper with extensive First Division experience.",
+    "محور ارتكاز برازيلي يمنح التوازن والصلابة في المنتصف.": "Brazilian holding midfielder who brings balance and solidity to midfield.",
+    "صاحب مجهود وفير ومساهمات هجومية مؤثرة.": "Hard-working player with influential attacking contributions.",
+    "أعلى لاعبي الزلفي تقييماً (7.59) وصانع الألعاب الأول.": "Al-Zulfi's highest-rated player (7.59) and first-choice playmaker.",
+    "مهاجم سريع ومميز في الاختراق على الأطراف.": "Quick forward who excels at breaking through on the flanks.",
+    "أبرز هدافي الزلفي وأعلى اللاعبين قيمة سوقية.": "One of Al-Zulfi's leading scorers and the player with the highest market value.",
+    "مدافع واعد يقدم مستويات ثابتة في الخط الخلفي.": "Promising defender delivering consistent performances at the back.",
+    "#ماقبل_الـ90": "#Before_The_90",
+    "#ملخص_الطواحين": "#Tawaheen_Highlights",
+    "#من_قلب_السعودية": "#From_The_Heart_Of_Saudi",
+    "#ماقبل_التوقف": "#Before_The_Break",
+    "#الموعد_الدولي": "#International_Date",
+    "الزلفي x العلا | ماقبل الـ 90": "Al-Zulfi x Al-Ula | Before the 90"
+  }
 }

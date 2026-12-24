@@ -4,6 +4,7 @@
 المصدر الأساسي صفحة الفريق (__NEXT_DATA__)، والاحتياطي Cloudflare Worker.
 القواعد:
   * لا يُحذف أي صف نتيجة أو لاعب، ولا تُمسح matchStats / matchLineups المحفوظة.
+  * مواعيد المباريات القادمة من موقع الاتحاد السعودي (الموسم كامل)، وإن تعذر تبقى المحفوظة.
   * الأسماء العربية والشعارات والملاعب المحفوظة لها الأولوية.
   * إذا فشل المصدران يخرج السكربت بخطأ حتى يظهر التشغيل فاشلاً في GitHub.
 
@@ -28,6 +29,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from names_ar import update_names  # noqa: E402
 from match_details import (  # noqa: E402
     extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data)
 
@@ -39,6 +41,8 @@ ORIGIN = "https://www.fotmob.com"
 TEAM_URL = f"{ORIGIN}/ar/teams/{TEAM_ID}/overview/al-zulfi"
 WORKER_URL = "https://najdzulfi-live-sync.d4u0uu.workers.dev"
 DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
+SAFF_API = "https://saff-ti.com/SAFF-Backend/public/api/v1"
+SAFF_LEAGUE = "دوري الدرجة الأولى للمحترفين"
 KSA = timezone(timedelta(hours=3))
 
 HEADERS = {
@@ -180,6 +184,35 @@ def load_from_worker():
     return {"standings": standings, "matches": matches, "categories": []}
 
 
+def load_federation_fixtures():
+    """مباريات الزلفي التي لم تُلعب من جدول الاتحاد السعودي. يرجع [] إذا تعذر."""
+    try:
+        comps = json.loads(fetch_text(f"{SAFF_API}/competitions?limit=100"))["data"]["records"]
+        comp = next(c for c in comps if c["name_ar"].strip() == SAFF_LEAGUE and c.get("gender") == "male"
+                    and c["season"]["year"] == SEASON_LONG.replace("/", "-"))
+        rows = json.loads(fetch_text(f"{SAFF_API}/competitions/{comp['code']}/matches?page=1&limit=500&scope=all"))
+        out = []
+        for r in rows["data"]["records"]:
+            home, away = r["home"]["name_ar"].strip(), r["away"]["name_ar"].strip()
+            if ZULFI not in (home, away) or r["status"] != "upcoming" or not r.get("played_at"):
+                continue
+            m = make_match(f"saff-{r['source_id']}", "", home, away, None, None, r["played_at"] + "+03:00", False)
+            out.append({**m, "round": r["round"]})
+        print(f"[OK] جدول الاتحاد السعودي: {len(out)} مباراة قادمة")
+        return out
+    except Exception as exc:
+        print(f"[WARN] تعذر جدول الاتحاد السعودي: {exc!r}", file=sys.stderr)
+        return []
+
+
+def use_federation_dates(matches, federation):
+    """موعد الاتحاد يحل محل موعد المصدر الآخر لنفس المباراة، والبقية تبقى (الكأس مثلاً)."""
+    done = {(m["home"], m["away"]) for m in matches if m["finished"]}
+    fed = [m for m in federation if (m["home"], m["away"]) not in done]
+    pairs = {(m["home"], m["away"]) for m in fed}
+    return [m for m in matches if m["finished"] or (m["home"], m["away"]) not in pairs] + fed
+
+
 def load_source():
     for label, loader in (("صفحة الفريق", load_from_team_page), ("Worker الاحتياطي", load_from_worker)):
         try:
@@ -291,13 +324,15 @@ def merge_fixtures(data, matches, logos):
     for m in (x for x in matches if not x["finished"]):
         pair = (m["home"], m["away"])
         row = dict(next((f for f in old if (f["home"], f["away"]) == pair), None) or {
-            "id": f"fm-{m['id']}", "home": m["home"], "away": m["away"],
+            "id": m["id"] if str(m["id"]).startswith("saff-") else f"fm-{m['id']}", "home": m["home"], "away": m["away"],
             "homeLogo": logos.get(m["home"], ""), "awayLogo": logos.get(m["away"], ""),
             "stadium": "دوري الدرجة الأولى السعودي", "awayBadge": opponent(m)[:3],
         })
         row["month"] = f"{MONTHS_AR[m['ko'].month - 1]} {m['ko'].year}"
         row["date"] = ar_date(m["ko"]) + (" (مؤجلة)" if m["postponed"] else "")
         row["time"] = ar_time(m["ko"])
+        if m.get("round"):
+            row["stadium"] = f"دوري الدرجة الأولى — الجولة {m['round']}"
         seen.add(pair)
         out.append((m["postponed"], m["ko"].date(), row))
     # مباراة مضافة يدوياً ولم تأتِ من المصدر: تبقى ما دام موعدها لم يمر
@@ -509,6 +544,14 @@ def fix_videos(data):
             print(f"[WARN] مقطع {v.get('title')}: {exc!r}", file=sys.stderr)
 
 
+def save_upload(raw, ext):
+    name = hashlib.sha1(raw).hexdigest()[:16] + "." + ext
+    folder = DATA_PATH.parent / "assets" / "uploads"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_bytes(raw)
+    return f"./assets/uploads/{name}"
+
+
 def externalize_images(node):
     """ينقل الصور المضمّنة (Base64) إلى ملفات في assets/uploads ليخف data.json."""
     for key, val in (node.items() if isinstance(node, dict) else enumerate(node)):
@@ -519,11 +562,7 @@ def externalize_images(node):
             if not m:
                 continue
             raw = base64.b64decode(m.group(2))
-            name = hashlib.sha1(raw).hexdigest()[:16] + "." + m.group(1).replace("jpeg", "jpg")
-            folder = DATA_PATH.parent / "assets" / "uploads"
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / name).write_bytes(raw)
-            node[key] = f"./assets/uploads/{name}"
+            node[key] = save_upload(raw, m.group(1).replace("jpeg", "jpg"))
 
 
 def match_awaiting_result(data):
@@ -553,12 +592,13 @@ def main():
     logos = build_logos(data)
     merge_standings(data, src["standings"], logos)
     merge_results(data, src["matches"], logos)
-    merge_fixtures(data, src["matches"], logos)
+    merge_fixtures(data, use_federation_dates(src["matches"], load_federation_fixtures()), logos)
     fill_match_details(data, src["matches"], "--full" in sys.argv)
     update_player_stats(data["players"], src["categories"])
     update_appearances(data)
     refresh_player_text(data["players"])
     fix_videos(data)
+    update_names(data, fetch_text, parse_ar_date)
     externalize_images(data)
 
     # صمام أمان: لا نحفظ أبداً نسخة أفقر من السابقة

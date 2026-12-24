@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-17",
   "observability": { "enabled": true },
   "assets": { "directory": ".", "binding": "ASSETS" },
+  // ترجمة نصوص اللوحة إلى الإنجليزية
+  "ai": { "binding": "AI" },
   // تخزين رسائل الزوار ورمز الدخول. يُنشأ تلقائياً مع أول رفع.
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "SiteStore" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SiteStore"] }]
