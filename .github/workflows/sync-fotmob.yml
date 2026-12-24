@@ -2,16 +2,25 @@ name: Sync FotMob Data (11 PM & 12 AM KSA)
 
 on:
   schedule:
+    # مزامنة يومية كاملة: 11:00 م و12:00 ص بتوقيت السعودية
     - cron: '0 20 * * *'
     - cron: '0 21 * * *'
+    # بعد المباريات: فحص كل 20 دقيقة من 4 م إلى 1 ص، ويخرج فوراً إذا لم تنته مباراة
+    - cron: '7,27,47 13-21 * * *'
+  # زر "تحديث شامل" في لوحة التحكم يشغّل هذا
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-data
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,18 +30,20 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run FotMob sync
-        run: python3 scripts/sync_fotmob.py
+      - name: Run sync
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && '--full' || (github.event.schedule == '7,27,47 13-21 * * *' && '--after-match' || '') }}
+        run: python3 scripts/sync_fotmob.py $MODE
 
-      - name: Commit and push updated data.json
+      - name: Commit and push updated data
         run: |
-          if git diff --quiet data.json; then
-            echo "No changes in data.json"
+          git add data.json assets/uploads 2>/dev/null || git add data.json
+          if git diff --cached --quiet; then
+            echo "No changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.json
-          git commit -m "Auto-sync standings & player stats from FotMob"
+          git commit -m "Auto-sync match results, standings & player stats"
           git pull --rebase origin main
           git push

@@ -1,351 +1,580 @@
 #!/usr/bin/env python3
-"""Sync Saudi First Division (Yelo League) standings and Al-Zulfi squad/stats from FotMob."""
+"""المزامنة الليلية لملف data.json.
 
+المصدر الأساسي صفحة الفريق (__NEXT_DATA__)، والاحتياطي Cloudflare Worker.
+القواعد:
+  * لا يُحذف أي صف نتيجة أو لاعب، ولا تُمسح matchStats / matchLineups المحفوظة.
+  * الأسماء العربية والشعارات والملاعب المحفوظة لها الأولوية.
+  * إذا فشل المصدران يخرج السكربت بخطأ حتى يظهر التشغيل فاشلاً في GitHub.
+
+الاستخدام: python3 scripts/sync_fotmob.py [--full | --after-match]
+  --full        : يعيد محاولة جلب تفاصيل كل المباريات الناقصة، لا الحديثة فقط.
+  --after-match : يخرج فوراً إلا إذا انتهت مباراة ولم تُسجَّل بعد (للتشغيل المتكرر يوم المباراة).
+"""
+
+import base64
+import copy
+import gzip
+import hashlib
 import json
 import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-LEAGUE_ID = 10721
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from match_details import (  # noqa: E402
+    extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data)
+
 TEAM_ID = 1699506
-ROOT = Path(__file__).resolve().parent.parent
-DATA_PATH = ROOT / "data.json"
+SEASON = "2026/27"
+SEASON_LONG = "2026/2027"
+ZULFI = "الزلفي"
+ORIGIN = "https://www.fotmob.com"
+TEAM_URL = f"{ORIGIN}/ar/teams/{TEAM_ID}/overview/al-zulfi"
+WORKER_URL = "https://najdzulfi-live-sync.d4u0uu.workers.dev"
+DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
+KSA = timezone(timedelta(hours=3))
 
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     ),
-    "Accept": "application/json, text/plain, */*",
-    "Accept-Language": "en-GB,en;q=0.9,ar;q=0.8",
-    "Referer": f"https://www.fotmob.com/en-GB/leagues/{LEAGUE_ID}/table/saudi-first-division",
+    "Accept": "text/html,application/json;q=0.9,*/*;q=0.8",
+    "Accept-Language": "ar,en-US;q=0.9,en;q=0.8",
+    "Accept-Encoding": "gzip, identity",
 }
 
-CLUB_AR_MAP = {
-    "Al-Zulfi": "الزلفي",
-    "Al Zulfi": "الزلفي",
-    "Al-Ula": "العلا",
-    "Al Ula": "العلا",
-    "Al-Jabalain": "الجبلين",
-    "Al Jabalain": "الجبلين",
-    "Al-Wehda": "الوحدة",
-    "Al Wehda": "الوحدة",
-    "Al-Najma": "النجمة",
-    "Al Najma": "النجمة",
-    "Al-Anwar": "الأنوار",
-    "Al Anwar": "الأنوار",
-    "Damac": "ضمك",
-    "Al-Raed": "الرائد",
-    "Al Raed": "الرائد",
-    "Al-Okhdood": "الأخدود",
-    "Al Okhdood": "الأخدود",
-    "Al-Adalah": "العدالة",
-    "Al Adalah": "العدالة",
-    "Al-Jeel": "الجيل",
-    "Al Jeel": "الجيل",
-    "Al-Saqer": "الصقر",
-    "Al Saqer": "الصقر",
-    "Jeddah": "جدة",
-    "Al-Jandal": "الجندل",
-    "Al Jandal": "الجندل",
-    "Abha": "أبها",
-    "Al-Bukiryah": "البكيرية",
-    "Al Bukiryah": "البكيرية",
-    "Al-Bukayriyah": "البكيرية",
-    "Al-Arabi": "العربي",
-    "Al Arabi": "العربي",
-    "Al-Ain": "العين",
-    "Al Ain": "العين",
-    "Al-Safa": "الصفا",
-    "Al Safa": "الصفا",
-    "Al-Batin": "الباطن",
-    "Al Batin": "الباطن",
-    "Al-Jubail": "الجبيل",
-    "Al Jubail": "الجبيل",
-    "Al-Hazem": "الحزم",
-    "Al Hazem": "الحزم",
-    "Al-Tai": "الطائي",
-    "Al Tai": "الطائي",
-    "Al-Faisaly": "الفيصلي",
-    "Al Faisaly": "الفيصلي",
-    "NEOM": "نيوم",
-    "Ohod": "أحد",
-    "Al-Qadsiah": "القادسية",
-    "Al-Orobah": "العروبة",
+CLUB_AR = {
+    "Al-Ula FC": "العلا", "Al Jabalain": "الجبلين", "Al-Zulfi": ZULFI,
+    "Al Anwar": "الأنوار", "Al-Wehda": "الوحدة", "Al Najma": "النجمة",
+    "Damac FC": "ضمك", "Al-Orobah FC": "العروبة", "Al-Raed": "الرائد",
+    "Al-Adalah": "العدالة", "Al Taee": "الطائي", "Al-Saqer FC": "الصقر",
+    "Al Akhdoud": "الأخدود", "Al Jeel": "الجيل", "Al-Jandal": "الجندل",
+    "Hajer": "هجر", "Jeddah": "جدة", "Al Bukayriyah": "البكيرية",
+    "Al Riyadh": "الرياض",
 }
+CLUB_EN = {ar: en for en, ar in CLUB_AR.items()}
 
-GROUP_AR_MAP = {
-    "goalkeepers": "حراسة المرمى",
-    "keeper": "حراسة المرمى",
-    "defenders": "خط الدفاع",
-    "defender": "خط الدفاع",
-    "midfielders": "خط الوسط",
-    "midfielder": "خط الوسط",
-    "attackers": "خط الهجوم",
-    "attacker": "خط الهجوم",
-    "forwards": "خط الهجوم",
-    "coach": "الجهاز الفني",
-}
+MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو",
+             "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 
-POS_AR_MAP = {
-    "goalkeepers": "حراسة المرمى",
-    "keeper": "حراسة المرمى",
-    "defenders": "مدافع",
-    "defender": "مدافع",
-    "midfielders": "وسط",
-    "midfielder": "وسط",
-    "attackers": "مهاجم",
-    "attacker": "مهاجم",
-    "forwards": "مهاجم",
-    "coach": "المدير الفني",
+# فئة المصدر -> (الحقل في بيانات اللاعب، دالة التحويل)
+DIRECT_STATS = {
+    "goals": ("goals", int),
+    "goal_assist": ("assists", int),
+    "mins_played": ("minutes", int),
+    "clean_sheet": ("cleanSheets", int),
+    "yellow_card": ("yellowCards", int),
+    "red_card": ("redCards", int),
+    "rating": ("rating", lambda v: f"{float(v):.2f}"),
 }
 
 
-def fetch_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+# إحصائيات الأقل فيها أفضل
+LOWER_IS_BETTER = {"goals_conceded", "fouls", "yellow_card", "red_card", "penalty_conceded",
+                   "error_lead_to_shot", "big_chance_missed"}
 
 
-def team_logo_url(tid) -> str:
-    if not tid:
-        return ""
-    return f"https://images.fotmob.com/image_resources/logo/teamlogo/{tid}.png"
+# ---------------------------------------------------------------- أدوات عامة
+def fetch_text(url, retries=2):
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=25) as resp:
+                raw = resp.read()
+            if raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
+            return raw.decode("utf-8")
+        except Exception:
+            if attempt == retries:
+                raise
+            time.sleep(1.5 * (attempt + 1))
 
 
-def extract_standings(league_data: dict) -> list:
-    tables = league_data.get("table") or []
-    rows = []
-    for tbl in tables:
-        data_obj = tbl.get("data") or {}
-        table_inner = data_obj.get("table") or {}
-        all_rows = table_inner.get("all") or []
-        if all_rows:
-            rows = all_rows
-            break
-    if not rows:
-        return []
+def parse_utc(text):
+    return datetime.fromisoformat(str(text).replace("Z", "+00:00"))
 
-    form_map = {}
-    for tbl in tables:
-        tf = tbl.get("teamForm") or {}
-        if isinstance(tf, dict):
-            form_map.update(tf)
 
+def ar_date(dt):
+    return f"{dt.day} {MONTHS_AR[dt.month - 1]} {dt.year}"
+
+
+def ar_time(dt):
+    return f"الساعة {dt.strftime('%I:%M')} {'م' if dt.hour >= 12 else 'ص'} بتوقيت السعودية"
+
+
+def parse_ar_date(text):
+    m = re.search(r"(\d{1,2})\s+(\S+)\s+(\d{4})", str(text or ""))
+    if not m or m.group(2) not in MONTHS_AR:
+        return None
+    return date(int(m.group(3)), MONTHS_AR.index(m.group(2)) + 1, int(m.group(1)))
+
+
+def opponent(row):
+    return row["home"] if row["away"] == ZULFI else row["away"]
+
+
+# ------------------------------------------------------------- قراءة المصدر
+def make_match(mid, page, home, away, hs, as_, utc, finished, postponed=False):
+    return {
+        "id": mid, "page": str(page or "").split("#")[0],
+        "home": CLUB_AR.get(home, home), "away": CLUB_AR.get(away, away),
+        "hs": hs, "as": as_, "ko": parse_utc(utc).astimezone(KSA),
+        "finished": finished, "postponed": postponed,
+    }
+
+
+def load_from_team_page():
+    nd = extract_next_data(fetch_text(TEAM_URL))
+    fallback = nd["props"]["pageProps"]["fallback"]
+    team = fallback[next(k for k in fallback if k.startswith("team-"))]
+    block = team["table"][0]
+    form = block.get("teamForm") or {}
+    # {id: [opponentId, opponentName, matchId, home, away, utc]}
+    upcoming = block.get("nextOpponent") or {}
     standings = []
-    for r in rows:
-        tid = r.get("id")
-        en_name = (r.get("name") or "").strip()
-        ar_name = CLUB_AR_MAP.get(en_name, en_name)
-        scores_str = str(r.get("scoresStr") or "0-0")
-        parts = re.split(r"\s*[-:]\s*", scores_str)
-        gf = int(parts[0]) if len(parts) >= 2 and parts[0].isdigit() else 0
-        ga = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 0
-        gd = r.get("goalConDiff")
-        if gd is None:
-            gd = gf - ga
-
-        raw_form = form_map.get(str(tid)) or []
-        form = []
-        for item in raw_form[-5:]:
-            res = str(item.get("resultString") or item.get("result") or "").upper()
-            if res in ("W", "D", "L"):
-                form.append(res)
-            elif res == "1":
-                form.append("W")
-            elif res == "0":
-                form.append("D")
-            elif res == "-1":
-                form.append("L")
-
+    for i, r in enumerate(block["data"]["table"]["all"]):
+        gf, ga = (int(x) for x in re.findall(r"\d+", r["scoresStr"])[:2])
         standings.append({
-            "pos": int(r.get("idx") or len(standings) + 1),
-            "club": ar_name,
-            "clubEn": en_name,
-            "fotmobId": tid,
-            "logo": team_logo_url(tid),
-            "isZulfi": (tid == TEAM_ID) or (ar_name == "الزلفي"),
-            "p": int(r.get("played") or 0),
-            "w": int(r.get("wins") or 0),
-            "d": int(r.get("draws") or 0),
-            "l": int(r.get("losses") or 0),
-            "gf": gf,
-            "ga": ga,
-            "gd": int(gd),
-            "pts": int(r.get("pts") or 0),
-            "form": form,
+            "pos": int(r.get("idx") or i + 1), "clubEn": r["name"], "id": r["id"],
+            "p": r["played"], "w": r["wins"], "d": r["draws"], "l": r["losses"],
+            "gf": gf, "ga": ga, "gd": r["goalConDiff"], "pts": r["pts"],
+            "form": [x["resultString"] for x in (form.get(str(r["id"])) or [])[-5:]
+                     if x.get("resultString") in ("W", "D", "L")],
+            "nextEn": (upcoming.get(str(r["id"])) or [None, None])[1],
         })
-    return standings
+    matches = []
+    for f in team["fixtures"]["allFixtures"]["fixtures"]:
+        st = f["status"]
+        cancelled = bool(st.get("cancelled"))
+        matches.append(make_match(
+            f["id"], f.get("pageUrl"), f["home"]["name"], f["away"]["name"],
+            f["home"].get("score"), f["away"].get("score"), st["utcTime"],
+            bool(st.get("finished")) and not cancelled, cancelled))
+    return {"standings": standings, "matches": matches,
+            "categories": (team.get("stats") or {}).get("players") or []}
 
 
-def norm_name(s: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+def load_from_worker():
+    s = json.loads(fetch_text(f"{WORKER_URL}/api/stats"))
+    age_h = (time.time() * 1000 - s["updatedAtMs"]) / 3600000
+    if age_h > 48:
+        raise RuntimeError(f"بيانات الـ Worker قديمة ({age_h:.0f} ساعة)")
+    standings = [{**{k: r[k] for k in ("pos", "clubEn", "p", "w", "d", "l", "gf", "ga", "gd", "pts", "form")},
+                  "id": r["teamId"]} for r in s["standings"]]
+    matches = []
+    for f in s["finishedMatches"]:
+        score = re.findall(r"\d+", f["score"])
+        if len(score) >= 2:
+            matches.append(make_match(f["id"], f["pageUrl"], f["home"], f["away"],
+                                      int(score[0]), int(score[1]), f["utcTime"], True))
+    n = s.get("nextMatch")
+    if n:
+        matches.append(make_match(n["id"], n["pageUrl"], n["home"], n["away"], None, None, n["utcTime"], False))
+    return {"standings": standings, "matches": matches, "categories": []}
 
 
-def merge_squad_stats(existing_players: list, team_data: dict) -> tuple[list, int]:
-    squad_sections = (team_data.get("squad") or {}).get("squad") or []
-    if not squad_sections:
-        return existing_players, 0
+def load_source():
+    for label, loader in (("صفحة الفريق", load_from_team_page), ("Worker الاحتياطي", load_from_worker)):
+        try:
+            src = loader()
+            if len(src["standings"]) < 10 or not src["matches"]:
+                raise RuntimeError("بيانات ناقصة")
+            print(f"[OK] المصدر: {label}")
+            return src
+        except Exception as exc:
+            print(f"[WARN] تعذر {label}: {exc!r}", file=sys.stderr)
+    return None
 
-    by_fotmob_id = {}
-    by_en_name = {}
-    for p in existing_players:
-        if p.get("fotmobId"):
-            by_fotmob_id[str(p["fotmobId"])] = p
-        en_full = norm_name(f"{p.get('firstEn','')} {p.get('lastEn','')}")
-        if en_full:
-            by_en_name[en_full] = p
 
-    updated_count = 0
-    for sec in squad_sections:
-        title_key = (sec.get("title") or "").strip().lower()
-        group_ar = GROUP_AR_MAP.get(title_key, "خط الوسط")
-        pos_ar = POS_AR_MAP.get(title_key, "لاعب")
-        for member in sec.get("members") or []:
-            mid = member.get("id")
-            en_name = (member.get("name") or "").strip()
-            if not mid or not en_name:
-                continue
-            target = by_fotmob_id.get(str(mid)) or by_en_name.get(norm_name(en_name))
-            goals = member.get("goals")
-            assists = member.get("assists")
-            rating = member.get("rating")
-            jersey = member.get("shirtNumber")
-            age = member.get("age")
+# ------------------------------------------------------------------- الدمج
+def build_logos(data):
+    logos = {}
+    for rows in [data.get("standings") or [], *(data.get("standingsBySeason") or {}).values()]:
+        for r in rows:
+            if r.get("logo"):
+                logos.setdefault(r.get("club"), r["logo"])
+    for r in (data.get("results") or []) + (data.get("fixtures") or []):
+        for side in ("home", "away"):
+            if r.get(side + "Logo"):
+                logos.setdefault(r[side], r[side + "Logo"])
+    return logos
 
-            if target is not None:
-                target["fotmobId"] = mid
-                if jersey is not None and str(jersey).strip() != "":
-                    target["num"] = str(jersey)
-                if goals is not None:
-                    try:
-                        target["goals"] = int(goals)
-                    except (TypeError, ValueError):
-                        pass
-                if assists is not None:
-                    try:
-                        target["assists"] = int(assists)
-                    except (TypeError, ValueError):
-                        pass
-                if age:
-                    try:
-                        target["age"] = int(age)
-                    except (TypeError, ValueError):
-                        pass
-                if rating is not None:
-                    try:
-                        target["rating"] = f"{float(rating):.2f}"
-                    except (TypeError, ValueError):
-                        pass
 
-                # Build clean Arabic/English stats string
-                ar_parts = []
-                en_parts = []
-                if age:
-                    ar_parts.append(f"العمر: {age} سنة")
-                    en_parts.append(f"Age: {age}")
-                if goals is not None and int(goals) > 0:
-                    ar_parts.append(f"{goals} أهداف" if int(goals) != 1 else "1 هدف")
-                    en_parts.append(f"{goals}G")
-                if assists is not None and int(assists) > 0:
-                    ar_parts.append(f"{assists} صناعة")
-                    en_parts.append(f"{assists}A")
-                if rating is not None:
-                    try:
-                        r_str = f"{float(rating):.2f}"
-                        ar_parts.append(f"تقييم {r_str}")
-                        en_parts.append(f"Rating {r_str}")
-                    except (TypeError, ValueError):
-                        pass
-                if ar_parts:
-                    target["stats"] = " | ".join(ar_parts)
-                    target["statsEn"] = " | ".join(en_parts)
+def merge_standings(data, rows, logos):
+    out = []
+    for r in rows:
+        club = CLUB_AR.get(r["clubEn"])
+        if not club:
+            print(f"[WARN] نادٍ بلا اسم عربي: {r['clubEn']}", file=sys.stderr)
+            club = r["clubEn"]
+        out.append({
+            "pos": r["pos"], "club": club,
+            "logo": logos.get(club) or f"https://images.fotmob.com/image_resources/logo/teamlogo/{r['id']}.png",
+            "isZulfi": club == ZULFI,
+            **{k: r[k] for k in ("p", "w", "d", "l", "gf", "ga", "gd", "pts", "form")},
+            "clubEn": r["clubEn"],
+        })
+    by_club = {r["club"]: r for r in out}
+    previous = {r.get("club"): r for r in data.get("standings") or []}
+    for src, row in zip(rows, out):
+        if "nextEn" in src:
+            nxt = CLUB_AR.get(src["nextEn"], src["nextEn"])
+            if nxt:
+                row["next"] = {"club": nxt, "logo": (by_club.get(nxt) or {}).get("logo") or logos.get(nxt, "")}
+        elif (previous.get(row["club"]) or {}).get("p") == row["p"] and previous[row["club"]].get("next"):
+            row["next"] = previous[row["club"]]["next"]  # المصدر الاحتياطي لا يوفرها
+    data["standings"] = out
+    data.setdefault("standingsBySeason", {})[SEASON] = copy.deepcopy(out)
 
-                # NEVER overwrite custom local or uploaded photos
-                cur_photo = str(target.get("photo") or "")
-                is_custom = cur_photo.startswith("data:") or cur_photo.startswith("./assets/")
-                if not is_custom and not cur_photo:
-                    target["photo"] = f"https://images.fotmob.com/image_resources/playerimages/{mid}.png"
 
-                updated_count += 1
-            else:
-                parts = en_name.split()
-                first_en = parts[0]
-                last_en = " ".join(parts[1:]) if len(parts) > 1 else ""
-                if title_key == "coach":
+def find_row(rows, m, max_days=3):
+    """نفس طرفي المباراة ونفس الأرض وبتاريخ متقارب."""
+    best, best_diff = None, max_days + 1
+    for r in rows:
+        if r.get("fotmobId") == m["id"]:
+            return r
+        if (r["home"] == ZULFI) != (m["home"] == ZULFI):
+            continue
+        d = parse_ar_date(r.get("date"))
+        if not d:
+            continue
+        # اسم الخصم قد يأتي بلا ترجمة، فيكفي عندها تطابق التاريخ (الفريق لا يلعب مباراتين في يوم)
+        diff = abs((d - m["ko"].date()).days)
+        if opponent(r) != opponent(m) and diff > 0:
+            continue
+        if diff < best_diff:
+            best, best_diff = r, diff
+    return best
+
+
+def merge_results(data, matches, logos):
+    results, fixtures = data.setdefault("results", []), data.get("fixtures") or []
+    for m in (x for x in matches if x["finished"]):
+        row = find_row(results, m)
+        if row is None:
+            fx = next((f for f in fixtures if f["home"] == m["home"] and f["away"] == m["away"]), {})
+            row = {
+                "id": re.sub(r"^m365-", "r365-", str(fx.get("id") or f"fm-{m['id']}")),
+                "home": m["home"], "away": m["away"],
+                "homeLogo": fx.get("homeLogo") or logos.get(m["home"], ""),
+                "awayLogo": fx.get("awayLogo") or logos.get(m["away"], ""),
+                "stadium": fx.get("stadium") or "دوري الدرجة الأولى السعودي",
+                "awayBadge": opponent(m)[:3],
+            }
+            results.append(row)
+            print(f"[OK] نتيجة جديدة: {m['home']} {m['hs']}-{m['as']} {m['away']}")
+        row["fotmobId"] = m["id"]
+        row["hs"], row["as"] = m["hs"], m["as"]
+        row["date"] = ar_date(m["ko"])
+        row["month"] = f"{MONTHS_AR[m['ko'].month - 1]} {m['ko'].year}"
+    results.sort(key=lambda r: parse_ar_date(r.get("date")) or date.min, reverse=True)
+    if results:
+        r = results[0]
+        data["lastResult"] = {
+            "id": r["id"], "home": r["home"], "away": r["away"],
+            "homeScore": r["hs"], "awayScore": r["as"], "dateText": r["date"],
+            "stadium": r["stadium"], "homeLogo": r["homeLogo"], "awayLogo": r["awayLogo"],
+        }
+
+
+def merge_fixtures(data, matches, logos):
+    old, now = data.get("fixtures") or [], datetime.now(KSA)
+    finished_pairs = {(m["home"], m["away"]) for m in matches if m["finished"]}
+    out, seen = [], set()
+    for m in (x for x in matches if not x["finished"]):
+        pair = (m["home"], m["away"])
+        row = dict(next((f for f in old if (f["home"], f["away"]) == pair), None) or {
+            "id": f"fm-{m['id']}", "home": m["home"], "away": m["away"],
+            "homeLogo": logos.get(m["home"], ""), "awayLogo": logos.get(m["away"], ""),
+            "stadium": "دوري الدرجة الأولى السعودي", "awayBadge": opponent(m)[:3],
+        })
+        row["month"] = f"{MONTHS_AR[m['ko'].month - 1]} {m['ko'].year}"
+        row["date"] = ar_date(m["ko"]) + (" (مؤجلة)" if m["postponed"] else "")
+        row["time"] = ar_time(m["ko"])
+        seen.add(pair)
+        out.append((m["postponed"], m["ko"].date(), row))
+    # مباراة مضافة يدوياً ولم تأتِ من المصدر: تبقى ما دام موعدها لم يمر
+    for f in old:
+        d = parse_ar_date(f.get("date"))
+        if (f["home"], f["away"]) not in seen | finished_pairs and d and d >= now.date():
+            out.append(("مؤجلة" in f["date"], d, f))
+    out.sort(key=lambda x: x[:2])
+    if out:
+        data["fixtures"] = [x[2] for x in out]
+
+    upcoming = sorted((m for m in matches if not m["finished"] and not m["postponed"]
+                       and m["ko"] > now - timedelta(hours=3)), key=lambda m: m["ko"])
+    if not upcoming:
+        return
+    m = upcoming[0]
+    row = next(f for f in data["fixtures"] if (f["home"], f["away"]) == (m["home"], m["away"]))
+    prev = data.get("nextMatch") or {}
+    same = (prev.get("home"), prev.get("away")) == (m["home"], m["away"])
+    rnd = re.search(r"الجولة\s*(\d+)", row["stadium"])
+    stadium, stadium_en = row["stadium"], "Saudi First Division" + (f" — Round {rnd.group(1)}" if rnd else "")
+    if m["home"] == ZULFI:
+        stadium = "ملعب نادي الزلفي" + (f" — الجولة {rnd.group(1)}" if rnd else "")
+        stadium_en = "Al Zulfi Stadium" + (f" — Round {rnd.group(1)}" if rnd else "")
+    if same and prev.get("stadium"):
+        stadium, stadium_en = prev["stadium"], prev.get("stadiumEn") or stadium_en
+    nxt = {k: v for k, v in prev.items() if not k.startswith("_")}
+    nxt.update({
+        "id": row["id"], "home": m["home"], "away": m["away"],
+        "homeLogo": row["homeLogo"], "awayLogo": row["awayLogo"], "awayBadge": row["awayBadge"],
+        "stadium": stadium, "stadiumEn": stadium_en,
+        "homeEn": CLUB_EN.get(m["home"], m["home"]), "awayEn": CLUB_EN.get(m["away"], m["away"]),
+        "dateText": f"{ar_date(m['ko'])} | {ar_time(m['ko'])}",
+        "dateTextEn": m["ko"].strftime("%b ") + str(m["ko"].day) + m["ko"].strftime(" | %I:%M %p KSA"),
+        "targetIso": m["ko"].astimezone(timezone.utc).isoformat(),
+    })
+    data["nextMatch"] = nxt
+
+
+def fill_row_details(row, page_url, names, halves=True):
+    """يكمل الناقص فقط في صف المباراة ولا يستبدل المحفوظ."""
+    content = extract_next_data(fetch_text(page_url))["props"]["pageProps"].get("content") or {}
+    found = {
+        "matchStats": extract_match_stats(content),
+        "matchLineups": extract_match_lineups(content, names),
+        "matchEvents": extract_match_events(content, names),
+    }
+    if halves:
+        found["matchHalves"] = extract_half_stats(content)
+    for key, val in found.items():
+        if val and not row.get(key):
+            row[key] = val
+    potm = (content.get("matchFacts") or {}).get("playerOfTheMatch") or {}
+    if potm.get("id") and not row.get("potm"):
+        full = potm.get("name")
+        full = full.get("fullName") if isinstance(full, dict) else full
+        row["potm"] = names.get(str(potm["id"])) or full or ""
+    return found
+
+
+def player_names(data):
+    return {str(p["fotmobId"]): f"{p.get('first', '')} {p.get('last', '')}".strip()
+            for p in data.get("players") or [] if p.get("fotmobId")}
+
+
+def fill_match_details(data, matches, full):
+    names = player_names(data)
+    by_id = {m["id"]: m for m in matches}
+    recent = datetime.now(KSA) - timedelta(days=14)
+    for row in data["results"]:
+        m = by_id.get(row.get("fotmobId"))
+        if not m or not m["page"] or all(row.get(k) for k in ("matchStats", "matchLineups", "matchEvents", "matchHalves")):
+            continue
+        if not full and m["ko"] < recent:
+            continue
+        try:
+            f = fill_row_details(row, ORIGIN + "/ar" + m["page"], names)
+            print(f"[OK] تفاصيل {row['home']} × {row['away']}: {len(f['matchStats'])} إحصائية، "
+                  f"{len(f['matchEvents'] or [])} حدث، تشكيلة={'نعم' if f['matchLineups'] else 'لا'}")
+            time.sleep(0.4)
+        except Exception as exc:
+            print(f"[WARN] تفاصيل {row['home']} × {row['away']}: {exc!r}", file=sys.stderr)
+
+
+def position_group(positions):
+    code = (positions or [0])[0]
+    if not code:
+        return None
+    return "GK" if code < 30 else "DEF" if code < 60 else "MID" if code < 90 else "FWD"
+
+
+def league_percentile(items, item, key):
+    """ترتيب اللاعب (0-100) بين لاعبي مركزه في الدوري ممن لعبوا 270 دقيقة فأكثر."""
+    group = position_group(item.get("Positions"))
+    pool = [x for x in items if (x.get("MinutesPlayed") or 0) >= 270]
+    same = [x for x in pool if position_group(x.get("Positions")) == group]
+    if group and len(same) >= 8:
+        pool = same
+    if len(pool) < 8:
+        return None
+    val = item["StatValue"]
+    others = [x["StatValue"] for x in pool if x is not item]
+    better = sum(val < v if key in LOWER_IS_BETTER else val > v for v in others)
+    return round(100 * (better + 0.5 * sum(v == val for v in others)) / len(others))
+
+
+def update_player_stats(players, categories, season_id=None, primary_id=None, season=SEASON_LONG):
+    """إحصائيات الموسم. لا تُقرأ من قائمة الفريق لأنها ترجع أصفاراً."""
+    by_id = {str(p["fotmobId"]): p for p in players if p.get("fotmobId") and p.get("group") != "الجهاز الفني"}
+
+    def load(cat):
+        url = cat.get("fetchAllUrl") or ""
+        if season_id:
+            url = url.replace(f"/season/{primary_id}/", f"/season/{season_id}/")
+        try:
+            return cat.get("name"), json.loads(fetch_text(url, retries=1))
+        except Exception:
+            return cat.get("name"), None
+
+    ok = 0
+    with ThreadPoolExecutor(4) as pool:
+        loaded = list(pool.map(load, categories))
+    for key, payload in loaded:
+        if not key or not payload:
+            continue
+        ok += 1
+        for top in payload.get("TopLists") or []:
+            items = [x for x in top.get("StatList") or [] if x.get("StatValue") is not None]
+            for item in items:
+                p = by_id.get(str(item.get("ParticiantId") or item.get("ParticipantId")))
+                if not p or str(item.get("TeamId")) != str(TEAM_ID):
                     continue
-                new_p = {
-                    "id": f"pfm-{mid}",
-                    "fotmobId": mid,
-                    "num": str(jersey) if jersey is not None else "--",
-                    "first": first_en,
-                    "last": last_en,
-                    "firstEn": first_en,
-                    "lastEn": last_en,
-                    "group": group_ar,
-                    "pos": pos_ar,
-                    "nat": member.get("cname") or "السعودية",
-                    "joined": "2025/26",
-                    "rating": f"{float(rating):.2f}" if rating is not None else "0.00",
-                    "stats": f"العمر: {age} سنة" if age else pos_ar,
-                    "bio": f"{en_name} — لاعب الفريق الأول بنادي الزلفي.",
-                    "photo": f"https://images.fotmob.com/image_resources/playerimages/{mid}.png",
-                }
-                existing_players.append(new_p)
-                updated_count += 1
-
-    return existing_players, updated_count
+                val = item["StatValue"]
+                p.setdefault("statsBySeason", {}).setdefault(season, {})[key] = val
+                rank = league_percentile(items, item, key)
+                if rank is not None:
+                    p.setdefault("ranksBySeason", {}).setdefault(season, {})[key] = rank
+                if season != SEASON_LONG:
+                    continue
+                if not isinstance(p.get("detailedStats"), dict):
+                    p["detailedStats"] = {}
+                p["detailedStats"][key] = val
+                if key in DIRECT_STATS:
+                    field, cast = DIRECT_STATS[key]
+                    p[field] = cast(val)
+    print(f"[{'OK' if ok else 'WARN'}] إحصائيات اللاعبين {season}: {ok}/{len(categories)} فئة")
 
 
-def main() -> int:
-    if not DATA_PATH.exists():
-        print(f"ERROR: {DATA_PATH} not found", file=sys.stderr)
+def update_appearances(data):
+    """يضيف مشاركات المباريات الأحدث من playerAppsThrough فقط، فلا تُحسب مباراة مرتين."""
+    through = data.get("playerAppsThrough")
+    if not through:
+        print("[WARN] playerAppsThrough غير موجود — لم تُحدّث المشاركات", file=sys.stderr)
+        return
+    through = date.fromisoformat(through)
+    by_name = {f"{p.get('first', '')} {p.get('last', '')}".strip(): p for p in data["players"]}
+    today = datetime.now(KSA).date()
+    for row in reversed(data["results"]):
+        d = parse_ar_date(row.get("date"))
+        if not d or d <= through:
+            continue
+        lu = row.get("matchLineups")
+        if not lu:
+            if (today - d).days < 3:
+                break  # ننتظر نشر التشكيلة
+        else:
+            side = "home" if row["home"] == ZULFI else "away"
+            for group, starter in ((lu.get(side), True), (lu.get(side + "Subs"), False)):
+                for x in group or []:
+                    p = by_name.get(x["name"])
+                    if not p:
+                        continue
+                    field = "starts" if starter else ("subsIn" if x["pos"].startswith("دخل") else "benchUnused")
+                    p[field] = int(p.get(field) or 0) + 1
+                    p["appearances"] = int(p.get("starts") or 0) + int(p.get("subsIn") or 0)
+        through = d
+    data["playerAppsThrough"] = through.isoformat()
+
+
+def refresh_player_text(players):
+    """يحدّث الأرقام داخل سطر الوصف مع إبقاء صيغته كما هي."""
+    for p in players:
+        if p.get("appearances") is None or p.get("group") == "الجهاز الفني":
+            continue
+        a, s, b = int(p["appearances"]), int(p.get("starts") or 0), int(p.get("benchUnused") or 0)
+        for key, main, bench in (("stats", (r"\d+ مباراة \(\d+ أساسي\)", f"{a} مباراة ({s} أساسي)"),
+                                  (r"0 مباراة \(دكة البدلاء: \d+\)", f"0 مباراة (دكة البدلاء: {b})")),
+                                 ("statsEn", (r"\d+ apps \(\d+ starts\)", f"{a} apps ({s} starts)"),
+                                  (r"0 apps \(Bench: \d+\)", f"0 apps (Bench: {b})"))):
+            text = re.sub(main[0], main[1], str(p.get(key) or ""))
+            text = re.sub(bench[0], main[1] if a else bench[1], text)
+            if re.fullmatch(r"\d+\.\d+", str(p.get("rating"))):
+                text = re.sub(r"(تقييم|Rating) \d+\.\d+", rf"\g<1> {p['rating']}", text)
+            if text:
+                p[key] = text
+
+
+def fix_videos(data):
+    """روابط تيك توك المختصرة لا تعمل داخل الموقع: نحولها إلى رقم المقطع."""
+    for v in data.get("videos") or []:
+        raw = str(v.get("rawUrl") or v.get("ytId") or "")
+        if "tiktok.com" not in raw or re.fullmatch(r"\d{15,22}", str(v.get("ytId") or "")):
+            continue
+        try:
+            info = json.loads(fetch_text("https://www.tiktok.com/oembed?url=" + urllib.parse.quote(raw, safe=""), 1))
+            v["ytId"], v["platform"] = str(info["embed_product_id"]), "tiktok"
+            print(f"[OK] مقطع: {v.get('title')}")
+        except Exception as exc:
+            print(f"[WARN] مقطع {v.get('title')}: {exc!r}", file=sys.stderr)
+
+
+def externalize_images(node):
+    """ينقل الصور المضمّنة (Base64) إلى ملفات في assets/uploads ليخف data.json."""
+    for key, val in (node.items() if isinstance(node, dict) else enumerate(node)):
+        if isinstance(val, (dict, list)):
+            externalize_images(val)
+        elif isinstance(val, str) and len(val) > 2000:
+            m = re.fullmatch(r"data:image/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=\s]+)", val)
+            if not m:
+                continue
+            raw = base64.b64decode(m.group(2))
+            name = hashlib.sha1(raw).hexdigest()[:16] + "." + m.group(1).replace("jpeg", "jpg")
+            folder = DATA_PATH.parent / "assets" / "uploads"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(raw)
+            node[key] = f"./assets/uploads/{name}"
+
+
+def match_awaiting_result(data):
+    """هل انتهى وقت مباراة ولم تُسجَّل، أو نقصت تفاصيل آخر مباراة خلال يومين؟"""
+    now = datetime.now(timezone.utc)
+    try:
+        if now >= parse_utc(data["nextMatch"]["targetIso"]) + timedelta(minutes=105):
+            return True
+    except (KeyError, ValueError):
+        return True
+    last = (data.get("results") or [{}])[0]
+    d = parse_ar_date(last.get("date"))
+    return bool(d and (now.date() - d).days <= 1 and not (last.get("matchEvents") and last.get("matchLineups")))
+
+
+def main():
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    before = copy.deepcopy(data)
+    if "--after-match" in sys.argv and not match_awaiting_result(data):
+        print("[INFO] لا توجد مباراة منتهية بانتظار التسجيل")
+        return 0
+    src = load_source()
+    if src is None:
+        print("[ERROR] فشلت كل المصادر — لم يتغير شيء", file=sys.stderr)
         return 1
 
-    with DATA_PATH.open("r", encoding="utf-8") as f:
-        data = json.load(f)
+    logos = build_logos(data)
+    merge_standings(data, src["standings"], logos)
+    merge_results(data, src["matches"], logos)
+    merge_fixtures(data, src["matches"], logos)
+    fill_match_details(data, src["matches"], "--full" in sys.argv)
+    update_player_stats(data["players"], src["categories"])
+    update_appearances(data)
+    refresh_player_text(data["players"])
+    fix_videos(data)
+    externalize_images(data)
 
-    changed = False
-
-    # 1. Standings from FotMob League 10721
-    try:
-        league_data = fetch_json(f"https://www.fotmob.com/api/leagues?id={LEAGUE_ID}&ccode3=SAU")
-        standings = extract_standings(league_data)
-        if standings:
-            data["standings"] = standings
-            data.setdefault("standingsBySeason", {})
-            data["standingsBySeason"]["2026/27"] = standings
-            changed = True
-            print(f"[OK] Standings updated from FotMob ({len(standings)} teams)")
-        else:
-            print("[WARN] FotMob standings response had no rows")
-    except Exception as exc:
-        print(f"[WARN] Could not fetch FotMob league standings: {exc}", file=sys.stderr)
-
-    # 2. Squad & player stats from FotMob Team 1699506
-    try:
-        team_data = fetch_json(f"https://www.fotmob.com/api/teams?id={TEAM_ID}&ccode3=SAU")
-        players, count = merge_squad_stats(data.get("players") or [], team_data)
-        if count > 0:
-            data["players"] = players
-            changed = True
-            print(f"[OK] Player stats merged from FotMob ({count} players updated/checked)")
-        else:
-            print("[WARN] FotMob team response had no squad members")
-    except Exception as exc:
-        print(f"[WARN] Could not fetch FotMob team stats: {exc}", file=sys.stderr)
-
-    if changed:
-        data["_updatedAt"] = int(time.time() * 1000)
-        data["_fotmobSyncedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        with DATA_PATH.open("w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        print(f"[OK] Saved {DATA_PATH}")
-    else:
-        print("[INFO] No updates written.")
+    # صمام أمان: لا نحفظ أبداً نسخة أفقر من السابقة
+    rich = lambda d: sum(bool(r.get("matchStats")) for r in d.get("results") or [])
+    if (rich(data) < rich(before) or len(data["results"]) < len(before.get("results") or [])
+            or len(data["players"]) < len(before.get("players") or [])):
+        print("[ERROR] النتيجة تفقد بيانات محفوظة — أُلغي الحفظ", file=sys.stderr)
+        return 1
+    if data == before:
+        print("[INFO] لا يوجد جديد")
+        return 0
+    data["_updatedAt"] = int(time.time() * 1000)
+    tmp = DATA_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, DATA_PATH)
+    print("[OK] حُفظ data.json")
     return 0
 
 

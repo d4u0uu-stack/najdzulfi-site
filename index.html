@@ -215,6 +215,63 @@ img[src*="/players/"],
   object-position: center 12% !important;
 }
 </style>
+<style>
+/* لوحة التحكم فقط: كل القواعد تحت .adm */
+.adm{max-width:1440px;margin:0 auto;font-size:15px;line-height:1.6;color:#F3F3F4}
+.adm h1{font-size:24px;font-weight:800;line-height:1.3}.adm h2{font-size:17px;font-weight:800}
+.adm p,.adm small,.adm dt{color:#A9A9B2}.adm p{font-size:14px}
+.adm-bar{position:sticky;top:67px;z-index:30;background:#0E0E11;border-bottom:1px solid #2A2A31;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adm-state{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-inline-end:auto}
+.adm-state::before{content:"";width:9px;height:9px;border-radius:50%;background:#22C55E}.adm-state.is-dirty::before{background:#FACC15}
+.adm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #3A3A43;background:#1B1B20;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.adm-btn:hover{border-color:#7A7A86}.adm-btn:disabled{opacity:.6;cursor:default}.adm-btn svg{width:18px;height:18px;flex:none}
+.adm-primary{background:#E85F12;border-color:#E85F12;color:#000}.adm-primary:hover{background:#FF7426;border-color:#FF7426}
+.adm-danger{color:#FF8A8A;border-color:#5A2A2E}
+.adm :is(button,a,input,textarea,select,summary):focus-visible,.adm label:focus-within{outline:2px solid #E85F12;outline-offset:2px}
+.adm-shell{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:24px;padding:20px 16px 64px;align-items:start}
+.adm-shell.no-preview{grid-template-columns:200px minmax(0,820px)}
+.adm-nav{position:sticky;top:148px;display:flex;flex-direction:column;gap:2px}
+.adm-nav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;font-weight:700;color:#C9C9D1;white-space:nowrap;font-size:14px}
+.adm-nav button:hover{background:#17171B;color:#fff}.adm-nav button[aria-current]{background:#25252C;color:#fff}.adm-nav button[aria-current] svg{color:#E85F12}
+.adm-nav svg{width:18px;height:18px;flex:none}
+.adm-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.adm-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.adm-head{flex-wrap:wrap}.adm-grow{flex:1;min-width:0}
+.adm-card{background:#131317;border:1px solid #26262D;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.adm-main input:not([type=checkbox]):not([type=color]):not([type=range]):not([type=file]),.adm-main textarea,.adm-main select{width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid #3A3A43;background:#0B0B0D;color:#fff;font-size:16px;font-weight:500}
+.adm-main .adm-grow{width:auto}
+.adm-field{display:flex;flex-direction:column;gap:6px;min-width:0}.adm-field>span{font-size:14px;font-weight:700;color:#D9D9DF}
+.adm-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.adm-more summary{cursor:pointer;font-weight:700;color:#C9C9D1;padding:8px 0}.adm-more[open]{display:flex;flex-direction:column;gap:12px}
+.adm-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:120px;padding:14px;border:1px dashed #4A4A55;border-radius:12px;background:#0B0B0D;cursor:pointer;font-weight:700}
+.adm-drop:hover{border-color:#E85F12}.adm-drop img{max-height:220px;max-width:100%;border-radius:8px;object-fit:contain}.adm-drop svg{width:28px;height:28px;color:#A9A9B2}
+.adm-list{border:1px solid #26262D;border-radius:14px;overflow:hidden;background:#131317}
+.adm-item{display:flex;align-items:center;gap:4px;padding-inline-end:8px}.adm-item+.adm-item{border-top:1px solid #26262D}.adm-item:hover{background:#19191E}
+.adm-item-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:start}
+.adm-item-main img,.adm-noimg{width:60px;height:46px;object-fit:cover;border-radius:8px;background:#26262D;flex:none;display:grid;place-items:center}
+.adm-item-main img.adm-round{width:46px;border-radius:50%;object-position:top}.adm-noimg svg{width:18px;color:#A9A9B2}
+.adm-item-text{display:flex;flex-direction:column;min-width:0}.adm-item-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-item-text small{font-size:13px}
+.adm-icon{width:40px;height:44px;display:grid;place-items:center;border-radius:8px;color:#C9C9D1;flex:none}.adm-icon:hover{background:#26262D}.adm-icon:disabled{opacity:.25}.adm-icon svg{width:18px}
+.adm-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.adm-quick button{display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 18px;border-radius:14px;background:#1B1B20;border:1px solid #2F2F37;font-weight:800;font-size:16px}
+.adm-quick button:hover{border-color:#E85F12}.adm-quick svg{width:24px;height:24px;color:#E85F12;flex:none}
+.adm-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}.adm-facts dt{font-size:13px}.adm-facts dd{font-weight:700}
+.adm-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.adm-image label{display:block;cursor:pointer;border-radius:12px;overflow:hidden;border:1px solid #2F2F37;background:#131317}.adm-image label:hover{border-color:#E85F12}
+.adm-image img{width:100%;aspect-ratio:16/9;object-fit:cover}.adm-image span{display:block;padding:10px 12px;font-weight:700;font-size:14px}
+.adm-image button{padding:8px 12px;font-size:13px;color:#C9C9D1;text-decoration:underline}
+.adm-legacy :is(.text-xs,label,p,summary,button){font-size:14px!important}.adm-legacy label.block:not(.cursor-pointer){color:#D9D9DF;margin-bottom:6px}
+.adm-legacy :is(button,label.cursor-pointer){min-height:40px}.adm-legacy .btn-nz-solid{min-height:46px}
+.adm-legacy label.cursor-pointer{display:flex;align-items:center;justify-content:center}
+.adm-preview{position:sticky;top:148px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.adm-preview select{min-height:44px;border-radius:10px;border:1px solid #3A3A43;background:#0B0B0D;padding:6px 12px;font-size:14px}
+.adm-screen{height:calc(100vh - 230px);overflow:auto;border:1px solid #2F2F37;border-radius:14px;background:#000}
+@media (max-width:1180px){.adm-shell,.adm-shell.no-preview{grid-template-columns:180px minmax(0,1fr)}.adm-preview{display:none}.adm-shell.preview-only{grid-template-columns:minmax(0,1fr)}.preview-only .adm-preview{display:flex}}
+@media (max-width:760px){.adm-shell,.adm-shell.no-preview{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px}
+.adm-nav{position:static;flex-direction:row;overflow-x:auto;margin:0 -16px;padding:4px 16px}.adm-nav button{background:#17171B}
+.adm-bar .adm-btn{padding:8px 12px}.adm-state{width:100%}.adm-bar .adm-primary{flex:1}.adm-images{grid-template-columns:1fr 1fr;gap:10px}}
+.adm-shell.preview-only{grid-template-columns:minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){.adm .animate-spin{animation:none}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col bg-black text-white">
 
@@ -478,14 +535,14 @@ img[src*="/players/"],
     }
 
     function isTikTokVideo(v) {
-      return (v && v.platform === "tiktok") || /^\d{15,22}$/.test(String((v && v.ytId) || ""));
+      return (v && (v.platform === "tiktok" || /tiktok\.com/i.test(String(v.ytId || "")))) || /^\d{15,22}$/.test(String((v && v.ytId) || ""));
     }
 
     function getVideoThumb(v) {
       if (!v) return IMAGES.stadiumHero;
       const defaults = [IMAGES.stadiumHero, IMAGES.trainingHero, IMAGES.tuwaiqClub];
       if (v.thumb && !defaults.includes(v.thumb)) return v.thumb;
-      if (!isTikTokVideo(v) && v.ytId) {
+      if (!isTikTokVideo(v) && /^[A-Za-z0-9_-]{11}$/.test(v.ytId || "")) {
         return "https" + "://i.ytimg" + ".com/vi/" + v.ytId + "/hqdefault.jpg";
       }
       return v.thumb || IMAGES.stadiumHero;
@@ -512,7 +569,7 @@ img[src*="/players/"],
         } catch (e) {}
       }
       if (changed) {
-        try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+        storeLocalData();
       }
     }
 
@@ -724,8 +781,8 @@ img[src*="/players/"],
       partnerPage: 0,
       teamCarouselIndex: 0,
       heroSlideIndex: 0,
-      adminTab: 'insert',
-      adminInsertSection: 'header_footer',
+      adminTab: 'home',
+      adminInsertSection: 'news',
       adminPreviewPage: 'home',
       adminDevice: 'desktop',
       adminPreviewOnly: false,
@@ -1045,12 +1102,12 @@ img[src*="/players/"],
         const now = Date.now();
         const target = new Date(APP_DATA.nextMatch.targetIso).getTime();
         const rawDiff = Math.floor((target - now) / 1000);
-        if (!isNaN(rawDiff) && rawDiff < -7200 && !state.autoSynced365) {
-          state.autoSynced365 = true;
-          syncFrom365Scores(true);
+        // انتهت المباراة: نجلب نتيجتها وننتقل للمباراة التالية (محاولة كل 5 دقائق)
+        if (!isNaN(rawDiff) && rawDiff < -MATCH_LENGTH_SEC && Date.now() - (state.lastRollover || 0) > 300000) {
+          state.lastRollover = Date.now();
+          rolloverFinishedMatch();
         }
         let diff = Math.max(0, isNaN(rawDiff) ? 0 : rawDiff);
-        if (diff === 0) diff = 95420;
         const d = Math.floor(diff / 86400);
         const h = Math.floor((diff % 86400) / 3600);
         const m = Math.floor((diff % 3600) / 60);
@@ -1153,6 +1210,9 @@ img[src*="/players/"],
                     const oppLogo = (nm.home === "الزلفي") ? nm.awayLogo : nm.homeLogo;
                     nextCell = `<div class="inline-flex items-center gap-1.5" title="${escAttr(trClub(opp))}">${getTeamCrestOrLogo(opp, oppLogo, (opp || "").slice(0,2), 18)}<span class="text-[11px] font-bold text-[#D1D5DB]">${trClub(opp)}</span></div>`;
                   }
+                }
+                if (state.season === "2026/27" && !isZ && r.next && r.next.club) {
+                  nextCell = `<div class="inline-flex items-center gap-1.5" title="${escAttr(trClub(r.next.club))}">${getTeamCrestOrLogo(r.next.club, r.next.logo, r.next.club.slice(0,2), 18)}<span class="text-[11px] font-bold text-[#D1D5DB]">${trClub(r.next.club)}</span></div>`;
                 }
                 return `
                 <tr class="border-b border-[#1A1A1A] ${isZ ? (isEn ? 'bg-[#262626] border-l-4 border-l-[#E85F12]' : 'bg-[#262626] border-r-4 border-r-[#E85F12]') : 'hover:bg-[#121212]'} transition-colors">
@@ -1599,10 +1659,67 @@ img[src*="/players/"],
       return null;
     }
 
+    function renderMatchEvents(m) {
+      const list = m.matchEvents || [];
+      const isEn = state.lang === "en";
+      if (!list.length) {
+        return `<div class="max-w-2xl mx-auto ittihad-card p-8 text-center space-y-3"><h3 class="text-xl font-black text-white">${tr("أحداث المباراة", "Match Events")}</h3><p class="text-xs sm:text-sm text-[#9CA3AF]">${tr("أحداث هذه المباراة غير متوفرة من المصدر.", "Events for this match aren't available from the source.")}</p></div>`;
+      }
+      const icon = {
+        goal: '<span class="text-base leading-none">⚽</span>',
+        yellow: '<span class="inline-block w-3 h-4 rounded-[2px] bg-[#FACC15]"></span>',
+        red: '<span class="inline-block w-3 h-4 rounded-[2px] bg-[#EF4444]"></span>',
+        sub: '<span class="text-sm font-black text-[#22C55E] leading-none">⇄</span>'
+      };
+      const note = { pen: tr("ركلة جزاء", "Penalty"), own: tr("هدف عكسي", "Own goal") };
+      let hs = 0, as = 0;
+      const rows = list.map(ev => {
+        let score = "";
+        if (ev.type === "goal") {
+          if (ev.side === "home") hs++; else as++;
+          score = `<span class="px-1.5 py-0.5 rounded bg-white text-black text-[11px] font-black shrink-0">${hs} - ${as}</span>`;
+        }
+        const sub = ev.type === "sub" ? tr("خرج: ", "Out: ") + ev.out
+          : [ev.assist ? tr("صناعة: ", "Assist: ") + ev.assist : "", note[ev.note] || ""].filter(Boolean).join(" · ");
+        const body = `
+          <div class="flex items-center gap-2.5 min-w-0 ${ev.side === "home" ? "" : "flex-row-reverse"}">
+            <span class="w-5 flex justify-center shrink-0">${icon[ev.type] || ""}</span>
+            <div class="min-w-0 ${(ev.side === "home") !== isEn ? "text-right" : "text-left"}">
+              <div class="text-xs sm:text-sm font-black ${ev.type === "goal" ? "text-[#E85F12]" : "text-white"}">${escAttr(ev.name)}</div>
+              ${sub ? `<div class="text-[10px] sm:text-[11px] text-[#9CA3AF]">${escAttr(sub)}</div>` : ""}
+            </div>
+            ${score}
+          </div>`;
+        return `
+          <div class="grid grid-cols-[1fr_52px_1fr] items-center gap-2 py-2.5 border-b border-[#222] last:border-0">
+            <div class="min-w-0">${ev.side === "home" ? body : ""}</div>
+            <div class="text-center text-xs font-black text-[#9CA3AF]" dir="ltr">${escAttr(ev.min)}'</div>
+            <div class="min-w-0">${ev.side === "away" ? body : ""}</div>
+          </div>`;
+      }).join("");
+      return `
+        <div class="max-w-2xl mx-auto ittihad-card p-5 sm:p-8">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-black pb-3 border-b border-[#2B2B2B] mb-1">
+            <span class="text-[#E85F12] flex items-center gap-2">${getTeamCrestOrLogo(m.home, m.homeLogo, (m.home||"").slice(0,2), 22)}${trClub(m.home)}</span>
+            <span class="text-[#9CA3AF]">${tr("أحداث المباراة", "Match Events")}</span>
+            <span class="text-white flex items-center gap-2">${trClub(m.away)}${getTeamCrestOrLogo(m.away, m.awayLogo, (m.away||"").slice(0,2), 22)}</span>
+          </div>
+          ${rows}
+          ${m.potm ? `<div class="mt-4 pt-4 border-t border-[#2B2B2B] text-center text-xs sm:text-sm font-black"><span class="text-[#9CA3AF]">${tr("رجل المباراة:", "Player of the match:")}</span> <span class="text-[#E85F12]">${escAttr(m.potm)}</span></div>` : ""}
+        </div>`;
+    }
+
     function renderMatchDetailView() {
       const m = findMatchById(state.selectedMatchId) || APP_DATA.nextMatch;
       const isResult = m.hs !== undefined || String(m.time || "").startsWith("النتيجة:");
       if (isResult && state.matchDetailTab === "predictions") state.matchDetailTab = "stats";
+      if (!isResult && state.matchDetailTab === "events") state.matchDetailTab = "stats";
+      // أول فتح لمباراة منتهية يبدأ بالأهداف والأحداث
+      if (isResult && state.eventsShownFor !== m.id) {
+        state.eventsShownFor = m.id;
+        state.matchStatsPeriod = "all";
+        if (m.matchEvents && m.matchEvents.length) state.matchDetailTab = "events";
+      }
       const matchLabel = `${trClub(m.home)} × ${trClub(m.away)}`;
       const hasFullCached = Boolean(m.matchLineups && m.matchStats && m.matchStats.length);
       if (m.id && /^(m365|r365)-\d+$/.test(m.id) && !m._detailLoaded && !m._detailLoading && !hasFullCached) {
@@ -1707,6 +1824,8 @@ img[src*="/players/"],
             </div>
           `;
         }
+      } else if (state.matchDetailTab === "events") {
+        tabBody = renderMatchEvents(m);
       } else if (state.matchDetailTab === "media") {
         tabBody = `
           <div class="max-w-2xl mx-auto text-center py-10">
@@ -1723,6 +1842,8 @@ img[src*="/players/"],
           if (!tot) return [50, 50];
           return [Math.round((hn / tot) * 100), Math.round((an / tot) * 100)];
         };
+        const halves = m.matchHalves && m.matchHalves.first && m.matchHalves.second ? m.matchHalves : null;
+        const period = halves && halves[state.matchStatsPeriod] ? state.matchStatsPeriod : "all";
         tabBody = `
           <div class="max-w-2xl mx-auto ittihad-card p-6 sm:p-8 space-y-5">
             <div class="flex items-center justify-between text-xs sm:text-sm font-black pb-3 border-b border-[#2B2B2B]">
@@ -1730,7 +1851,8 @@ img[src*="/players/"],
               <span class="text-[#9CA3AF]">${tr("إحصائيات المباراة", "Match Stats")}</span>
               <span class="text-white flex items-center gap-2">${trClub(m.away)}${getTeamCrestOrLogo(m.away, m.awayLogo, (m.away||"").slice(0,2), 22)}</span>
             </div>
-            ${m.matchStats.map(st => {
+            ${halves ? `<div class="flex justify-center gap-2">${[["all", tr("المباراة كاملة", "Full match")], ["first", tr("الشوط الأول", "1st half")], ["second", tr("الشوط الثاني", "2nd half")]].map(([k, l]) => `<button type="button" onclick="state.matchStatsPeriod='${k}'; render();" class="subnav-pill px-3 py-1.5 rounded text-[11px] font-black border ${period === k ? 'bg-[#E85F12] text-black border-[#E85F12]' : 'bg-[#141414] text-[#D1D5DB] border-[#2B2B2B]'}">${l}</button>`).join("")}</div>` : ""}
+            ${(period === "all" ? m.matchStats : halves[period]).map(st => {
               const [hp, ap] = parsePct(st.home, st.away);
               return `
                 <div class="space-y-1.5">
@@ -1763,14 +1885,14 @@ img[src*="/players/"],
       }
 
       return `
-        <div class="w-full bg-[#E85F12] text-black py-3">
+        ${isResult ? "" : `<div class="w-full bg-[#E85F12] text-black py-3">
           <div class="max-w-[900px] mx-auto px-4 flex items-center justify-center gap-8 text-center" dir="ltr">
             <div><div id="cdDays" class="text-xl font-black">01</div><div class="text-[10px] font-bold">${tr("يوم", "DAYS")}</div></div>
             <div><div id="cdHours" class="text-xl font-black">14</div><div class="text-[10px] font-bold">${tr("ساعة", "HRS")}</div></div>
             <div><div id="cdMins" class="text-xl font-black">35</div><div class="text-[10px] font-bold">${tr("دقيقة", "MINS")}</div></div>
             <div><div id="cdSecs" class="text-xl font-black">14</div><div class="text-[10px] font-bold">${tr("ثانية", "SECS")}</div></div>
           </div>
-        </div>
+        </div>`}
 
         <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
           <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.stadiumHero}" alt="${tr('تفاصيل المباراة', 'Match Details')}" class="absolute inset-0 w-full h-full object-cover opacity-35" />
@@ -1791,7 +1913,8 @@ img[src*="/players/"],
         </section>
 
         <section class="max-w-[1320px] mx-auto px-4 py-8">
-          <div class="max-w-2xl mx-auto grid ${isResult ? 'grid-cols-3' : 'grid-cols-4'} bg-[#181818] border border-[#2B2B2B] rounded overflow-hidden mb-10 text-xs font-black">
+          <div class="max-w-2xl mx-auto grid grid-cols-4 bg-[#181818] border border-[#2B2B2B] rounded overflow-hidden mb-10 text-xs font-black">
+            ${isResult ? `<button type="button" onclick="state.matchDetailTab='events'; render();" class="py-3 ${state.matchDetailTab==='events' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الأحداث", "EVENTS")}</button>` : ''}
             <button type="button" onclick="state.matchDetailTab='media'; render();" class="py-3 ${state.matchDetailTab==='media' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الوسائط", "MEDIA")}</button>
             <button type="button" onclick="state.matchDetailTab='lineup'; render();" class="py-3 ${state.matchDetailTab==='lineup' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("التشكيلة", "LINEUP")}</button>
             <button type="button" onclick="state.matchDetailTab='stats'; render();" class="py-3 ${state.matchDetailTab==='stats' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الإحصائيات", "STATS")}</button>
@@ -2117,6 +2240,9 @@ img[src*="/players/"],
       return n + " €";
     }
 
+    // أرقام يعطيها المصدر كمعدل لكل 90 دقيقة
+    const NZ_PER90_STATS = new Set(["accurate_pass", "accurate_long_balls", "total_scoring_att", "ontarget_scoring_att", "touches_in_opp_box", "won_contest", "interception", "effective_clearance", "ball_recovery", "saves", "goals_conceded", "total_high_claim", "total_keeper_sweeper", "fouls"]);
+
     function nzDetailedStatMeta(key) {
       const map = {
         mins_played: ["الدقائق الملعوبة", "Minutes played", "general", 1400],
@@ -2174,7 +2300,7 @@ img[src*="/players/"],
       return map[key] || null;
     }
 
-    function nzBuildPlayerRadarSVG(p, dsOverride = null) {
+    function nzBuildPlayerRadarSVG(p, dsOverride = null, ranks = {}) {
       const ds = dsOverride || p.detailedStats || {};
       const g = (k) => {
         const v = ds[k];
@@ -2184,7 +2310,22 @@ img[src*="/players/"],
       };
       const isGK = (p.group || "").includes("حراس") || (p.pos || "").includes("حارس");
       const clamp = (x) => Math.max(8, Math.min(100, Math.round(x)));
-      const axes = isGK ? [
+      const rk = (k) => clamp(ranks[k] || 0);
+      const axes = Object.keys(ranks).length >= 4 ? (isGK ? [
+        { lbl: tr("التصديات", "Saves"), val: rk("_save_percentage") },
+        { lbl: tr("شباك نظيفة", "Clean Sheets"), val: rk("clean_sheet") },
+        { lbl: tr("كرات عالية", "High Claims"), val: rk("total_high_claim") },
+        { lbl: tr("التمرير", "Passing"), val: rk("accurate_pass") },
+        { lbl: tr("الاستعادة", "Recovery"), val: rk("ball_recovery") },
+        { lbl: tr("التقييم", "Rating"), val: rk("rating") }
+      ] : [
+        { lbl: tr("الأهداف", "Goals"), val: rk("goals") },
+        { lbl: tr("صناعة الفرص", "Chances"), val: rk("total_att_assist") },
+        { lbl: tr("التمريرات", "Passing"), val: rk("accurate_pass") },
+        { lbl: tr("المراوغات", "Dribbles"), val: rk("won_contest") },
+        { lbl: tr("الدفاع", "Defense"), val: rk("defensive_contributions") },
+        { lbl: tr("الاستمرارية", "Minutes"), val: rk("mins_played") }
+      ]) : isGK ? [
         { lbl: tr("التصديات", "Saves"), val: clamp(g("_save_percentage") || (g("saves") * 2.4)) },
         { lbl: tr("شباك نظيفة", "Clean Sheets"), val: clamp((g("clean_sheet") || Number(p.cleanSheets || 0)) * 12) },
         { lbl: tr("كرات عالية", "High Claims"), val: clamp(g("total_high_claim") * 6) },
@@ -2301,18 +2442,22 @@ img[src*="/players/"],
         defense: { title: tr("الدفاع واستعادة الكرة", "Defense & Recovery"), items: [] },
         gk: { title: tr("حراسة المرمى", "Goalkeeping"), items: [] }
       };
+      const ranks = (p.ranksBySeason && p.ranksBySeason[activeSeason]) || {};
       for (const [k, rawV] of Object.entries(ds)) {
         const meta = nzDetailedStatMeta(k);
         if (!meta || rawV == null || rawV === "") continue;
-        const [lblAr, lblEn, grp, maxRef] = meta;
+        const [lblAr, lblEn, grp] = meta;
         if (!groups[grp]) continue;
         const numV = parseFloat(String(rawV).replace(/[^0-9.]/g, ""));
         if (isNaN(numV)) continue;
         const isPct = String(lblAr).includes("%") || String(k).includes("pct") || String(k).includes("percentage") || String(k).includes("accuracy");
-        const pct = Math.max(4, Math.min(100, Math.round((numV / (isPct ? 100 : maxRef)) * 100)));
-        const barColor = pct >= 65 ? "#22C55E" : (pct >= 35 ? "#E85F12" : "#EF4444");
+        // طول الشريط = ترتيب اللاعب بين لاعبي مركزه في الدوري (100 = الأفضل)
+        const rank = ranks[k];
+        const pct = rank == null ? 0 : Math.max(6, rank);
+        const barColor = rank >= 60 ? "#22C55E" : (rank >= 30 ? "#E85F12" : "#8B8B93");
+        const per90 = NZ_PER90_STATS.has(k) ? " / 90" : "";
         groups[grp].items.push({
-          lbl: isEn ? lblEn : lblAr,
+          lbl: (isEn ? lblEn : lblAr) + per90,
           val: isPct ? (numV.toFixed(1).replace(/\.0$/, "") + "%") : rawV,
           pct,
           barColor
@@ -2429,6 +2574,7 @@ img[src*="/players/"],
                   <h2 class="text-sm sm:text-base font-black text-white">${tr("أداء الموسم التفصيلي", "Detailed Season Performance")}</h2>
                   ${minsVal ? `<span class="text-[11px] font-bold text-[#9CA3AF]">${tr("الدقائق:", "Mins:")} <strong class="text-white">${escAttr(minsVal)}</strong></span>` : ''}
                 </div>
+                ${Object.keys(ranks).length ? `<p class="text-[11px] text-[#9CA3AF] !mt-3">${tr("الشريط يقارن اللاعب بلاعبي مركزه في الدوري: كل ما طال كان ترتيبه أعلى.", "Bars rank the player against others in his position across the league.")}</p>` : ""}
                 ${nonEmptyGroups.map(grp => `
                   <div class="space-y-3">
                     <h3 class="text-xs font-black text-[#E85F12] ${isEn ? 'text-left' : 'text-right'}">${grp.title}</h3>
@@ -2459,7 +2605,7 @@ img[src*="/players/"],
               <div class="ittihad-card p-5 rounded-2xl">
                 <h2 class="text-sm sm:text-base font-black text-white mb-1 ${isEn ? 'text-left' : 'text-right'}">${tr("صفات اللاعب", "Player Traits")}</h2>
                 <p class="text-[11px] text-[#9CA3AF] mb-3 ${isEn ? 'text-left' : 'text-right'}">${tr("تحليل بصري لأرقام اللاعب هذا الموسم", "Visual profile based on season stats")}</p>
-                ${nzBuildPlayerRadarSVG(p, ds)}
+                ${nzBuildPlayerRadarSVG(p, ds, ranks)}
               </div>
             ` : ''}
 
@@ -2594,7 +2740,7 @@ img[src*="/players/"],
         f.classList.remove("hidden");
         if (box) box.className = "w-full max-w-sm ittihad-card p-4 sm:p-6";
         if (asp) asp.className = "relative w-full aspect-[9/16] bg-black rounded overflow-hidden border border-[#2B2B2B]";
-        f.src = "https://www.tiktok.com/embed/v2/" + ttIdMatch[1];
+        f.src = "https://www.tiktok.com/player/v1/" + ttIdMatch[1] + "?autoplay=1&description=1";
       } else if (isTikTokUrl || isOtherUrl) {
         f.src = "";
         f.classList.add("hidden");
@@ -2804,12 +2950,6 @@ img[src*="/players/"],
       APP_DATA.hubCards[idx][field] = val;
     }
 
-    function updatePlayerPhoto(idx, dataUrl) {
-      if (!APP_DATA.players[idx]) return;
-      APP_DATA.players[idx].photo = dataUrl;
-      saveAdminData("تم تحديث صورة اللاعب");
-    }
-
     async function fetch365JSON(path) {
       const wsHost = "https://webws." + "365scores.com";
       const target = wsHost + path;
@@ -2821,6 +2961,168 @@ img[src*="/players/"],
       const res2 = await fetch(proxyHost + encodeURIComponent(target));
       if (!res2.ok) throw new Error("365Scores fetch failed");
       return await res2.json();
+    }
+
+    // ---------------------------------------------------------------------
+    // حماية البيانات المحفوظة عند المزامنة والنشر
+    // ---------------------------------------------------------------------
+    const MATCH_LENGTH_SEC = 7200;
+
+    // موعد مباراة في الجدول بالمللي ثانية (توقيت السعودية)، أو NaN إذا كانت مؤجلة
+    function fixtureKickoff(f) {
+      const day = parseArDateMs(f && f.date);
+      const t = String((f && f.time) || "").match(/(\d{1,2}):(\d{2})\s*([صم])/);
+      if (isNaN(day) || !t || /مؤجلة/.test(f.date)) return NaN;
+      const h = (Number(t[1]) % 12) + (t[3] === "م" ? 12 : 0);
+      return day + (h * 60 + Number(t[2]) - 180) * 60000;
+    }
+
+    async function rolloverFinishedMatch() {
+      const done = { home: APP_DATA.nextMatch.home, away: APP_DATA.nextMatch.away, date: String(APP_DATA.nextMatch.dateText || "") };
+      const recorded = () => (APP_DATA.results || []).some(r => isSameMatch(r, done));
+      if (!recorded()) await syncFromWorker();
+      if (!recorded()) await syncFrom365Scores(true);
+      advanceNextMatch();
+    }
+
+    function advanceNextMatch() {
+      const limit = Date.now() - MATCH_LENGTH_SEC * 1000;
+      if (new Date(APP_DATA.nextMatch.targetIso).getTime() > limit) return;
+      const next = (APP_DATA.fixtures || []).map(f => ({ f, ko: fixtureKickoff(f) }))
+        .filter(x => x.ko > limit).sort((a, b) => a.ko - b.ko)[0];
+      if (!next) return;
+      const f = next.f, dt = new Date(next.ko);
+      const enOf = (club) => ((APP_DATA.standings || []).find(r => r.club === club) || {}).clubEn || club;
+      Object.assign(APP_DATA.nextMatch, {
+        id: f.id, home: f.home, away: f.away, homeEn: enOf(f.home), awayEn: enOf(f.away),
+        homeLogo: f.homeLogo, awayLogo: f.awayLogo, awayBadge: f.awayBadge, stadium: f.stadium, stadiumEn: "",
+        targetIso: dt.toISOString(), dateText: f.date + " | " + f.time,
+        dateTextEn: dt.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "Asia/Riyadh" }) + " | " + dt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" }) + " KSA"
+      });
+      render();
+    }
+
+    function parseArDateMs(text) {
+      const m = String(text || "").match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
+      const mon = m ? GREG_MONTHS_AR.indexOf(m[2]) : -1;
+      return mon < 0 ? NaN : Date.UTC(Number(m[3]), mon, Number(m[1]));
+    }
+
+    function isSameMatch(a, b) {
+      if (!a || !b || a.home !== b.home || a.away !== b.away) return false;
+      return Math.abs(parseArDateMs(a.date) - parseArDateMs(b.date)) <= 3 * 86400000;
+    }
+
+    // يدمج النتائج الجديدة فوق المحفوظة: لا تُحذف مباراة ولا إحصائياتها وتشكيلتها
+    function mergeResultRows(incoming, saved) {
+      const rest = (saved || []).slice();
+      const merged = (incoming || []).map(n => {
+        const i = rest.findIndex(o => isSameMatch(o, n));
+        if (i < 0) return n;
+        const o = rest.splice(i, 1)[0];
+        const row = { ...o, ...n, id: o.id, stadium: o.stadium || n.stadium };
+        if (o.matchStats && o.matchStats.length && !(n.matchStats && n.matchStats.length > o.matchStats.length)) row.matchStats = o.matchStats;
+        if (o.matchLineups && !(n.matchLineups && n.matchLineups.homeFormation)) row.matchLineups = o.matchLineups;
+        return row;
+      });
+      return [...merged, ...rest].sort((a, b) => (parseArDateMs(b.date) || 0) - (parseArDateMs(a.date) || 0));
+    }
+
+    function dedupeCoaches(players) {
+      const seen = new Set();
+      return (players || []).filter(p => {
+        if (!p || p.group !== "الجهاز الفني") return true;
+        const key = ((p.first || "") + " " + (p.last || "")).trim();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    // يقرأ آخر مزامنة من الـ Worker ويحدّث الترتيب والنتيجة والمباراة القادمة فوراً
+    async function syncFromWorker() {
+      try {
+        const res = await fetch(window.NZ_WORKER_URL + "/api/stats", { cache: "no-store" });
+        if (!res.ok) return false;
+        return applyWorkerStats(await res.json());
+      } catch (e) { return false; }
+    }
+
+    function applyWorkerStats(live) {
+      if (!live || !Array.isArray(live.standings)) return false;
+      // بيانات الموقع أحدث من الـ Worker: لا نرجع للخلف
+      const expired = new Date(APP_DATA.nextMatch.targetIso).getTime() < Date.now() - MATCH_LENGTH_SEC * 1000;
+      if (!expired && Number(live.updatedAtMs || 0) <= Number(APP_DATA._sportsAt || APP_DATA._updatedAt || 0)) return false;
+      const isAr = (n) => /[\u0600-\u06FF]/.test(String(n || ""));
+      const old = APP_DATA.standings || [];
+      const logoOf = (club) => (old.find(r => r.club === club) || {}).logo || "";
+      const enOf = (club) => (old.find(r => r.club === club) || {}).clubEn || club;
+      let changed = false;
+
+      if (live.standings.length >= 10 && live.standings.every(r => isAr(r.club))) {
+        const rows = live.standings.map(r => ({
+          pos: r.pos, club: r.club, logo: logoOf(r.club), isZulfi: r.club === "الزلفي",
+          p: r.p, w: r.w, d: r.d, l: r.l, gf: r.gf, ga: r.ga, gd: r.gd, pts: r.pts,
+          form: r.form || [], clubEn: r.clubEn,
+          next: (old.find(o => o.club === r.club && o.p === r.p) || {}).next
+        }));
+        APP_DATA.standings = rows;
+        if (!APP_DATA.standingsBySeason) APP_DATA.standingsBySeason = {};
+        APP_DATA.standingsBySeason["2026/27"] = rows;
+        changed = true;
+      }
+
+      const lm = live.lastMatch;
+      if (lm && lm.homeScore != null && lm.awayScore != null && isAr(lm.home) && isAr(lm.away)) {
+        const dt = ksaDate(lm.utcTime);
+        const fx = (APP_DATA.fixtures || []).find(f => f.home === lm.home && f.away === lm.away) || {};
+        const row = {
+          id: String(fx.id || ("fm-" + lm.id)).replace(/^m365-/, "r365-"),
+          month: formatGregAr(dt, "monthYear"), home: lm.home, away: lm.away,
+          homeLogo: fx.homeLogo || logoOf(lm.home), awayLogo: fx.awayLogo || logoOf(lm.away),
+          hs: Number(lm.homeScore), as: Number(lm.awayScore), date: formatGregAr(dt, "date"),
+          stadium: fx.stadium || "", awayBadge: (lm.away === "الزلفي" ? lm.home : lm.away).slice(0, 3)
+        };
+        APP_DATA.results = mergeResultRows([row], APP_DATA.results);
+        const top = APP_DATA.results[0];
+        APP_DATA.lastResult = {
+          id: top.id, home: top.home, away: top.away, homeLogo: top.homeLogo, awayLogo: top.awayLogo,
+          homeScore: top.hs, awayScore: top.as, dateText: top.date, stadium: top.stadium
+        };
+        APP_DATA.fixtures = (APP_DATA.fixtures || []).filter(f => !isSameMatch(f, row));
+        changed = true;
+      }
+
+      const nm = live.nextMatch;
+      if (nm && nm.utcTime && isAr(nm.home) && isAr(nm.away)) {
+        const dt = ksaDate(nm.utcTime);
+        const cur = APP_DATA.nextMatch || {};
+        const same = cur.home === nm.home && cur.away === nm.away;
+        const fx = (APP_DATA.fixtures || []).find(f => f.home === nm.home && f.away === nm.away) || {};
+        const iso = new Date(nm.utcTime);
+        Object.assign(APP_DATA.nextMatch, {
+          id: fx.id || (same && cur.id) || ("fm-" + nm.id), home: nm.home, away: nm.away,
+          homeEn: enOf(nm.home), awayEn: enOf(nm.away),
+          homeLogo: fx.homeLogo || logoOf(nm.home), awayLogo: fx.awayLogo || logoOf(nm.away),
+          awayBadge: (nm.away === "الزلفي" ? nm.home : nm.away).slice(0, 3),
+          targetIso: nm.utcTime,
+          dateText: formatGregAr(dt, "date") + " | الساعة " + formatGregAr(dt, "time") + " بتوقيت السعودية",
+          dateTextEn: iso.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "Asia/Riyadh" }) + " | " + iso.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" }) + " KSA"
+        });
+        if (!same) {
+          APP_DATA.nextMatch.stadium = fx.stadium || "دوري الدرجة الأولى السعودي";
+          APP_DATA.nextMatch.stadiumEn = "Saudi First Division";
+        }
+        changed = true;
+      }
+      if (changed) { APP_DATA._sportsAt = Number(live.updatedAtMs); render(); }
+      return changed;
+    }
+
+    // تاريخ تُقرأ حقوله المحلية بتوقيت السعودية مهما كان توقيت جهاز الزائر
+    function ksaDate(utc) {
+      const d = new Date(utc);
+      return new Date(d.getTime() + (180 + d.getTimezoneOffset()) * 60000);
     }
 
     async function syncFrom365Scores(silent = false) {
@@ -2904,7 +3206,7 @@ img[src*="/players/"],
             dateText: formatGregAr(ldt, "date"),
             stadium: (lr0.competitionDisplayName || "دوري الأولى") + (lr0.roundNum ? " — الجولة " + lr0.roundNum : "")
           };
-          APP_DATA.results = gamesRes.map((g, i) => {
+          APP_DATA.results = mergeResultRows(gamesRes.map((g, i) => {
             const dt = g.startTime ? new Date(g.startTime) : new Date();
             const hc = g.homeCompetitor || {};
             const ac = g.awayCompetitor || {};
@@ -2921,12 +3223,13 @@ img[src*="/players/"],
               stadium: (g.competitionDisplayName || "دوري الأولى") + (g.roundNum ? " — الجولة " + g.roundNum : ""),
               awayBadge: ((ac.name === "الزلفي" ? hc.name : ac.name) || "").slice(0, 3)
             };
-          });
+          }), APP_DATA.results);
           updated = true;
         }
 
         const rows = (stdData && stdData.standings && stdData.standings[0] && stdData.standings[0].rows) ? stdData.standings[0].rows : [];
         if (rows.length) {
+          const prevStd = APP_DATA.standings || [];
           const mappedStd = rows.map(r => ({
             pos: r.position,
             club: (r.competitor && r.competitor.name) || "",
@@ -2941,7 +3244,10 @@ img[src*="/players/"],
             gd: (r.for || 0) - (r.against || 0),
             pts: r.points || 0,
             form: []
-          }));
+          })).map(r => {
+            const o = prevStd.find(x => x.club === r.club);
+            return o ? { ...r, form: o.form || [], clubEn: o.clubEn, next: o.p === r.p ? o.next : undefined } : r;
+          });
           APP_DATA.standings = mappedStd;
           if (!APP_DATA.standingsBySeason) APP_DATA.standingsBySeason = {};
           APP_DATA.standingsBySeason["2026/27"] = mappedStd;
@@ -2960,7 +3266,9 @@ img[src*="/players/"],
             if (s.includes("هجوم") || s.includes("forw") || s.includes("attack")) return "خط الهجوم";
             return "خط الوسط";
           };
-          const mappedPlayers = athletes.map((a, idx) => {
+          // المدرب يأتي من المصدر ضمن اللاعبين — نتجاهله لأنه محفوظ في الجهاز الفني
+          const isCoach = (a) => coaches.some(c => ((c.first || "") + " " + (c.last || "")).trim() === String(a.name || a.shortName || "").trim());
+          const mappedPlayers = athletes.filter(a => !isCoach(a)).map((a, idx) => {
             const fullName = (a.name || a.shortName || ("لاعب " + (idx + 1))).trim();
             const parts = fullName.split(/\s+/);
             const first = parts[0] || fullName;
@@ -2985,13 +3293,17 @@ img[src*="/players/"],
               photo: customPhoto || (matchOld && matchOld.photo ? matchOld.photo : (a.id ? get365AthleteUrl(a.id) : ""))
             };
           });
-          APP_DATA.players = [...mappedPlayers, ...coaches];
+          // لاعب محفوظ ولم يأتِ من المصدر يبقى كما هو
+          const syncedIds = new Set(mappedPlayers.map(p => p.id));
+          const syncedNames = new Set(mappedPlayers.map(p => (p.first + " " + p.last).trim()));
+          const kept = existing.filter(p => p.group !== "الجهاز الفني" && !syncedIds.has(p.id) && !syncedNames.has((p.first + " " + p.last).trim()));
+          APP_DATA.players = [...mappedPlayers, ...kept, ...dedupeCoaches(coaches)];
           updated = true;
         }
 
         if (updated) {
           if (silent) {
-            try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+            storeLocalData();
             applySiteTheme();
             render();
           } else {
@@ -3005,15 +3317,23 @@ img[src*="/players/"],
       }
     }
 
-    function saveAdminData(msg = "تم حفظ التعديلات وتطبيقها على الموقع") {
-      let savedOk = true;
-      try {
-        localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA));
-      } catch (e) {
-        savedOk = false;
+    // ذاكرة المتصفح محدودة (~5MB): إذا امتلأت نحفظ بدون تفاصيل المباريات لأنها ترجع من الموقع
+    function storeLocalData() {
+      const heavy = new Set(["matchStats", "matchLineups", "matchEvents", "matchHalves", "fixturesBySeason", "resultsBySeason"]);
+      for (const replacer of [null, (k, v) => heavy.has(k) ? undefined : v]) {
+        try {
+          localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA, replacer));
+          return true;
+        } catch (e) {}
       }
+      return false;
+    }
+
+    function saveAdminData(msg = "تم حفظ التعديلات وتطبيقها على الموقع") {
+      APP_DATA._dirty = true;
+      const savedOk = storeLocalData();
       applySiteTheme();
-      showToast(savedOk ? msg : "تنبيه: مساحة التخزين المحلية ممتلئة — استخدم تصدير JSON لحفظ التعديلات");
+      showToast(savedOk ? msg : "الصور كبيرة على ذاكرة المتصفح — التعديل ظاهر عندك الآن، اضغط نشر قبل إغلاق الصفحة حتى لا يضيع");
       render();
     }
 
@@ -3311,53 +3631,6 @@ img[src*="/players/"],
       saveAdminData("تم تحديث المباراة القادمة والعد التنازلي");
     }
 
-    function addNewsAdmin(e) {
-      e.preventDefault();
-      const title = document.getElementById("admNewsTitle").value.trim();
-      if (!title) return;
-      APP_DATA.news.unshift({
-        id: "n-" + Date.now(),
-        category: document.getElementById("admNewsCat").value,
-        date: document.getElementById("admNewsDate").value.trim() || "اليوم",
-        title,
-        excerpt: document.getElementById("admNewsExcerpt").value.trim() || title,
-        body: [document.getElementById("admNewsBody").value.trim() || title],
-        img: window._tempNewNewsImg || IMAGES.stadiumHero
-      });
-      window._tempNewNewsImg = "";
-      saveAdminData("تم نشر الخبر الجديد في الموقع");
-    }
-
-    function deleteNewsAdmin(id) {
-      APP_DATA.news = APP_DATA.news.filter(x => x.id !== id);
-      saveAdminData("تم حذف الخبر");
-    }
-
-    function updateNewsField(idx, field, val) {
-      if (!APP_DATA.news[idx]) return;
-      APP_DATA.news[idx][field] = val;
-    }
-
-    function saveNewsItemAdmin(idx) {
-      const n = APP_DATA.news[idx];
-      if (!n) return;
-      pushUndoSnapshot();
-      const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
-      n.title = g("admNTitle_" + idx) || n.title;
-      n.category = g("admNCat_" + idx) || n.category;
-      n.date = g("admNDate_" + idx) || n.date;
-      n.excerpt = g("admNExcerpt_" + idx) || n.excerpt;
-      const bodyRaw = g("admNBody_" + idx);
-      if (bodyRaw) n.body = bodyRaw.split(/\n+/).map(s => s.trim()).filter(Boolean);
-      const tEn = g("admNTitleEn_" + idx);
-      const exEn = g("admNExcerptEn_" + idx);
-      const bdEn = g("admNBodyEn_" + idx);
-      if (tEn) n.titleEn = tEn;
-      if (exEn) n.excerptEn = exEn;
-      if (bdEn) n.bodyEn = bdEn.split(/\n+/).map(s => s.trim()).filter(Boolean);
-      saveAdminData("تم حفظ تعديلات الخبر");
-    }
-
     function addFixtureAdmin(e) {
       e.preventDefault();
       const away = document.getElementById("admFixAway").value.trim();
@@ -3403,34 +3676,6 @@ img[src*="/players/"],
       APP_DATA.standings[idx][field] = Number(val);
     }
 
-    function addPlayerAdmin(e) {
-      e.preventDefault();
-      const first = document.getElementById("admPlFirst").value.trim();
-      const last = document.getElementById("admPlLast").value.trim();
-      if (!first || !last) return;
-      const group = document.getElementById("admPlGroup").value;
-      const posMap = { "حراسة المرمى": "حراسة المرمى", "خط الدفاع": "مدافع", "خط الوسط": "وسط", "خط الهجوم": "مهاجم", "الجهاز الفني": "المدير الفني" };
-      APP_DATA.players.push({
-        id: "p-" + Date.now(),
-        num: document.getElementById("admPlNum").value.trim() || "90",
-        first,
-        last,
-        pos: posMap[group] || "لاعب",
-        group,
-        nat: document.getElementById("admPlNat").value.trim() || "السعودية",
-        joined: "2026",
-        stats: document.getElementById("admPlStats").value.trim() || "جديد",
-        rating: document.getElementById("admPlRating").value.trim() || "7.00",
-        bio: "لاعب في صفوف نادي الزلفي السعودي."
-      });
-      saveAdminData("تمت إضافة اللاعب إلى قائمة الفريق");
-    }
-
-    function deletePlayerAdmin(id) {
-      APP_DATA.players = APP_DATA.players.filter(x => x.id !== id);
-      saveAdminData("تم حذف اللاعب");
-    }
-
     function extractYtId(input) {
       const tk = input.match(/tiktok\.com.*\/video\/(\d+)/i);
       if (tk) return { id: tk[1], isTikTok: true };
@@ -3440,53 +3685,16 @@ img[src*="/players/"],
       return { id: trimmed, isTikTok: /^\d{15,22}$/.test(trimmed) };
     }
 
-    function addVideoAdmin(e) {
-      e.preventDefault();
-      const rawUrl = document.getElementById("admVidUrl").value.trim();
-      const title = document.getElementById("admVidTitle").value.trim();
-      if (!rawUrl || !title) return;
+    // رابط تيك توك المختصر (vt.tiktok.com) لا يحوي رقم المقطع، فنسأل تيك توك عنه
+    async function resolveVideoLink(rawUrl) {
       const parsed = extractYtId(rawUrl);
-      APP_DATA.videos.unshift({
-        id: "v-" + Date.now(),
-        platform: parsed.isTikTok ? "tiktok" : "youtube",
-        ytId: parsed.id,
-        rawUrl,
-        title,
-        category: document.getElementById("admVidCat").value.trim() || "ملخصات وأهداف",
-        date: "2026",
-        thumb: window._tempNewVidThumb || ""
-      });
-      window._tempNewVidThumb = "";
-      saveAdminData("تمت إضافة المقطع الجديد");
-      if (parsed.isTikTok && !APP_DATA.videos[0].thumb) fetchTikTokThumbs();
-    }
-
-    function deleteVideoAdmin(id) {
-      APP_DATA.videos = APP_DATA.videos.filter(x => x.id !== id);
-      saveAdminData("تم حذف المقطع");
-    }
-
-    function updateVideoField(idx, field, val) {
-      if (!APP_DATA.videos[idx]) return;
-      APP_DATA.videos[idx][field] = val;
-    }
-
-    function saveVideoItemAdmin(idx) {
-      const v = APP_DATA.videos[idx];
-      if (!v) return;
-      pushUndoSnapshot();
-      const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
-      v.title = g("admVTitle_" + idx) || v.title;
-      const newUrl = g("admVUrl_" + idx);
-      if (newUrl) {
-        const parsed = extractYtId(newUrl);
-        v.rawUrl = newUrl;
-        v.ytId = parsed.id;
-        v.platform = parsed.isTikTok ? "tiktok" : "youtube";
-      }
-      v.category = g("admVCat_" + idx) || v.category;
-      v.date = g("admVDate_" + idx) || v.date;
-      saveAdminData("تم حفظ تعديلات المقطع");
+      if (parsed.isTikTok || !/tiktok\.com/i.test(rawUrl)) return parsed;
+      try {
+        const res = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(rawUrl));
+        const id = String((await res.json()).embed_product_id || "");
+        if (/^\d{15,22}$/.test(id)) return { id, isTikTok: true };
+      } catch (e) {}
+      return { id: rawUrl, isTikTok: true };
     }
 
     function pushUndoSnapshot() {
@@ -3508,24 +3716,6 @@ img[src*="/players/"],
       pushUndoSnapshot();
       APP_DATA.siteConfig.accentColor = colorHex;
       saveAdminData("تم تطبيق مظهر: " + label);
-    }
-
-    function insertQuickBlock(type) {
-      pushUndoSnapshot();
-      if (type === "news") {
-        state.adminInsertSection = "news";
-        showToast("اختر تفاصيل الخبر أو مربع النص وأضفه");
-      } else if (type === "video") {
-        state.adminInsertSection = "videos";
-        showToast("أدخل رابط يوتيوب لإضافته مباشرة");
-      } else if (type === "card") {
-        state.adminInsertSection = "cards";
-        showToast("عدّل أي بطاقة أو ارفع صورة جديدة");
-      } else {
-        state.adminTab = "settings";
-        showToast("عدّل الهوية والشعار و SEO من تبويب الإعدادات");
-      }
-      render();
     }
 
     function escAttr(v) {
@@ -3565,6 +3755,7 @@ img[src*="/players/"],
         nextSec = "cards";
       }
 
+      if (!confirmDropDraft()) return;
       state.adminTab = nextTab;
       state.adminInsertSection = nextSec;
       state.adminPreviewOnly = false;
@@ -3763,58 +3954,6 @@ img[src*="/players/"],
             <button type="button" onclick="saveAdminData('تم حفظ البطاقات')" class="w-full btn-nz-solid py-2">حفظ البطاقات</button>
           </div>
         `;
-      } else if (sec === "news") {
-        formHTML = `
-          <div class="space-y-3 text-xs">
-            <form onsubmit="pushUndoSnapshot(); addNewsAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
-              <div class="font-bold text-[#E85F12]">إضافة خبر جديد</div>
-              <input id="admNewsTitle" placeholder="عنوان الخبر" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
-              <input id="admNewsCat" type="text" placeholder="التصنيف (اكتب ما تريد)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
-              <input id="admNewsDate" value="ديسمبر 2026" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
-              <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع صورة الخبر<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewNewsImg = url; showToast('تم تجهيز صورة الخبر — اضغط نشر الخبر'); })" /></label>
-              <input id="admNewsExcerpt" placeholder="مقتطف قصير" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white" />
-              <textarea id="admNewsBody" rows="2" placeholder="نص الخبر" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1.5 text-white"></textarea>
-              <button type="submit" class="w-full btn-nz-solid py-1.5">نشر الخبر</button>
-            </form>
-            <div class="font-bold text-[#9CA3AF] pt-1">الأخبار الحالية (تعديل النصوص والصور)</div>
-            ${APP_DATA.news.map((n, i) => `
-              <details class="p-2.5 bg-[#111] rounded border border-[#2B2B2B]" ${i === 0 ? 'open' : ''}>
-                <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold">
-                  <div class="flex items-center gap-2 min-w-0">
-                    ${n.img ? `<img src="${escAttr(n.img)}" class="w-8 h-8 object-cover rounded shrink-0 border border-[#333]" />` : ''}
-                    <span class="truncate">${escAttr(n.title)}</span>
-                  </div>
-                  <span class="text-[#E85F12] text-[10px] shrink-0">تعديل ▾</span>
-                </summary>
-                <div class="space-y-2 mt-2.5 pt-2.5 border-t border-[#222]">
-                  <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
-                    تغيير / رفع صورة الخبر
-                    <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { updateNewsField(${i}, 'img', url); saveAdminData('تم تحديث صورة الخبر'); })" />
-                  </label>
-                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">العنوان</label><input id="admNTitle_${i}" value="${escAttr(n.title)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" /></div>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التصنيف</label><input id="admNCat_${i}" type="text" value="${escAttr(n.category)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
-                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التاريخ</label><input id="admNDate_${i}" value="${escAttr(n.date)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
-                  </div>
-                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">المقتطف القصير</label><textarea id="admNExcerpt_${i}" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white">${escAttr(n.excerpt)}</textarea></div>
-                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">نص الخبر الكامل</label><textarea id="admNBody_${i}" rows="3" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white">${escAttr((n.body || []).join('\n\n'))}</textarea></div>
-                  <details class="p-1.5 bg-[#0B0B0B] rounded border border-[#222]">
-                    <summary class="cursor-pointer text-[10px] text-[#9CA3AF] font-bold">الترجمة الإنجليزية (EN) — اختياري</summary>
-                    <div class="space-y-1.5 mt-1.5">
-                      <input id="admNTitleEn_${i}" value="${escAttr(n.titleEn || '')}" placeholder="Title (EN)" class="w-full bg-[#111] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
-                      <textarea id="admNExcerptEn_${i}" rows="2" placeholder="Excerpt (EN)" class="w-full bg-[#111] border border-[#333] rounded px-2 py-1 text-white" dir="ltr">${escAttr(n.excerptEn || '')}</textarea>
-                      <textarea id="admNBodyEn_${i}" rows="2" placeholder="Full Body (EN)" class="w-full bg-[#111] border border-[#333] rounded px-2 py-1 text-white" dir="ltr">${escAttr((n.bodyEn || []).join('\n\n'))}</textarea>
-                    </div>
-                  </details>
-                  <div class="flex items-center gap-2 pt-1">
-                    <button type="button" onclick="saveNewsItemAdmin(${i})" class="flex-1 btn-nz-solid py-1.5">حفظ التعديلات</button>
-                    <button type="button" onclick="deleteNewsAdmin('${n.id}')" class="px-3 py-1.5 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>
-                  </div>
-                </div>
-              </details>
-            `).join("")}
-          </div>
-        `;
       } else if (sec === "matches") {
         formHTML = `
           <div class="space-y-3 text-xs">
@@ -3869,136 +4008,387 @@ img[src*="/players/"],
             <button type="button" onclick="APP_DATA.standings.sort((a,b)=>b.pts-a.pts).forEach((r,i)=>r.pos=i+1); saveAdminData('تم تحديث الترتيب');" class="w-full btn-nz-solid py-2">حفظ وفرز الترتيب</button>
           </div>
         `;
-      } else if (sec === "players") {
-        formHTML = `
-          <div class="space-y-3 text-xs">
-            <button type="button" onclick="syncFrom365Scores()" class="w-full py-2 bg-[#1C1C1C] border border-[#E85F12] text-[#E85F12] rounded font-black hover:bg-[#E85F12] hover:text-black transition-colors">⟳ سحب قائمة اللاعبين وصورهم من 365Scores</button>
-            <form onsubmit="pushUndoSnapshot(); addPlayerAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
-              <input id="admPlFirst" placeholder="الاسم الأول" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <input id="admPlLast" placeholder="الاسم الأخير" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <input id="admPlNum" placeholder="الرقم" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <select id="admPlGroup" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white"><option>حراسة المرمى</option><option>خط الدفاع</option><option>خط الوسط</option><option>خط الهجوم</option><option>الجهاز الفني</option></select>
-              <input id="admPlNat" value="السعودية" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <input id="admPlRating" value="7.20" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <input id="admPlStats" placeholder="الإحصائيات" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <button type="submit" class="w-full btn-nz-solid py-1.5">إضافة لاعب</button>
-            </form>
-            ${APP_DATA.players.map(p => `
-              <div class="flex items-center justify-between p-2 bg-[#111] rounded border border-[#222]">
-                <span class="truncate font-bold">#${p.num} ${p.first} ${p.last}</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <label class="px-2 py-0.5 bg-[#E85F12] text-black rounded font-bold cursor-pointer">صورة<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => updatePlayerPhoto(APP_DATA.players.findIndex(x=>x.id==='${p.id}'), url), { maxDim: 900 })" /></label>
-                  <button type="button" onclick="deletePlayerAdmin('${p.id}')" class="text-red-400 font-bold">×</button>
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      } else if (sec === "videos") {
-        ensureVideoSections();
-        formHTML = `
-          <div class="space-y-3 text-xs">
-            <div class="p-2.5 bg-[#111] border border-[#E85F12]/50 rounded space-y-2">
-              <div class="font-bold text-[#E85F12]">فقرات المقاطع (كل فقرة بصف مستقل)</div>
-              <div class="flex items-center gap-1.5">
-                <input id="admNewVidSec" placeholder="مثال: #ملخص_الطواحين" class="flex-1 bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-                <button type="button" onclick="addVideoSectionAdmin()" class="px-3 py-1 btn-nz-solid font-bold">إضافة</button>
-              </div>
-              <div class="space-y-1.5">
-                ${APP_DATA.videoSections.map((sn, si) => `
-                  <div class="flex items-center gap-1.5">
-                    <input value="${escAttr(sn)}" onchange="renameVideoSectionAdmin(${si}, this.value)" class="flex-1 bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" />
-                    <button type="button" onclick="deleteVideoSectionAdmin(${si})" class="px-2 py-1 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-            <form onsubmit="pushUndoSnapshot(); addVideoAdmin(event)" class="space-y-2 p-2.5 bg-[#111] rounded border border-[#2B2B2B]">
-              <div class="font-bold text-[#E85F12]">إضافة مقطع جديد</div>
-              <input id="admVidUrl" placeholder="رابط يوتيوب أو تيك توك" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
-              <input id="admVidTitle" placeholder="عنوان المقطع" required class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <input id="admVidCat" type="text" placeholder="التصنيف (اكتب ما تريد)" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" />
-              <label class="block text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">رفع صورة غلاف للمقطع (اختياري)<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { window._tempNewVidThumb = url; showToast('تم تجهيز صورة المقطع — اضغط إضافة مقطع'); })" /></label>
-              <button type="submit" class="w-full btn-nz-solid py-1.5">إضافة مقطع</button>
-            </form>
-            <div class="font-bold text-[#9CA3AF] pt-1">المقاطع الحالية (تعديل الصورة والنصوص والرابط)</div>
-            ${APP_DATA.videos.map((v, i) => `
-              <details class="p-2.5 bg-[#111] rounded border border-[#2B2B2B]" ${i === 0 ? 'open' : ''}>
-                <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <img src="${escAttr(getVideoThumb(v))}" class="w-8 h-8 object-cover rounded shrink-0 border border-[#333]" />
-                    <span class="truncate">${escAttr(v.title)}</span>
-                  </div>
-                  <span class="text-[#E85F12] text-[10px] shrink-0">تعديل ▾</span>
-                </summary>
-                <div class="space-y-2 mt-2.5 pt-2.5 border-t border-[#222]">
-                  <div class="flex items-center gap-1.5">
-                    <label class="flex-1 text-center py-1.5 bg-[#1C1C1C] border border-[#E85F12] rounded text-[#E85F12] font-bold cursor-pointer">
-                      تغيير / رفع صورة المقطع
-                      <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { updateVideoField(${i}, 'thumb', url); saveAdminData('تم تحديث صورة المقطع'); })" />
-                    </label>
-                    ${v.thumb ? `<button type="button" onclick="updateVideoField(${i}, 'thumb', ''); saveAdminData('تمت استعادة الصورة التلقائية');" class="px-2 py-1.5 bg-[#1C1C1C] border border-[#333] rounded text-[#9CA3AF] hover:text-white font-bold">تلقائي</button>` : ''}
-                  </div>
-                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">عنوان المقطع</label><input id="admVTitle_${i}" value="${escAttr(v.title)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" /></div>
-                  <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">رابط يوتيوب أو تيك توك</label><input id="admVUrl_${i}" value="${escAttr(v.rawUrl || v.ytId || '')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" /></div>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التصنيف</label><input id="admVCat_${i}" type="text" value="${escAttr(v.category || '')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
-                    <div><label class="block text-[10px] text-[#9CA3AF] mb-0.5">التاريخ</label><input id="admVDate_${i}" value="${escAttr(v.date || '2026')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" /></div>
-                  </div>
-                  <div class="flex items-center gap-2 pt-1">
-                    <button type="button" onclick="saveVideoItemAdmin(${i})" class="flex-1 btn-nz-solid py-1.5">حفظ التعديلات</button>
-                    <button type="button" onclick="deleteVideoAdmin('${v.id}')" class="px-3 py-1.5 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>
-                  </div>
-                </div>
-              </details>
-            `).join("")}
-          </div>
-        `;
       }
 
-      const secItems = [
-        ["header_footer", "الهيدر والفوتر", "layout-template"],
-        ["partners", "الرعاة والشعارات", "award"],
-        ["cards", "بطاقات الواجهة", "grid-3x3"],
-        ["news", "الأخبار والواجهة", "newspaper"],
-        ["matches", "المباريات والعد", "calendar"],
-        ["standings", "جدول دوري الأولى", "table"],
-        ["players", "اللاعبون والصور", "users"],
-        ["videos", "المقاطع والفيديو", "play-square"]
-      ];
+      return formHTML;
+    }
 
+    // =========================================================================
+    // لوحة التحكم
+    // =========================================================================
+    const ADMIN_NAV = [
+      ["home", "البداية", "layout-dashboard"],
+      ["news", "الأخبار", "newspaper"],
+      ["videos", "المقاطع", "play-square"],
+      ["images", "صور الموقع", "image"],
+      ["players", "اللاعبين", "users"],
+      ["partners", "الرعاة", "award"],
+      ["matches", "المباريات", "calendar"],
+      ["standings", "الترتيب", "table"],
+      ["cards", "بطاقات الواجهة", "grid-3x3"],
+      ["header_footer", "القائمة والفوتر", "layout-template"],
+      ["settings", "نصوص وربط", "settings"],
+      ["themes", "الألوان", "palette"]
+    ];
+    const ADMIN_PREVIEW_FOR = { news: "news", videos: "videos", players: "team", matches: "matches", standings: "matches", images: "club" };
+    const ADMIN_IMAGES = [
+      ["clubHeroImg", "غلاف صفحة النادي", "tuwaiqClub", "club"],
+      ["clubAboutImg", "نبذة عن النادي", "tuwaiqClub", "club"],
+      ["clubFacility1Img", "الإستاد الرئيسي", "stadiumHero", "club"],
+      ["clubFacility2Img", "تدريبات الفريق", "trainingHero", "club"],
+      ["clubFacility3Img", "المجمع الرياضي", "tuwaiqClub", "club"],
+      ["matchHeroImg", "المباراة القادمة", "stadiumHero", "home"],
+      ["resultsHeroImg", "آخر نتيجة", "stadiumHero", "matches"],
+      ["teamHeroImg", "غلاف الفريق الأول", "trainingHero", "team"],
+      ["statsHeroImg", "غلاف الإحصائيات", "trainingHero", "team"],
+      ["videosHeroImg", "غلاف المقاطع", "stadiumHero", "videos"]
+    ];
+
+    function adminPage() {
+      return state.adminTab === "insert" ? state.adminInsertSection : (state.adminTab === "pages" ? "home" : state.adminTab);
+    }
+
+    function openAdminPage(id) {
+      if (!confirmDropDraft()) return;
+      const own = ["home", "images", "settings", "themes"].includes(id);
+      state.adminTab = own ? id : "insert";
+      if (!own) state.adminInsertSection = id;
+      if (ADMIN_PREVIEW_FOR[id]) state.adminPreviewPage = ADMIN_PREVIEW_FOR[id];
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    // ---- مسودة الخبر/المقطع/اللاعب المفتوح: تُحفظ في الذاكرة فلا تضيع إذا أُعيد رسم الصفحة
+    function openAdminDraft(kind, id) {
+      const list = APP_DATA[kind] || [];
+      const src = list.find(x => x.id === id);
+      const blank = {
+        news: { title: "", category: "اخبار النادي", date: formatGregAr(new Date()), excerpt: "", body: "", img: "" },
+        videos: { rawUrl: "", title: "", category: (APP_DATA.videoSections || [])[0] || "", date: String(new Date().getFullYear()), thumb: "" },
+        players: { first: "", last: "", num: "", group: "خط الوسط", pos: "وسط", nat: "السعودية", photo: "", bio: "" }
+      }[kind];
+      const data = src ? { ...src } : blank;
+      if (kind === "news") {
+        data.body = Array.isArray(data.body) ? data.body.join("\n\n") : (data.body || "");
+        data.bodyEn = Array.isArray(data.bodyEn) ? data.bodyEn.join("\n\n") : (data.bodyEn || "");
+      }
+      state.adminDraft = { kind, id: src ? id : null, data, changed: false };
+      const own = state.adminTab;
+      state.adminTab = "insert";
+      state.adminInsertSection = kind;
+      if (own !== "insert") state.adminPreviewPage = ADMIN_PREVIEW_FOR[kind];
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function setDraft(field, value) {
+      if (!state.adminDraft) return;
+      state.adminDraft.data[field] = value;
+      state.adminDraft.changed = true;
+    }
+
+    function setDraftImage(inputEl, field, maxDim) {
+      const draft = state.adminDraft;
+      handleAdminImageUpload(inputEl, url => {
+        if (state.adminDraft !== draft) return;
+        setDraft(field, url);
+        render();
+      }, { maxDim });
+    }
+
+    function confirmDropDraft() {
+      if (state.adminDraft && state.adminDraft.changed && !confirm("ما حفظت اللي كتبته. تطلع بدون حفظ؟")) return false;
+      state.adminDraft = null;
+      return true;
+    }
+
+    function closeAdminDraft() {
+      if (confirmDropDraft()) render();
+    }
+
+    async function saveAdminDraft(e) {
+      e.preventDefault();
+      const draft = state.adminDraft;
+      if (!draft || draft.saving) return;
+      draft.saving = true;
+      const d = { ...draft.data };
+      const kind = draft.kind;
+      if (kind === "news") {
+        const paras = (t) => String(t || "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+        d.title = d.title.trim();
+        d.body = paras(d.body);
+        if (!d.body.length) d.body = [d.title];
+        d.bodyEn = paras(d.bodyEn);
+        if (!d.bodyEn.length) delete d.bodyEn;
+        d.excerpt = String(d.excerpt || "").trim() || d.body[0].slice(0, 140);
+        d.img = d.img || IMAGES.stadiumHero;
+      } else if (kind === "videos") {
+        d.rawUrl = String(d.rawUrl || d.ytId || "").trim();
+        const parsed = await resolveVideoLink(d.rawUrl);
+        if (!parsed.isTikTok && !/^[A-Za-z0-9_-]{11}$/.test(parsed.id || "")) {
+          draft.saving = false;
+          showToast("الرابط مو واضح — انسخ رابط المقطع من يوتيوب أو تيك توك");
+          return;
+        }
+        d.ytId = parsed.id;
+        d.platform = parsed.isTikTok ? "tiktok" : "youtube";
+        if (d.category && !(APP_DATA.videoSections || []).includes(d.category)) (APP_DATA.videoSections = APP_DATA.videoSections || []).push(d.category);
+      } else {
+        d.first = d.first.trim();
+        d.last = d.last.trim();
+        d.num = String(d.num || "").trim() || "--";
+        d.bio = String(d.bio || "").trim() || "لاعب في صفوف نادي الزلفي السعودي.";
+        if (!draft.id) Object.assign(d, { joined: String(new Date().getFullYear()), stats: d.pos, rating: "" });
+      }
+      if (state.adminDraft !== draft) return;
+      pushUndoSnapshot();
+      const list = APP_DATA[kind] = APP_DATA[kind] || [];
+      const idx = list.findIndex(x => x.id === draft.id);
+      if (idx >= 0) list[idx] = { ...list[idx], ...d };
+      else {
+        d.id = { news: "n-", videos: "v-", players: "p-" }[kind] + Date.now();
+        if (kind === "players") list.push(d); else list.unshift(d);
+      }
+      state.adminDraft = null;
+      saveAdminData("تم الحفظ — اضغط \"نشر\" عشان يظهر للزوار");
+      if (kind === "videos" && typeof fetchTikTokThumbs === "function") fetchTikTokThumbs();
+    }
+
+    function deleteAdminItem(kind, id) {
+      const item = (APP_DATA[kind] || []).find(x => x.id === id);
+      if (!item || !confirm("تحذف: " + (item.title || (item.first + " " + item.last)) + "؟")) return;
+      pushUndoSnapshot();
+      APP_DATA[kind] = APP_DATA[kind].filter(x => x.id !== id);
+      state.adminDraft = null;
+      saveAdminData("تم الحذف — تقدر ترجعه بزر التراجع");
+    }
+
+    function moveAdminItem(kind, id, step) {
+      const list = APP_DATA[kind];
+      const i = list.findIndex(x => x.id === id), j = i + step;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      pushUndoSnapshot();
+      [list[i], list[j]] = [list[j], list[i]];
+      saveAdminData("تم تغيير الترتيب");
+    }
+
+    // ---- تحديث شامل: يشغّل المزامنة على GitHub ثم يعرض النتيجة هنا
+    async function runFullUpdate() {
+      if (state.fullUpdate) return;
+      let token = "";
+      try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
+      const setStep = (text) => { state.fullUpdate = text; if (state.view === "admin") render(); };
+      const finish = (msg) => { state.fullUpdate = ""; if (state.view === "admin") render(); showToast(msg); };
+      if (!token) {
+        setStep("نجيب آخر النتائج...");
+        const changed = await syncFromWorker();
+        finish(changed ? "تحدثت النتائج والترتيب عندك. للتحديث الشامل أضف رمز GitHub من نصوص وربط" : "ما فيه جديد. للتحديث الشامل أضف رمز GitHub من نصوص وربط");
+        return;
+      }
+      const base = "https://api.github.com/repos/d4u0uu-stack/najdzulfi-site/";
+      const flow = base + "actions/workflows/sync-fotmob.yml/";
+      const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+      const lastRun = async () => {
+        const res = await fetch(flow + "runs?event=workflow_dispatch&per_page=1", { headers, cache: "no-store" });
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()).workflow_runs[0] || null;
+      };
+      try {
+        setStep("نبدأ التحديث...");
+        const before = await lastRun();
+        const res = await fetch(flow + "dispatches", { method: "POST", headers, body: JSON.stringify({ ref: "main" }) });
+        if (!res.ok) throw new Error(String(res.status));
+        setStep("نحدث النتائج والتشكيلات وإحصائيات اللاعبين... تقريباً دقيقة");
+        let run = null;
+        for (let i = 0; i < 60; i++) {
+          await new Promise(r => setTimeout(r, 5000));
+          run = await lastRun();
+          if (run && (!before || run.id !== before.id) && run.status === "completed") break;
+          run = null;
+        }
+        if (!run) { finish("التحديث طوّل أكثر من المعتاد — بيكمل لحاله، حدّث الصفحة بعد شوي"); return; }
+        if (run.conclusion !== "success") { finish("ما اكتمل التحديث — المصدر ما استجاب. بياناتك مثل ما هي، جرب بعد شوي"); return; }
+        const raw = await fetch(base + "contents/data.json?ref=main", { headers: { ...headers, "Accept": "application/vnd.github.raw+json" }, cache: "no-store" });
+        if (!raw.ok) throw new Error(String(raw.status));
+        const remote = await raw.json();
+        if (APP_DATA._dirty) protectPublishedData(remote, Number(APP_DATA._updatedAt || 0));
+        else mergeAppData(remote);
+        storeLocalData();
+        finish("تم التحديث الشامل، وبيظهر للزوار خلال دقيقة تقريباً");
+      } catch (err) {
+        const denied = /^(401|403|404)$/.test(err.message);
+        finish(denied ? "الرمز ما له صلاحية تشغيل التحديث — أضف له صلاحية Actions (Read and write)" : "تعذر الاتصال بـ GitHub — تأكد من النت وجرب مرة ثانية");
+      }
+    }
+
+    // ---- قطع الواجهة
+    function admField(label, field, opts = {}) {
+      const val = escAttr(state.adminDraft.data[field] || "");
+      const attrs = `oninput="setDraft('${field}', this.value)" ${opts.required ? "required" : ""} ${opts.ltr ? 'dir="ltr"' : ""} placeholder="${escAttr(opts.hint || "")}"`;
+      const control = opts.options
+        ? `<select onchange="setDraft('${field}', this.value)">${opts.options.map(o => `<option ${o === state.adminDraft.data[field] ? "selected" : ""}>${escAttr(o)}</option>`).join("")}</select>`
+        : opts.rows ? `<textarea rows="${opts.rows}" ${attrs}>${val}</textarea>`
+        : `<input value="${val}" ${attrs} ${opts.list ? `list="${opts.list}"` : ""} />`;
+      return `<label class="adm-field"><span>${label}</span>${control}</label>`;
+    }
+
+    function admDraftImage(field, label, maxDim, fallback = "") {
+      const src = state.adminDraft.data[field] || fallback;
       return `
-        <!-- 4 Quick Google Sites Blocks -->
-        <div class="grid grid-cols-4 gap-2 mb-4 text-center text-[11px] font-bold">
-          <button type="button" onclick="insertQuickBlock('text')" class="p-2.5 bg-[#1C1C1C] border border-[#333] rounded hover:border-[#E85F12] flex flex-col items-center gap-1">
-            <i data-lucide="type" class="w-4 h-4 text-[#E85F12]"></i><span>مربع نص</span>
-          </button>
-          <button type="button" onclick="insertQuickBlock('card')" class="p-2.5 bg-[#1C1C1C] border border-[#333] rounded hover:border-[#E85F12] flex flex-col items-center gap-1">
-            <i data-lucide="image" class="w-4 h-4 text-[#E85F12]"></i><span>صور</span>
-          </button>
-          <button type="button" onclick="insertQuickBlock('video')" class="p-2.5 bg-[#1C1C1C] border border-[#333] rounded hover:border-[#E85F12] flex flex-col items-center gap-1">
-            <i data-lucide="play-square" class="w-4 h-4 text-[#E85F12]"></i><span>مقاطع</span>
-          </button>
-          <button type="button" onclick="insertQuickBlock('news')" class="p-2.5 bg-[#1C1C1C] border border-[#333] rounded hover:border-[#E85F12] flex flex-col items-center gap-1">
-            <i data-lucide="newspaper" class="w-4 h-4 text-[#E85F12]"></i><span>خبر</span>
-          </button>
-        </div>
+        <label class="adm-drop">
+          ${src ? `<img src="${escAttr(src)}" alt="" />` : `<i data-lucide="image-plus"></i>`}
+          <span>${src ? "تغيير " + label : "اختر " + label}</span>
+          <input type="file" accept="image/*" class="hidden" onchange="setDraftImage(this, '${field}', ${maxDim})" />
+        </label>`;
+    }
 
-        <!-- Visual Section Selector Grid (Google Sites Style) -->
-        <div class="mb-4">
-          <div class="text-[11px] text-[#9CA3AF] font-bold mb-2">أقسام الموقع (أو اضغط مباشرة على أي قسم في المعاينة)</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            ${secItems.map(([id, label, icon]) => `
-              <button type="button" onclick="state.adminInsertSection='${id}'; render();" class="p-2 rounded border text-[11px] font-bold flex items-center gap-1.5 transition-colors ${sec===id ? 'bg-[#E85F12] text-black border-[#E85F12]' : 'bg-[#111] text-white border-[#2B2B2B] hover:border-[#E85F12]'}">
-                <i data-lucide="${icon}" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="truncate">${label}</span>
-              </button>
-            `).join("")}
+    function admDraftForm(title, fields) {
+      const { kind, id } = state.adminDraft;
+      return `
+        <form onsubmit="saveAdminDraft(event)" class="adm-card adm-form">
+          <div class="adm-row"><h2>${title}</h2><button type="button" onclick="closeAdminDraft()" class="adm-btn">رجوع</button></div>
+          ${fields}
+          <div class="adm-row">
+            <button type="submit" class="adm-btn adm-primary adm-grow">حفظ</button>
+            ${id ? `<button type="button" onclick="deleteAdminItem('${kind}', '${escAttr(id)}')" class="adm-btn adm-danger">حذف</button>` : ""}
           </div>
-        </div>
+        </form>`;
+    }
 
-        ${formHTML}
-      `;
+    function admList(kind, items, view) {
+      return `<div class="adm-list">${items.map((x, i) => {
+        const v = view(x);
+        const id = escAttr(x.id);
+        return `
+          <div class="adm-item">
+            <button type="button" onclick="openAdminDraft('${kind}', '${id}')" class="adm-item-main">
+              ${v.img ? `<img src="${escAttr(v.img)}" alt="" loading="lazy" class="${v.round ? "adm-round" : ""}" />` : `<span class="adm-noimg"><i data-lucide="image"></i></span>`}
+              <span class="adm-item-text"><strong>${escAttr(v.title)}</strong><small>${escAttr(v.sub)}</small></span>
+            </button>
+            ${v.sortable ? `
+              <button type="button" class="adm-icon" aria-label="تقديم" ${i === 0 ? "disabled" : ""} onclick="moveAdminItem('${kind}', '${id}', -1)"><i data-lucide="arrow-up"></i></button>
+              <button type="button" class="adm-icon" aria-label="تأخير" ${i === items.length - 1 ? "disabled" : ""} onclick="moveAdminItem('${kind}', '${id}', 1)"><i data-lucide="arrow-down"></i></button>` : ""}
+          </div>`;
+      }).join("")}</div>`;
+    }
+
+    function admHead(title, note, action = "") {
+      return `<div class="adm-row adm-head"><div><h1>${title}</h1>${note ? `<p>${note}</p>` : ""}</div>${action}</div>`;
+    }
+
+    function admUpdateButton() {
+      return `<button type="button" onclick="runFullUpdate()" class="adm-btn" ${state.fullUpdate ? "disabled" : ""}><i data-lucide="refresh-cw" class="${state.fullUpdate ? "animate-spin" : ""}"></i>${state.fullUpdate || "تحديث شامل الآن"}</button>`;
+    }
+
+    function renderAdminHome() {
+      const nm = APP_DATA.nextMatch || {};
+      const last = (APP_DATA.results || [])[0];
+      const ts = Math.max(Number(APP_DATA._updatedAt) || Date.parse(APP_DATA._updatedAt) || 0, Number(APP_DATA._sportsAt) || 0);
+      const upd = ts ? new Date(ts) : null;
+      const row = (APP_DATA.standings || []).find(r => r.club === "الزلفي") || {};
+      const quick = [
+        ["openAdminDraft('news')", "newspaper", "خبر جديد"],
+        ["openAdminDraft('videos')", "play-square", "مقطع جديد"],
+        ["openAdminPage('images')", "image", "تغيير صورة"],
+        ["openAdminPage('players')", "users", "تعديل لاعب"]
+      ];
+      return `
+        ${admHead("وش تبي تسوي؟", "")}
+        <div class="adm-quick">${quick.map(([fn, icon, label]) => `<button type="button" onclick="${fn}"><i data-lucide="${icon}"></i>${label}</button>`).join("")}</div>
+        <div class="adm-card">
+          <div class="adm-row"><div><h2>التحديث التلقائي</h2><p>النتائج والترتيب والتشكيلات والإحصائيات تتحدث لحالها بعد كل مباراة.</p></div></div>
+          <dl class="adm-facts">
+            <div><dt>آخر تحديث</dt><dd>${upd ? formatGregAr(upd) + " — " + formatGregAr(upd, "time") : "غير معروف"}</dd></div>
+            <div><dt>آخر نتيجة</dt><dd>${last ? `${escAttr(last.home)} ${last.hs} - ${last.as} ${escAttr(last.away)}` : "—"}</dd></div>
+            <div><dt>المباراة القادمة</dt><dd>${escAttr(nm.home)} × ${escAttr(nm.away)}<br><small>${escAttr(nm.dateText)}</small></dd></div>
+            <div><dt>الترتيب</dt><dd>${row.pos ? `المركز ${row.pos} — ${row.pts} نقطة` : "—"}</dd></div>
+          </dl>
+          ${admUpdateButton()}
+        </div>`;
+    }
+
+    function renderAdminNews() {
+      if (state.adminDraft && state.adminDraft.kind === "news") {
+        return admDraftForm(state.adminDraft.id ? "تعديل الخبر" : "خبر جديد", `
+          ${admDraftImage("img", "صورة الخبر", 1600)}
+          ${admField("عنوان الخبر", "title", { required: true })}
+          ${admField("نص الخبر", "body", { rows: 9, hint: "اترك سطر فاضي بين كل فقرة وفقرة" })}
+          ${admField("مقدمة قصيرة (إذا تركتها فاضية نأخذها من النص)", "excerpt", { rows: 2 })}
+          <div class="adm-two">${admField("التصنيف", "category", { list: "admNewsCats" })}${admField("التاريخ", "date")}</div>
+          <datalist id="admNewsCats">${[...new Set(APP_DATA.news.map(n => n.category).filter(Boolean))].map(c => `<option value="${escAttr(c)}"></option>`).join("")}</datalist>
+          <details class="adm-more"><summary>الترجمة الإنجليزية (اختياري)</summary>
+            ${admField("العنوان بالإنجليزي", "titleEn", { ltr: true })}${admField("المقدمة بالإنجليزي", "excerptEn", { ltr: true, rows: 2 })}${admField("النص بالإنجليزي", "bodyEn", { ltr: true, rows: 5 })}
+          </details>`);
+      }
+      return admHead("الأخبار", "أول خبر في القائمة هو الكبير في الواجهة.", `<button type="button" onclick="openAdminDraft('news')" class="adm-btn adm-primary">خبر جديد</button>`)
+        + admList("news", APP_DATA.news, n => ({ img: n.img, title: n.title, sub: [n.category, n.date].filter(Boolean).join(" · "), sortable: true }));
+    }
+
+    function renderAdminVideos() {
+      ensureVideoSections();
+      if (state.adminDraft && state.adminDraft.kind === "videos") {
+        const d = state.adminDraft.data;
+        return admDraftForm(state.adminDraft.id ? "تعديل المقطع" : "مقطع جديد", `
+          ${admField("رابط المقطع من يوتيوب أو تيك توك", "rawUrl", { required: true, ltr: true, hint: "https://" })}
+          ${admField("عنوان المقطع", "title", { required: true })}
+          <div class="adm-two">${admField("الفقرة", "category", { list: "admVidCats" })}${admField("التاريخ", "date")}</div>
+          <datalist id="admVidCats">${APP_DATA.videoSections.map(c => `<option value="${escAttr(c)}"></option>`).join("")}</datalist>
+          ${admDraftImage("thumb", "صورة الغلاف (اختياري)", 1200, d.id ? getVideoThumb(d) : "")}`);
+      }
+      return admHead("المقاطع", "الصق رابط يوتيوب أو تيك توك، حتى الروابط المختصرة.", `<button type="button" onclick="openAdminDraft('videos')" class="adm-btn adm-primary">مقطع جديد</button>`)
+        + admList("videos", APP_DATA.videos, v => ({ img: getVideoThumb(v), title: v.title, sub: [v.category, v.date].filter(Boolean).join(" · "), sortable: true }))
+        + `<div class="adm-card"><h2>فقرات المقاطع</h2>
+            ${APP_DATA.videoSections.map((s, i) => `<div class="adm-row"><input class="adm-grow" value="${escAttr(s)}" aria-label="اسم الفقرة" onchange="renameVideoSectionAdmin(${i}, this.value)" /><button type="button" onclick="if (confirm('تحذف الفقرة؟')) deleteVideoSectionAdmin(${i})" class="adm-btn adm-danger">حذف</button></div>`).join("")}
+            <div class="adm-row"><input id="admNewVidSec" class="adm-grow" placeholder="اسم فقرة جديدة" /><button type="button" onclick="addVideoSectionAdmin()" class="adm-btn">إضافة</button></div>
+          </div>`;
+    }
+
+    function renderAdminPlayers() {
+      if (state.adminDraft && state.adminDraft.kind === "players") {
+        return admDraftForm(state.adminDraft.id ? "تعديل اللاعب" : "لاعب جديد", `
+          ${admDraftImage("photo", "صورة اللاعب", 900)}
+          <div class="adm-two">${admField("الاسم الأول", "first", { required: true })}${admField("الاسم الأخير", "last", { required: true })}</div>
+          <div class="adm-two">${admField("الرقم", "num")}${admField("الجنسية", "nat")}</div>
+          <div class="adm-two">${admField("الخط", "group", { options: ["حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"] })}${admField("المركز", "pos")}</div>
+          ${admField("نبذة", "bio", { rows: 3 })}
+          <p class="adm-note">الأهداف والدقائق والتقييم تتحدث لحالها، ما تحتاج تكتبها.</p>`);
+      }
+      const q = state.adminPlayerQuery || "";
+      const shown = APP_DATA.players.filter(p => `${p.first} ${p.last} ${p.num}`.includes(q.trim()));
+      return admHead("اللاعبين", "اضغط على اللاعب لتغيير صورته أو بياناته.", `<button type="button" onclick="openAdminDraft('players')" class="adm-btn adm-primary">لاعب جديد</button>`)
+        + `<form class="adm-row" onsubmit="event.preventDefault(); state.adminPlayerQuery = this.q.value; render();"><input name="q" class="adm-grow" value="${escAttr(q)}" placeholder="ابحث بالاسم أو الرقم" aria-label="بحث" /><button class="adm-btn">بحث</button></form>`
+        + (shown.length ? admList("players", shown, p => ({ img: p.photo, round: true, title: `${p.first} ${p.last}`, sub: [p.num && p.num !== "--" ? "#" + p.num : "", p.pos].filter(Boolean).join(" · ") })) : `<p class="adm-note">ما لقينا لاعب بهذا الاسم.</p>`);
+    }
+
+    function setSiteImage(key, url, page) {
+      pushUndoSnapshot();
+      APP_DATA.siteConfig[key] = url;
+      state.adminPreviewPage = page;
+      saveAdminData(url ? "تغيرت الصورة — اضغط \"نشر\" عشان تظهر للزوار" : "رجعت الصورة الأصلية");
+    }
+
+    function renderAdminImages() {
+      return admHead("صور الموقع", "اضغط على الصورة لتغييرها.") + `<div class="adm-images">${ADMIN_IMAGES.map(([key, label, fallback, page]) => {
+        const custom = APP_DATA.siteConfig[key];
+        return `
+          <div class="adm-image">
+            <label><img src="${escAttr(custom || IMAGES[fallback])}" alt="" /><span>${label}</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => setSiteImage('${key}', url, '${page}'))" /></label>
+            ${custom ? `<button type="button" onclick="setSiteImage('${key}', '', '${page}')">رجّع الأصلية</button>` : ""}
+          </div>`;
+      }).join("")}</div>`;
+    }
+
+    function renderAdminPageBody(page, settingsHTML) {
+      if (page === "home") return renderAdminHome();
+      if (page === "news") return renderAdminNews();
+      if (page === "videos") return renderAdminVideos();
+      if (page === "players") return renderAdminPlayers();
+      if (page === "images") return renderAdminImages();
+      const title = (ADMIN_NAV.find(n => n[0] === page) || ["", ""])[1];
+      const auto = page === "matches" || page === "standings";
+      return admHead(title, auto ? "هذا القسم يتحدث لحاله. عدّل يدوياً بس إذا احتجت، والتحديث الجاي ممكن يرجّع بيانات المصدر." : "", auto ? admUpdateButton() : "")
+        + `<div class="adm-card adm-legacy">${settingsHTML}</div>`;
     }
 
     function renderAdminView() {
@@ -4010,32 +4400,9 @@ img[src*="/players/"],
           "unlockAdminPanel"
         );
       }
-      const pagesList = [
-        ["home", "الصفحة الرئيسية"],
-        ["matches", "المباريات والنتائج والجدول"],
-        ["news", "الأخبار والإعلام"],
-        ["videos", "المقاطع والفيديوهات"],
-        ["team", "الفريق الأول"],
-        ["club", "النادي والتاريخ"],
-        ["contact", "تواصل معنا"]
-      ];
-      const deviceWidth = state.adminDevice === "mobile" ? "max-w-[390px]" : (state.adminDevice === "tablet" ? "max-w-[768px]" : "max-w-full");
-
       let sidebarContent = "";
       if (state.adminTab === "insert") {
         sidebarContent = renderAdminInsertPanel();
-      } else if (state.adminTab === "pages") {
-        sidebarContent = `
-          <div class="space-y-1.5 text-xs">
-            <div class="text-[11px] text-[#9CA3AF] font-bold mb-2">صفحات الموقع (اضغط للمعاينة والتعديل)</div>
-            ${pagesList.map(([id, label]) => `
-              <button type="button" onclick="state.adminPreviewPage='${id}'; render();" class="w-full text-right px-3 py-2.5 rounded flex items-center justify-between font-bold ${state.adminPreviewPage===id ? 'bg-[#E85F12] text-black' : 'bg-[#141414] text-white hover:bg-[#222]'}">
-                <span>${label}</span>
-                <i data-lucide="file-text" class="w-4 h-4"></i>
-              </button>
-            `).join("")}
-          </div>
-        `;
       } else if (state.adminTab === "themes") {
         const presets = [
           ["#E85F12", "طواحين نجد الرسمي (برتقالي)"],
@@ -4114,28 +4481,6 @@ img[src*="/players/"],
                   <div><label class="block font-bold mb-1">العنوان</label><input id="admAddress" value="${escAttr(c.address)}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
                   <div><label class="block font-bold mb-1">تأسيس النادي</label><textarea id="admFound1" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding1)}</textarea></div>
                   <div><label class="block font-bold mb-1">منشآت النادي</label><textarea id="admFound2" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${escAttr(c.clubFounding2)}</textarea></div>
-                  <div class="pt-2 border-t border-[#262626] space-y-1.5">
-                    <div class="font-black text-[#E85F12]">صور أغلفة الصفحات ومرافق النادي</div>
-                    ${[
-                      ["teamHeroImg", "صورة غلاف صفحة الفريق الأول"],
-                      ["statsHeroImg", "صورة غلاف صفحة الإحصائيات"],
-                      ["videosHeroImg", "صورة غلاف صفحة المقاطع"],
-                      ["resultsHeroImg", "صورة غلاف آخر نتيجة"],
-                      ["matchHeroImg", "صورة غلاف المباراة القادمة وتفاصيلها"],
-                      ["clubHeroImg", "صورة غلاف صفحة النادي"],
-                      ["clubAboutImg", "صورة قسم نبذة عن النادي"],
-                      ["clubFacility1Img", "صورة الإستاد الرئيسي"],
-                      ["clubFacility2Img", "صورة تدريبات الفريق الأول"],
-                      ["clubFacility3Img", "صورة المجمع الرياضي"]
-                    ].map(([key, lbl]) => `
-                      <div class="flex items-center gap-1.5">
-                        <label class="flex-1 text-center py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded text-white font-bold cursor-pointer">${lbl}
-                          <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.${key} = url; saveAdminData('تم تحديث ${lbl}'); })" />
-                        </label>
-                        ${c[key] ? `<button type="button" onclick="APP_DATA.siteConfig.${key}=''; saveAdminData('تمت استعادة الصورة الافتراضية');" class="px-2 py-1.5 bg-[#1C1C1C] border border-red-500/40 text-red-400 rounded font-bold">حذف</button>` : ''}
-                      </div>
-                    `).join("")}
-                  </div>
                 </div>
                 <div class="pt-2 border-t border-[#262626] flex items-center gap-2">
                   <input type="checkbox" id="setAntiCopy" ${c.antiCopy ? "checked" : ""} onchange="APP_DATA.siteConfig.antiCopy=this.checked; saveAdminData('تم تحديث حالة الحماية');" class="w-4 h-4 accent-[#E85F12]" />
@@ -4146,8 +4491,8 @@ img[src*="/players/"],
             </div>
 
             <div class="p-3 bg-[#111] border border-[#E85F12]/50 rounded space-y-2">
-              <div class="font-black text-[#E85F12]">4. ربط النشر المباشر للموقع (GitHub Token)</div>
-              <p class="text-[11px] text-[#9CA3AF] leading-relaxed">أدخل الرمز مرة واحدة ليتم تحديث الموقع لجميع الزوار عند الضغط على زر نشر للموقع.</p>
+              <div class="font-black text-[#E85F12]">4. ربط النشر والتحديث (رمز GitHub)</div>
+              <p class="text-[11px] text-[#9CA3AF] leading-relaxed">الصق الرمز مرة واحدة على هذا الجهاز. يحتاج صلاحيتين على مستودع الموقع: Contents و Actions، كلها Read and write.</p>
               <input id="admGhToken" type="password" value="${escAttr(ghTok)}" placeholder="github_pat_..." class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="saveGitHubTokenAdmin()" class="py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded font-bold">حفظ الرمز</button>
@@ -4158,49 +4503,30 @@ img[src*="/players/"],
         `;
       }
 
+      const page = adminPage();
+      const previewOnly = state.adminPreviewOnly;
+      const showPreview = previewOnly || !["home", "settings", "standings"].includes(page);
+      const pagesList = [["home", "الرئيسية"], ["news", "الأخبار"], ["matches", "المباريات"], ["videos", "المقاطع"], ["team", "الفريق"], ["club", "النادي"], ["contact", "تواصل"]];
       return `
-        <!-- GOOGLE SITES STYLE TOP EDITOR BAR -->
-        <div class="w-full bg-[#141414] border-b border-[#2B2B2B] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-[67px] z-30">
-          <div class="flex items-center gap-3">
-            <span class="px-2 py-0.5 bg-[#E85F12] text-black font-black text-xs rounded">/admin</span>
-            <span class="font-black text-sm hidden sm:inline">محرر طواحين نجد</span>
+        <div class="adm">
+          <div class="adm-bar">
+            <span class="adm-state ${APP_DATA._dirty ? "is-dirty" : ""}">${APP_DATA._dirty ? "عندك تعديلات ما نُشرت" : "كل التعديلات منشورة"}</span>
+            <button type="button" onclick="adminUndo()" class="adm-btn" ${state.undoStack.length ? "" : "disabled"}><i data-lucide="undo-2"></i>تراجع</button>
+            <button type="button" onclick="state.adminPreviewOnly=!state.adminPreviewOnly; render();" class="adm-btn"><i data-lucide="${previewOnly ? "pencil" : "eye"}"></i>${previewOnly ? "رجوع للتعديل" : "معاينة"}</button>
+            <button type="button" onclick="publishToGitHubLive()" class="adm-btn adm-primary">نشر</button>
           </div>
-          <div class="flex items-center gap-1.5 bg-[#0B0B0B] p-1 rounded border border-[#2B2B2B]">
-            <button type="button" onclick="adminUndo()" title="تراجع" class="p-1.5 hover:text-[#E85F12]"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
-            <span class="w-[1px] h-4 bg-[#333]"></span>
-            <button type="button" onclick="state.adminDevice='desktop'; render();" class="px-2 py-1 rounded text-xs font-bold ${state.adminDevice==='desktop'?'bg-[#E85F12] text-black':'text-[#9CA3AF]'}">كمبيوتر</button>
-            <button type="button" onclick="state.adminDevice='tablet'; render();" class="px-2 py-1 rounded text-xs font-bold ${state.adminDevice==='tablet'?'bg-[#E85F12] text-black':'text-[#9CA3AF]'}">تابلت</button>
-            <button type="button" onclick="state.adminDevice='mobile'; render();" class="px-2 py-1 rounded text-xs font-bold ${state.adminDevice==='mobile'?'bg-[#E85F12] text-black':'text-[#9CA3AF]'}">جوال</button>
-          </div>
-          <div class="flex items-center gap-2 text-xs">
-            <button type="button" onclick="exportAdminJSON()" class="px-3 py-1.5 bg-[#1C1C1C] border border-[#333] rounded font-bold hover:border-[#E85F12]">تصدير</button>
-            <button type="button" onclick="state.adminPreviewOnly=!state.adminPreviewOnly; render();" class="px-3 py-1.5 bg-[#1C1C1C] border border-[#333] rounded font-bold hover:border-[#E85F12]">${state.adminPreviewOnly ? 'العودة للمحرر' : 'معاينة'}</button>
-            <button type="button" onclick="publishToGitHubLive();" class="btn-nz-solid px-4 py-1.5">نشر للموقع</button>
-          </div>
-        </div>
-
-        <!-- GOOGLE SITES SPLIT WORKSPACE: RIGHT SIDEBAR (4 TABS) + LEFT LIVE PREVIEW -->
-        <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[80vh]">
-          ${state.adminPreviewOnly ? '' : `
-          <!-- Right Sidebar: إدراج | الصفحات | المظاهر | الإعدادات -->
-          <aside class="lg:col-span-4 xl:col-span-3 bg-[#0B0B0B] border-l border-[#262626] p-4 flex flex-col">
-            <div class="grid grid-cols-4 border-b border-[#262626] mb-4 text-[11px] font-black">
-              <button type="button" onclick="state.adminTab='insert'; render();" class="py-2.5 border-b-2 ${state.adminTab==='insert'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">إدراج</button>
-              <button type="button" onclick="state.adminTab='pages'; render();" class="py-2.5 border-b-2 ${state.adminTab==='pages'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">الصفحات</button>
-              <button type="button" onclick="state.adminTab='themes'; render();" class="py-2.5 border-b-2 ${state.adminTab==='themes'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">المظاهر</button>
-              <button type="button" onclick="state.adminTab='settings'; render();" class="py-2.5 border-b-2 ${state.adminTab==='settings'?'border-[#E85F12] text-[#E85F12]':'border-transparent text-[#9CA3AF]'}">الإعدادات</button>
-            </div>
-            <div class="flex-1 overflow-y-auto pr-1">
-              ${sidebarContent}
-            </div>
-          </aside>
-          `}
-
-          <!-- Left Live Interactive Canvas Preview -->
-          <div class="${state.adminPreviewOnly ? 'lg:col-span-12' : 'lg:col-span-8 xl:col-span-9'} bg-[#141414] p-3 sm:p-6 overflow-x-auto">
-            <div id="adminPreviewCanvas" class="${deviceWidth} mx-auto bg-black border border-[#333] rounded shadow-2xl overflow-hidden transition-all duration-300">
-              ${renderAdminPreviewHTML()}
-            </div>
+          <div class="adm-shell ${previewOnly ? "preview-only" : (showPreview ? "" : "no-preview")}">
+            ${previewOnly ? "" : `
+              <nav class="adm-nav" aria-label="أقسام لوحة التحكم">
+                ${ADMIN_NAV.map(([id, label, icon]) => `<button type="button" onclick="openAdminPage('${id}')" ${page === id ? 'aria-current="page"' : ""}><i data-lucide="${icon}"></i>${label}</button>`).join("")}
+                <button type="button" onclick="exportAdminJSON()"><i data-lucide="download"></i>نسخة احتياطية</button>
+              </nav>
+              <div class="adm-main">${renderAdminPageBody(page, sidebarContent)}</div>`}
+            ${showPreview ? `
+              <div class="adm-preview">
+                <select aria-label="صفحة المعاينة" onchange="state.adminPreviewPage=this.value; render();">${pagesList.map(([id, label]) => `<option value="${id}" ${state.adminPreviewPage === id ? "selected" : ""}>معاينة: ${label}</option>`).join("")}</select>
+                <div class="adm-screen"><div id="adminPreviewCanvas">${renderAdminPreviewHTML()}</div></div>
+              </div>` : ""}
           </div>
         </div>
       `;
@@ -5248,6 +5574,8 @@ img[src*="/players/"],
       if (previewCanvas) {
         previewCanvas.addEventListener("click", handleAdminPreviewClick, true);
       }
+      const admTab = document.querySelector(".adm-nav [aria-current]");
+      if (admTab) admTab.parentElement.scrollLeft = admTab.offsetLeft - (admTab.parentElement.clientWidth - admTab.offsetWidth) / 2;
       if (window.lucide) window.lucide.createIcons();
       startCountdown();
     }
@@ -5310,7 +5638,12 @@ img[src*="/players/"],
       if (parsed.playerSeasons && typeof parsed.playerSeasons === "object") APP_DATA.playerSeasons = parsed.playerSeasons;
       if (parsed.coach && typeof parsed.coach === "object") APP_DATA.coach = parsed.coach;
       if (parsed.socialTitle) APP_DATA.socialTitle = parsed.socialTitle;
+      if (parsed.playerAppsThrough) APP_DATA.playerAppsThrough = parsed.playerAppsThrough;
       if (parsed._updatedAt) APP_DATA._updatedAt = parsed._updatedAt;
+      APP_DATA._sportsAt = Number(parsed._sportsAt) || 0;
+      APP_DATA._adminAt = Number(parsed._adminAt) || 0;
+      APP_DATA._dirty = Boolean(parsed._dirty);
+      APP_DATA.players = dedupeCoaches(APP_DATA.players);
     }
 
     function utf8ToBase64(str) {
@@ -5330,31 +5663,59 @@ img[src*="/players/"],
       showToast(tok ? "تم حفظ رمز GitHub بنجاح — يمكنك الآن النشر مباشرة" : "تم مسح الرمز");
     }
 
+    // قبل النشر: نأخذ من النسخة المنشورة كل ما ينقص نسخة المتصفح حتى لا يُمسح
+    const SPORTS_KEYS = ["fixtures", "standings", "standingsBySeason", "resultsBySeason", "fixturesBySeason", "nextMatch", "lastResult", "playerAppsThrough"];
+    const PLAYER_STAT_KEYS = ["goals", "assists", "minutes", "cleanSheets", "yellowCards", "redCards", "rating", "appearances", "starts", "subsIn", "benchUnused", "stats", "statsEn", "statsBySeason", "ranksBySeason", "detailedStats"];
+
+    function protectPublishedData(remote, baseTs) {
+      const remoteNewer = Number(remote._updatedAt || 0) > baseTs;
+      // عند التساوي تُقدَّم نسخة المتصفح، وإذا كانت المنشورة أحدث (المزامنة التلقائية) تُقدَّم هي
+      APP_DATA.results = remoteNewer ? mergeResultRows(remote.results, APP_DATA.results) : mergeResultRows(APP_DATA.results, remote.results);
+      if (remoteNewer) SPORTS_KEYS.forEach(k => { if (remote[k]) APP_DATA[k] = remote[k]; });
+      // نتائج المواسم السابقة لا تُعدَّل من اللوحة، وقد لا تتسع لها ذاكرة المتصفح
+      ["resultsBySeason", "fixturesBySeason"].forEach(k => { if (remote[k]) APP_DATA[k] = remote[k]; });
+      (APP_DATA.players || []).forEach(p => {
+        const r = (remote.players || []).find(x => x.id === p.id);
+        if (r) PLAYER_STAT_KEYS.forEach(k => { if (r[k] !== undefined && (remoteNewer || p[k] === undefined)) p[k] = r[k]; });
+      });
+      APP_DATA.players = dedupeCoaches(APP_DATA.players && APP_DATA.players.length ? APP_DATA.players : remote.players);
+    }
+
     async function publishToGitHubLive() {
-      APP_DATA._updatedAt = Date.now();
-      saveAdminData("جاري الحفظ...");
+      if (state.publishing || !confirmDropDraft()) return;
       let token = "";
       try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
       if (!token) {
         state.adminTab = "settings";
         render();
-        showToast("أدخل GitHub Token مرة واحدة في تبويب الإعدادات لتفعيل النشر المباشر للجميع");
+        showToast("عشان تنشر، الصق رمز GitHub مرة وحدة في آخر هذه الصفحة");
         return;
       }
-      showToast("جاري النشر المباشر للموقع...");
+      state.publishing = true;
+      showToast("جاري النشر للموقع...");
       const apiUrl = "https" + "://api.github" + ".com/repos/d4u0uu-stack/najdzulfi-site/contents/data.json";
       try {
         let sha = null;
         const getRes = await fetch(apiUrl + "?ref=main", {
           headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
         });
-        if (getRes.ok) {
-          const getJson = await getRes.json();
-          sha = getJson.sha || null;
+        if (!getRes.ok) throw new Error("read " + getRes.status);
+        sha = (await getRes.json()).sha || null;
+        const rawRes = await fetch(apiUrl + "?ref=main", {
+          headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github.raw+json" }
+        });
+        if (!rawRes.ok) throw new Error("read " + rawRes.status);
+        const remote = await rawRes.json();
+        if (Number(remote._adminAt || 0) > Number(APP_DATA._adminAt || 0)
+            && !confirm("فيه تعديلات نُشرت من جهاز ثاني بعد ما فتحت هذه الصفحة. إذا كملت، تعديلاتك بتحل محلها. تكمل؟")) {
+          showToast("تم إلغاء النشر — حدّث الصفحة لترى آخر نسخة");
+          return;
         }
+        protectPublishedData(remote, Number(APP_DATA._updatedAt || 0));
+        const adminAt = Date.now();
         const payload = {
           message: "Update site data from Admin",
-          content: utf8ToBase64(JSON.stringify(APP_DATA, null, 2)),
+          content: utf8ToBase64(JSON.stringify({ ...APP_DATA, _dirty: undefined, _sportsAt: undefined, _adminAt: adminAt, _updatedAt: adminAt }, null, 2)),
           branch: "main"
         };
         if (sha) payload.sha = sha;
@@ -5368,6 +5729,11 @@ img[src*="/players/"],
           body: JSON.stringify(payload)
         });
         if (putRes.ok) {
+          APP_DATA._adminAt = adminAt;
+          APP_DATA._updatedAt = adminAt;
+          APP_DATA._dirty = false;
+          storeLocalData();
+          render();
           showToast("تم النشر للموقع المباشر! سيظهر للجميع خلال ~30 ثانية");
         } else {
           let errTxt = "";
@@ -5375,7 +5741,9 @@ img[src*="/players/"],
           showToast("خطأ " + putRes.status + (errTxt ? ": " + errTxt : " — تأكد من صلاحية GitHub Token"));
         }
       } catch (err) {
-        showToast("خطأ في الاتصال بـ GitHub أثناء النشر");
+        showToast("لم يتم النشر — تعذرت قراءة النسخة المنشورة من GitHub. تأكد من الرمز والاتصال ثم أعد المحاولة");
+      } finally {
+        state.publishing = false;
       }
     }
 
@@ -5396,9 +5764,13 @@ img[src*="/players/"],
           };
           const remoteTs = parseTs(remote._updatedAt);
           const localTs = parseTs(APP_DATA._updatedAt);
-          if (remoteTs >= localTs || !APP_DATA.standings || !APP_DATA.standings.some(r => r.logo)) {
+          if (APP_DATA._dirty) {
+            // تعديلات لم تُنشر بعد: نبقيها ونحدّث البيانات الرياضية فقط
+            protectPublishedData(remote, localTs);
+            render();
+          } else if (remoteTs >= localTs || !APP_DATA.standings || !APP_DATA.standings.some(r => r.logo)) {
             mergeAppData(remote);
-            try { localStorage.setItem("nz_official_data_v2", JSON.stringify(APP_DATA)); } catch (e) {}
+            storeLocalData();
             applySiteTheme();
             renderPartners();
             render();
@@ -5406,6 +5778,7 @@ img[src*="/players/"],
           }
         }
       } catch (e) {}
+      await syncFromWorker();
       if (!state.autoSynced365 && (!APP_DATA.standings.some(r => r.logo) || !APP_DATA.players.some(p => p.photo) || !APP_DATA.fixtures.some(f => f.awayLogo))) {
         state.autoSynced365 = true;
         syncFrom365Scores(true);
