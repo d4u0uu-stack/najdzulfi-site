@@ -47,6 +47,66 @@ async function canPublish(token) {
   return Boolean(((await res.json()).permissions || {}).push);
 }
 
+// رمز GitHub يبقى في كوكي مشفّر لا يقراه كود الصفحة (HttpOnly)، ولا يعمل خارج هذا الخادم
+const TOKEN_COOKIE = "nz_gh";
+const TOKEN_DAYS = 180;
+const cookieHeader = (value, maxAge) => `${TOKEN_COOKIE}=${value}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+const withCookie = (res, value, maxAge) => { res.headers.append("Set-Cookie", cookieHeader(value, maxAge)); return res; };
+const toB64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fromB64 = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const aesKey = (hexKey) => crypto.subtle.importKey("raw", Uint8Array.from(hexKey.match(/../g), h => parseInt(h, 16)), "AES-GCM", false, ["encrypt", "decrypt"]);
+
+async function sealToken(token, hexKey) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(hexKey), new TextEncoder().encode(token));
+  return toB64(iv) + "." + toB64(new Uint8Array(box));
+}
+
+async function cookieToken(request, store) {
+  const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)nz_gh=([\w-]+)\.([\w-]+)/);
+  if (!m) return "";
+  try {
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(m[1]) }, await aesKey(await store.cookieKey()), fromB64(m[2]));
+    return new TextDecoder().decode(plain);
+  } catch { return ""; }
+}
+
+// طلبات GitHub المسموحة للوحة، ولا غيرها
+const GH_ROUTES = {
+  "GET /api/gh/file": ["GET", "/contents/data.json?ref=main", "application/vnd.github.object+json"],
+  "GET /api/gh/data": ["GET", "/contents/data.json?ref=main", "application/vnd.github.raw+json"],
+  "PUT /api/gh/data": ["PUT", "/contents/data.json", "application/vnd.github+json"],
+  "GET /api/gh/run": ["GET", "/actions/workflows/sync-fotmob.yml/runs?event=workflow_dispatch&per_page=1", "application/vnd.github+json"],
+  "POST /api/gh/sync": ["POST", "/actions/workflows/sync-fotmob.yml/dispatches", "application/vnd.github+json"]
+};
+const MAX_PUBLISH_BYTES = 30_000_000;
+
+async function callGitHub(route, request, token) {
+  const [method, path, accept] = GH_ROUTES[route];
+  const headers = { "Authorization": "Bearer " + token, "Accept": accept, "User-Agent": "najdzulfi-site" };
+  let body;
+  if (method === "PUT") {
+    body = await request.arrayBuffer();
+    if (body.byteLength > MAX_PUBLISH_BYTES) return json({ message: "too large" }, 413);
+  } else if (method === "POST") body = JSON.stringify({ ref: "main" });
+  if (body) headers["Content-Type"] = "application/json";
+  const res = await fetch(REPO_API + path, { method, headers, body });
+  return new Response(res.status === 204 ? "{}" : res.body, {
+    status: res.status === 204 ? 200 : res.status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+  });
+}
+
+// عناوين IPv6 تُعد بالشبكة (/64) لأن الشخص الواحد يملك ملايين العناوين داخلها
+function networkOf(ip, groups = 4) {
+  if (!ip.includes(":")) return ip;
+  if (/^::ffff:\d+\./i.test(ip)) return ip.slice(7);
+  const [head, tail] = ip.split("::");
+  const a = head ? head.split(":") : [], b = tail ? tail.split(":") : [];
+  const full = ip.includes("::") ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a;
+  return full.slice(0, groups).map(x => parseInt(x, 16).toString(16)).join(":") + "::";
+}
+
 const AI_MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
 const TRANSLATE_RULES = `You translate short texts of a Saudi football fan site from Arabic to natural, accurate sports English.
 Input is a JSON array of Arabic strings. Reply with ONLY a JSON array of English strings, same length and order.
@@ -94,12 +154,22 @@ export class SiteStore extends DurableObject {
     this.sql.exec("INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value);
   }
 
+  // مفتاح تشفير الكوكي، يُنشأ مرة واحدة ويبقى هنا
+  cookieKey() {
+    let key = this.config("cookie_key");
+    if (!key) this.setConfig("cookie_key", key = randomHex(32));
+    return key;
+  }
+
+  used(key, windowMs) {
+    return this.sql.exec("SELECT COUNT(*) AS n FROM hits WHERE key = ? AND at > ?", key, Date.now() - windowMs).one().n;
+  }
+
   // يحسب المحاولة ويرجع false إذا تجاوزت الحد
   allow(key, limit, windowMs) {
     const now = Date.now();
     this.sql.exec("DELETE FROM hits WHERE at < ?", now - DAY);
-    const used = this.sql.exec("SELECT COUNT(*) AS n FROM hits WHERE key = ? AND at > ?", key, now - windowMs).one().n;
-    if (used >= limit) return false;
+    if (this.used(key, windowMs) >= limit) return false;
     this.sql.exec("INSERT INTO hits (key, at) VALUES (?, ?)", key, now);
     return true;
   }
@@ -111,9 +181,17 @@ export class SiteStore extends DurableObject {
     return (await sha256(salt + ip)).slice(0, 24);
   }
 
+  async allowVisitor(name, ip, limit, windowMs) {
+    return this.allow(name + ":" + await this.visitorKey(networkOf(ip)), limit, windowMs);
+  }
+
   async addMessage(ip, msg) {
-    const who = await this.visitorKey(ip);
-    if (!this.allow("msg:" + who, 5, HOUR) || !this.allow("msg:all", 300, DAY)) return false;
+    // الحد على كل مرسل وشبكته، والحد العام عالٍ حتى لا يوقف شخص واحد رسائل الناس
+    if (!await this.allowVisitor("msg", ip, 5, HOUR) || !await this.allowVisitor("msgday", ip, 10, DAY)) return false;
+    if (ip.includes(":") && !this.allow("msgnet:" + await this.visitorKey(networkOf(ip, 3)), 40, DAY)) return false;
+    if (!this.allow("msg:all", 3000, DAY)) return false;
+    // نفس الرسالة من نفس الشخص ما تنحفظ مرتين
+    if (this.sql.exec("SELECT 1 FROM messages WHERE body = ? AND contact = ? AND at > ? LIMIT 1", msg.body, msg.contact, Date.now() - DAY).toArray().length) return true;
     this.sql.exec("INSERT INTO messages (at, name, contact, body) VALUES (?, ?, ?, ?)", Date.now(), msg.name, msg.contact, msg.body);
     return true;
   }
@@ -134,12 +212,17 @@ export class SiteStore extends DurableObject {
     this.sql.exec("DELETE FROM sessions");
   }
 
-  async login(ip, code) {
+  // trusted: جهاز محفوظ فيه رمز النشر، فلا يقفله هجوم تخمين من أجهزة ثانية
+  async login(ip, code, trusted) {
     const saved = this.config("passcode");
     if (!saved) return { error: "no_passcode" };
-    if (!this.allow("login:" + await this.visitorKey(ip), 6, 15 * MINUTE)) return { error: "locked" };
+    if (!await this.allowVisitor("login", ip, 6, 15 * MINUTE) || !await this.allowVisitor("loginday", ip, 30, DAY)) return { error: "locked" };
+    if (!trusted && (this.used("login:fail", HOUR) >= 40 || this.used("login:fail", DAY) >= 150)) return { error: "locked" };
     const [salt, hash] = saved.split(":");
-    if (!sameText(await hashPasscode(code, salt), hash)) return { error: "wrong" };
+    if (!sameText(await hashPasscode(code, salt), hash)) {
+      if (!trusted) this.allow("login:fail", Infinity, DAY);
+      return { error: "wrong" };
+    }
     return { session: await this.newSession() };
   }
 
@@ -179,24 +262,44 @@ async function handleApi(request, env, url) {
 
   if (route === "POST /api/login") {
     const data = await readJSON(request, 1000);
-    const result = await store.login(ip, String((data && data.code) || ""));
+    const result = await store.login(ip, String((data && data.code) || "").slice(0, 200), Boolean(await cookieToken(request, store)));
     const status = { no_passcode: 409, locked: 429, wrong: 401 }[result.error] || 200;
     return json(result, status);
   }
 
-  // تعيين رمز الدخول يحتاج رمز GitHub بصلاحية الكتابة، ولا يُحفظ هنا
+  if (route === "GET /api/token") return json({ saved: Boolean(await cookieToken(request, store)) });
+  if (route === "DELETE /api/token") return withCookie(json({ ok: true }), "", 0);
+  if (route === "POST /api/token") {
+    const data = await readJSON(request, 1000);
+    const token = String((data && data.token) || "").trim();
+    if (!/^[\w-]{20,300}$/.test(token)) return json({ error: "invalid" }, 400);
+    if (!await store.allowVisitor("token", ip, 10, HOUR)) return json({ error: "too_many" }, 429);
+    if (!await canPublish(token)) return json({ error: "denied" }, 403);
+    return withCookie(json({ ok: true }), await sealToken(token, await store.cookieKey()), TOKEN_DAYS * 86400);
+  }
+
+  // النشر يحتاج الاثنين: دخول اللوحة ورمز النشر المحفوظ في هذا الجهاز
+  if (GH_ROUTES[route]) {
+    if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+    const token = await cookieToken(request, store);
+    if (!token) return json({ error: "token" }, 403);
+    return callGitHub(route, request, token);
+  }
+
+  // تعيين رمز الدخول يحتاج رمز GitHub بصلاحية الكتابة
   if (route === "POST /api/passcode") {
     const data = await readJSON(request, 1000);
     const code = String((data && data.code) || "");
     if (code.length < MIN_PASSCODE || code.length > 200) return json({ error: "short" }, 400);
-    if (!await canPublish(bearer(request))) return json({ error: "denied" }, 403);
+    if (!await store.allowVisitor("token", ip, 10, HOUR)) return json({ error: "too_many" }, 429);
+    if (!await canPublish(await cookieToken(request, store))) return json({ error: "denied" }, 403);
     await store.setPasscode(code);
     return json({ session: await store.newSession() });
   }
 
-  // الترجمة لمن دخل اللوحة أو يملك رمز النشر
+  // الترجمة لمن دخل اللوحة
   if (route === "POST /api/translate") {
-    if (!await store.validSession(bearer(request)) && !await canPublish(bearer(request))) return json({ error: "login" }, 401);
+    if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
     const data = await readJSON(request, 40_000);
     const texts = data && Array.isArray(data.texts) ? data.texts : [];
     if (!texts.length || texts.length > 10 || texts.some(t => typeof t !== "string" || !t || t.length > 4000)) return json({ error: "invalid" }, 400);

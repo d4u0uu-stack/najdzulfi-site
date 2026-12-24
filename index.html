@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+  <script src="./assets/vendor/tailwind-3.4.17.js"></script>
+  <script src="./assets/vendor/lucide-0.460.0.js"></script>
   <style>
     :root {
       --nz-orange: #E85F12;
@@ -551,6 +551,27 @@ img[src*="/players/"],
       return v.thumb || IMAGES.stadiumHero;
     }
 
+    // كل بيانات تجي من برا الصفحة تمر من هنا: لا وسوم HTML، ولا روابط تشغّل كوداً، ولا أوامر غير معروفة
+    const SAFE_ACTION = /^navigate\('[a-z-]+'(, (null|'[a-z-]*'))?\)$/;
+    const PREDICT_ACTION = "navigate('match-detail', null, (APP_DATA.nextMatch && APP_DATA.nextMatch.id) || ''); state.matchDetailTab='predictions'; render();";
+    function cleanText(v, key) {
+      if (key === "action") return SAFE_ACTION.test(v) || v === PREDICT_ACTION ? v : "navigate('home')";
+      if (/^(id|ytId|autoThumbFor)$/.test(key)) return /^https?:/i.test(v) ? cleanText(v, "url").replace(/['&;()]/g, "") : v.replace(/[^\p{L}\p{N}_.:-]/gu, "");
+      const bare = v.slice(0, 200).replace(/[\u0000-\u0020]/g, "");
+      if (/^(javascript|vbscript):/i.test(bare) || (/^data:/i.test(bare) && !/^data:image\//i.test(bare))) return "";
+      return v.replace(/</g, "‹").replace(/>/g, "›").replace(/"/g, "”");
+    }
+    function cleanData(node, key = "") {
+      if (typeof node === "string") return cleanText(node, key);
+      if (Array.isArray(node)) return node.map(x => cleanData(x, key));
+      if (!node || typeof node !== "object") return node;
+      const out = {};
+      for (const k of Object.keys(node)) if (k !== "__proto__") out[cleanText(k, "")] = cleanData(node[k], k);
+      return out;
+    }
+    // نص داخل onclick="fn(...)"
+    function jsArg(v) { return escAttr(JSON.stringify(String(v == null ? "" : v))); }
+
     async function fetchTikTokThumbs() {
       const list = APP_DATA.videos || [];
       const defaults = [IMAGES.stadiumHero, IMAGES.trainingHero, IMAGES.tuwaiqClub];
@@ -564,7 +585,7 @@ img[src*="/players/"],
           const res = await fetch(tkHost + "/oembed?url=" + encodeURIComponent(tkUrl));
           if (!res.ok) continue;
           const data = await res.json();
-          if (data && data.thumbnail_url) {
+          if (data && /^https:\/\/[^\s"'<>]+$/.test(data.thumbnail_url || "")) {
             v.thumb = data.thumbnail_url;
             changed = true;
             document.querySelectorAll('img[data-tk-id="' + v.ytId + '"]').forEach(img => { img.src = data.thumbnail_url; });
@@ -924,7 +945,7 @@ img[src*="/players/"],
       try {
         const res = await fetch("./names.json", { cache: "no-cache" });
         if (!res.ok) return;
-        NAMES_AR = await res.json();
+        NAMES_AR = cleanData(await res.json());
         NAMES_EN = Object.fromEntries(Object.entries(NAMES_AR).map(([en, ar]) => [ar, en]));
         if (state.view === "match-detail") render();
       } catch (e) {}
@@ -1446,7 +1467,7 @@ img[src*="/players/"],
               const isTk = isTikTokVideo(v);
               const thumbSrc = getVideoThumb(v);
               return `
-              <div onclick="openVideoModal('${v.ytId}', '${(v.title || '').replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
+              <div onclick="openVideoModal(${jsArg(v.ytId)}, ${jsArg(v.title)})" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
                 <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
                   <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
                   <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
@@ -1762,7 +1783,7 @@ img[src*="/players/"],
           <div class="max-w-xl mx-auto ittihad-card p-6 sm:p-8">
             <h3 class="text-xl font-black mb-2">${tr("توقع نتيجة", "Predict Score:")} ${matchLabel}</h3>
             <p class="text-xs text-[#9CA3AF] mb-6">${tr("شارك توقعك في منصة طواحين نجد", "Share your prediction on Najd Zulfi")}</p>
-            <form onsubmit="submitPrediction(event, '${matchLabel}')" class="space-y-4">
+            <form onsubmit="submitPrediction(event, ${jsArg(matchLabel)})" class="space-y-4">
               <div>
                 <label class="block text-xs font-bold mb-1">${tr("اسم المشجع", "Fan Name")}</label>
                 <input id="predName" type="text" placeholder="${tr('مثال: محمد العتيبي', 'e.g. Mohammed Al-Otaibi')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-3 py-2 text-sm text-white" />
@@ -2008,7 +2029,7 @@ img[src*="/players/"],
       return `
         <div data-admin-sec="news" class="max-w-[1320px] mx-auto px-4 pt-6 pb-4 flex flex-wrap items-center gap-2 border-b border-[#1E1E1E]">
           ${cats.map(c => `
-            <button type="button" onclick="state.newsCategory='${c}'; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.newsCategory===c ? 'active' : ''}">${c === 'الكل' ? tr('جميع التحديثات', 'ALL UPDATES') : trCat(c)}</button>
+            <button type="button" onclick="state.newsCategory=${jsArg(c)}; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.newsCategory===c ? 'active' : ''}">${c === 'الكل' ? tr('جميع التحديثات', 'ALL UPDATES') : trCat(c)}</button>
           `).join("")}
         </div>
 
@@ -2530,7 +2551,7 @@ img[src*="/players/"],
                 <h2 class="text-sm sm:text-base font-black text-[#E85F12]">${tr("إحصائيات موسم", "Season Stats")} <span dir="ltr">${escAttr(activeSeason)}</span></h2>
                 ${!isStaff ? (availableSeasons.length > 1
                   ? `<div class="flex items-center gap-1.5 flex-wrap">
-                      ${availableSeasons.map(s => `<button type="button" onclick="if(!state.selectedPlayerSeasonById)state.selectedPlayerSeasonById={};state.selectedPlayerSeasonById['${p.id}']='${escAttr(s)}';render();" class="px-2.5 py-1 rounded text-[11px] font-black border transition-colors ${s === activeSeason ? 'bg-[#E85F12] text-black border-[#E85F12]' : 'bg-[#121216] text-[#D1D5DB] border-[#333] hover:border-[#E85F12]'}" dir="ltr">${escAttr(s)}</button>`).join("")}
+                      ${availableSeasons.map(s => `<button type="button" onclick="if(!state.selectedPlayerSeasonById)state.selectedPlayerSeasonById={};state.selectedPlayerSeasonById['${p.id}']=${jsArg(s)};render();" class="px-2.5 py-1 rounded text-[11px] font-black border transition-colors ${s === activeSeason ? 'bg-[#E85F12] text-black border-[#E85F12]' : 'bg-[#121216] text-[#D1D5DB] border-[#333] hover:border-[#E85F12]'}" dir="ltr">${escAttr(s)}</button>`).join("")}
                     </div>`
                   : `<span class="px-2.5 py-1 rounded bg-[#121216] border border-[#2B2B2B] text-[11px] font-bold text-[#9CA3AF]" dir="ltr">${tr("موسم", "Season")} ${escAttr(activeSeason)}</span>`)
                 : `<span class="text-[11px] font-bold text-[#9CA3AF]">${tr("دوري الدرجة الأولى", "First Division")}</span>`}
@@ -2830,7 +2851,7 @@ img[src*="/players/"],
       const isTk = isTikTokVideo(v);
       const thumbSrc = getVideoThumb(v);
       return `
-        <div onclick="openVideoModal('${v.ytId}', '${(v.title || '').replace(/'/g, '')}')" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
+        <div onclick="openVideoModal(${jsArg(v.ytId)}, ${jsArg(v.title)})" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
           <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
             <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
             <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
@@ -2995,14 +3016,9 @@ img[src*="/players/"],
     async function fetch365JSON(path) {
       const wsHost = "https://webws." + "365scores.com";
       const target = wsHost + path;
-      try {
-        const res = await fetch(target);
-        if (res.ok) return await res.json();
-      } catch (e) {}
-      const proxyHost = "https://api." + "allorigins.win/raw?url=";
-      const res2 = await fetch(proxyHost + encodeURIComponent(target));
-      if (!res2.ok) throw new Error("365Scores fetch failed");
-      return await res2.json();
+      const res = await fetch(target);
+      if (!res.ok) throw new Error("365Scores fetch failed");
+      return cleanData(await res.json());
     }
 
     // ---------------------------------------------------------------------
@@ -3022,7 +3038,6 @@ img[src*="/players/"],
     async function rolloverFinishedMatch() {
       const done = { home: APP_DATA.nextMatch.home, away: APP_DATA.nextMatch.away, date: String(APP_DATA.nextMatch.dateText || "") };
       const recorded = () => (APP_DATA.results || []).some(r => isSameMatch(r, done));
-      if (!recorded()) await syncFromWorker();
       if (!recorded()) await syncFrom365Scores(true);
       advanceNextMatch();
     }
@@ -3079,92 +3094,6 @@ img[src*="/players/"],
         seen.add(key);
         return true;
       });
-    }
-
-    // يقرأ آخر مزامنة من الـ Worker ويحدّث الترتيب والنتيجة والمباراة القادمة فوراً
-    async function syncFromWorker() {
-      try {
-        const res = await fetch(window.NZ_WORKER_URL + "/api/stats", { cache: "no-store" });
-        if (!res.ok) return false;
-        return applyWorkerStats(await res.json());
-      } catch (e) { return false; }
-    }
-
-    function applyWorkerStats(live) {
-      if (!live || !Array.isArray(live.standings)) return false;
-      // بيانات الموقع أحدث من الـ Worker: لا نرجع للخلف
-      const expired = new Date(APP_DATA.nextMatch.targetIso).getTime() < Date.now() - MATCH_LENGTH_SEC * 1000;
-      if (!expired && Number(live.updatedAtMs || 0) <= Number(APP_DATA._sportsAt || APP_DATA._updatedAt || 0)) return false;
-      const isAr = (n) => /[\u0600-\u06FF]/.test(String(n || ""));
-      const old = APP_DATA.standings || [];
-      const logoOf = (club) => (old.find(r => r.club === club) || {}).logo || "";
-      const enOf = (club) => (old.find(r => r.club === club) || {}).clubEn || club;
-      let changed = false;
-
-      if (live.standings.length >= 10 && live.standings.every(r => isAr(r.club))) {
-        const rows = live.standings.map(r => ({
-          pos: r.pos, club: r.club, logo: logoOf(r.club), isZulfi: r.club === "الزلفي",
-          p: r.p, w: r.w, d: r.d, l: r.l, gf: r.gf, ga: r.ga, gd: r.gd, pts: r.pts,
-          form: r.form || [], clubEn: r.clubEn,
-          next: (old.find(o => o.club === r.club && o.p === r.p) || {}).next
-        }));
-        APP_DATA.standings = rows;
-        if (!APP_DATA.standingsBySeason) APP_DATA.standingsBySeason = {};
-        APP_DATA.standingsBySeason["2026/27"] = rows;
-        changed = true;
-      }
-
-      const lm = live.lastMatch;
-      if (lm && lm.homeScore != null && lm.awayScore != null && isAr(lm.home) && isAr(lm.away)) {
-        const dt = ksaDate(lm.utcTime);
-        const fx = (APP_DATA.fixtures || []).find(f => f.home === lm.home && f.away === lm.away) || {};
-        const row = {
-          id: String(fx.id || ("fm-" + lm.id)).replace(/^m365-/, "r365-"),
-          month: formatGregAr(dt, "monthYear"), home: lm.home, away: lm.away,
-          homeLogo: fx.homeLogo || logoOf(lm.home), awayLogo: fx.awayLogo || logoOf(lm.away),
-          hs: Number(lm.homeScore), as: Number(lm.awayScore), date: formatGregAr(dt, "date"),
-          stadium: fx.stadium || "", awayBadge: (lm.away === "الزلفي" ? lm.home : lm.away).slice(0, 3)
-        };
-        APP_DATA.results = mergeResultRows([row], APP_DATA.results);
-        const top = APP_DATA.results[0];
-        APP_DATA.lastResult = {
-          id: top.id, home: top.home, away: top.away, homeLogo: top.homeLogo, awayLogo: top.awayLogo,
-          homeScore: top.hs, awayScore: top.as, dateText: top.date, stadium: top.stadium
-        };
-        APP_DATA.fixtures = (APP_DATA.fixtures || []).filter(f => !isSameMatch(f, row));
-        changed = true;
-      }
-
-      const nm = live.nextMatch;
-      if (nm && nm.utcTime && isAr(nm.home) && isAr(nm.away)) {
-        const dt = ksaDate(nm.utcTime);
-        const cur = APP_DATA.nextMatch || {};
-        const same = cur.home === nm.home && cur.away === nm.away;
-        const fx = (APP_DATA.fixtures || []).find(f => f.home === nm.home && f.away === nm.away) || {};
-        const iso = new Date(nm.utcTime);
-        Object.assign(APP_DATA.nextMatch, {
-          id: fx.id || (same && cur.id) || ("fm-" + nm.id), home: nm.home, away: nm.away,
-          homeEn: enOf(nm.home), awayEn: enOf(nm.away),
-          homeLogo: fx.homeLogo || logoOf(nm.home), awayLogo: fx.awayLogo || logoOf(nm.away),
-          awayBadge: (nm.away === "الزلفي" ? nm.home : nm.away).slice(0, 3),
-          targetIso: nm.utcTime,
-          dateText: formatGregAr(dt, "date") + " | الساعة " + formatGregAr(dt, "time") + " بتوقيت السعودية",
-          dateTextEn: iso.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "Asia/Riyadh" }) + " | " + iso.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" }) + " KSA"
-        });
-        if (!same) {
-          APP_DATA.nextMatch.stadium = fx.stadium || "دوري الدرجة الأولى السعودي";
-          APP_DATA.nextMatch.stadiumEn = "Saudi First Division";
-        }
-        changed = true;
-      }
-      if (changed) { APP_DATA._sportsAt = Number(live.updatedAtMs); render(); }
-      return changed;
-    }
-
-    // تاريخ تُقرأ حقوله المحلية بتوقيت السعودية مهما كان توقيت جهاز الزائر
-    function ksaDate(utc) {
-      const d = new Date(utc);
-      return new Date(d.getTime() + (180 + d.getTimezoneOffset()) * 60000);
     }
 
     async function syncFrom365Scores(silent = false) {
@@ -3520,7 +3449,7 @@ img[src*="/players/"],
           const parts = String(item.target || "home").split(":");
           const v = parts[0] || "home";
           const st = parts[1] ? `'${parts[1]}'` : "null";
-          return `<button type="button" onclick="navigate('${escAttr(v)}', ${st}); toggleDrawer(false)" class="text-start py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-base flex items-center justify-between ${item.highlight ? 'text-[#E85F12]' : ''}"><span>${escAttr(lbl)}</span><i data-lucide="chevron-left" class="w-4 h-4 ${item.highlight ? '' : 'text-[#E85F12]'}"></i></button>`;
+          return `<button type="button" onclick="navigate(${jsArg(v)}, ${st}); toggleDrawer(false)" class="text-start py-3 px-3 rounded hover:bg-[#1C1C1C] font-bold text-base flex items-center justify-between ${item.highlight ? 'text-[#E85F12]' : ''}"><span>${escAttr(lbl)}</span><i data-lucide="chevron-left" class="w-4 h-4 ${item.highlight ? '' : 'text-[#E85F12]'}"></i></button>`;
         }).join("");
         if (window.lucide) try { lucide.createIcons(); } catch (e) {}
       }
@@ -4215,29 +4144,19 @@ img[src*="/players/"],
     // ---- تحديث شامل: يشغّل المزامنة على GitHub ثم يعرض النتيجة هنا
     async function runFullUpdate() {
       if (state.fullUpdate) return;
-      let token = "";
-      try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
       const setStep = (text) => { state.fullUpdate = text; if (state.view === "admin") render(); };
       const finish = (msg) => { state.fullUpdate = ""; if (state.view === "admin") render(); showToast(msg); };
-      if (!token) {
-        setStep("نجيب آخر النتائج...");
-        const changed = await syncFromWorker();
-        finish(changed ? "تحدثت النتائج والترتيب عندك. للتحديث الشامل أضف رمز GitHub من نصوص وربط" : "ما فيه جديد. للتحديث الشامل أضف رمز GitHub من نصوص وربط");
-        return;
-      }
-      const base = "https://api.github.com/repos/d4u0uu-stack/najdzulfi-site/";
-      const flow = base + "actions/workflows/sync-fotmob.yml/";
-      const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+      if (!state.ghSaved) { finish("للتحديث الشامل أضف رمز GitHub من نصوص وربط. والموقع يتحدث لحاله كل ساعة"); return; }
       const lastRun = async () => {
-        const res = await fetch(flow + "runs?event=workflow_dispatch&per_page=1", { headers, cache: "no-store" });
-        if (!res.ok) throw new Error(String(res.status));
-        return (await res.json()).workflow_runs[0] || null;
+        const res = await siteApi("gh/run");
+        if (!res.ok) throw new Error(ghError(res));
+        return (res.data.workflow_runs || [])[0] || null;
       };
       try {
         setStep("نبدأ التحديث...");
         const before = await lastRun();
-        const res = await fetch(flow + "dispatches", { method: "POST", headers, body: JSON.stringify({ ref: "main" }) });
-        if (!res.ok) throw new Error(String(res.status));
+        const res = await siteApi("gh/sync", { method: "POST" });
+        if (!res.ok) throw new Error(ghError(res));
         setStep("نحدث النتائج والتشكيلات وإحصائيات اللاعبين... تقريباً دقيقة");
         let run = null;
         for (let i = 0; i < 60; i++) {
@@ -4248,16 +4167,16 @@ img[src*="/players/"],
         }
         if (!run) { finish("التحديث طوّل أكثر من المعتاد — بيكمل لحاله، حدّث الصفحة بعد شوي"); return; }
         if (run.conclusion !== "success") { finish("ما اكتمل التحديث — المصدر ما استجاب. بياناتك مثل ما هي، جرب بعد شوي"); return; }
-        const raw = await fetch(base + "contents/data.json?ref=main", { headers: { ...headers, "Accept": "application/vnd.github.raw+json" }, cache: "no-store" });
-        if (!raw.ok) throw new Error(String(raw.status));
-        const remote = await raw.json();
+        const raw = await siteApi("gh/data");
+        if (!raw.ok) throw new Error(ghError(raw));
+        const remote = raw.data;
         if (APP_DATA._dirty) protectPublishedData(remote, Number(APP_DATA._updatedAt || 0));
         else mergeAppData(remote);
         storeLocalData();
         finish("تم التحديث الشامل، وبيظهر للزوار خلال دقيقة تقريباً");
       } catch (err) {
         const denied = /^(401|403|404)$/.test(err.message);
-        finish(denied ? "الرمز ما له صلاحية تشغيل التحديث — أضف له صلاحية Actions (Read and write)" : "تعذر الاتصال بـ GitHub — تأكد من النت وجرب مرة ثانية");
+        finish(err.message === "login" ? LOGIN_AGAIN : denied ? "الرمز ما له صلاحية تشغيل التحديث — أضف له صلاحية Actions (Read and write)" : "تعذر الاتصال بـ GitHub — تأكد من النت وجرب مرة ثانية");
       }
     }
 
@@ -4460,12 +4379,10 @@ img[src*="/players/"],
     async function translateMissing() {
       const missing = editableTexts().map(t => t.ar).filter(ar => !knownEnglish(ar));
       let left = missing.length;
-      let auth = adminSession();
-      if (!auth) try { auth = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
       while (missing.length) {
         const batch = missing.splice(0, 6);
         try {
-          const res = await siteApi("translate", { method: "POST", token: auth, body: { texts: batch } });
+          const res = await siteApi("translate", { method: "POST", body: { texts: batch } });
           if (!res.ok || !Array.isArray(res.data.texts)) break;
           APP_DATA.textsEn = { ...(APP_DATA.textsEn || {}) };
           batch.forEach((ar, i) => { if (res.data.texts[i]) { APP_DATA.textsEn[ar] = res.data.texts[i]; left--; } });
@@ -4636,7 +4553,7 @@ img[src*="/players/"],
         `;
       } else if (state.adminTab === "settings") {
         const c = APP_DATA.siteConfig;
-        const ghTok = (() => { try { return localStorage.getItem("nz_gh_token") || ""; } catch (e) { return ""; } })();
+        const ghTok = state.ghSaved;
         sidebarContent = `
           <div class="space-y-4 text-xs">
             <div class="p-3 bg-[#111] border border-[#2B2B2B] rounded space-y-2.5">
@@ -4679,7 +4596,7 @@ img[src*="/players/"],
 
             <div class="p-3 bg-[#111] border border-[#E85F12]/50 rounded space-y-2">
               <div class="font-black text-[#E85F12]">4. ربط النشر والتحديث (رمز GitHub)</div>
-              <p class="text-[11px] text-[#9CA3AF] leading-relaxed">الصق الرمز مرة واحدة على هذا الجهاز. يحتاج صلاحيتين على مستودع الموقع: Contents و Actions، كلها Read and write.</p>
+              <p class="text-[11px] text-[#9CA3AF] leading-relaxed">الصق الرمز مرة واحدة على هذا الجهاز. يحتاج صلاحيتين على مستودع الموقع: Contents و Actions، كلها Read and write. ينحفظ مشفّر وما يقدر أي كود في الصفحة يقراه.</p>
               <input id="admGhToken" type="password" autocomplete="off" value="" placeholder="${ghTok ? 'محفوظ على هذا الجهاز' : 'github_pat_...'}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="saveGitHubTokenAdmin()" class="py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded font-bold">حفظ الرمز</button>
@@ -4864,6 +4781,7 @@ img[src*="/players/"],
         try { server = await siteApi("login", { method: "POST", body: { code: val } }); } catch (e) { showToast("تعذر الاتصال — تأكد من النت وحاول مرة ثانية"); return; }
         if (server.ok && server.data.session) {
           openPanelSession(server.data.session);
+          loadTokenOnce();
           showToast(successMsg || "تم التحقق بنجاح");
           render();
           return;
@@ -4903,11 +4821,9 @@ img[src*="/players/"],
       const inp = document.getElementById(inputId);
       const code = inp ? inp.value.trim() : "";
       if (code.length < 8) { showToast("اختر رمز من 8 خانات أو أكثر"); return; }
-      let token = "";
-      try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
-      if (!token) { showToast("أضف رمز GitHub أول من \"نصوص وربط\" — هو اللي يثبت إنك صاحب الموقع"); return; }
+      if (!await loadTokenState()) { showToast("أضف رمز GitHub أول من \"نصوص وربط\" — هو اللي يثبت إنك صاحب الموقع"); return; }
       let res;
-      try { res = await siteApi("passcode", { method: "POST", token, body: { code } }); } catch (e) { res = { status: 0, data: {} }; }
+      try { res = await siteApi("passcode", { method: "POST", body: { code } }); } catch (e) { res = { status: 0, data: {} }; }
       if (res.ok && res.data.session) {
         openPanelSession(res.data.session);
         render();
@@ -5826,6 +5742,7 @@ img[src*="/players/"],
 
     function mergeAppData(parsed) {
       if (!parsed || typeof parsed !== "object") return;
+      parsed = cleanData(parsed);
       if (parsed.siteConfig && typeof parsed.siteConfig === "object") Object.assign(APP_DATA.siteConfig, parsed.siteConfig);
       // الموقع لطواحين نجد: النسخ المحفوظة قديماً كانت تعرّفه كموقع النادي
       if (APP_DATA.siteConfig.clubName === "نادي الزلفي السعودي") APP_DATA.siteConfig.clubName = "منصة جماهيرية مستقلة";
@@ -5874,16 +5791,44 @@ img[src*="/players/"],
       return btoa(bin);
     }
 
-    function saveGitHubTokenAdmin() {
+    // رمز GitHub في كوكي مشفّر يرسله المتصفح لخادم الموقع فقط (server/index.js). الصفحة تعرف هل هو محفوظ، ولا تقدر تقراه
+    const LOGIN_AGAIN = "انتهت مدة دخولك — سجّل دخول مرة ثانية. تعديلاتك محفوظة على هذا الجهاز";
+    function ghError(res) { return res.data && res.data.error === "login" ? "login" : String(res.status); }
+
+    async function storeGitHubToken(token) {
+      const res = await siteApi("token", { method: "POST", body: { token } });
+      if (res.ok) { state.ghSaved = true; try { localStorage.removeItem("nz_gh_token"); } catch (e) {} }
+      return res;
+    }
+    async function loadTokenState() {
+      try {
+        const old = localStorage.getItem("nz_gh_token"); // كان ينحفظ مكشوف في المتصفح
+        if (old) await storeGitHubToken(old);
+        state.ghSaved = Boolean((await siteApi("token")).data.saved);
+      } catch (e) {}
+      return Boolean(state.ghSaved);
+    }
+    // الزائر العادي ما يحتاج يسأل الخادم عن الرمز
+    function loadTokenOnce() {
+      let old = "";
+      try { old = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
+      if (old || adminSession()) loadTokenState().then(() => { if (state.view === "admin" && adminPage() === "settings") render(); });
+    }
+    async function saveGitHubTokenAdmin() {
       const el = document.getElementById("admGhToken");
       const tok = el ? el.value.trim() : "";
       if (!tok) { showToast("الصق الرمز أول"); return; }
-      try { localStorage.setItem("nz_gh_token", tok); } catch (e) { showToast("المتصفح رفض حفظ الرمز"); return; }
-      render();
-      showToast("تم حفظ رمز GitHub — تقدر تنشر الآن");
+      let res = { status: 0 };
+      try { res = await storeGitHubToken(tok); } catch (e) {}
+      if (res.ok) { render(); showToast("تم حفظ رمز GitHub — تقدر تنشر الآن"); }
+      else showToast(res.status === 403 ? "الرمز ما له صلاحية على المستودع أو انتهت مدته" : "ما انحفظ الرمز — حاول بعد شوي");
     }
-    function removeGitHubToken() {
+    async function removeGitHubToken() {
       if (!confirm("تحذف رمز GitHub من هذا الجهاز؟ ما راح تقدر تنشر منه إلا إذا لصقته من جديد.")) return;
+      let ok = false;
+      try { ok = (await siteApi("token", { method: "DELETE" })).ok; } catch (e) {}
+      if (!ok) { showToast("ما انحذف الرمز — حاول بعد شوي"); return; }
+      state.ghSaved = false;
       try { localStorage.removeItem("nz_gh_token"); } catch (e) {}
       render();
       showToast("انحذف الرمز من هذا الجهاز");
@@ -5894,6 +5839,7 @@ img[src*="/players/"],
     const PLAYER_STAT_KEYS = ["goals", "assists", "minutes", "cleanSheets", "yellowCards", "redCards", "rating", "appearances", "starts", "subsIn", "benchUnused", "stats", "statsEn", "statsBySeason", "ranksBySeason", "detailedStats"];
 
     function protectPublishedData(remote, baseTs) {
+      remote = cleanData(remote);
       APP_DATA.textsEn = { ...(remote.textsEn || {}), ...(APP_DATA.textsEn || {}) };
       const remoteNewer = Number(remote._updatedAt || 0) > baseTs;
       // عند التساوي تُقدَّم نسخة المتصفح، وإذا كانت المنشورة أحدث (المزامنة التلقائية) تُقدَّم هي
@@ -5910,9 +5856,7 @@ img[src*="/players/"],
 
     async function publishToGitHubLive() {
       if (state.publishing || !confirmDropDraft()) return;
-      let token = "";
-      try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
-      if (!token) {
+      if (!state.ghSaved && !await loadTokenState()) {
         state.adminTab = "settings";
         render();
         showToast("عشان تنشر، الصق رمز GitHub مرة وحدة في آخر هذه الصفحة");
@@ -5920,19 +5864,11 @@ img[src*="/players/"],
       }
       state.publishing = true;
       showToast("جاري النشر للموقع...");
-      const apiUrl = "https" + "://api.github" + ".com/repos/d4u0uu-stack/najdzulfi-site/contents/data.json";
       try {
-        let sha = null;
-        const getRes = await fetch(apiUrl + "?ref=main", {
-          headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
-        });
-        if (!getRes.ok) throw new Error("read " + getRes.status);
-        sha = (await getRes.json()).sha || null;
-        const rawRes = await fetch(apiUrl + "?ref=main", {
-          headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github.raw+json" }
-        });
-        if (!rawRes.ok) throw new Error("read " + rawRes.status);
-        const remote = await rawRes.json();
+        const [file, live] = await Promise.all([siteApi("gh/file"), siteApi("gh/data")]);
+        for (const r of [file, live]) if (!r.ok) throw new Error(ghError(r));
+        const sha = file.data.sha || null;
+        const remote = live.data;
         if (Number(remote._adminAt || 0) > Number(APP_DATA._adminAt || 0)
             && !confirm("فيه تعديلات نُشرت من جهاز ثاني بعد ما فتحت هذه الصفحة. إذا كملت، تعديلاتك بتحل محلها. تكمل؟")) {
           showToast("تم إلغاء النشر — حدّث الصفحة لترى آخر نسخة");
@@ -5947,15 +5883,7 @@ img[src*="/players/"],
           branch: "main"
         };
         if (sha) payload.sha = sha;
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers: {
-            "Authorization": "Bearer " + token,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
+        const putRes = await siteApi("gh/data", { method: "PUT", body: payload });
         if (putRes.ok) {
           APP_DATA._adminAt = adminAt;
           APP_DATA._updatedAt = adminAt;
@@ -5964,12 +5892,12 @@ img[src*="/players/"],
           render();
           showToast("تم النشر! يظهر للجميع خلال ~30 ثانية" + (untranslated ? " — بقي " + untranslated + " نص بلا ترجمة إنجليزية، تلقاها في صفحة الترجمة" : ""));
         } else {
-          let errTxt = "";
-          try { const ej = await putRes.json(); errTxt = ej.message || ""; } catch (e) {}
+          if (ghError(putRes) === "login") throw new Error("login");
+          const errTxt = putRes.data.message || "";
           showToast("خطأ " + putRes.status + (errTxt ? ": " + errTxt : " — تأكد من صلاحية GitHub Token"));
         }
       } catch (err) {
-        showToast("لم يتم النشر — تعذرت قراءة النسخة المنشورة من GitHub. تأكد من الرمز والاتصال ثم أعد المحاولة");
+        showToast(err.message === "login" ? LOGIN_AGAIN : "لم يتم النشر — تعذرت قراءة النسخة المنشورة من GitHub. تأكد من الرمز والاتصال ثم أعد المحاولة");
       } finally {
         state.publishing = false;
       }
@@ -6006,7 +5934,6 @@ img[src*="/players/"],
           }
         }
       } catch (e) {}
-      await syncFromWorker();
       if (!state.autoSynced365 && (!APP_DATA.standings.some(r => r.logo) || !APP_DATA.players.some(p => p.photo) || !APP_DATA.fixtures.some(f => f.awayLogo))) {
         state.autoSynced365 = true;
         syncFrom365Scores(true);
@@ -6031,6 +5958,7 @@ img[src*="/players/"],
       fetchTikTokThumbs();
       loadLiveSiteData();
       loadNames();
+      loadTokenOnce();
     });
 
     window.addEventListener("hashchange", () => {
@@ -6038,91 +5966,6 @@ img[src*="/players/"],
       render();
     });
   </script>
-
-<script>
-window.NZ_WORKER_URL = "https://najdzulfi-live-sync.d4u0uu.workers.dev";
-(function () {
-  const WORKER = window.NZ_WORKER_URL.replace(/\/+$/, "");
-  let lastData = null;
-
-  function ensureUI() {
-    let host = document.getElementById("nz-live-lineup");
-    if (host) return host;
-    const btn = document.createElement("button");
-    btn.id = "nz-lineup-fab";
-    btn.type = "button";
-    btn.textContent = "التشكيلة";
-    btn.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:9998;background:#E85F12;color:#fff;border:none;border-radius:999px;padding:10px 16px;font:700 13px/1 inherit;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;display:none;";
-    const modal = document.createElement("div");
-    modal.id = "nz-lineup-modal";
-    modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:16px;direction:rtl;";
-    modal.innerHTML = '<div style="width:100%;max-width:680px;max-height:85vh;overflow:auto;background:#111418;color:#f3f4f6;border-radius:16px;padding:18px;border:1px solid rgba(255,255,255,.12);position:relative;"><button type="button" id="nz-lineup-close" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;">×</button><div id="nz-live-lineup"></div></div>';
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
-    btn.addEventListener("click", () => { modal.style.display = "flex"; });
-    // floating lineup FAB removed per user request
-    document.body.appendChild(modal);
-    const close = document.getElementById("nz-lineup-close");
-    if (close) close.addEventListener("click", () => { modal.style.display = "none"; });
-    return document.getElementById("nz-live-lineup");
-  }
-
-  function rows(list) {
-    if (!Array.isArray(list) || !list.length) return "<p style='opacity:.6;font-size:12px'>—</p>";
-    return list.map(p => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;"><span><strong style="color:#ff9800;">${p.shirtNumber ?? "-"}</strong> ${p.name}${p.captain ? " (ق)" : ""}</span>${p.rating ? `<span style="opacity:.8">${p.rating}</span>` : ""}</div>`).join("");
-  }
-
-  function render(data) {
-    lastData = data;
-    const fab = document.getElementById("nz-lineup-fab");
-    const box = ensureUI();
-    if (!box) return;
-    if (!data || data.status === "pending" || (!data.home && !data.away)) {
-      if (fab) fab.style.display = "none";
-      box.innerHTML = `<div style="text-align:right;padding:8px 0;"><strong>التشكيلة المباشرة</strong><p style="opacity:.75;font-size:13px;margin:6px 0 0;">${data?.message || "بانتظار صدور التشكيلة المتوقعة أو الرسمية."}</p></div>`;
-      return;
-    }
-    const official = Boolean(data.isOfficial);
-    const badgeColor = official ? "#16a34a" : "#d97706";
-    const badgeLabel = official ? "تشكيلة رسمية" : "تشكيلة متوقعة";
-    if (fab) {
-      fab.style.display = "none";
-    }
-    const zSide = (data.home?.nameEn || "").includes("Zulfi") ? data.home : data.away;
-    const oSide = zSide === data.home ? data.away : data.home;
-    const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) : "";
-    box.innerHTML = `<div style="text-align:right;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-left:36px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="background:${badgeColor};color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">${badgeLabel}</span>
-          <strong style="font-size:15px;">${zSide?.name || "الزلفي"} (${zSide?.formation || "—"})</strong>
-        </div>
-        <span style="font-size:12px;opacity:.65;">آخر تحديث: ${updated}</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
-        <div><div style="font-size:13px;font-weight:700;color:#ff9800;margin-bottom:6px;">الأساسيون — ${zSide?.name || "الزلفي"}</div>${rows(zSide?.starters)}</div>
-        <div><div style="font-size:13px;font-weight:700;opacity:.85;margin-bottom:6px;">البدلاء</div>${rows(zSide?.subs)}</div>
-        ${oSide ? `<div><div style="font-size:13px;font-weight:700;opacity:.85;margin-bottom:6px;">${oSide.name} (${oSide.formation || "—"})</div>${rows(oSide.starters)}</div>` : ""}
-      </div>
-    </div>`;
-  }
-
-  async function poll() {
-    try {
-      const r = await fetch(`${WORKER}/api/lineup`, { cache: "no-store" });
-      if (!r.ok) return;
-      render(await r.json());
-    } catch (_) {}
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => { ensureUI(); poll(); });
-  } else {
-    ensureUI();
-    poll();
-  }
-  setInterval(poll, 60000);
-})();
-</script>
 
 <script id="nz-full-bilingual-engine">
 (function () {
