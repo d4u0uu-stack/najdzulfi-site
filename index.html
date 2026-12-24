@@ -252,6 +252,9 @@ img[src*="/players/"],
 .adm-item-main img.adm-round{width:46px;border-radius:50%;object-position:top}.adm-noimg svg{width:18px;color:#A9A9B2}
 .adm-item-text{display:flex;flex-direction:column;min-width:0}.adm-item-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-item-text small{font-size:13px}
 .adm-icon{width:40px;height:44px;display:grid;place-items:center;border-radius:8px;color:#C9C9D1;flex:none}.adm-icon:hover{background:#26262D}.adm-icon:disabled{opacity:.25}.adm-icon svg{width:18px}
+.adm-toggle{width:100%;min-height:62px;padding:10px 16px;gap:12px;text-align:start}.adm-toggle .adm-item-text{flex:1}.adm-toggle-state{font-size:13px;font-weight:700;color:#D9D9DF}
+.adm-switch{position:relative;width:46px;height:26px;border-radius:13px;background:#3A3A43;flex:none;transition:background .15s}.adm-switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.adm-toggle[aria-checked="true"] .adm-switch{background:#E85F12}.adm-toggle[aria-checked="true"] .adm-switch::after{inset-inline-start:23px}.adm-toggle[aria-checked="false"] strong{color:#A9A9B2}
 .adm-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .adm-quick button{display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 18px;border-radius:14px;background:#1B1B20;border:1px solid #2F2F37;font-weight:800;font-size:16px}
 .adm-quick button:hover{border-color:#E85F12}.adm-quick svg{width:24px;height:24px;color:#E85F12;flex:none}
@@ -1339,6 +1342,23 @@ img[src*="/players/"],
       render();
     }
 
+    // أقسام الرئيسية اللي يقدر المشرف يخفيها من اللوحة، بترتيب ظهورها
+    const HOME_SECTIONS = [
+      ["hero", "الأخبار المتحركة", "الصورة الكبيرة أول الصفحة"],
+      ["match", "المباراة القادمة", "العد التنازلي وصورة الملعب"],
+      ["upcoming", "المباريات الجاية", "بطاقات أقرب 4 مباريات"],
+      ["cards", "بطاقات الواجهة", "قائمة الفريق، المباريات، الترتيب..."],
+      ["news", "آخر أخبار طواحين نجد", "آخر خبرين"],
+      ["banner", "بنر حساب إكس", "الشريط البرتقالي"],
+      ["videos", "مقاطع طواحين نجد", "آخر 4 مقاطع"],
+      ["team", "الفريق الأول", "صور اللاعبين"],
+      ["sponsors", "الشركاء والرعاة", "يختفي من كل صفحات الموقع"]
+    ];
+
+    function isHomeHidden(key) {
+      return Boolean(((APP_DATA.siteConfig || {}).hiddenSections || {})[key]);
+    }
+
     function renderHomeView() {
       const isEn = state.lang === "en";
       const newsList = Array.isArray(APP_DATA.news) && APP_DATA.news.length ? APP_DATA.news : [{ id: "n1", category: "النادي", date: "", title: "طواحين نجد", excerpt: "", body: [], img: IMAGES.stadiumHero }];
@@ -1357,7 +1377,7 @@ img[src*="/players/"],
 
       return `
         <!-- 0. FULL-BLEED HERO NEWS SLIDER -->
-        <section data-admin-sec="news" class="relative w-full h-[270px] sm:h-[420px] lg:h-[520px] overflow-hidden border-b border-[#1A1A1A]">
+        ${isHomeHidden("hero") ? "" : `<section data-admin-sec="news" class="relative w-full h-[270px] sm:h-[420px] lg:h-[520px] overflow-hidden border-b border-[#1A1A1A]">
           <img src="${activeHero.img}" alt="${escAttr(activeHeroTr.title)}" fetchpriority="high" decoding="async" onclick="navigate('article-detail', null, '${activeHero.id}')" class="w-full h-full object-cover object-top cursor-pointer" />
           <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/20 pointer-events-none"></div>
           <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-3 sm:px-4 pb-3 sm:pb-8">
@@ -1376,11 +1396,11 @@ img[src*="/players/"],
               }).join("")}
             </div>
           </div>
-        </section>
+        </section>`}
 
         <!-- 1. NEXT MATCH HERO + 4-COLUMN UPCOMING MATCH CARDS (Directly below hero news) -->
-        ${renderMatchHero()}
-        <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 -mt-4 sm:-mt-6 relative z-10 pb-8 sm:pb-10">
+        ${isHomeHidden("match") ? "" : renderMatchHero()}
+        ${isHomeHidden("upcoming") ? "" : `<section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 ${isHomeHidden("match") ? "pt-8 sm:pt-10" : "-mt-4 sm:-mt-6"} relative z-10 pb-8 sm:pb-10">
           <div class="nz-grid-2-4">
             ${upcomingFour.map(f => `
               <div class="ittihad-card p-3 sm:p-5 flex flex-col justify-between text-center min-w-0">
@@ -1406,10 +1426,10 @@ img[src*="/players/"],
               </div>
             `).join("")}
           </div>
-        </section>
+        </section>`}
 
         <!-- 2. NAJD ZULFI HUB CARDS (2-col on mobile, 3-col on desktop) -->
-        <section data-admin-sec="cards" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-4 sm:pt-8 pb-8 sm:pb-10">
+        ${isHomeHidden("cards") ? "" : `<section data-admin-sec="cards" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-4 sm:pt-8 pb-8 sm:pb-10">
           <div class="nz-grid-2-3">
             ${zulfiHubCards.map((card, i) => `
               <div onclick="${card.action}" class="ittihad-card relative h-28 sm:h-40 lg:h-48 overflow-hidden cursor-pointer group min-w-0">
@@ -1425,10 +1445,10 @@ img[src*="/players/"],
               </div>
             `).join("")}
           </div>
-        </section>
+        </section>`}
 
         <!-- 3. SPLIT NEWS SECTION -->
-        <section data-admin-sec="news" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-10">
+        ${isHomeHidden("news") ? "" : `<section data-admin-sec="news" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-10">
           <div class="nz-split-news">
             <div class="${isEn ? 'text-left' : 'text-right'} space-y-3 sm:space-y-5">
               <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight">${isEn ? 'LATEST<br/>NAJD ZULFI NEWS' : 'آخر أخبار طواحين نجد'}</h2>
@@ -1451,10 +1471,10 @@ img[src*="/players/"],
               }).join("")}
             </div>
           </div>
-        </section>
+        </section>`}
 
         <!-- 4. TORN-EDGE SOLID ACCENT BANNER (X Subscribe) -->
-        ${(() => {
+        ${isHomeHidden("banner") ? "" : (() => {
           const xObj = (APP_DATA.socialLinks || []).find(s => s.id === "x" || (s.url || "").includes("x.com") || (s.url || "").includes("twitter.com"));
           const xUrl = (xObj && xObj.url) ? xObj.url : "https://x.com/najdzulfi";
           return `
@@ -1475,7 +1495,7 @@ img[src*="/players/"],
         })()}
 
         <!-- 4.5 VIDEOS & CLIPS SECTION -->
-        <section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12 border-t border-[#1A1A1A]">
+        ${isHomeHidden("videos") ? "" : `<section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12 border-t border-[#1A1A1A]">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-8">
             <h2 class="text-xl sm:text-3xl lg:text-4xl font-black">${tr("مقاطع طواحين نجد", "NAJD ZULFI CLIPS")}</h2>
             <button type="button" onclick="navigate('videos')" class="btn-nz-solid px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm">${tr("عرض جميع المقاطع", "VIEW ALL CLIPS")}</button>
@@ -1503,10 +1523,10 @@ img[src*="/players/"],
             `;
             }).join("")}
           </div>
-        </section>
+        </section>`}
 
         <!-- 5. FIRST TEAM CAROUSEL SECTION -->
-        <section data-admin-sec="players" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
+        ${isHomeHidden("team") ? "" : `<section data-admin-sec="players" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-8">
             <h2 class="text-xl sm:text-3xl lg:text-4xl font-black">${tr("الفريق الأول للرجال", "MEN'S FIRST TEAM")}</h2>
             <button type="button" onclick="navigate('team')" class="btn-nz-solid px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm">${tr("عرض الفريق كاملاً", "VIEW FULL SQUAD")}</button>
@@ -1527,7 +1547,7 @@ img[src*="/players/"],
               </button>
             </div>
           </div>
-        </section>
+        </section>`}
       `;
     }
 
@@ -4013,13 +4033,14 @@ img[src*="/players/"],
       ["partners", "الرعاة", "award"],
       ["matches", "المباريات", "calendar"],
       ["standings", "الترتيب", "table"],
+      ["sections", "أقسام الرئيسية", "eye"],
       ["cards", "بطاقات الواجهة", "grid-3x3"],
       ["header_footer", "القائمة والفوتر", "layout-template"],
       ["settings", "نصوص وربط", "settings"],
       ["translate", "الترجمة", "languages"],
       ["themes", "الألوان", "palette"]
     ];
-    const ADMIN_PREVIEW_FOR = { news: "news", videos: "videos", players: "team", matches: "matches", standings: "matches", images: "club" };
+    const ADMIN_PREVIEW_FOR = { news: "news", videos: "videos", players: "team", matches: "matches", standings: "matches", images: "club", sections: "home" };
     const ADMIN_IMAGES = [
       ["clubHeroImg", "غلاف صفحة النادي", "tuwaiqClub", "club"],
       ["clubAboutImg", "نبذة عن النادي", "tuwaiqClub", "club"],
@@ -4036,7 +4057,7 @@ img[src*="/players/"],
 
     function openAdminPage(id) {
       if (!confirmDropDraft()) return;
-      const own = ["home", "images", "messages", "settings", "themes", "translate"].includes(id);
+      const own = ["home", "images", "messages", "sections", "settings", "themes", "translate"].includes(id);
       state.adminTab = own ? id : "insert";
       if (!own) state.adminInsertSection = id;
       if (ADMIN_PREVIEW_FOR[id]) state.adminPreviewPage = ADMIN_PREVIEW_FOR[id];
@@ -4357,6 +4378,21 @@ img[src*="/players/"],
       }).join("")}</div>`;
     }
 
+    function toggleHomeSection(key) {
+      const hide = !isHomeHidden(key);
+      APP_DATA.siteConfig.hiddenSections = { ...(APP_DATA.siteConfig.hiddenSections || {}), [key]: hide };
+      const label = HOME_SECTIONS.find(x => x[0] === key)[1];
+      saveAdminData((hide ? "أخفيت «" : "رجّعت «") + label + "» — اضغط نشر عشان يتغير عند الزوار");
+    }
+
+    function renderAdminSections() {
+      return admHead("أقسام الرئيسية", "طفّ القسم عشان يختفي من الموقع، وشغّله عشان يرجع. محتواه محفوظ وما ينحذف.")
+        + `<div class="adm-list">${HOME_SECTIONS.map(([key, label, note]) => {
+          const on = !isHomeHidden(key);
+          return `<button type="button" role="switch" aria-checked="${on}" onclick="toggleHomeSection('${key}')" class="adm-item adm-toggle"><span class="adm-item-text"><strong>${label}</strong><small>${note}</small></span><span class="adm-toggle-state">${on ? "ظاهر" : "مخفي"}</span><span class="adm-switch"></span></button>`;
+        }).join("")}</div>`;
+    }
+
     // ---- الترجمة: كل نص عربي تكتبه في اللوحة ومقابله الإنجليزي
     function editableTexts() {
       const c = APP_DATA.siteConfig, out = [], seen = new Set();
@@ -4506,6 +4542,7 @@ img[src*="/players/"],
       if (page === "videos") return renderAdminVideos();
       if (page === "players") return renderAdminPlayers();
       if (page === "images") return renderAdminImages();
+      if (page === "sections") return renderAdminSections();
       if (page === "messages") return renderAdminMessages();
       if (page === "translate") return renderAdminTranslate();
       const title = (ADMIN_NAV.find(n => n[0] === page) || ["", ""])[1];
@@ -5694,6 +5731,8 @@ img[src*="/players/"],
     }
 
     function render() {
+      const sponsorsEl = document.getElementById("sponsorsSection");
+      if (sponsorsEl) sponsorsEl.style.display = isHomeHidden("sponsors") ? "none" : "";
       if (typeof renderQuickNav === "function") renderQuickNav();
       const root = document.getElementById("appRoot");
       if (!root) return;
