@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
   <style>
     :root {
       --nz-orange: #E85F12;
@@ -264,6 +264,8 @@ img[src*="/players/"],
 .adm-legacy label.cursor-pointer{display:flex;align-items:center;justify-content:center}
 .adm-preview{position:sticky;top:148px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .adm-preview select{min-height:44px;border-radius:10px;border:1px solid #3A3A43;background:#0B0B0D;padding:6px 12px;font-size:14px}
+.adm-count{margin-inline-start:auto;min-width:22px;padding:0 7px;border-radius:11px;background:#E85F12;color:#000;font-size:12px;text-align:center}
+.adm-msg.is-new{border-color:#E85F12}.adm p.adm-msg-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#F3F3F4;font-size:15px}
 .adm-screen{height:calc(100vh - 230px);overflow:auto;border:1px solid #2F2F37;border-radius:14px;background:#000}
 @media (max-width:1180px){.adm-shell,.adm-shell.no-preview{grid-template-columns:180px minmax(0,1fr)}.adm-preview{display:none}.adm-shell.preview-only{grid-template-columns:minmax(0,1fr)}.preview-only .adm-preview{display:flex}}
 @media (max-width:760px){.adm-shell,.adm-shell.no-preview{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px}
@@ -2870,12 +2872,36 @@ img[src*="/players/"],
       `;
     }
 
-    function handleContactSubmit(e) {
+    async function siteApi(path, opts = {}) {
+      const headers = {};
+      if (opts.body) headers["Content-Type"] = "application/json";
+      const auth = opts.token || adminSession();
+      if (auth) headers["Authorization"] = "Bearer " + auth;
+      const res = await fetch("/api/" + path, { method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store" });
+      let data = {};
+      try { data = await res.json(); } catch (e) {}
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    async function handleContactSubmit(e) {
       e.preventDefault();
-      const name = document.getElementById("contactName").value.trim();
-      if (!name) { showToast(tr("يرجى كتابة الاسم قبل الإرسال", "Please enter your name before sending")); return; }
-      showToast(tr("تم استلام رسالتك بنجاح — شكراً لتواصلك مع نادي الزلفي", "Message received — Thank you for contacting Al-Zulfi Club"));
-      e.target.reset();
+      const form = e.target;
+      const val = (n) => form.elements[n].value.trim();
+      const body = { name: val("name"), contact: val("contact"), message: val("message"), website: val("website") };
+      if (!body.name || !body.contact || !body.message) { showToast(tr("عبّ الاسم ووسيلة التواصل والرسالة قبل الإرسال", "Please fill in your name, contact and message")); return; }
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      let status = 0;
+      try { status = (await siteApi("contact", { method: "POST", body })).status; } catch (err) {}
+      btn.disabled = false;
+      if (status === 200) {
+        form.reset();
+        showToast(tr("وصلتنا رسالتك — شكراً لتواصلك مع نادي الزلفي", "Message received — Thank you for contacting Al-Zulfi Club"));
+      } else if (status === 429) {
+        showToast(tr("أرسلت رسائل كثيرة — حاول بعد ساعة", "Too many messages — please try again in an hour"));
+      } else {
+        showToast(tr("ما انرسلت الرسالة — تأكد من النت وحاول مرة ثانية", "Message not sent — check your connection and try again"));
+      }
     }
 
     function renderContactView() {
@@ -2888,16 +2914,17 @@ img[src*="/players/"],
             <form onsubmit="handleContactSubmit(event)" class="space-y-4">
               <div>
                 <label class="block text-xs font-bold mb-1.5">${tr("الاسم الكامل", "Full Name")}</label>
-                <input id="contactName" type="text" placeholder="${tr('الاسم', 'Name')}" class="w-full bg-[#242424] border border-[#3A3A3A] rounded px-3 py-2.5 text-sm text-white" />
+                <input id="contactName" name="name" maxlength="100" required type="text" placeholder="${tr('الاسم', 'Name')}" class="w-full bg-[#242424] border border-[#3A3A3A] rounded px-3 py-2.5 text-sm text-white" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1.5">${tr("البريد الإلكتروني أو رقم الجوال", "Email or Mobile Number")}</label>
-                <input type="text" placeholder="example@domain.com" class="w-full bg-[#242424] border border-[#3A3A3A] rounded px-3 py-2.5 text-sm text-white" />
+                <input name="contact" maxlength="150" required type="text" placeholder="example@domain.com" class="w-full bg-[#242424] border border-[#3A3A3A] rounded px-3 py-2.5 text-sm text-white" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1.5">${tr("الرسالة", "Message")}</label>
-                <textarea rows="4" placeholder="${tr('اكتب رسالتك هنا...', 'Write your message here...')}" class="w-full bg-[#242424] border border-[#3A3A3A] rounded px-3 py-2.5 text-sm text-white"></textarea>
+                <textarea name="message" maxlength="3000" required rows="4" placeholder="${tr('اكتب رسالتك هنا...', 'Write your message here...')}" class="w-full bg-[#242424] border border-[#3A3A3A] rounded px-3 py-2.5 text-sm text-white"></textarea>
               </div>
+              <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
               <button type="submit" class="w-full py-2.5 btn-nz-solid text-sm">${tr("إرسال الرسالة", "SEND MESSAGE")}</button>
             </form>
           </div>
@@ -3912,35 +3939,6 @@ img[src*="/players/"],
             <button type="button" onclick="saveAdminData('تم حفظ الرعاة والشعارات')" class="w-full btn-nz-solid py-2">حفظ الرعاة</button>
           </div>
         `;
-      } else if (sec === "settings") {
-        formHTML = `
-          <form onsubmit="pushUndoSnapshot(); saveSettingsForm(event)" class="space-y-3 text-xs">
-            <div><label class="block font-bold mb-1">اسم النادي</label><input id="admClubName" value="${c.clubName}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">اسم المنصة</label><input id="admBrandName" value="${c.brandName}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <input id="admAccent" type="hidden" value="${c.accentColor}" />
-            <div><label class="block font-bold mb-1">عنوان البنر البرتقالي</label><input id="admBannerTitle" value="${c.bannerTitle}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">البريد الرسمي</label><input id="admEmail" value="${c.email}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" /></div>
-            <div><label class="block font-bold mb-1">الهاتف</label><input id="admPhone" value="${c.phone}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" /></div>
-            <div><label class="block font-bold mb-1">العنوان</label><input id="admAddress" value="${c.address}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" /></div>
-            <div><label class="block font-bold mb-1">تأسيس النادي</label><textarea id="admFound1" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${c.clubFounding1}</textarea></div>
-            <div><label class="block font-bold mb-1">منشآت النادي</label><textarea id="admFound2" rows="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white">${c.clubFounding2}</textarea></div>
-            <input id="admAntiCopy" type="checkbox" class="hidden" ${c.antiCopy ? "checked" : ""} />
-            <div>
-              <label class="block font-bold mb-1">رفع شعار النادي (Logo)</label>
-              <input type="file" accept="image/*" onchange="handleAdminImageUpload(this, url => { APP_DATA.siteConfig.customLogo = url; const hc = document.getElementById('headerCrest'); if (hc) hc.innerHTML = getZulfiCrestSVG(40); const fc = document.getElementById('footerCrest'); if (fc) fc.innerHTML = getZulfiCrestSVG(44); saveAdminData('تم تحديث الشعار'); })" class="w-full text-[11px] text-[#9CA3AF]" />
-            </div>
-            <button type="submit" class="w-full btn-nz-solid py-2">حفظ النصوص</button>
-          </form>
-          <div class="mt-4 p-3 bg-[#111] border border-[#E85F12]/50 rounded space-y-2 text-xs">
-            <div class="font-black text-[#E85F12]">ربط النشر المباشر للموقع (مرة واحدة فقط)</div>
-            <p class="text-[11px] text-[#9CA3AF] leading-relaxed">أدخل GitHub Token بصلاحية Contents (Read & Write) لمستودع najdzulfi-site ليتم تحديث الموقع لجميع الزوار عند الضغط على نشر.</p>
-            <input id="admGhToken" type="password" value="${escAttr((() => { try { return localStorage.getItem('nz_gh_token') || ''; } catch(e){ return ''; } })())}" placeholder="github_pat_..." class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="saveGitHubTokenAdmin()" class="py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded font-bold">حفظ الرمز</button>
-              <button type="button" onclick="publishToGitHubLive()" class="btn-nz-solid py-1.5">نشر للموقع الآن</button>
-            </div>
-          </div>
-        `;
       } else if (sec === "cards") {
         formHTML = `
           <div class="space-y-3 text-xs">
@@ -4021,6 +4019,7 @@ img[src*="/players/"],
       ["news", "الأخبار", "newspaper"],
       ["videos", "المقاطع", "play-square"],
       ["images", "صور الموقع", "image"],
+      ["messages", "الرسائل", "mail"],
       ["players", "اللاعبين", "users"],
       ["partners", "الرعاة", "award"],
       ["matches", "المباريات", "calendar"],
@@ -4050,7 +4049,7 @@ img[src*="/players/"],
 
     function openAdminPage(id) {
       if (!confirmDropDraft()) return;
-      const own = ["home", "images", "settings", "themes"].includes(id);
+      const own = ["home", "images", "messages", "settings", "themes"].includes(id);
       state.adminTab = own ? id : "insert";
       if (!own) state.adminInsertSection = id;
       if (ADMIN_PREVIEW_FOR[id]) state.adminPreviewPage = ADMIN_PREVIEW_FOR[id];
@@ -4295,6 +4294,7 @@ img[src*="/players/"],
       return `
         ${admHead("وش تبي تسوي؟", "")}
         <div class="adm-quick">${quick.map(([fn, icon, label]) => `<button type="button" onclick="${fn}"><i data-lucide="${icon}"></i>${label}</button>`).join("")}</div>
+        ${unreadMessages() ? `<button type="button" class="adm-btn" onclick="openAdminPage('messages')"><i data-lucide="mail"></i>عندك رسائل جديدة: ${unreadMessages()}</button>` : ""}
         <div class="adm-card">
           <div class="adm-row"><div><h2>التحديث التلقائي</h2><p>النتائج والترتيب والتشكيلات والإحصائيات تتحدث لحالها بعد كل مباراة.</p></div></div>
           <dl class="adm-facts">
@@ -4379,23 +4379,90 @@ img[src*="/players/"],
       }).join("")}</div>`;
     }
 
+    // ---- رسائل الزوار
+    function unreadMessages() {
+      return ((state.adminMessages && state.adminMessages.list) || []).filter(m => !m.seen).length;
+    }
+
+    async function loadAdminMessages() {
+      const box = state.adminMessages = { loading: true, list: [] };
+      let res;
+      try { res = await siteApi("messages"); } catch (e) { res = { status: 0, data: {} }; }
+      if (state.adminMessages !== box) return;
+      box.loading = false;
+      if (res.ok) box.list = res.data.messages || [];
+      else if (res.status === 401) { lockPrivateDb(); showToast("انتهت الجلسة — ادخل من جديد"); return; }
+      else box.error = true;
+      if (state.view === "admin" && !state.adminDraft) render();
+    }
+
+    async function markMessagesSeen() {
+      try {
+        if ((await siteApi("messages/seen", { method: "POST" })).ok) state.adminMessages.list.forEach(m => { m.seen = 1; });
+      } catch (e) {}
+      render();
+    }
+
+    async function deleteMessage(id) {
+      if (!confirm("تحذف الرسالة نهائياً؟ ما ترجع بعد الحذف.")) return;
+      let ok = false;
+      try { ok = (await siteApi("messages/" + id, { method: "DELETE" })).ok; } catch (e) {}
+      if (ok) state.adminMessages.list = state.adminMessages.list.filter(m => m.id !== id);
+      showToast(ok ? "انحذفت الرسالة" : "ما انحذفت — حاول مرة ثانية");
+      render();
+    }
+
+    function renderPasscodeCard(title, note) {
+      return `
+        <form class="adm-card" onsubmit="event.preventDefault(); setLoginPasscode('admNewCode')">
+          <div><h2>${title}</h2><p>${note}</p></div>
+          <label class="adm-field"><span>الرمز الجديد (8 خانات أو أكثر)</span><input id="admNewCode" type="password" minlength="8" maxlength="200" autocomplete="new-password" dir="ltr" required /></label>
+          <button type="submit" class="adm-btn adm-primary">حفظ الرمز</button>
+        </form>`;
+    }
+
+    function renderAdminMessages() {
+      const head = (action) => admHead("الرسائل", "اللي يرسله الزوار من صفحة \"تواصل معنا\".", action || "");
+      if (!adminSession()) return head() + renderPasscodeCard("عيّن رمز دخول جديد أول", "رسائل الزوار فيها أرقامهم وإيميلاتهم، فما تنفتح إلا بالرمز الجديد. والرمز القديم يوقف بعدها.");
+      const box = state.adminMessages || { loading: true, list: [] };
+      const refresh = `<button type="button" class="adm-btn" onclick="state.adminMessages=null; render();"><i data-lucide="refresh-cw"></i>تحديث</button>`;
+      if (box.loading) return head() + `<p class="adm-note">نجيب الرسائل...</p>`;
+      if (box.error) return head(refresh) + `<p class="adm-note">تعذر جلب الرسائل. اضغط تحديث.</p>`;
+      if (!box.list.length) return head(refresh) + `<p class="adm-note">ما فيه رسائل للحين.</p>`;
+      return head(`<div class="adm-row">${unreadMessages() ? `<button type="button" class="adm-btn" onclick="markMessagesSeen()">قريتها كلها</button>` : ""}${refresh}</div>`)
+        + box.list.map(m => {
+          const when = new Date(m.at);
+          const mail = /^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+$/.test(m.contact);
+          const phone = toEnDigits(m.contact).replace(/[\s()-]/g, "");
+          const href = mail ? "mailto:" + m.contact : (/^\+?\d{7,15}$/.test(phone) ? "tel:" + phone : "");
+          return `
+            <article class="adm-card adm-msg ${m.seen ? "" : "is-new"}">
+              <div class="adm-row"><div><h2>${escAttr(m.name)}</h2><small>${formatGregAr(when)} — ${formatGregAr(when, "time")}</small></div>
+                <button type="button" class="adm-btn adm-danger" onclick="deleteMessage(${Number(m.id)})">حذف</button></div>
+              <p class="adm-msg-body">${escAttr(m.body)}</p>
+              ${href ? `<a class="adm-btn" href="${escAttr(href)}" dir="ltr">${escAttr(m.contact)}</a>` : `<strong dir="auto">${escAttr(m.contact)}</strong>`}
+            </article>`;
+        }).join("");
+    }
+
     function renderAdminPageBody(page, settingsHTML) {
       if (page === "home") return renderAdminHome();
       if (page === "news") return renderAdminNews();
       if (page === "videos") return renderAdminVideos();
       if (page === "players") return renderAdminPlayers();
       if (page === "images") return renderAdminImages();
+      if (page === "messages") return renderAdminMessages();
       const title = (ADMIN_NAV.find(n => n[0] === page) || ["", ""])[1];
       const auto = page === "matches" || page === "standings";
       return admHead(title, auto ? "هذا القسم يتحدث لحاله. عدّل يدوياً بس إذا احتجت، والتحديث الجاي ممكن يرجّع بيانات المصدر." : "", auto ? admUpdateButton() : "")
-        + `<div class="adm-card adm-legacy">${settingsHTML}</div>`;
+        + `<div class="adm-card adm-legacy">${settingsHTML}</div>` + (page === "settings" ? renderPasscodeCard("رمز دخول اللوحة", "غيّره متى ما تبي. إذا تغيّر، تطلع كل الأجهزة الداخلة ويلزمها الرمز الجديد.") : "");
     }
 
     function renderAdminView() {
       if (!isPanelUnlocked()) {
         return renderLockedGateHTML(
           "دخول لوحة الإدارة",
-          "منطقة محمية بتشفير PBKDF2-SHA256 وقفل تلقائي بعد المحاولات الخاطئة.",
+          "للمشرفين فقط. يتوقف الدخول مؤقتاً بعد المحاولات الخاطئة.",
           "adminPinInput",
           "unlockAdminPanel"
         );
@@ -4493,19 +4560,20 @@ img[src*="/players/"],
             <div class="p-3 bg-[#111] border border-[#E85F12]/50 rounded space-y-2">
               <div class="font-black text-[#E85F12]">4. ربط النشر والتحديث (رمز GitHub)</div>
               <p class="text-[11px] text-[#9CA3AF] leading-relaxed">الصق الرمز مرة واحدة على هذا الجهاز. يحتاج صلاحيتين على مستودع الموقع: Contents و Actions، كلها Read and write.</p>
-              <input id="admGhToken" type="password" value="${escAttr(ghTok)}" placeholder="github_pat_..." class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
+              <input id="admGhToken" type="password" autocomplete="off" value="" placeholder="${ghTok ? 'محفوظ على هذا الجهاز' : 'github_pat_...'}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="saveGitHubTokenAdmin()" class="py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded font-bold">حفظ الرمز</button>
-                <button type="button" onclick="publishToGitHubLive()" class="btn-nz-solid py-1.5">نشر للموقع الآن</button>
+                <button type="button" onclick="removeGitHubToken()" ${ghTok ? "" : "disabled"} class="py-1.5 bg-[#1C1C1C] border border-[#333] text-red-400 rounded font-bold">حذف الرمز من الجهاز</button>
               </div>
             </div>
           </div>
         `;
       }
 
+      if (adminSession() && !state.adminMessages) loadAdminMessages();
       const page = adminPage();
       const previewOnly = state.adminPreviewOnly;
-      const showPreview = previewOnly || !["home", "settings", "standings"].includes(page);
+      const showPreview = previewOnly || !["home", "messages", "settings", "standings"].includes(page);
       const pagesList = [["home", "الرئيسية"], ["news", "الأخبار"], ["matches", "المباريات"], ["videos", "المقاطع"], ["team", "الفريق"], ["club", "النادي"], ["contact", "تواصل"]];
       return `
         <div class="adm">
@@ -4518,8 +4586,9 @@ img[src*="/players/"],
           <div class="adm-shell ${previewOnly ? "preview-only" : (showPreview ? "" : "no-preview")}">
             ${previewOnly ? "" : `
               <nav class="adm-nav" aria-label="أقسام لوحة التحكم">
-                ${ADMIN_NAV.map(([id, label, icon]) => `<button type="button" onclick="openAdminPage('${id}')" ${page === id ? 'aria-current="page"' : ""}><i data-lucide="${icon}"></i>${label}</button>`).join("")}
+                ${ADMIN_NAV.map(([id, label, icon]) => `<button type="button" onclick="openAdminPage('${id}')" ${page === id ? 'aria-current="page"' : ""}><i data-lucide="${icon}"></i>${label}${id === "messages" && unreadMessages() ? `<span class="adm-count">${unreadMessages()}</span>` : ""}</button>`).join("")}
                 <button type="button" onclick="exportAdminJSON()"><i data-lucide="download"></i>نسخة احتياطية</button>
+                <button type="button" onclick="lockPrivateDb()"><i data-lucide="log-out"></i>خروج</button>
               </nav>
               <div class="adm-main">${renderAdminPageBody(page, sidebarContent)}</div>`}
             ${showPreview ? `
@@ -4562,7 +4631,8 @@ img[src*="/players/"],
     const SEC_SESSION_KEY = "nz_sec_session_v2";
     const SEC_LOCK_KEY = "nz_sec_lock_v2";
     const DB_LOCAL_KEY = "nz_private_db_data_v1";
-    const SEC_SESSION_TTL_MS = 30 * 60 * 1000;
+    const SEC_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+    const ADMIN_SESSION_KEY = "nz_admin_session";
     const SEC_MAX_ATTEMPTS = 5;
     const SEC_LOCKOUT_MS = 5 * 60 * 1000;
     const SEC_DEFAULT_SALT = "aa1a98d50a51d08f2dd354722bfcee7b";
@@ -4628,19 +4698,28 @@ img[src*="/players/"],
     function clearAuthFailures() {
       try { localStorage.removeItem(SEC_LOCK_KEY); } catch (e) {}
     }
-    function isPanelUnlocked() {
+    function sessionFresh() {
+      try { return Date.now() - Number(localStorage.getItem(SEC_SESSION_KEY) || 0) < SEC_SESSION_TTL_MS; } catch (e) { return false; }
+    }
+    function adminSession() {
+      try { return sessionFresh() ? (localStorage.getItem(ADMIN_SESSION_KEY) || "") : ""; } catch (e) { return ""; }
+    }
+    function openPanelSession(session) {
+      state.adminUnlocked = true;
+      state.dbUnlocked = true;
+      state.adminMessages = null;
       try {
-        if (typeof localStorage !== "undefined") {
-          const ts = localStorage.getItem(SEC_SESSION_KEY);
-          if (ts) {
-            state.dbUnlocked = true;
-            state.adminUnlocked = true;
-            return true;
-          }
-        }
+        localStorage.setItem(SEC_SESSION_KEY, String(Date.now()));
+        if (session) localStorage.setItem(ADMIN_SESSION_KEY, session);
+        else localStorage.removeItem(ADMIN_SESSION_KEY);
       } catch (e) {}
-      if (state.adminUnlocked || state.dbUnlocked) return true;
-      return false;
+    }
+    function isPanelUnlocked() {
+      if (sessionFresh()) {
+        state.dbUnlocked = true;
+        state.adminUnlocked = true;
+      }
+      return Boolean(state.adminUnlocked || state.dbUnlocked);
     }
     function isDbUnlocked() { return isPanelUnlocked(); }
     async function verifyAndUnlockPanel(inputId, successMsg) {
@@ -4660,13 +4739,23 @@ img[src*="/players/"],
       const btn = document.getElementById(inputId + "Btn");
       if (btn) btn.disabled = true;
       try {
+        // الخادم هو من يتحقق من الرمز. الفحص المحلي القديم يعمل فقط إلى أن يُعيَّن رمز جديد
+        let server;
+        try { server = await siteApi("login", { method: "POST", body: { code: val } }); } catch (e) { showToast("تعذر الاتصال — تأكد من النت وحاول مرة ثانية"); return; }
+        if (server.ok && server.data.session) {
+          openPanelSession(server.data.session);
+          showToast(successMsg || "تم التحقق بنجاح");
+          render();
+          return;
+        }
+        if (server.status === 401) { showToast("رمز الدخول غير صحيح"); return; }
+        if (server.status === 429) { showToast("محاولات كثيرة — حاول بعد ربع ساعة"); return; }
+        if (![404, 405, 409, 501].includes(server.status)) { showToast("تعذر التحقق حالياً — حاول بعد شوي"); return; }
         const rec = getStoredAuthRecord();
         const derived = await hashPinPBKDF2(val, rec.salt, rec.iter);
         if (derived.length === rec.hash.length && derived === rec.hash) {
           clearAuthFailures();
-          state.adminUnlocked = true;
-          state.dbUnlocked = true;
-          try { if (typeof localStorage !== "undefined") localStorage.setItem(SEC_SESSION_KEY, String(Date.now())); } catch (e) {}
+          openPanelSession("");
           if (inp) inp.value = "";
           showToast(successMsg || "تم التحقق بنجاح");
           render();
@@ -4682,21 +4771,30 @@ img[src*="/players/"],
     function unlockPrivateDb() { return verifyAndUnlockPanel("dbPinInput", "تم فتح قاعدة بيانات طواحين نجد"); }
     function unlockAdminPanel() { return verifyAndUnlockPanel("adminPinInput", "تم فتح لوحة الإدارة"); }
     function lockPrivateDb() {
+      if (adminSession()) siteApi("logout", { method: "POST" }).catch(() => {});
       state.dbUnlocked = false;
       state.adminUnlocked = false;
-      try { if (typeof localStorage !== "undefined") localStorage.removeItem(SEC_SESSION_KEY); } catch (e) {}
+      try { if (typeof localStorage !== "undefined") { localStorage.removeItem(SEC_SESSION_KEY); localStorage.removeItem(ADMIN_SESSION_KEY); } } catch (e) {}
+      state.adminMessages = null;
       render();
     }
-    async function changePrivateDbPin() {
-      const inp = document.getElementById("dbNewPin");
-      const val = inp ? inp.value.trim() : "";
-      if (!val || val.length < 6) { showToast("أدخل رمزاً قوياً من 6 أرقام أو أحرف على الأقل"); return; }
-      if (typeof crypto === "undefined" || !crypto.subtle) { showToast("يتطلب التحديث فتح الموقع عبر HTTPS"); return; }
-      const salt = _randSaltHex();
-      const hash = await hashPinPBKDF2(val, salt, SEC_DEFAULT_ITER);
-      try { localStorage.setItem(SEC_CUSTOM_HASH_KEY, JSON.stringify({ salt, iter: SEC_DEFAULT_ITER, hash })); } catch (e) {}
-      if (inp) inp.value = "";
-      showToast("تم تشفير وتحديث رمز الدخول بنجاح");
+    function changePrivateDbPin() { return setLoginPasscode("dbNewPin"); }
+    async function setLoginPasscode(inputId) {
+      const inp = document.getElementById(inputId);
+      const code = inp ? inp.value.trim() : "";
+      if (code.length < 8) { showToast("اختر رمز من 8 خانات أو أكثر"); return; }
+      let token = "";
+      try { token = localStorage.getItem("nz_gh_token") || ""; } catch (e) {}
+      if (!token) { showToast("أضف رمز GitHub أول من \"نصوص وربط\" — هو اللي يثبت إنك صاحب الموقع"); return; }
+      let res;
+      try { res = await siteApi("passcode", { method: "POST", token, body: { code } }); } catch (e) { res = { status: 0, data: {} }; }
+      if (res.ok && res.data.session) {
+        openPanelSession(res.data.session);
+        render();
+        showToast("تم حفظ رمز الدخول الجديد — القديم وقف");
+      } else {
+        showToast(res.status === 403 ? "رمز GitHub ما له صلاحية على المستودع أو انتهت مدته" : "ما انحفظ الرمز — حاول بعد شوي");
+      }
     }
     function renderLockedGateHTML(title, subtitle, inputId, fnName) {
       const ls = getLockState();
@@ -5451,7 +5549,7 @@ img[src*="/players/"],
             <div class="ittihad-card p-5 space-y-3">
               <h2 class="text-base font-black text-white">تغيير رمز الدخول السري</h2>
               <div class="flex gap-2">
-                <input id="dbNewPin" type="password" placeholder="رمز جديد (4+ أحرف/أرقام)" class="flex-1 bg-[#111] border border-[#333] rounded px-3 py-2 text-xs text-white" />
+                <input id="dbNewPin" type="password" placeholder="رمز جديد (8 خانات أو أكثر)" class="flex-1 bg-[#111] border border-[#333] rounded px-3 py-2 text-xs text-white" />
                 <button type="button" onclick="changePrivateDbPin()" class="btn-nz-solid px-4 py-2 text-xs">تحديث</button>
               </div>
               <button type="button" onclick="lockPrivateDb()" class="text-xs text-red-400 hover:text-red-300 font-bold">قفل قاعدة البيانات الآن</button>
@@ -5656,11 +5754,16 @@ img[src*="/players/"],
     function saveGitHubTokenAdmin() {
       const el = document.getElementById("admGhToken");
       const tok = el ? el.value.trim() : "";
-      try {
-        if (tok) localStorage.setItem("nz_gh_token", tok);
-        else localStorage.removeItem("nz_gh_token");
-      } catch (e) {}
-      showToast(tok ? "تم حفظ رمز GitHub بنجاح — يمكنك الآن النشر مباشرة" : "تم مسح الرمز");
+      if (!tok) { showToast("الصق الرمز أول"); return; }
+      try { localStorage.setItem("nz_gh_token", tok); } catch (e) { showToast("المتصفح رفض حفظ الرمز"); return; }
+      render();
+      showToast("تم حفظ رمز GitHub — تقدر تنشر الآن");
+    }
+    function removeGitHubToken() {
+      if (!confirm("تحذف رمز GitHub من هذا الجهاز؟ ما راح تقدر تنشر منه إلا إذا لصقته من جديد.")) return;
+      try { localStorage.removeItem("nz_gh_token"); } catch (e) {}
+      render();
+      showToast("انحذف الرمز من هذا الجهاز");
     }
 
     // قبل النشر: نأخذ من النسخة المنشورة كل ما ينقص نسخة المتصفح حتى لا يُمسح
