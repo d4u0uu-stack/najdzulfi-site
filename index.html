@@ -2928,6 +2928,7 @@ img[src*="/players/"],
       if (opts.body) headers["Content-Type"] = "application/json";
       const auth = opts.token || adminSession();
       if (auth) headers["Authorization"] = "Bearer " + auth;
+      if (opts.method === "PUT") headers["X-NZ-Merge"] = "1"; // اللوحات القديمة ما ترسلها، فيرفضها الخادم
       const res = await fetch("/api/" + path, { method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store" });
       let data = {};
       try { data = await res.json(); } catch (e) {}
@@ -4189,7 +4190,7 @@ img[src*="/players/"],
         if (!raw.ok) throw new Error(ghError(raw));
         const remote = raw.data;
         if (APP_DATA._dirty) protectPublishedData(remote, Number(APP_DATA._updatedAt || 0));
-        else mergeAppData(remote);
+        else usePublishedData(remote);
         storeLocalData();
         finish("تم التحديث الشامل، وبيظهر للزوار خلال دقيقة تقريباً");
       } catch (err) {
@@ -5758,6 +5759,18 @@ img[src*="/players/"],
       }
     });
 
+    const DEFAULT_CONFIG = { ...APP_DATA.siteConfig };
+
+    // نسخة الموقع كما هي: بدون بقايا إعدادات أو ترجمات حُذفت من جهاز ثاني
+    function usePublishedData(remote) {
+      APP_DATA.siteConfig = { ...DEFAULT_CONFIG };
+      APP_DATA.textsEn = {};
+      mergeAppData(remote);
+      const clean = cleanData(remote);
+      clean.players = dedupeCoaches(clean.players || []);
+      rememberPublished(clean);
+    }
+
     function mergeAppData(parsed) {
       if (!parsed || typeof parsed !== "object") return;
       parsed = cleanData(parsed);
@@ -5856,24 +5869,167 @@ img[src*="/players/"],
       showToast("انحذف الرمز من هذا الجهاز");
     }
 
-    // قبل النشر: نأخذ من النسخة المنشورة كل ما ينقص نسخة المتصفح حتى لا يُمسح
+    // ===== دمج التعديلات =====
+    // نحفظ بصمة آخر نسخة منشورة بدأ منها هذا الجهاز (الأساس). أي شي يختلف عنها هو تعديل صاحب الجهاز،
+    // والباقي يؤخذ من الموقع، فما يمسح جهاز شغل جهاز ثاني.
+    const BASE_KEY = "nz_published_base";
+    let publishedBase = null;
+    const isObj = v => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+    const isIdList = v => Array.isArray(v) && v.length > 0 && v.every(x => isObj(x) && x.id) && new Set(v.map(x => String(x.id))).size === v.length;
+
+    function shortHash(str) {
+      let a = 0xdeadbeef, b = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        a = Math.imul(a ^ c, 2654435761);
+        b = Math.imul(b ^ c, 1597334677);
+      }
+      return "#" + (a >>> 0).toString(36) + (b >>> 0).toString(36) + str.length.toString(36);
+    }
+
+    function stableText(v) {
+      return JSON.stringify(v, (k, x) => isObj(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+    }
+
+    // بصمة خفيفة بنفس شكل البيانات: { o: حقول } أو { l: [[id, بصمة]] } أو نص
+    function printOf(v) {
+      if (v === undefined) return undefined;
+      if (isObj(v)) {
+        const o = {};
+        for (const k of Object.keys(v)) if (v[k] !== undefined && k !== "__proto__") o[k] = printOf(v[k]);
+        return { o };
+      }
+      if (isIdList(v)) return { l: v.map(x => [String(x.id), printOf(x)]) };
+      return shortHash(stableText(v));
+    }
+    const samePrint = (a, b) => stableText(a) === stableText(b);
+
+    function mergeOrder(baseIds, mineIds, theirIds, keep) {
+      const common = new Set(baseIds.filter(id => mineIds.includes(id)));
+      const moved = baseIds.filter(id => common.has(id)).join("\n") !== mineIds.filter(id => common.has(id)).join("\n");
+      const [lead, extra] = moved ? [mineIds, theirIds] : [theirIds, mineIds];
+      const out = lead.filter(id => keep.has(id));
+      extra.forEach((id, i) => {
+        if (!keep.has(id) || out.includes(id)) return;
+        const before = extra.slice(0, i).reverse().find(x => out.includes(x));
+        out.splice(before === undefined ? 0 : out.indexOf(before) + 1, 0, id);
+      });
+      return out;
+    }
+
+    // base: بصمة، mine: نسخة الجهاز، theirs: المنشور الآن
+    function mergeEdits(base, mine, theirs) {
+      const p = printOf(mine);
+      if (samePrint(p, base)) return theirs;
+      if (theirs === undefined || samePrint(printOf(theirs), base)) return mine;
+      if (isObj(mine) && isObj(theirs)) {
+        const b = (base && base.o) || {}, out = {};
+        for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+          const v = mergeEdits(b[k], mine[k], theirs[k]);
+          if (v !== undefined) out[k] = v;
+        }
+        return out;
+      }
+      if ((isIdList(mine) || (Array.isArray(mine) && !mine.length)) && isIdList(theirs)) {
+        const b = new Map((base && base.l) || []);
+        const byId = list => new Map(list.map(x => [String(x.id), x]));
+        const m = byId(mine), t = byId(theirs), rows = new Map();
+        for (const id of new Set([...t.keys(), ...m.keys()])) {
+          const v = mergeEdits(b.get(id), m.get(id), t.get(id));
+          if (v !== undefined) rows.set(id, v);
+        }
+        return mergeOrder([...b.keys()], [...m.keys()], [...t.keys()], rows).map(id => rows.get(id));
+      }
+      return mine;
+    }
+
+    function rememberPublished(remote) {
+      const own = {};
+      for (const k of Object.keys(remote)) if (!["resultsBySeason", "fixturesBySeason", "standingsBySeason", "standings"].includes(k) && !k.startsWith("_")) own[k] = remote[k];
+      publishedBase = { at: Number(remote._adminAt) || 0, print: printOf(own) };
+      try { localStorage.setItem(BASE_KEY, JSON.stringify(publishedBase)); } catch (e) { try { localStorage.removeItem(BASE_KEY); } catch (_) {} }
+    }
+
+    function publishedBasePrint() {
+      if (!publishedBase) try { publishedBase = JSON.parse(localStorage.getItem(BASE_KEY) || "null"); } catch (e) {}
+      return publishedBase && publishedBase.print && publishedBase.print.o ? publishedBase.print.o : null;
+    }
+
+    // تعديلات قديمة محفوظة بدون بصمة: نضيف جديدها، ولا نحذف ولا نستبدل المنشور
+    function addMissing(mine, theirs) {
+      if (theirs === undefined) return mine;
+      if (isObj(mine) && isObj(theirs)) {
+        const out = { ...theirs };
+        for (const k of Object.keys(mine)) out[k] = addMissing(mine[k], theirs[k]);
+        return out;
+      }
+      if (isIdList(mine) && isIdList(theirs)) {
+        const have = new Set(theirs.map(x => String(x.id)));
+        return [...mine.filter(x => !have.has(String(x.id))), ...theirs];
+      }
+      return theirs;
+    }
+
+    // تعديلات المباريات باليد فوق أحدث بيانات من المزامنة
+    function reapplyRowEdits(rows, mineRows, baseList) {
+      const b = new Map((baseList && baseList.l) || []), m = new Map((mineRows || []).map(x => [String(x.id), x]));
+      return (rows || []).map(row => {
+        const mine = m.get(String(row.id)), base = b.get(String(row.id));
+        if (!mine || !base || !base.o) return row;
+        const out = { ...row };
+        for (const k of Object.keys(mine)) if (mine[k] !== undefined && !samePrint(printOf(mine[k]), base.o[k])) out[k] = mine[k];
+        return out;
+      });
+    }
+
     const SPORTS_KEYS = ["fixtures", "standings", "standingsBySeason", "resultsBySeason", "fixturesBySeason", "nextMatch", "lastResult", "playerAppsThrough"];
     const PLAYER_STAT_KEYS = ["goals", "assists", "minutes", "cleanSheets", "yellowCards", "redCards", "rating", "appearances", "starts", "subsIn", "benchUnused", "stats", "statsEn", "statsBySeason", "ranksBySeason", "detailedStats"];
 
+    const SPORTS_OR_META = new Set([...SPORTS_KEYS, "results", "players", "_updatedAt", "_adminAt", "_sportsAt", "_dirty"]);
+
+    // يجعل نسخة الجهاز = المنشور الآن + تعديلات هذا الجهاز فقط
     function protectPublishedData(remote, baseTs) {
       remote = cleanData(remote);
-      APP_DATA.textsEn = { ...(remote.textsEn || {}), ...(APP_DATA.textsEn || {}) };
+      remote.players = dedupeCoaches(remote.players || []);
+      noteLocalImages(remote);
+      const base = publishedBasePrint();
+      const stale = !base && Number(remote._adminAt || 0) > Number(APP_DATA._adminAt || 0);
+      const combine = (k, mine, theirs) => base ? mergeEdits(base[k], mine, theirs)
+        : stale ? addMissing(mine, theirs)
+        : isObj(mine) && isObj(theirs) ? { ...theirs, ...mine } : mine === undefined ? theirs : mine;
+      const mineResults = APP_DATA.results, mineFixtures = APP_DATA.fixtures;
+
+      for (const k of new Set([...Object.keys(remote), ...Object.keys(APP_DATA)])) {
+        if (SPORTS_OR_META.has(k)) continue;
+        const v = combine(k, APP_DATA[k], remote[k]);
+        if (v !== undefined) APP_DATA[k] = v;
+      }
+
       const remoteNewer = Number(remote._updatedAt || 0) > baseTs;
-      // عند التساوي تُقدَّم نسخة المتصفح، وإذا كانت المنشورة أحدث (المزامنة التلقائية) تُقدَّم هي
-      APP_DATA.results = remoteNewer ? mergeResultRows(remote.results, APP_DATA.results) : mergeResultRows(APP_DATA.results, remote.results);
+      APP_DATA.results = remoteNewer ? mergeResultRows(remote.results, mineResults) : mergeResultRows(mineResults, remote.results);
       if (remoteNewer) SPORTS_KEYS.forEach(k => { if (remote[k]) APP_DATA[k] = remote[k]; });
       // نتائج المواسم السابقة لا تُعدَّل من اللوحة، وقد لا تتسع لها ذاكرة المتصفح
       ["resultsBySeason", "fixturesBySeason"].forEach(k => { if (remote[k]) APP_DATA[k] = remote[k]; });
-      (APP_DATA.players || []).forEach(p => {
-        const r = (remote.players || []).find(x => x.id === p.id);
-        if (r) PLAYER_STAT_KEYS.forEach(k => { if (r[k] !== undefined && (remoteNewer || p[k] === undefined)) p[k] = r[k]; });
+      if (base) {
+        // المنشور هو الأصل، فوقه المباريات المضافة هنا ثم ما عُدّل باليد
+        const known = new Set([...((base.results && base.results.l) || []).map(x => x[0]), ...(remote.results || []).map(r => String(r.id))]);
+        APP_DATA.results = mergeResultRows((mineResults || []).filter(r => !known.has(String(r.id))), remote.results);
+        APP_DATA.results = reapplyRowEdits(APP_DATA.results, mineResults, base.results);
+        APP_DATA.fixtures = reapplyRowEdits(APP_DATA.fixtures, mineFixtures, base.fixtures);
+      }
+
+      const minePlayers = APP_DATA.players || [];
+      const players = combine("players", minePlayers, remote.players);
+      players.forEach(p => {
+        const r = remote.players.find(x => x.id === p.id), m = minePlayers.find(x => x.id === p.id);
+        if (r) PLAYER_STAT_KEYS.forEach(k => { if (r[k] !== undefined && (remoteNewer || !m || m[k] === undefined)) p[k] = r[k]; });
       });
-      APP_DATA.players = dedupeCoaches(APP_DATA.players && APP_DATA.players.length ? APP_DATA.players : remote.players);
+      APP_DATA.players = dedupeCoaches(players.length ? players : remote.players);
+
+      // من الآن تعديلاتنا تُقاس على هذه النسخة
+      APP_DATA._adminAt = Number(remote._adminAt) || 0;
+      APP_DATA._updatedAt = Math.max(Number(remote._updatedAt) || 0, Number(APP_DATA._updatedAt) || 0);
+      rememberPublished(remote);
     }
 
     async function publishToGitHubLive() {
@@ -5887,29 +6043,31 @@ img[src*="/players/"],
       state.publishing = true;
       showToast("جاري النشر للموقع...");
       try {
-        const [file, live] = await Promise.all([siteApi("gh/file"), siteApi("gh/data")]);
-        for (const r of [file, live]) if (!r.ok) throw new Error(ghError(r));
-        const sha = file.data.sha || null;
-        const remote = live.data;
-        if (Number(remote._adminAt || 0) > Number(APP_DATA._adminAt || 0)
-            && !confirm("فيه تعديلات نُشرت من جهاز ثاني بعد ما فتحت هذه الصفحة. إذا كملت، تعديلاتك بتحل محلها. تكمل؟")) {
-          showToast("تم إلغاء النشر — حدّث الصفحة لترى آخر نسخة");
-          return;
+        let putRes, untranslated = 0, adminAt = 0;
+        // لو نشر جهاز ثاني أو المزامنة في نفس اللحظة يرفض GitHub (409): نقرأ الجديد وندمج ونعيد
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const file = await siteApi("gh/file"); // الرقم قبل البيانات: لو تغيّرت بينهما يُرفض النشر بدل ما يمسح
+          if (!file.ok) throw new Error(ghError(file));
+          const live = await siteApi("gh/data");
+          if (!live.ok) throw new Error(ghError(live));
+          protectPublishedData(live.data, Number(APP_DATA._updatedAt || 0));
+          untranslated = await translateMissing();
+          adminAt = Date.now();
+          const payload = {
+            message: "Update site data from Admin",
+            content: utf8ToBase64(JSON.stringify({ ...APP_DATA, _dirty: undefined, _sportsAt: undefined, _adminAt: adminAt, _updatedAt: adminAt }, null, 2)),
+            branch: "main"
+          };
+          if (file.data.sha) payload.sha = file.data.sha;
+          putRes = await siteApi("gh/data", { method: "PUT", body: payload });
+          if (putRes.status !== 409) break;
+          await new Promise(done => setTimeout(done, 800 * (attempt + 1)));
         }
-        protectPublishedData(remote, Number(APP_DATA._updatedAt || 0));
-        const untranslated = await translateMissing();
-        const adminAt = Date.now();
-        const payload = {
-          message: "Update site data from Admin",
-          content: utf8ToBase64(JSON.stringify({ ...APP_DATA, _dirty: undefined, _sportsAt: undefined, _adminAt: adminAt, _updatedAt: adminAt }, null, 2)),
-          branch: "main"
-        };
-        if (sha) payload.sha = sha;
-        const putRes = await siteApi("gh/data", { method: "PUT", body: payload });
         if (putRes.ok) {
           APP_DATA._adminAt = adminAt;
           APP_DATA._updatedAt = adminAt;
           APP_DATA._dirty = false;
+          rememberPublished(cleanData(APP_DATA));
           storeLocalData();
           render();
           showToast("تم النشر! يظهر للجميع خلال ~30 ثانية" + (untranslated ? " — بقي " + untranslated + " نص بلا ترجمة إنجليزية، تلقاها في صفحة الترجمة" : ""));
@@ -5945,11 +6103,12 @@ img[src*="/players/"],
           const remoteTs = parseTs(remote._updatedAt);
           const localTs = parseTs(APP_DATA._updatedAt);
           if (APP_DATA._dirty) {
-            // تعديلات لم تُنشر بعد: نبقيها ونحدّث البيانات الرياضية فقط
+            // تعديلات لم تُنشر بعد: نبقيها فوق أحدث نسخة منشورة
             protectPublishedData(remote, localTs);
+            storeLocalData();
             render();
           } else if (remoteTs >= localTs || !APP_DATA.standings || !APP_DATA.standings.some(r => r.logo)) {
-            mergeAppData(remote);
+            usePublishedData(remote);
             storeLocalData();
             applySiteTheme();
             renderPartners();

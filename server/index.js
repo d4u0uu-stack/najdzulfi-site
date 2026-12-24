@@ -281,6 +281,8 @@ async function handleApi(request, env, url) {
   // النشر يحتاج الاثنين: دخول اللوحة ورمز النشر المحفوظ في هذا الجهاز
   if (GH_ROUTES[route]) {
     if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+    // صفحات اللوحة المفتوحة من قبل دمج التعديلات ترسل نسختها القديمة كاملة وتمسح شغل غيرها
+    if (request.method === "PUT" && request.headers.get("X-NZ-Merge") !== "1") return json({ message: "صفحة اللوحة قديمة — حدّث الصفحة وانشر مرة ثانية" }, 409);
     const token = await cookieToken(request, store);
     if (!token) return json({ error: "token" }, 403);
     return callGitHub(route, request, token);
