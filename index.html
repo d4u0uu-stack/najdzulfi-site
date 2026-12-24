@@ -444,7 +444,7 @@ img[src*="/players/"],
   <script>
 
     const IMAGES = {
-      zulfiStadium: "./assets/zulfi_stadium.jpg",
+      zulfiStadium: "./assets/zulfi_stadium_pitch.jpg",
       stadiumHero: "./assets/zulfi_media_1.jpg",
       trainingHero: "./assets/zulfi_media_2.jpg",
       tuwaiqClub: "./assets/zulfi_media_3.jpg"
@@ -1180,7 +1180,7 @@ img[src*="/players/"],
       const isEn = state.lang === "en";
       return `
         <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="${tr('ملعب نادي الزلفي', 'Al-Zulfi Stadium')}" class="absolute inset-0 w-full h-full object-cover object-[50%_62%] opacity-80" />
+          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="${tr('ملعب نادي الزلفي', 'Al-Zulfi Stadium')}" class="absolute inset-0 w-full h-full object-cover object-[50%_50%] opacity-80" />
           <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black"></div>
           <div class="relative max-w-[900px] mx-auto px-3 sm:px-4 py-8 sm:py-14 text-center">
             <div class="mb-2.5 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
@@ -1946,7 +1946,7 @@ img[src*="/players/"],
         </div>`}
 
         <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="${tr('تفاصيل المباراة', 'Match Details')}" class="absolute inset-0 w-full h-full object-cover object-[50%_62%] opacity-80" />
+          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="${tr('تفاصيل المباراة', 'Match Details')}" class="absolute inset-0 w-full h-full object-cover object-[50%_50%] opacity-80" />
           <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black"></div>
           <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
             <div class="mb-3 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
