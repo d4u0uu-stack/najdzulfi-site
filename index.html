@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script>window.__liveData = fetch("./data.json", { cache: "no-cache" }); window.__liveData.catch(() => {});</script>
   <script src="./assets/vendor/tailwind-3.4.17.js"></script>
   <script src="./assets/vendor/lucide-0.460.0.js"></script>
   <style>
@@ -484,8 +485,24 @@ img[src*="/players/"],
       `;
     }
 
+    // الشعارات والصور المنسوخة في موقعنا (scripts/sync_fotmob.py): المواقع الخارجية محجوبة على بعض الأجهزة
+    const localImages = { "c-19111": "./assets/ext/c-19111.png" };
+    function noteLocalImages(node) {
+      for (const val of Object.values(node || {})) {
+        if (val && typeof val === "object") noteLocalImages(val);
+        else if (typeof val === "string" && val.startsWith("./assets/ext/")) localImages[val.slice(13).split(".")[0]] = val;
+      }
+    }
+
+    function fallbackBadge(imgEl) {
+      const wrap = document.createElement("span");
+      wrap.innerHTML = getOpponentBadgeSVG(escAttr(String(imgEl.alt || "").slice(0, 3)), "#1F2937", "");
+      if (imgEl.parentNode) imgEl.parentNode.replaceChild(wrap.firstElementChild, imgEl);
+    }
+
     function get365LogoUrl(compId) {
       if (!compId) return "";
+      if (localImages["c-" + compId]) return localImages["c-" + compId];
       const imgHost = "https://imagecache." + "365scores.com";
       return `${imgHost}/image/upload/f_png,w_128,h_128,c_limit,q_auto:eco,dpr_2/v1/Competitors/${compId}`;
     }
@@ -514,13 +531,14 @@ img[src*="/players/"],
         return `<img src="${escAttr(zUrl)}" alt="${escAttr(name)}" onerror="fallbackZulfiLogo(this, ${size})" style="width:${size}px;height:${size}px;object-fit:contain;" class="shrink-0" />`;
       }
       if (logoUrl) {
-        return `<img src="${escAttr(logoUrl)}" alt="${escAttr(name)}" style="width:${size}px;height:${size}px;object-fit:contain;" class="shrink-0" />`;
+        return `<img src="${escAttr(logoUrl)}" alt="${escAttr(name)}" onerror="fallbackBadge(this)" style="width:${size}px;height:${size}px;object-fit:contain;" class="shrink-0" />`;
       }
       return getOpponentBadgeSVG(fallbackInitials || (name || "").slice(0, 3), "#1F2937", "");
     }
 
     function get365AthleteUrl(athleteId) {
       if (!athleteId) return "";
+      if (localImages["a-" + athleteId]) return localImages["a-" + athleteId];
       const imgHost = "https" + "://imagecache." + "365scores.com";
       return `${imgHost}/image/upload/f_png,w_240,h_240,c_limit,q_auto:eco,dpr_2/v1/Athletes/${athleteId}`;
     }
@@ -3345,13 +3363,13 @@ img[src*="/players/"],
 
     const DEFAULT_NAV_ITEMS = [
       { label: "الرئيسية", en: "Home", target: "home", highlight: false },
-      { label: "النادي والنشأة (1969)", en: "Club & History (1969)", target: "club", highlight: false },
-      { label: "الأخبار والإعلام", en: "News & Media", target: "news", highlight: false },
-      { label: "المقاطع والفيديوهات", en: "Videos & Clips", target: "videos", highlight: false },
       { label: "المباريات", en: "Fixtures", target: "matches:fixtures", highlight: false },
       { label: "النتائج", en: "Results", target: "matches:results", highlight: false },
-      { label: "جدول ترتيب دوري الأولى", en: "First Division Standings", target: "matches:standings", highlight: false },
+      { label: "جدول الترتيب", en: "Standings", target: "matches:standings", highlight: false },
       { label: "الفريق الأول", en: "First Team", target: "team", highlight: false },
+      { label: "الأخبار", en: "News", target: "news", highlight: false },
+      { label: "المقاطع", en: "Videos", target: "videos", highlight: false },
+      { label: "عن النادي", en: "About the Club", target: "club", highlight: false },
       { label: "تواصل معنا", en: "Contact Us", target: "contact", highlight: true }
     ];
 
@@ -5743,6 +5761,7 @@ img[src*="/players/"],
     function mergeAppData(parsed) {
       if (!parsed || typeof parsed !== "object") return;
       parsed = cleanData(parsed);
+      noteLocalImages(parsed);
       if (parsed.siteConfig && typeof parsed.siteConfig === "object") Object.assign(APP_DATA.siteConfig, parsed.siteConfig);
       // الموقع لطواحين نجد: النسخ المحفوظة قديماً كانت تعرّفه كموقع النادي
       if (APP_DATA.siteConfig.clubName === "نادي الزلفي السعودي") APP_DATA.siteConfig.clubName = "منصة جماهيرية مستقلة";
@@ -5755,6 +5774,9 @@ img[src*="/players/"],
       ["results","videos","videoSections","navItems","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
         if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
       });
+      // نسخ قديمة محفوظة على بعض الأجهزة فيها القائمة السابقة واسم «دوري يلو»
+      if ((APP_DATA.navItems || []).some(n => /دوري يلو/.test(n.label))) APP_DATA.navItems = JSON.parse(JSON.stringify(DEFAULT_NAV_ITEMS));
+      (APP_DATA.partnersSets || []).forEach(set => { const i = Array.isArray(set) ? set.indexOf("دوري يلو") : -1; if (i >= 0) set[i] = "دوري الأولى"; });
       if (parsed.playerSeasonLogs && typeof parsed.playerSeasonLogs === "object") {
         APP_DATA.playerSeasonLogs = Object.assign({}, APP_DATA.playerSeasonLogs || {}, parsed.playerSeasonLogs);
       }
@@ -5905,7 +5927,9 @@ img[src*="/players/"],
 
     async function loadLiveSiteData() {
       try {
-        const res = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+        const early = window.__liveData;
+        window.__liveData = null;
+        const res = await (early || fetch("./data.json", { cache: "no-cache" }));
         if (res.ok) {
           const remote = await res.json();
           const parseTs = (v) => {
@@ -5940,7 +5964,7 @@ img[src*="/players/"],
       }
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       try { if (localStorage.getItem("nz_lang") === "en") state.lang = "en"; } catch (e) {}
       const hc = document.getElementById("headerCrest");
       if (hc) hc.innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
@@ -5949,7 +5973,12 @@ img[src*="/players/"],
       try {
         const savedData = localStorage.getItem("nz_official_data_v2");
         if (savedData) mergeAppData(JSON.parse(savedData));
+        else if (window.__liveData) { // أول زيارة: ننتظر البيانات قليلاً بدل رسم البيانات التجريبية وتحميل صورها
+          const first = window.__liveData.then(res => res.clone().json()).then(live => { if (!state.booted) mergeAppData(live); });
+          await Promise.race([first, new Promise(done => setTimeout(done, 2500))]);
+        }
       } catch (e) {}
+      state.booted = true;
       applyRouteFromHash();
       applySiteTheme();
       renderPartners();

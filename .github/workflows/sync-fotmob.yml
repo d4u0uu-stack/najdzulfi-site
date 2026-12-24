@@ -8,6 +8,10 @@ on:
     - cron: '7,27,47 13-21 * * *'
   # زر "تحديث شامل" في لوحة التحكم يشغّل هذا
   workflow_dispatch:
+  # بعد كل نشر من اللوحة: نقل الصور من data.json إلى ملفات ليبقى الموقع خفيفاً
+  push:
+    branches: [main]
+    paths: [data.json]
 
 permissions:
   contents: write
@@ -31,13 +35,13 @@ jobs:
 
       - name: Run sync
         env:
-          MODE: ${{ github.event_name == 'workflow_dispatch' && '--full' || (github.event.schedule == '7,27,47 13-21 * * *' && '--after-match' || '') }}
+          MODE: ${{ github.event_name == 'push' && '--images' || github.event_name == 'workflow_dispatch' && '--full' || (github.event.schedule == '7,27,47 13-21 * * *' && '--after-match' || '') }}
         run: python3 scripts/sync_fotmob.py $MODE
 
       - name: Commit and push updated data
         run: |
           git add data.json names.json
-          git add assets/uploads 2>/dev/null || true
+          git add assets/uploads assets/ext 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0

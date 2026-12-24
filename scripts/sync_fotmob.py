@@ -565,6 +565,56 @@ def externalize_images(node):
             node[key] = save_upload(raw, m.group(1).replace("jpeg", "jpg"))
 
 
+IMAGE_KEYS = {"logo", "homeLogo", "awayLogo", "photo", "img", "thumb", "bgImg"}
+IMAGE_TYPES = ((b"\x89PNG", "png"), (b"\xff\xd8\xff", "jpg"), (b"GIF8", "gif"))
+
+
+def fetch_image(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=10) as resp:
+        raw = resp.read(400_001)
+    ext = next((e for magic, e in IMAGE_TYPES if raw.startswith(magic)), None)
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        ext = "webp"
+    if not ext or len(raw) > 400_000:
+        raise ValueError("ليست صورة مدعومة")
+    return raw, ext
+
+
+def localize_images(data):
+    """ينسخ شعارات الأندية وصور اللاعبين إلى assets/ext: بعض الأجهزة والشبكات تحجب المواقع الخارجية فتختفي الصور."""
+    folder = DATA_PATH.parent / "assets" / "ext"
+    folder.mkdir(parents=True, exist_ok=True)
+    have = {f.stem: f.name for f in folder.iterdir()}
+    refs = []
+
+    def walk(node):
+        for key, val in (node.items() if isinstance(node, dict) else enumerate(node)):
+            if isinstance(val, (dict, list)):
+                walk(val)
+            elif key in IMAGE_KEYS and isinstance(val, str) and val.startswith("https://"):
+                m = re.search(r"365scores\.com/.*/(Competitors|Athletes)/(\d+)$", val)
+                stem = f"{m.group(1)[0].lower()}-{m.group(2)}" if m else "x-" + hashlib.sha1(val.encode()).hexdigest()[:16]
+                refs.append((node, key, val, stem))
+
+    walk(data)
+    missing = {stem: url for _, _, url, stem in refs if stem not in have}
+
+    def grab(item):
+        try:
+            raw, ext = fetch_image(item[1])
+            (folder / f"{item[0]}.{ext}").write_bytes(raw)
+            return item[0], f"{item[0]}.{ext}"
+        except Exception as exc:
+            print(f"[WARN] صورة {item[1]}: {exc!r}", file=sys.stderr)
+            return None
+
+    with ThreadPoolExecutor(8) as pool:
+        have.update(filter(None, pool.map(grab, missing.items())))
+    for node, key, _, stem in refs:
+        if stem in have:
+            node[key] = "./assets/ext/" + have[stem]
+
+
 def match_awaiting_result(data):
     """هل انتهى وقت مباراة ولم تُسجَّل، أو نقصت تفاصيل آخر مباراة خلال يومين؟"""
     now = datetime.now(timezone.utc)
@@ -578,9 +628,25 @@ def match_awaiting_result(data):
     return bool(d and (now.date() - d).days <= 1 and not (last.get("matchEvents") and last.get("matchLineups")))
 
 
+def save(data, before):
+    if data == before:
+        print("[INFO] لا يوجد جديد")
+        return 0
+    data["_updatedAt"] = int(time.time() * 1000)
+    tmp = DATA_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, DATA_PATH)
+    print("[OK] حُفظ data.json")
+    return 0
+
+
 def main():
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     before = copy.deepcopy(data)
+    if "--images" in sys.argv:  # بعد كل نشر من اللوحة: تخفيف الملف فقط
+        externalize_images(data)
+        localize_images(data)
+        return save(data, before)
     if "--after-match" in sys.argv and not match_awaiting_result(data):
         print("[INFO] لا توجد مباراة منتهية بانتظار التسجيل")
         return 0
@@ -600,6 +666,7 @@ def main():
     fix_videos(data)
     update_names(data, fetch_text, parse_ar_date)
     externalize_images(data)
+    localize_images(data)
 
     # صمام أمان: لا نحفظ أبداً نسخة أفقر من السابقة
     rich = lambda d: sum(bool(r.get("matchStats")) for r in d.get("results") or [])
@@ -607,15 +674,7 @@ def main():
             or len(data["players"]) < len(before.get("players") or [])):
         print("[ERROR] النتيجة تفقد بيانات محفوظة — أُلغي الحفظ", file=sys.stderr)
         return 1
-    if data == before:
-        print("[INFO] لا يوجد جديد")
-        return 0
-    data["_updatedAt"] = int(time.time() * 1000)
-    tmp = DATA_PATH.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(tmp, DATA_PATH)
-    print("[OK] حُفظ data.json")
-    return 0
+    return save(data, before)
 
 
 if __name__ == "__main__":
