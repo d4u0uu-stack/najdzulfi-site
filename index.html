@@ -5097,18 +5097,23 @@ footer{background:var(--m-bg)!important}
     function trackSend() {
       clearTimeout(track.timer); track.timer = 0;
       const e = track.queue.splice(0, 60), v = e.length && !trackingOff() ? visitorId() : "";
+      if (v) track.sent = true;
       if (v) try { navigator.sendBeacon("/api/track", JSON.stringify({ v, e, r: track.ref, l: state.lang })); } catch (err) {}
     }
     function trackEvent(kind, key, n) {
       if (trackingOff()) return;
       track.queue.push([kind, key, n || 1]);
       if (track.queue.length > 40) trackSend();
-      else if (!track.timer) track.timer = setTimeout(trackSend, 1500);
+      // أول إرسال سريع، وبعده نجمع كل 15 ثانية في طلب واحد (الباقي ينرسل عند الخروج)
+      else if (!track.timer) track.timer = setTimeout(trackSend, track.sent ? 15000 : 1500);
     }
     // وقت المشاهدة الفعلي: يوقف العد إذا كانت الصفحة مخفية
-    function trackTime() {
+    function countTime() {
       if (track.from) track.secs += Math.min(120, (Date.now() - track.from) / 1000);
       track.from = document.hidden ? 0 : Date.now();
+    }
+    function trackTime() {
+      countTime();
       const s = Math.floor(track.secs);
       if (s > 0 && track.path) { track.secs -= s; track.queue.push(["secs", track.path, s]); }
     }
@@ -5120,7 +5125,9 @@ footer{background:var(--m-bg)!important}
       track.path = path;
       trackEvent("view", decodeURIComponent(path));
     }
-    setInterval(() => { if (!document.hidden && track.path && !trackingOff()) { trackTime(); trackEvent("ping"); } }, 60000);
+    // الوقت ينحسب كل دقيقة في الجهاز، والإرسال كل 5 دقايق لتخفيف الطلبات
+    let minutes = 0;
+    setInterval(() => { if (document.hidden || !track.path || trackingOff()) return; countTime(); if (++minutes % 5 === 0) { trackTime(); trackEvent("ping"); } }, 60000);
     document.addEventListener("visibilitychange", () => { trackTime(); if (document.hidden) trackSend(); });
     window.addEventListener("pagehide", () => { trackTime(); trackSend(); });
     document.addEventListener("click", e => {

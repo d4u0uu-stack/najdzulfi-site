@@ -218,7 +218,7 @@ export class SiteStore extends DurableObject {
     return {
       ...total, lists, today: dayOf(now),
       fresh: this.sql.exec("SELECT COUNT(*) AS n FROM visitor WHERE first >= ?", from).one().n,
-      online: this.sql.exec("SELECT COUNT(DISTINCT id) AS n FROM visit WHERE day >= ? AND last > ?", dayOf(now - DAY), now - 2 * MINUTE).one().n,
+      online: this.sql.exec("SELECT COUNT(DISTINCT id) AS n FROM visit WHERE day >= ? AND last > ?", dayOf(now - DAY), now - 6 * MINUTE).one().n,
       since: this.sql.exec("SELECT MIN(day) AS d FROM visit").one().d,
       byDay: this.sql.exec("SELECT day, COUNT(*) AS visitors, SUM(visits) AS visits, SUM(views) AS views FROM visit WHERE day >= ? GROUP BY day ORDER BY day", from).toArray()
     };
