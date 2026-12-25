@@ -2961,7 +2961,7 @@ img[src*="/players/"],
         return row;
       }).sort((a, b) => b.pts - a.pts); // عند التساوي يبقى الترتيب السابق
     }
-    const PRED_COLORS = { exact: "#22C55E", partial: "#FACC15", wrong: "#EF4444" };
+    const PRED_COLORS = { exact: "#22C55E", partial: "#C07A3A", wrong: "#EF4444" };
     function predAvatar(p, size) {
       return p.photo ? `<img src="${escAttr(p.photo)}" alt="" loading="lazy" class="rounded-full object-cover shrink-0" style="width:${size}px;height:${size}px" />`
         : `<span class="rounded-full bg-[#262626] text-[#9CA3AF] grid place-items-center font-black shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px">${escAttr(String(p.name || "؟").slice(0, 1))}</span>`;
@@ -2988,15 +2988,15 @@ img[src*="/players/"],
       const cols = [tr("المشاركات", "Played"), tr("توقع دقيق", "Exact"), tr("توقع جزئي", "Partial"), tr("سؤال الجولة", "Quiz"), tr("توقع خاطئ", "Wrong"), tr("النقاط", "Points")];
       return `
         <section data-admin-sec="predictions" class="max-w-[1000px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
-          <h1 class="text-2xl sm:text-4xl font-black mb-2">${tr("دوري توقعات الطواحين", "AL-TAWAHEEN PREDICTIONS LEAGUE")}</h1>
-          <p class="text-xs sm:text-sm text-[#9CA3AF] mb-6">${tr("توقع دقيق نقطتين · توقع جزئي نقطة · سؤال الجولة نقطة · توقع خاطئ صفر", "Exact score 2 pts · Right outcome 1 pt · Round question 1 pt · Wrong 0")}</p>
+          <h1 class="text-2xl sm:text-4xl font-black mb-6">${tr("دوري توقعات الطواحين", "AL-TAWAHEEN PREDICTIONS LEAGUE")}</h1>
           ${rows.length ? `<table class="nz-pred w-full border-collapse text-center">
             <thead><tr><th>${tr("الترتيب", "Pos")}</th><th class="nz-pred-name">${tr("الاسم", "Name")}</th>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
             <tbody>${rows.map((r, i) => `<tr>
               <td class="font-black">${i + 1}</td>
               <td class="nz-pred-name"><span class="flex items-center gap-1.5 sm:gap-2.5">${predAvatar(r.p, 28)}<span class="font-extrabold">${escAttr(r.p.name)}</span></span></td>
               <td>${r.played}</td><td>${r.exact}</td><td>${r.partial}</td><td>${r.quiz}</td><td>${r.wrong}</td><td class="nz-pred-pts">${r.pts}</td>
-            </tr>`).join("")}</tbody></table>` : `<div class="ittihad-card p-8 text-center text-sm text-[#9CA3AF]">${tr("الجدول قريباً", "Table coming soon")}</div>`}
+            </tr>`).join("")}</tbody></table>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5 text-xs sm:text-sm text-[#9CA3AF]">${[["#22C55E", tr("توقع دقيق: نقطتين", "Exact score: 2 pts")], ["#C07A3A", tr("توقع جزئي: نقطة", "Right outcome: 1 pt")], ["#FFFFFF", tr("سؤال الجولة: نقطة", "Round question: 1 pt")], ["#EF4444", tr("توقع خاطئ: صفر", "Wrong: 0 pts")]].map(([color, label]) => `<span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>${label}</span>`).join("")}</div>` : `<div class="ittihad-card p-8 text-center text-sm text-[#9CA3AF]">${tr("الجدول قريباً", "Table coming soon")}</div>`}
           ${shown ? renderPredRound(shown) : ""}
         </section>`;
     }
