@@ -36,7 +36,8 @@
     "clubFacility2Img": "./assets/uploads/6994941040007cf9.jpg",
     "clubFacility3Img": "./assets/uploads/7c7ed28240218cd0.jpg",
     "hiddenSections": {
-      "cards": true
+      "cards": true,
+      "sponsors": true
     },
     "clubFacility1Img": "./assets/uploads/d48a77309afbc816.jpg"
   },
@@ -68003,6 +68004,6 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798221814957,
-  "_adminAt": 1798221814957
+  "_updatedAt": 1798221837307,
+  "_adminAt": 1798221837307
 }
