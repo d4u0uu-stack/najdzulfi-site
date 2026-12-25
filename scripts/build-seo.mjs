@@ -28,7 +28,7 @@ function build() {
   const played = m => m.hs != null && m.hs !== "";
   const matchPath = m => "/match/" + encodeURIComponent(S.slug(m.id));
   const matchText = m => played(m) ? `${m.home} ${m.hs} - ${m.as} ${m.away} — ${m.date}` : `${m.home} ضد ${m.away} — ${m.date}، ${m.time || ""}`;
-  const results = d.results || [], fixtures = d.fixtures || [], news = d.news || [], players = d.players || [], fans = d.fanPages || [];
+  const results = d.results || [], fixtures = d.fixtures || [], news = (d.news || []).filter(n => !n.expiresAt), players = d.players || [], fans = d.fanPages || [];
   const zulfi = (d.standings || []).find(r => r.club === "الزلفي"), next = d.nextMatch, last = results[0], c = d.siteConfig || {};
   const nextOk = next && new Date(next.targetIso) > new Date();
 

@@ -1288,6 +1288,29 @@ footer{background:var(--m-bg)!important}
         buttons: [[`navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();`, tr("توقعات الطواحين", "Predictions"), 1], [`navigate('match-detail', null, '${m.id}')`, tr("تفاصيل المباراة", "Match details")]]
       });
     }
+    // الأخبار الظاهرة للزوار: الخبر المؤقت يختفي لحاله بعد وقته
+    function newsLive(n) { return !n.expiresAt || !(Date.parse(n.expiresAt) <= Date.now()); }
+    function liveNews() { return (Array.isArray(APP_DATA.news) ? APP_DATA.news : []).filter(newsLive); }
+    let liveNewsKey = "";
+    setInterval(() => {
+      const key = liveNews().map(n => n.id).join();
+      const gone = liveNewsKey && key !== liveNewsKey;
+      liveNewsKey = key;
+      if (gone && ["home", "news"].includes(state.view)) { state.heroSlideIndex = 0; render(); }
+    }, 30000);
+    // التغريدة بمشغّل X الرسمي: الفيديو والصور تشتغل داخل الخبر
+    function tweetEmbed(n) {
+      if (!/^\d{5,22}$/.test(n.tweetId || "")) return "";
+      return `<iframe id="tweetFrame" src="https://platform.twitter.com/embed/Tweet.html?id=${n.tweetId}&theme=dark&dnt=true&lang=${state.lang === "en" ? "en" : "ar"}" title="${tr("التغريدة", "Post")}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" class="block w-full max-w-[550px] mx-auto border-0 rounded-xl" style="height:560px;color-scheme:normal"></iframe>`;
+    }
+    window.addEventListener("message", e => {
+      const f = document.getElementById("tweetFrame");
+      if (!f || e.origin !== "https://platform.twitter.com" || e.source !== f.contentWindow) return;
+      let d = e.data;
+      try { if (typeof d === "string") d = JSON.parse(d); } catch (err) { return; }
+      const m = d && d["twttr.embed"], h = m && m.method === "twttr.private.resize" && m.params && m.params[0] && Number(m.params[0].height);
+      if (h > 80 && h < 4000) f.style.height = Math.ceil(h) + "px";
+    });
     // بطاقة خبر: الصورة فوق والعنوان تحتها (الرئيسية وصفحة الأخبار)
     function newsCard(n) {
       const nTr = trNews(n);
@@ -1397,7 +1420,7 @@ footer{background:var(--m-bg)!important}
       if (state.heroAutoTimer) clearInterval(state.heroAutoTimer);
       state.heroAutoTimer = setInterval(() => {
         if (state.view !== "home") return;
-        const count = Math.min(3, (APP_DATA.news || []).length);
+        const count = Math.min(3, liveNews().length);
         if (count < 2) return;
         state.heroSlideIndex = (state.heroSlideIndex + 1) % count;
         render();
@@ -1524,7 +1547,7 @@ footer{background:var(--m-bg)!important}
 
     function renderHomeView() {
       const isEn = state.lang === "en";
-      const newsList = Array.isArray(APP_DATA.news) && APP_DATA.news.length ? APP_DATA.news : [{ id: "n1", category: "النادي", date: "", title: "طواحين نجد", excerpt: "", body: [], img: IMAGES.stadiumHero }];
+      const newsList = liveNews().length ? liveNews() : [{ id: "n1", category: "النادي", date: "", title: "طواحين نجد", excerpt: "", body: [], img: IMAGES.stadiumHero }];
       const heroSlides = newsList.slice(0, 3);
       const activeHero = heroSlides[state.heroSlideIndex] || heroSlides[0];
       const activeHeroTr = trNews(activeHero);
@@ -2162,9 +2185,11 @@ footer{background:var(--m-bg)!important}
     }
 
     function renderNewsView() {
-      const cats = ["الكل", ...new Set((APP_DATA.news || []).map(n => n.category).filter(Boolean))];
-      const filtered = state.newsCategory === "الكل" ? APP_DATA.news : APP_DATA.news.filter(n => n.category === state.newsCategory);
-      const lead = filtered[0] || APP_DATA.news[0];
+      const news = liveNews();
+      if (!news.length) return `<section data-admin-sec="news" class="max-w-[1320px] mx-auto px-4 py-16 text-center text-sm text-[#A9A9B2]">${tr("ما فيه أخبار الحين", "No news right now")}</section>`;
+      const cats = ["الكل", ...new Set(news.map(n => n.category).filter(Boolean))];
+      const filtered = state.newsCategory === "الكل" ? news : news.filter(n => n.category === state.newsCategory);
+      const lead = filtered[0] || news[0];
       const leadTr = trNews(lead);
       const rest = filtered.slice(1);
 
@@ -2198,9 +2223,11 @@ footer{background:var(--m-bg)!important}
     }
 
     function renderArticleDetailView() {
-      const a = APP_DATA.news.find(n => n.id === state.selectedArticleId) || APP_DATA.news[0];
+      const found = (APP_DATA.news || []).find(n => n.id === state.selectedArticleId);
+      const a = found && !newsLive(found) ? null : found || liveNews()[0];
+      if (!a) return `<section class="max-w-[820px] mx-auto px-4 py-16 text-center space-y-5"><h1 class="text-xl sm:text-2xl font-extrabold">${tr("انتهى وقت هذا الخبر", "This news item has expired")}</h1><button type="button" onclick="navigate('news')" class="btn-nz-solid px-5 py-2 text-xs">${tr("كل الأخبار", "ALL NEWS")}</button></section>`;
       const aTr = trNews(a);
-      const related = APP_DATA.news.filter(n => n.id !== a.id).slice(0, 2);
+      const related = liveNews().filter(n => n.id !== a.id).slice(0, 2);
 
       return `
         <div class="nz-wrap pt-4"><section data-admin-sec="news" class="nz-hero">
@@ -2214,8 +2241,9 @@ footer{background:var(--m-bg)!important}
 
         <section class="w-full text-white py-8 sm:py-10">
           <div class="max-w-[820px] mx-auto px-4 space-y-5 text-sm sm:text-base leading-relaxed">
-            <p class="font-bold text-base sm:text-lg text-white">${aTr.excerpt}</p>
-            ${aTr.body.map(p => `<p class="text-[#D1D5DB]">${p}</p>`).join("")}
+            ${aTr.excerpt && !(a.tweetId && aTr.excerpt === aTr.title) ? `<p class="font-bold text-base sm:text-lg text-white">${aTr.excerpt}</p>` : ""}
+            ${tweetEmbed(a)}
+            ${[].concat(aTr.body || []).filter(p => !a.tweetId || (p !== aTr.title && p !== aTr.excerpt)).map(p => `<p class="text-[#D1D5DB]">${p}</p>`).join("")}
             <div class="pt-4">
               <button type="button" onclick="navigate('news')" class="btn-nz-solid px-5 py-2 text-xs">${tr("العودة إلى جميع الأخبار", "BACK TO ALL NEWS")}</button>
             </div>
@@ -4466,6 +4494,13 @@ footer{background:var(--m-bg)!important}
         if (!d.body.length) d.body = [d.title];
         d.excerpt = String(d.excerpt || "").trim() || d.body[0].slice(0, 140);
         d.img = d.img || IMAGES.stadiumHero;
+        delete d.tweetUrl;
+        if (d.tweetId && d.excerpt === d.title) d.excerpt = ""; // لا يتكرر العنوان تحت نفسه
+        // المدة تبدأ من الحفظ، وتعديل النص بعدها ما يمددها
+        const old = (APP_DATA.news || []).find(x => x.id === draft.id) || {};
+        d.ttl = String(d.ttl || "");
+        if (!d.ttl) d.expiresAt = "";
+        else if (d.ttl !== String(old.ttl || "") || !old.expiresAt) d.expiresAt = new Date(Date.now() + Number(d.ttl) * 3600000).toISOString();
       } else if (kind === "fanPages") {
         d.title = d.title.trim();
         d.body = String(d.body || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
@@ -4660,19 +4695,108 @@ footer{background:var(--m-bg)!important}
         </div>`;
     }
 
+    function newsLeft(n) {
+      if (!n.expiresAt) return "";
+      const h = (Date.parse(n.expiresAt) - Date.now()) / 3600000;
+      return h <= 0 ? "انتهى وقته ومختفي" : h < 1 ? "يختفي خلال أقل من ساعة" : "يختفي بعد " + Math.round(h) + " ساعة";
+    }
+    // غلاف الخبر: صورة، أو فيديو ناخذ منه لقطة، أو لصق صورة منسوخة
+    function admNewsCover() {
+      const src = state.adminDraft.data.img;
+      return `<label class="adm-drop">
+          ${src ? `<img src="${escAttr(src)}" alt="" />` : `<i data-lucide="image-plus"></i>`}
+          <span>${src ? "تغيير صورة الخبر" : "اختر صورة الخبر، أو الفيديو وناخذ منه لقطة"}</span>
+          <input type="file" accept="image/*,video/*" class="hidden" onchange="setNewsCover(this.files[0])" />
+        </label>`;
+    }
+    async function setNewsCover(file) {
+      const draft = state.adminDraft;
+      if (!file || !draft) return;
+      if (/^video\//.test(file.type)) {
+        file = await videoFrame(file);
+        if (!file) { showToast("ما قدرنا ناخذ لقطة من الفيديو، اختر صورة"); return; }
+      }
+      handleAdminImageUpload({ files: [file] }, url => {
+        if (state.adminDraft !== draft) return;
+        setDraft("img", url);
+        render();
+      }, { maxDim: 1600 });
+    }
+    function videoFrame(file) {
+      return new Promise(done => {
+        const v = document.createElement("video"), url = URL.createObjectURL(file);
+        const end = b => { clearTimeout(t); URL.revokeObjectURL(url); done(b); };
+        const t = setTimeout(() => end(null), 15000);
+        v.muted = true; v.playsInline = true; v.preload = "auto";
+        v.onerror = () => end(null);
+        v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+        v.onseeked = () => {
+          const c = document.createElement("canvas");
+          c.width = v.videoWidth; c.height = v.videoHeight;
+          c.getContext("2d").drawImage(v, 0, 0);
+          c.toBlob(end, "image/jpeg", .92);
+        };
+        v.src = url;
+      });
+    }
+    document.addEventListener("paste", e => {
+      if (state.view !== "admin" || !state.adminDraft || state.adminDraft.kind !== "news") return;
+      const it = [...((e.clipboardData || {}).items || [])].find(x => /^image\//.test(x.type));
+      if (it) { e.preventDefault(); setNewsCover(it.getAsFile()); }
+    });
+    // ترتيب نص التغريدة بدون تغيير أي معلومة: نشيل الرموز والهاشتاقات الأخيرة ونقسمه عنوان وفقرات
+    function tidyTweet(text) {
+      let t = String(text || "").replace(/\r/g, "").replace(/(?:https?:\/\/)?(?:t\.co|pic\.twitter\.com)\/\S+/g, "");
+      t = t.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u{FE0F}\u{200D}\u{20E3}\u{12000}-\u{1254F}]/gu, "");
+      t = t.replace(/(?:\s*#[\p{L}\p{N}_]+)+\s*$/u, "").replace(/#([\p{L}\p{N}_]+)/gu, (m, w) => w.replace(/_/g, " "));
+      const lines = t.split("\n").map(x => x.replace(/[ \t]+/g, " ").replace(/^[\s|:•\-–—]+/, "").replace(/\s*\|\s*/g, ": ").replace(/\s+([،؛:.!؟])/g, "$1").trim()).filter(Boolean);
+      if (!lines.length) return { title: "", body: "" };
+      let title = lines[0], rest = lines.slice(1);
+      if (title.length > 110) {
+        const cut = title.slice(0, 110), at = Math.max(...[".", "،", "؛", ":", "!", "؟"].map(c => cut.lastIndexOf(c)));
+        title = (at > 30 ? cut.slice(0, at) : cut.slice(0, cut.lastIndexOf(" ")) + "...").trim();
+        rest = lines;
+      }
+      return { title: title.replace(/[.،؛:]+$/, ""), body: rest.join("\n\n") };
+    }
+    async function fillFromTweet() {
+      const draft = state.adminDraft;
+      if (!draft || state.tweetBusy) return;
+      const link = String(draft.data.tweetUrl || "").trim();
+      if (!/(?:x|twitter)\.com\/\w+\/status\/\d+/i.test(link)) { showToast("انسخ رابط التغريدة من X والصقه هنا"); return; }
+      state.tweetBusy = true;
+      render();
+      let r = {};
+      try { r = await siteApi("tweet", { method: "POST", body: { url: link } }); } catch (e) {}
+      state.tweetBusy = false;
+      if (state.adminDraft !== draft) return;
+      if (!r.ok) {
+        render();
+        showToast(r.status === 401 ? LOGIN_AGAIN : r.status === 404 ? "التغريدة محذوفة أو الحساب خاص" : "X ما رد علينا، جرب بعد شوي أو اكتب الخبر بنفسك");
+        return;
+      }
+      const t = tidyTweet(r.data.text);
+      Object.assign(draft.data, { title: t.title || draft.data.title, body: t.body, excerpt: "", tweetId: r.data.id, tweetUser: r.data.user, ttl: "24" });
+      draft.changed = true;
+      render();
+      showToast(draft.data.img ? "ترتب الخبر، راجعه واحفظه" : "ترتب الخبر، باقي الصورة وتحفظ");
+    }
+
     function renderAdminNews() {
       if (state.adminDraft && state.adminDraft.kind === "news") {
         return admDraftForm(state.adminDraft.id ? "تعديل الخبر" : "خبر جديد", `
-          ${admDraftImage("img", "صورة الخبر", 1600)}
+          ${state.adminDraft.id ? "" : `<div class="adm-field"><span>عندك تغريدة؟ الصق رابطها والباقي علينا</span><div class="adm-row"><input id="tweetUrl" dir="ltr" value="${escAttr(state.adminDraft.data.tweetUrl || "")}" placeholder="https://x.com/..." oninput="setDraft('tweetUrl', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();fillFromTweet();}" style="flex:1;min-width:0" /><button type="button" onclick="fillFromTweet()" class="adm-btn">${state.tweetBusy ? "لحظة..." : "رتّبها"}</button></div></div>`}
+          ${admNewsCover()}
           ${admField("عنوان الخبر", "title", { required: true })}
           ${admField("نص الخبر", "body", { rows: 9, hint: "اترك سطر فاضي بين كل فقرة وفقرة" })}
           ${admField("مقدمة قصيرة (إذا تركتها فاضية نأخذها من النص)", "excerpt", { rows: 2 })}
           <div class="adm-two">${admField("التصنيف", "category", { list: "admNewsCats" })}${admField("التاريخ", "date")}</div>
+          <label class="adm-field"><span>يختفي بعد</span><select onchange="setDraft('ttl', this.value)">${[["", "ما يختفي"], ["24", "24 ساعة"], ["48", "يومين"], ["168", "أسبوع"]].map(([v, l]) => `<option value="${v}" ${v === String(state.adminDraft.data.ttl || "") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
           <datalist id="admNewsCats">${[...new Set(APP_DATA.news.map(n => n.category).filter(Boolean))].map(c => `<option value="${escAttr(c)}"></option>`).join("")}</datalist>
           <p class="text-xs text-[#9CA3AF]">الإنجليزي يترجم لحاله وقت النشر، وتقدر تعدله من صفحة "الترجمة".</p>`);
       }
       return admHead("الأخبار", "أول خبر في القائمة هو الكبير في الواجهة.", `<button type="button" onclick="openAdminDraft('news')" class="adm-btn adm-primary">خبر جديد</button>`)
-        + admList("news", APP_DATA.news, n => ({ img: n.img, title: n.title, sub: [n.category, n.date].filter(Boolean).join(" · "), sortable: true }));
+        + admList("news", APP_DATA.news, n => ({ img: n.img, title: n.title, sub: [n.category, n.date, newsLeft(n)].filter(Boolean).join(" · "), sortable: true }));
     }
 
     function renderAdminVideos() {
@@ -5594,7 +5718,7 @@ footer{background:var(--m-bg)!important}
       if (!Array.isArray(APP_DATA.matchArchiveLogs)) {
         APP_DATA.matchArchiveLogs = [];
       }
-      if (!state.dbTab) state.dbTab = "players";
+      if (!state.dbTab) state.dbTab = "pstats";
       if (!state.dbSeason) state.dbSeason = "2026/27";
       if (!state.dbSearch) state.dbSearch = "";
       if (!state.dbPosFilter) state.dbPosFilter = "الكل";
@@ -5954,6 +6078,18 @@ footer{background:var(--m-bg)!important}
       reader.readAsText(file);
     }
 
+    // ملف الاستوديو يُحمَّل عند فتح الصفحة الخاصة فقط، فلا يثقل على الزوار
+    function loadStudio() {
+      if (!document.getElementById("studioJs")) {
+        const s = document.createElement("script");
+        s.id = "studioJs"; s.src = "/assets/js/studio.js";
+        s.onload = () => render();
+        s.onerror = () => { s.remove(); showToast("تعذر فتح الاستوديو، حدّث الصفحة"); };
+        document.head.appendChild(s);
+      }
+      return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">نفتح الاستوديو...</div>`;
+    }
+
     function renderPrivateDbView() {
       ensureDbStores();
       if (!isDbUnlocked()) {
@@ -5966,6 +6102,8 @@ footer{background:var(--m-bg)!important}
       }
 
       const tabs = [
+        ["pstats", "إحصائيات اللاعبين"],
+        ["articles", "المقالات"],
         ["players", "ملفات اللاعبين"],
         ["matches", "أرشيف المباريات"],
         ["seasons", "إحصائيات المواسم"],
@@ -5977,7 +6115,9 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (state.dbTab === "players") {
+      if (state.dbTab === "pstats" || state.dbTab === "articles") {
+        body = window.nzStudio ? nzStudio.view(state.dbTab) : loadStudio();
+      } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
         const filtered = allPlayers.filter(p => {
@@ -6417,9 +6557,13 @@ footer{background:var(--m-bg)!important}
       if (typeof renderQuickNav === "function") renderQuickNav();
       const root = document.getElementById("appRoot");
       if (!root) return;
+      // الفيديو شغّال داخل الخبر: لا نعيد رسم الصفحة نفسها وينقطع
+      const artKey = state.view === "article-detail" ? [state.selectedArticleId, state.lang, APP_DATA._updatedAt].join() : "";
+      const keep = artKey && root.dataset.art === artKey && document.getElementById("tweetFrame");
       const typed = state.view === "admin" ? [...root.querySelectorAll("[data-touched]")].map(x => [x.id, x.value]) : [];
       try {
-        if (state.view === "home") root.innerHTML = renderHomeView();
+        if (keep) {}
+        else if (state.view === "home") root.innerHTML = renderHomeView();
         else if (state.view === "matches") root.innerHTML = renderMatchesView();
         else if (state.view === "match-detail") root.innerHTML = renderMatchDetailView();
         else if (state.view === "news") root.innerHTML = renderNewsView();
@@ -6437,7 +6581,8 @@ footer{background:var(--m-bg)!important}
         else if (state.view === "db") root.innerHTML = renderPrivateDbView();
         else if (state.view === "db") root.innerHTML = renderPrivateDbView();
         else root.innerHTML = renderHomeView();
-        if (/[٠-٩]/.test(root.innerHTML)) root.innerHTML = toEnDigits(root.innerHTML);
+        root.dataset.art = artKey;
+        if (!keep && /[٠-٩]/.test(root.innerHTML)) root.innerHTML = toEnDigits(root.innerHTML);
       } catch (err) {
         console.error("Render error:", err);
         root.innerHTML = `<div class="max-w-xl mx-auto my-12 p-6 bg-[#141414] border border-[#E85F12] rounded text-center space-y-3"><div class="text-lg font-black text-[#E85F12]">حدث خطأ أثناء عرض الصفحة</div><div class="text-xs text-[#9CA3AF]" dir="ltr">${escAttr(err && err.message ? err.message : String(err))}</div><button type="button" onclick="try{localStorage.removeItem('nz_official_data_v2');}catch(e){} location.reload();" class="btn-nz-solid px-5 py-2 text-xs">إصلاح وإعادة التحميل</button></div>`;
@@ -6779,6 +6924,7 @@ footer{background:var(--m-bg)!important}
           const live = await siteApi("gh/data");
           if (!live.ok) throw new Error(ghError(live));
           protectPublishedData(live.data, Number(APP_DATA._updatedAt || 0));
+          if (Array.isArray(APP_DATA.news)) APP_DATA.news = APP_DATA.news.filter(newsLive); // المؤقت المنتهي ينحذف مع النشر
           untranslated = await translateMissing();
           adminAt = Date.now();
           sentSeq = state.editSeq || 0;

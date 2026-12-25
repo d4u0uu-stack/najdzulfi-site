@@ -320,6 +320,26 @@ export class SiteStore extends DurableObject {
   async endSession(session) { this.sql.exec("DELETE FROM sessions WHERE hash = ?", await sha256(session)); }
 }
 
+async function readTweet(user, id) {
+  const link = encodeURIComponent(`https://x.com/${user}/status/${id}`);
+  let res;
+  try { res = await fetch(`https://publish.twitter.com/oembed?omit_script=1&dnt=true&url=${link}`, { signal: AbortSignal.timeout(8000) }); } catch (e) { return { error: "upstream" }; }
+  if (res.status === 404 || res.status === 403) return { error: "missing" };
+  if (!res.ok) return { error: "upstream" };
+  let d;
+  try { d = await res.json(); } catch (e) { return { error: "upstream" }; }
+  const p = /<p\b[^>]*>([\s\S]*?)<\/p>/.exec(String((d && d.html) || ""));
+  if (!p) return { error: "upstream" };
+  const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", mdash: "—", ndash: "–", hellip: "…" };
+  // الهاشتاق يجي ملصوق بالكلمة اللي قبله، فنحط قبل كل رابط مسافة
+  const text = p[1].replace(/<br\s*\/?>/gi, "\n").replace(/<a\b/gi, " <a").replace(/<[^>]*>/g, "")
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec, hex, name) => {
+      const n = dec ? Number(dec) : hex ? parseInt(hex, 16) : 0;
+      return n ? (n <= 0x10ffff ? String.fromCodePoint(n) : "") : NAMED[name] || all;
+    }).trim();
+  return { id, user, name: String(d.author_name || ""), text: text.slice(0, 5000) };
+}
+
 async function handleApi(request, env, url) {
   const store = env.STORE.get(env.STORE.idFromName("site"));
   const ip = request.headers.get("CF-Connecting-IP") || "local";
@@ -396,6 +416,15 @@ async function handleApi(request, env, url) {
   }
 
   if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+  // نص التغريدة من خدمة التضمين الرسمية في X
+  if (route === "POST /api/tweet") {
+    const data = await readJSON(request, 2000);
+    const m = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(\w{1,20})\/status\/(\d{5,22})/i.exec(String((data && data.url) || "").trim());
+    if (!m) return json({ error: "invalid" }, 400);
+    if (!await store.allow("tweet", 200, DAY)) return json({ error: "too_many" }, 429);
+    const out = await readTweet(m[1], m[2]);
+    return out.error ? json(out, out.error === "missing" ? 404 : 502) : json(out);
+  }
   if (route === "GET /api/stats") {
     const days = Number(url.searchParams.get("days"));
     return json(await store.statsReport([1, 7, 30, 90].includes(days) ? days : 0));
