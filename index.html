@@ -3825,14 +3825,15 @@ footer{background:var(--m-bg)!important}
       const boxesEl = document.getElementById("footerBoxesEl");
       if (boxesEl) {
         boxesEl.innerHTML = (APP_DATA.footerBoxes || []).map((b, idx) => {
-          const imgHTML = b.img ? `<img src="${escAttr(b.img)}" alt="${escAttr(b.text || b.label)}" class="h-10 max-w-[160px] object-contain mx-auto mb-1" />` : "";
+          const imgHTML = b.img ? `<img src="${escAttr(b.img)}" alt="${escAttr(b.text || b.label)}" class="block h-10 max-w-[160px] object-contain object-right ml-auto mb-1" />` : "";
           const textHTML = b.text ? `<div class="font-extrabold text-sm ${b.url && b.url.trim() ? 'hover:text-[#E85F12] underline decoration-[#E85F12]/50' : 'text-white'}">${escAttr(trText(b.text))}${b.url && b.url.trim() ? ' ↗' : ''}</div>` : "";
           const innerHTML = `${imgHTML}${textHTML}`;
           const valHTML = (b.url && b.url.trim())
             ? `<a href="${escAttr(b.url.trim())}" target="_blank" rel="noopener noreferrer" class="inline-block">${innerHTML}</a>`
             : innerHTML;
           const sep = idx > 0 ? `<div class="hidden sm:block h-8 w-[1px] bg-[#262626]"></div>` : "";
-          return `${sep}<div class="text-center">
+          // مع صورة: العنوان على حد الصورة اليمين
+          return `${sep}<div class="${b.img ? "text-right" : "text-center"}">
             ${b.label ? `<div class="text-[#9CA3AF] mb-1">${escAttr(trText(b.label))}</div>` : ""}
             ${valHTML}
           </div>`;
