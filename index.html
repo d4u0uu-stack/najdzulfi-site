@@ -348,7 +348,7 @@ img[src*="/players/"],
               <div id="drawerClubEl" class="text-[11px] text-[#E85F12] font-bold">منصة جماهيرية مستقلة</div>
             </div>
           </button>
-          <button type="button" onclick="toggleDrawer(false)" class="p-1.5 text-[#9CA3AF] hover:text-white">
+          <button type="button" onclick="toggleDrawer(false)" aria-label="إغلاق القائمة" class="p-1.5 text-[#9CA3AF] hover:text-white">
             <i data-lucide="x" class="w-6 h-6"></i>
           </button>
         </div>
@@ -2881,7 +2881,7 @@ img[src*="/players/"],
     function addVideoSectionAdmin() {
       const el = document.getElementById("admNewVidSec");
       const name = el ? el.value.trim() : "";
-      if (!name) return;
+      if (!name) return showToast("اكتب اسم الفقرة أول");
       ensureVideoSections();
       if (!APP_DATA.videoSections.includes(name)) APP_DATA.videoSections.push(name);
       saveAdminData("تمت إضافة الفقرة: " + name);
@@ -4373,7 +4373,7 @@ img[src*="/players/"],
       videos: { label: "سحب المقاطع الجديدة", icon: "download", step: "ندور مقاطع جديدة في تيك توك...", done: (now, was) => now.videos > was.videos ? `انضاف ${now.videos - was.videos} مقطع جديد، وبيظهر للزوار خلال دقيقة تقريباً` : "ما فيه مقاطع جديدة تتبع فقراتك" }
     };
     async function runFullUpdate(part = "full") {
-      if (state.fullUpdate) return;
+      if (state.fullUpdate) return showToast("فيه تحديث شغال الحين — انتظره يخلص وبعدها اضغط");
       const job = UPDATE_PARTS[part], sizes = () => ({ players: APP_DATA.players.length, videos: APP_DATA.videos.length }), was = sizes();
       state.updatePart = part;
       const setStep = (text) => { state.fullUpdate = text; if (state.view === "admin") render(); };
