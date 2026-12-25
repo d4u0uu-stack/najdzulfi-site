@@ -32,7 +32,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiktok_clips import pull_clips  # noqa: E402
 from names_ar import known_words, transliterate, update_names  # noqa: E402
 from match_details import (  # noqa: E402
-    extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data)
+    extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data,
+    extract_player_stats)
 
 TEAM_ID = 1699506
 SEASON = "2026/27"
@@ -374,9 +375,28 @@ def merge_fixtures(data, matches, logos):
     data["nextMatch"] = nxt
 
 
-def fill_row_details(row, page_url, names, halves=True):
+def player_stats_file(match_id):
+    # داخل assets/ext لأن الـ workflow يرفعه تلقائياً. ملف لكل مباراة يُحمَّل عند فتحها فقط فلا يثقل data.json
+    return DATA_PATH.parent / "assets" / "ext" / f"pm-{match_id}.json"
+
+
+def save_player_stats(match_id, content):
+    """يحفظ إحصائيات اللاعبين في المباراة، ولا يستبدل نسخة محفوظة بأفقر منها."""
+    path, new = player_stats_file(match_id), extract_player_stats(content)
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if new and new != old and len(new) >= len(old):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(new, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(new)
+
+
+def fill_row_details(row, match_id, names, halves=True):
     """يكمل الناقص فقط في صف المباراة ولا يستبدل المحفوظ."""
-    content = extract_next_data(fetch_text(page_url))["props"]["pageProps"].get("content") or {}
+    # بالرقم وليس برابط الفريقين: ذاك يفتح آخر مواجهة بينهما فتختلط مباراة الذهاب بالإياب
+    page = extract_next_data(fetch_text(f"{ORIGIN}/ar/match/{match_id}"))["props"]["pageProps"]
+    if str((page.get("general") or {}).get("matchId")) != str(match_id):
+        raise ValueError("المصدر أعاد مباراة أخرى")
+    content = page.get("content") or {}
     found = {
         "matchStats": extract_match_stats(content),
         "matchLineups": extract_match_lineups(content, names),
@@ -387,6 +407,7 @@ def fill_row_details(row, page_url, names, halves=True):
     for key, val in found.items():
         if val and not row.get(key):
             row[key] = val
+    found["players"] = save_player_stats(match_id, content)
     potm = (content.get("matchFacts") or {}).get("playerOfTheMatch") or {}
     if potm.get("id") and not row.get("potm"):
         full = potm.get("name")
@@ -406,14 +427,19 @@ def fill_match_details(data, matches, full):
     recent = datetime.now(KSA) - timedelta(days=14)
     for row in data["results"]:
         m = by_id.get(row.get("fotmobId"))
-        if not m or not m["page"] or all(row.get(k) for k in ("matchStats", "matchLineups", "matchEvents", "matchHalves")):
+        if not m:
+            continue
+        # المصدر يراجع أرقام اللاعبين وتقييماتهم بعد المباراة، فنعيد قراءتها ليوم ونصف
+        fresh = m["ko"] > datetime.now(KSA) - timedelta(hours=36)
+        if (not fresh and player_stats_file(m["id"]).exists()
+                and all(row.get(k) for k in ("matchStats", "matchLineups", "matchEvents", "matchHalves"))):
             continue
         if not full and m["ko"] < recent:
             continue
         try:
-            f = fill_row_details(row, ORIGIN + "/ar" + m["page"], names)
+            f = fill_row_details(row, m["id"], names)
             print(f"[OK] تفاصيل {row['home']} × {row['away']}: {len(f['matchStats'])} إحصائية، "
-                  f"{len(f['matchEvents'] or [])} حدث، تشكيلة={'نعم' if f['matchLineups'] else 'لا'}")
+                  f"{len(f['matchEvents'] or [])} حدث، تشكيلة={'نعم' if f['matchLineups'] else 'لا'}، لاعبين={f.get('players', 0)}")
             time.sleep(0.4)
         except Exception as exc:
             print(f"[WARN] تفاصيل {row['home']} × {row['away']}: {exc!r}", file=sys.stderr)

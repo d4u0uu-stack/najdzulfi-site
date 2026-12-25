@@ -333,6 +333,24 @@ body{background:var(--m-bg)!important}
 footer{background:var(--m-bg)!important}
 :is(button,a,select,input,textarea):focus-visible{outline:2px solid #E85F12;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.pm-open{cursor:pointer}.pm-open:hover{border-color:#7A7A86!important}
+#pmSheet{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;color:#fff}
+.pm-card{width:100%;max-width:560px;max-height:90dvh;display:flex;flex-direction:column;background:var(--m-card);border:1px solid var(--m-line);border-radius:22px 22px 0 0;overflow:hidden}.pm-in{animation:pmUp .22s ease-out}
+@keyframes pmUp{from{transform:translateY(40px)}}@media (prefers-reduced-motion:reduce){.pm-in{animation:none}}
+@media(min-width:640px){#pmSheet{align-items:center;padding:20px}.pm-card{border-radius:22px;max-height:86vh}}
+.pm-card header{position:relative;display:flex;align-items:center;gap:12px;padding:16px;padding-inline-end:56px;background:var(--m-up);border-bottom:1px solid var(--m-line)}
+.pm-face{width:60px;height:60px;flex:none;border-radius:50%;overflow:hidden;background:#33333B;display:grid;place-items:center;font-weight:900;font-size:20px}.pm-face img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pm-card h3{font-size:18px;font-weight:900;line-height:1.35}.pm-card header p{font-size:12px;color:#B4B4BE}
+.pm-link{font-size:13px;font-weight:700;color:#FF8A47;padding:6px 0 2px}
+.pm-rate{text-align:center;flex:none}.pm-rate b{display:block;min-width:46px;padding:4px 8px;border-radius:10px;background:#E85F12;color:#000;font-size:18px;font-weight:900}.pm-rate small{font-size:11px;color:#B4B4BE}
+.pm-x{position:absolute;top:8px;inset-inline-end:6px;width:44px;height:44px;font-size:26px;color:#C9C9D1}
+.pm-body{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px;flex:1}
+.pm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.pm-tiles div{background:var(--m-up);border-radius:14px;padding:10px 4px}.pm-tiles b{display:block;font-size:22px;font-weight:900;line-height:1.3}.pm-tiles small{font-size:12px;color:#B4B4BE}
+.pm-group{margin-top:18px}.pm-group h4{font-size:14px;font-weight:900;color:#FF8A47;margin-bottom:2px}
+.pm-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--m-line);font-size:14px}.pm-row:last-child{border:0}.pm-row span{color:#D6D6DC}.pm-row b{font-weight:700}
+.pm-row i{flex-basis:100%;height:4px;border-radius:4px;background:#33333B;overflow:hidden}.pm-row u{display:block;height:100%;background:#E85F12;border-radius:4px}
+.pm-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--m-line);background:var(--m-up);scrollbar-width:none;flex:none}
+.pm-strip button{flex:none;display:flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:12px;background:#17171C;border:1px solid var(--m-line);font-size:13px;font-weight:700;white-space:nowrap}.pm-strip b{color:#FF8A47}.pm-strip [aria-current]{border-color:#E85F12}
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-black text-white">
@@ -1979,15 +1997,19 @@ footer{background:var(--m-bg)!important}
         `;
       } else if (state.matchDetailTab === "lineup") {
         if (m.matchLineups && ((m.matchLineups.home && m.matchLineups.home.length) || (m.matchLineups.away && m.matchLineups.away.length))) {
-          const renderPlayerRow = (pl, isSub = false) => `
-            <div class="flex items-center justify-between p-2.5 ${isSub ? 'bg-[#0E0E10]' : 'bg-[#121212]'} rounded border border-[#262626] text-xs">
+          const pmStats = matchPlayers(m);
+          const renderPlayerRow = (pl, isSub, side) => {
+            const key = side + pl.num, has = pmStats[key], rating = (has && pmRating(has)) || pl.rating;
+            return `
+            <${has ? `button type="button" onclick="openPlayerMatch(${jsArg(m.id)}, '${escAttr(key)}')"` : "div"} class="${has ? 'pm-open ' : ''}w-full text-start flex items-center justify-between p-2.5 ${isSub ? 'bg-[#0E0E10]' : 'bg-[#121212]'} rounded border border-[#262626] text-xs">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-7 h-7 rounded ${isSub ? 'bg-[#26262B] text-[#E5E7EB]' : 'bg-[#E85F12] text-black'} font-black flex items-center justify-center text-[11px] shrink-0">${escAttr(pl.num || '-')}</span>
                 <div class="min-w-0"><div class="font-bold truncate">${escAttr(trPerson(pl.name))}</div><div class="text-[10px] text-[#9CA3AF] truncate">${escAttr(pl.pos || '')}</div></div>
               </div>
-              ${pl.rating ? `<span class="font-black text-[#E85F12] shrink-0">${escAttr(pl.rating)}</span>` : ''}
-            </div>`;
-          const renderSide = (teamName, arr, subs, formation, coach) => `
+              <span class="flex items-center gap-1.5 shrink-0">${rating ? `<span class="font-black text-[#E85F12]">${escAttr(rating)}</span>` : ''}${has ? `<i data-lucide="${state.lang === "en" ? "chevron-right" : "chevron-left"}" class="w-4 h-4 text-[#7A7A86]"></i>` : ''}</span>
+            </${has ? "button" : "div"}>`;
+          };
+          const renderSide = (teamName, arr, subs, formation, coach, side) => `
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262626] mb-2">
                 <div>
@@ -1996,14 +2018,14 @@ footer{background:var(--m-bg)!important}
                 </div>
                 ${formation ? `<span class="px-2 py-0.5 rounded bg-[#1F1F24] border border-[#333] text-[11px] font-black text-white" dir="ltr">${escAttr(formation)}</span>` : ''}
               </div>
-              ${(arr || []).map(pl => renderPlayerRow(pl, false)).join("")}
+              ${(arr || []).map(pl => renderPlayerRow(pl, false, side)).join("")}
               ${(subs && subs.length) ? `
                 <div class="pt-3 mt-2 border-t border-[#222] space-y-2">
                   <div class="text-[11px] font-black text-[#9CA3AF]">${tr("البدلاء", "Substitutes")}</div>
-                  ${subs.map(pl => renderPlayerRow(pl, true)).join("")}
+                  ${subs.map(pl => renderPlayerRow(pl, true, side)).join("")}
                 </div>` : ''}
             </div>`;
-          tabBody = `<div class="max-w-4xl mx-auto ittihad-card p-6 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderSide(m.home, m.matchLineups.home, m.matchLineups.homeSubs, m.matchLineups.homeFormation, m.matchLineups.homeCoach)}${renderSide(m.away, m.matchLineups.away, m.matchLineups.awaySubs, m.matchLineups.awayFormation, m.matchLineups.awayCoach)}</div></div>`;
+          tabBody = `<div class="max-w-4xl mx-auto ittihad-card p-6 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${Object.keys(pmStats).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}</span>` : ""}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderSide(m.home, m.matchLineups.home, m.matchLineups.homeSubs, m.matchLineups.homeFormation, m.matchLineups.homeCoach, 'h')}${renderSide(m.away, m.matchLineups.away, m.matchLineups.awaySubs, m.matchLineups.awayFormation, m.matchLineups.awayCoach, 'a')}</div></div>`;
         } else {
           const lineupEmptyMsg = m._detailLoading
             ? tr("جاري جلب تشكيلة الفريقين للقاء...", "Loading starting lineups for both teams...")
@@ -2361,6 +2383,107 @@ footer{background:var(--m-bg)!important}
       m._detailLoading = false;
       if (state.view === "match-detail" && state.selectedMatchId === m.id) render();
     }
+
+    // ---- إحصائيات اللاعب في المباراة: ملف لكل مباراة (assets/ext/pm-…) يُحمَّل عند فتح التشكيلة فقط
+    const PM_FILES = {};
+    // [عنوان المجموعة، [مفتاح المصدر، عربي، إنجليزي]...]
+    const PM_GROUPS = [
+      ["حراسة المرمى", "Goalkeeping", [["saves", "تصديات", "Saves"], ["saves_inside_box", "تصديات من داخل المنطقة", "Saves inside box"], ["keeper_diving_save", "تصديات بالارتماء", "Diving saves"], ["goals_conceded", "أهداف دخلت عليه", "Goals conceded"], ["keeper_high_claim", "التقاط الكرات العالية", "High claims"], ["punches", "إبعاد بالقبضة", "Punches"], ["keeper_sweeper", "خروج لقطع الكرة", "Acted as sweeper"], ["player_throws", "رميات باليد", "Throws"], ["saved_penalties", "ركلات جزاء تصدى لها", "Penalties saved"]]],
+      ["الهجوم", "Attack", [["goals", "الأهداف", "Goals"], ["assists", "التمريرات الحاسمة", "Assists"], ["expected_goals", "الأهداف المتوقعة (xG)", "Expected goals (xG)"], ["expected_assists", "المساعدات المتوقعة (xA)", "Expected assists (xA)"], ["total_shots", "إجمالي التسديدات", "Total shots"], ["ShotsOnTarget", "تسديدات على المرمى", "Shots on target"], ["ShotsOffTarget", "تسديدات خارج المرمى", "Shots off target"], ["blocked_shots", "تسديدات تم اعتراضها", "Blocked shots"], ["shots_woodwork", "في القائم أو العارضة", "Hit woodwork"], ["big_chance_missed_title", "فرص محققة ضائعة", "Big chances missed"], ["dribbles_succeeded", "المراوغات الناجحة", "Successful dribbles"], ["touches_opp_box", "لمسات داخل منطقة الخصم", "Touches in opposition box"], ["Offsides", "التسلل", "Offsides"], ["penalties_won", "ركلات جزاء حصل عليها", "Penalties won"], ["missed_penalty", "ركلات جزاء ضائعة", "Penalties missed"]]],
+      ["التمرير والكرة", "Passing & possession", [["accurate_passes", "تمريرات دقيقة", "Accurate passes"], ["chances_created", "خلق فرص", "Chances created"], ["big_chance_created_team_title", "خلق فرص محققة", "Big chances created"], ["passes_into_final_third", "تمريرات للثلث الأخير", "Passes into final third"], ["accurate_crosses", "عرضيات دقيقة", "Accurate crosses"], ["long_balls_accurate", "كرات طويلة دقيقة", "Accurate long balls"], ["corners", "الركنيات", "Corners"], ["touches", "اللمسات", "Touches"], ["dispossessed", "فقدان الكرة", "Dispossessed"]]],
+      ["الدفاع", "Defence", [["tackles", "التدخلات", "Tackles"], ["interceptions", "اعتراض الكرة", "Interceptions"], ["shot_blocks", "صد التسديدات", "Blocks"], ["clearances", "التشتيت", "Clearances"], ["headed_clearance", "تشتيت بالرأس", "Headed clearances"], ["clearance_off_the_line", "إبعاد من خط المرمى", "Cleared off the line"], ["recoveries", "استعادة الكرة", "Recoveries"], ["dribbled_past", "تمت مراوغته", "Dribbled past"], ["errors_led_to_shot", "أخطاء أدت لتسديدة", "Errors led to shot"], ["errors_led_to_goal", "أخطاء أدت لهدف", "Errors led to goal"], ["owngoal", "أهداف في مرماه", "Own goals"]]],
+      ["الالتحامات", "Duels", [["ground_duels_won", "التحامات أرضية ناجحة", "Ground duels won"], ["aerials_won", "التحامات هوائية ناجحة", "Aerial duels won"], ["was_fouled", "تعرّض لخطأ", "Was fouled"], ["fouls", "أخطاء ارتكبها", "Fouls committed"], ["conceded_penalties", "تسبب بركلة جزاء", "Penalties conceded"]]]
+    ];
+    function pmId(m) { return m.fotmobId || (/^fm-(\d+)$/.exec(m.id || "") || [])[1] || ""; }
+    function matchPlayers(m) {
+      const id = pmId(m);
+      if (!id || !m.matchLineups) return {};
+      if (!PM_FILES[id]) {
+        PM_FILES[id] = {};
+        fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : {}).then(d => {
+          PM_FILES[id] = d;
+          if (Object.keys(d).length && state.view === "match-detail" && state.selectedMatchId === m.id && state.matchDetailTab === "lineup") render();
+        }).catch(() => { delete PM_FILES[id]; });
+      }
+      return PM_FILES[id];
+    }
+    function matchSquad(m, side) {
+      const lu = m.matchLineups || {}, stats = matchPlayers(m);
+      return [...(lu[side] || []), ...(lu[side + "Subs"] || [])].map(pl => ({ ...pl, key: (side === "home" ? "h" : "a") + pl.num })).filter(pl => stats[pl.key]);
+    }
+    function pmRating(p) { return p.s.rating_title ? Number(p.s.rating_title).toFixed(1) : ""; }
+
+    function openPlayerMatch(matchId, key) {
+      const m = findMatchById(matchId), p = m && matchPlayers(m)[key];
+      if (!p) return;
+      const side = key[0] === "h" ? "home" : "away", squad = matchSquad(m, side), pl = squad.find(x => x.key === key);
+      if (!pl) return;
+      const club = trClub(m[side]), own = m[side] === "الزلفي" ? (APP_DATA.players || []).find(x => `${x.first} ${x.last}`.trim() === String(pl.name).replace(/\s*\(كابتن\)$/, "")) : null;
+      const s = p.s, one = v => Array.isArray(v) ? v[0] : v;
+      const groups = PM_GROUPS.map(([ar, en, items], i) => {
+        const rows = items.filter(([k]) => s[k] !== undefined && (i === 0 ? p.gk : !p.gk || one(s[k]))).map(([k, a, e]) => {
+          const v = s[k], pct = Array.isArray(v) && v[1] ? Math.round(v[0] / v[1] * 100) : null;
+          return `<div class="pm-row"><span>${tr(a, e)}</span><b dir="ltr">${Array.isArray(v) ? `${v[0]}/${v[1]}${pct === null ? "" : ` (${pct}%)`}` : v}</b>${pct === null ? "" : `<i><u style="width:${pct}%"></u></i>`}</div>`;
+        });
+        return rows.length ? `<section class="pm-group"><h4>${tr(ar, en)}</h4>${rows.join("")}</section>` : "";
+      }).join("");
+      const tiles = [["minutes_played", "دقيقة", "Minutes"], ...(p.gk ? [["saves", "تصديات", "Saves"], ["goals_conceded", "دخل عليه", "Conceded"]] : [["goals", "أهداف", "Goals"], ["assists", "صناعة", "Assists"]])];
+      const face = (x, photo) => photo ? `<img src="${escAttr(photo)}" alt="" />` : `<span>${escAttr(x.num)}</span>`;
+      let box = document.getElementById("pmSheet");
+      const first = !box;
+      if (first) {
+        box = document.createElement("div");
+        box.id = "pmSheet";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.onclick = e => { if (e.target === box) closePlayerMatch(); };
+        document.body.appendChild(box);
+        document.documentElement.style.overflow = "hidden";
+        try { history.pushState({ pm: 1 }, ""); } catch (e) {} // زر الرجوع بالجوال يقفل النافذة فقط
+      }
+      const strip = box.querySelector(".pm-strip"), stripX = strip ? strip.scrollLeft : 0;
+      box.setAttribute("aria-label", trPerson(pl.name));
+      box.innerHTML = `
+        <div class="pm-card${first ? " pm-in" : ""}">
+          <header>
+            <div class="pm-face">${face(pl, own && own.photo)}</div>
+            <div class="min-w-0 flex-1">
+              <h3>${escAttr(trPerson(pl.name))}</h3>
+              <p>${club} · ${trClub(m.home)} <span>${m.hs}</span> - <span>${m.as}</span> ${trClub(m.away)}</p>
+              ${own ? `<button type="button" class="pm-link" onclick="closePlayerMatch(() => navigate('player-detail', null, ${jsArg(own.id)}))">${tr("عرض الملف الشخصي", "View profile")}</button>` : ""}
+            </div>
+            ${pmRating(p) ? `<div class="pm-rate"><b>${pmRating(p)}</b><small>${tr("التقييم", "Rating")}</small></div>` : ""}
+            <button type="button" class="pm-x" onclick="closePlayerMatch()" aria-label="${tr("إغلاق", "Close")}">×</button>
+          </header>
+          <div class="pm-body">
+            <div class="pm-tiles">${tiles.map(([k, a, e]) => `<div><b>${one(s[k]) || 0}</b><small>${tr(a, e)}</small></div>`).join("")}</div>
+            ${groups}
+          </div>
+          <nav class="pm-strip" aria-label="${tr("لاعبو الفريق", "Team players")}">${squad.map(x => `<button type="button" ${x.key === key ? 'aria-current="true"' : ""} onclick="openPlayerMatch(${jsArg(m.id)}, '${escAttr(x.key)}')">${escAttr(trPerson(x.name))}${pmRating(matchPlayers(m)[x.key]) ? `<b>${pmRating(matchPlayers(m)[x.key])}</b>` : ""}</button>`).join("")}</nav>
+        </div>`;
+      const nav = box.querySelector(".pm-strip"), cur = nav.querySelector("[aria-current]");
+      nav.scrollLeft = stripX;
+      const a = cur.getBoundingClientRect(), b = nav.getBoundingClientRect();
+      if (a.left < b.left || a.right > b.right) nav.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+      box.querySelector(".pm-x").focus({ preventScroll: true });
+    }
+    let pmAfterClose = null;
+    function closePlayerMatch(then) {
+      if (!document.getElementById("pmSheet")) return;
+      pmAfterClose = then || null;
+      if (history.state && history.state.pm) history.back(); else dropPlayerMatch();
+    }
+    function dropPlayerMatch() {
+      const box = document.getElementById("pmSheet");
+      if (!box) return false;
+      box.remove();
+      document.documentElement.style.overflow = "";
+      const next = pmAfterClose;
+      pmAfterClose = null;
+      if (next) next();
+      return true;
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closePlayerMatch(); });
 
     function renderTeamView() {
       const groups = ["حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
@@ -6801,6 +6924,7 @@ footer{background:var(--m-bg)!important}
     });
 
     window.addEventListener("popstate", () => {
+      if (dropPlayerMatch()) return;
       applyRouteFromHash();
       render();
     });

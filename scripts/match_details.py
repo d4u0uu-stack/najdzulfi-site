@@ -262,3 +262,28 @@ def extract_match_events(content, id_to_ar_name):
         if row["name"]:
             out.append(row)
     return out
+
+
+def extract_player_stats(content):
+    """إحصائيات كل لاعب في المباراة: {"h22": {"gk": 1, "s": {"saves": 3, "accurate_passes": [19, 21]}}}
+    المفتاح: الجهة (h/a) ثم رقم القميص، وهو نفسه في التشكيلة."""
+    home_id = str(((content.get("lineup") or {}).get("homeTeam") or {}).get("id") or "")
+    players = content.get("playerStats")
+    if not home_id or not isinstance(players, dict):
+        return {}
+    out = {}
+    for pl in players.values():
+        num, stats = pl.get("shirtNumber"), {}
+        for group in pl.get("stats") or []:
+            for item in (group.get("stats") or {}).values():
+                st, key = item.get("stat") or {}, str(item.get("key") or "").split(".")[-1]
+                val = st.get("value")
+                if not key or key in stats or isinstance(val, bool) or not isinstance(val, (int, float)):
+                    continue
+                stats[key] = [val, st["total"]] if st.get("total") is not None else val
+        if num not in (None, "") and stats.get("minutes_played"):
+            row = {"s": stats}
+            if pl.get("isGoalkeeper"):
+                row["gk"] = 1
+            out[("h" if str(pl.get("teamId")) == home_id else "a") + str(num)] = row
+    return dict(sorted(out.items()))
