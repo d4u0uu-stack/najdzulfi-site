@@ -351,6 +351,11 @@ footer{background:var(--m-bg)!important}
 .pm-row i{flex-basis:100%;height:4px;border-radius:4px;background:#33333B;overflow:hidden}.pm-row u{display:block;height:100%;background:#E85F12;border-radius:4px}
 .pm-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--m-line);background:var(--m-up);scrollbar-width:none;flex:none}
 .pm-strip button{flex:none;display:flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:12px;background:#17171C;border:1px solid var(--m-line);font-size:13px;font-weight:700;white-space:nowrap}.pm-strip b{color:#FF8A47}.pm-strip [aria-current]{border-color:#E85F12}
+.nz-score{display:inline-flex;gap:8px;padding:6px 18px;border-radius:14px;background:#fff;color:#000;font-size:26px;font-weight:900}
+.nz-tabs{display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--m-card);border:1px solid var(--m-line)}
+.nz-tabs button{flex:1;min-width:0;min-height:42px;border-radius:12px;font-size:13px;font-weight:700;color:#C9C9D1}.nz-tabs button:hover{background:var(--m-up)}.nz-tabs [aria-current]{background:#E85F12!important;color:#000}
+.nz-player{border-radius:22px;border:1px solid var(--m-line);background:var(--m-card);overflow:hidden}
+@media(min-width:1024px){.nz-hero-low{min-height:400px}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-black text-white">
@@ -1250,33 +1255,46 @@ footer{background:var(--m-bg)!important}
       state.countdownTimer = setInterval(tick, 1000);
     }
 
-    function renderMatchHero() {
-      const m = APP_DATA.nextMatch;
-      const isEn = state.lang === "en";
+    // بطاقة المباراة الكبيرة: القادمة، آخر نتيجة، ورأس صفحة المباراة
+    function matchCard({ m, h1, title, score, bg, date, place, countdown, buttons }) {
+      const T = h1 ? "h1" : "h2";
       const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2.5">${getTeamCrestOrLogo(name || "", logo, badge, 68)}<span class="font-extrabold text-base sm:text-lg truncate max-w-full">${trClub(name || "")}</span></div>`;
       const tile = (id, label, hot) => `<div class="nz-tile"><div id="${id}" class="text-xl sm:text-2xl font-extrabold leading-tight ${hot ? "text-[#E85F12]" : ""}">00</div><div class="text-[11px] text-[#A9A9B2]">${label}</div></div>`;
       return `
         <section data-admin-sec="matches" class="nz-match flex flex-col">
-          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover opacity-45" />
+          <img src="${bg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover opacity-45" />
           <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#17171C]/70 via-[#17171C]/60 to-[#17171C]"></div>
           <div class="w-full max-w-[560px] mx-auto flex-1 flex flex-col justify-between gap-5 p-4 sm:p-6 text-center">
-            <div class="flex items-center justify-between gap-2"><h2 class="text-lg sm:text-xl font-extrabold">${tr("المباراة القادمة", "Next match")}</h2>${getVenueBadgeHTML(m.home, m.away)}</div>
+            <div class="flex items-center justify-between gap-2"><${T} class="text-lg sm:text-xl font-extrabold">${title}</${T}>${getVenueBadgeHTML(m.home, m.away)}</div>
             <div class="flex items-center gap-2">
               ${team(m.home, m.homeLogo, (m.home || "").slice(0, 3))}
-              <span class="text-sm font-bold text-[#A9A9B2] shrink-0">${tr("ضد", "VS")}</span>
+              ${score ? `<div class="nz-score shrink-0"><span>${score[0]}</span><span>-</span><span>${score[1]}</span></div>` : `<span class="text-sm font-bold text-[#A9A9B2] shrink-0">${tr("ضد", "VS")}</span>`}
               ${team(m.away, m.awayLogo, m.awayBadge || (m.away || "").slice(0, 3))}
             </div>
-            <div class="text-[13px] sm:text-sm leading-relaxed"><div class="font-bold">${isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText}</div><div class="text-[#A9A9B2]">${isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium}</div></div>
-            <div class="grid grid-cols-4 gap-2" dir="ltr">
+            <div class="text-[13px] sm:text-sm leading-relaxed"><div class="font-bold">${date}</div><div class="text-[#A9A9B2]">${place}</div></div>
+            ${countdown ? `<div class="grid grid-cols-4 gap-2" dir="ltr">
               ${tile("cdDays", tr("يوم", "Days"))}${tile("cdHours", tr("ساعة", "Hours"))}${tile("cdMins", tr("دقيقة", "Mins"))}${tile("cdSecs", tr("ثانية", "Secs"), 1)}
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();" class="min-h-[46px] btn-nz-solid text-[13px] sm:text-sm">${tr("توقعات الطواحين", "Predictions")}</button>
-              <button type="button" onclick="navigate('match-detail', null, '${m.id}')" class="min-h-[46px] btn-nz-outline text-[13px] sm:text-sm">${tr("تفاصيل المباراة", "Match details")}</button>
-            </div>
+            </div>` : ""}
+            ${buttons ? `<div class="flex gap-2">${buttons.map(([act, label, main]) => `<button type="button" onclick="${act}" class="flex-1 min-h-[46px] ${main ? "btn-nz-solid" : "btn-nz-outline"} text-[13px] sm:text-sm">${label}</button>`).join("")}</div>` : ""}
           </div>
         </section>
       `;
+    }
+    function renderMatchHero() {
+      const m = APP_DATA.nextMatch, isEn = state.lang === "en";
+      return matchCard({
+        m, title: tr("المباراة القادمة", "Next match"), bg: m.bgImg, countdown: true,
+        date: isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText, place: isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium,
+        buttons: [[`navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();`, tr("توقعات الطواحين", "Predictions"), 1], [`navigate('match-detail', null, '${m.id}')`, tr("تفاصيل المباراة", "Match details")]]
+      });
+    }
+    // بطاقة خبر: الصورة فوق والعنوان تحتها (الرئيسية وصفحة الأخبار)
+    function newsCard(n) {
+      const nTr = trNews(n);
+      return `<article onclick="navigate('article-detail', null, '${n.id}')" class="ittihad-card overflow-hidden cursor-pointer group min-w-0">
+        <div class="aspect-[16/10] overflow-hidden"><img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" /></div>
+        <div class="p-4 sm:p-5"><div class="text-xs text-[#A9A9B2] mb-1">${trCat(n.category)} · ${nTr.date || n.date}</div><h3 class="text-base sm:text-lg font-extrabold leading-snug">${nTr.title}</h3></div>
+      </article>`;
     }
 
     function renderStandingsTable(limit = null) {
@@ -1593,14 +1611,7 @@ footer{background:var(--m-bg)!important}
         ${isHomeHidden("news") ? "" : `<section data-admin-sec="news" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-10">
           ${homeTitle(tr("آخر أخبار طواحين نجد", "Latest news"), tr("كل الأخبار", "All news"), "navigate('news')")}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-            ${newsTwo.map(n => { const nTr = trNews(n); return `
-              <article onclick="navigate('article-detail', null, '${n.id}')" class="ittihad-card overflow-hidden cursor-pointer group min-w-0">
-                <div class="aspect-[16/10] overflow-hidden"><img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" /></div>
-                <div class="p-4 sm:p-5">
-                  <div class="text-xs text-[#A9A9B2] mb-1">${trCat(n.category)} · ${n.date}</div>
-                  <h3 class="text-base sm:text-xl font-extrabold leading-snug line-clamp-2">${nTr.title}</h3>
-                </div>
-              </article>`; }).join("")}
+            ${newsTwo.map(newsCard).join("")}
           </div>
         </section>`}
 
@@ -1675,7 +1686,7 @@ footer{background:var(--m-bg)!important}
     function renderMatchesView() {
       const isEn = state.lang === "en";
       const subNav = `
-        <div data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#1E1E1E]">
+        <div data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-4 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-2">
             <button type="button" onclick="state.matchesTab='fixtures'; syncRouteHash(); render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='fixtures' ? 'active' : ''}">${trText((APP_DATA.subTabLabels && APP_DATA.subTabLabels.fixtures) || "المباريات")}</button>
             <button type="button" onclick="state.matchesTab='results'; syncRouteHash(); render();" class="subnav-pill px-4 py-1.5 text-xs ${state.matchesTab==='results' ? 'active' : ''}">${trText((APP_DATA.subTabLabels && APP_DATA.subTabLabels.results) || "النتائج")}</button>
@@ -1724,21 +1735,12 @@ footer{background:var(--m-bg)!important}
         return `
           ${subNav}
           ${lr ? `
-          <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-            <img src="${(APP_DATA.siteConfig && APP_DATA.siteConfig.resultsHeroImg) || IMAGES.zulfiStadium}" alt="${tr('آخر نتيجة', 'Last Result')}" class="absolute inset-0 w-full h-full object-cover object-center opacity-80" />
-            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black"></div>
-            <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
-              <div class="mb-3 flex justify-center">${getVenueBadgeHTML(lr.home, lr.away)}</div>
-              <h1 class="text-3xl sm:text-4xl font-black mb-6">${tr("آخر نتيجة", "LAST RESULT")}</h1>
-              <div class="flex items-center justify-center gap-5 sm:gap-8 mb-4">
-                ${getTeamCrestOrLogo(lr.home, lr.homeLogo, lr.home.slice(0,3), 48)}
-                <div class="bg-white text-black px-5 py-1.5 rounded font-black text-2xl sm:text-3xl inline-flex items-center gap-2"><span>${lr.homeScore}</span><span>-</span><span>${lr.awayScore}</span></div>
-                ${getTeamCrestOrLogo(lr.away, lr.awayLogo, lr.away.slice(0,3), 48)}
-              </div>
-              <p class="text-xs sm:text-sm text-[#D1D5DB] mb-6">${trDate(lr.dateText)} | ${trStadium(lr.stadium)}</p>
-              <button type="button" onclick="navigate('match-detail', null, '${lr.id}')" class="btn-nz-solid px-10 py-2.5 text-sm">${tr("معلومات المباراة", "MATCH INFO")}</button>
-            </div>
-          </section>` : ''}
+          <div class="nz-wrap pt-4">${matchCard({
+            m: lr, h1: true, title: tr("آخر نتيجة", "Last result"), score: [lr.homeScore, lr.awayScore],
+            bg: (APP_DATA.siteConfig && APP_DATA.siteConfig.resultsHeroImg) || IMAGES.zulfiStadium,
+            date: trDate(lr.dateText), place: trStadium(lr.stadium),
+            buttons: [[`navigate('match-detail', null, '${lr.id}')`, tr("معلومات المباراة", "Match info"), 1]]
+          })}</div>` : ''}
 
           <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
             ${months.map(month => `
@@ -1755,7 +1757,7 @@ footer{background:var(--m-bg)!important}
                       </div>
                       <div class="font-black text-sm mb-1">${trClub(r.home)} × ${trClub(r.away)}</div>
                       <div class="text-xs text-[#9CA3AF] mb-4">${r.date} · ${r.stadium}</div>
-                      <button type="button" onclick="navigate('match-detail', null, '${r.id}')" class="w-full py-2 btn-nz-solid text-xs">${tr("معلومات المباراة", "MATCH INFO")}</button>
+                      <button type="button" onclick="navigate('match-detail', null, '${r.id}')" class="w-full min-h-[42px] btn-nz-outline text-xs">${tr("معلومات المباراة", "MATCH INFO")}</button>
                     </div>
                   `).join("")}
                 </div>
@@ -2100,40 +2102,16 @@ footer{background:var(--m-bg)!important}
       }
 
       return `
-        ${isResult ? "" : `<div class="w-full bg-[#E85F12] text-black py-3">
-          <div class="max-w-[900px] mx-auto px-4 flex items-center justify-center gap-8 text-center" dir="ltr">
-            <div><div id="cdDays" class="text-xl font-black">01</div><div class="text-[10px] font-bold">${tr("يوم", "DAYS")}</div></div>
-            <div><div id="cdHours" class="text-xl font-black">14</div><div class="text-[10px] font-bold">${tr("ساعة", "HRS")}</div></div>
-            <div><div id="cdMins" class="text-xl font-black">35</div><div class="text-[10px] font-bold">${tr("دقيقة", "MINS")}</div></div>
-            <div><div id="cdSecs" class="text-xl font-black">14</div><div class="text-[10px] font-bold">${tr("ثانية", "SECS")}</div></div>
-          </div>
-        </div>`}
+        <div class="nz-wrap pt-4">${matchCard({
+          m, h1: true, title: isResult ? tr("نتيجة المباراة", "Full time") : tr("تفاصيل المباراة", "Match details"),
+          score: isResult ? [m.hs, m.as] : null, bg: m.bgImg, countdown: m.id === (APP_DATA.nextMatch || {}).id,
+          date: trDate(m.date || m.dateText) + (m.time ? " | " + trTime(m.time) : ""), place: trStadium(m.stadium),
+          buttons: [[`navigate('matches', '${isResult ? "results" : "fixtures"}')`, isResult ? tr("كل النتائج", "All results") : tr("كل المباريات", "All matches")]]
+        })}</div>
 
-        <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="${tr('تفاصيل المباراة', 'Match Details')}" class="absolute inset-0 w-full h-full object-cover object-[50%_50%] opacity-80" />
-          <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black"></div>
-          <div class="relative max-w-[900px] mx-auto px-4 py-12 text-center">
-            <div class="mb-3 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
-            <p class="text-xs sm:text-sm text-[#D1D5DB] mb-4">${trDate(m.date || m.dateText)} ${m.time ? '| ' + trTime(m.time) : ''}</p>
-            <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4">
-              <span class="font-black text-lg sm:text-2xl">${trClub(m.home)}</span>
-              ${getTeamCrestOrLogo(m.home, m.homeLogo, m.home.slice(0,3), 48)}
-              ${isResult ? `<span class="bg-white text-black px-4 py-1 rounded font-black text-2xl inline-flex items-center gap-2"><span>${m.hs}</span><span>-</span><span>${m.as}</span></span>` : `<span class="text-2xl font-black">${tr("ضد", "VS")}</span>`}
-              ${getTeamCrestOrLogo(m.away, m.awayLogo, m.awayBadge || m.away.slice(0,3), 48)}
-              <span class="font-black text-lg sm:text-2xl">${trClub(m.away)}</span>
-            </div>
-            <p class="text-xs text-[#9CA3AF] mb-6">${trStadium(m.stadium)}</p>
-            <button type="button" onclick="navigate('matches', 'fixtures')" class="btn-nz-outline px-6 py-2 text-xs">${tr("العودة لجدول المباريات", "BACK TO FIXTURES")}</button>
-          </div>
-        </section>
-
-        <section class="max-w-[1320px] mx-auto px-4 py-8">
-          <div class="max-w-2xl mx-auto grid grid-cols-4 bg-[#181818] border border-[#2B2B2B] rounded overflow-hidden mb-10 text-xs font-black">
-            ${isResult ? `<button type="button" onclick="state.matchDetailTab='events'; render();" class="py-3 ${state.matchDetailTab==='events' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الأحداث", "EVENTS")}</button>` : ''}
-            <button type="button" onclick="state.matchDetailTab='media'; render();" class="py-3 ${state.matchDetailTab==='media' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الوسائط", "MEDIA")}</button>
-            <button type="button" onclick="state.matchDetailTab='lineup'; render();" class="py-3 ${state.matchDetailTab==='lineup' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("التشكيلة", "LINEUP")}</button>
-            <button type="button" onclick="state.matchDetailTab='stats'; render();" class="py-3 ${state.matchDetailTab==='stats' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("الإحصائيات", "STATS")}</button>
-            ${isResult ? '' : `<button type="button" onclick="state.matchDetailTab='predictions'; render();" class="py-3 ${state.matchDetailTab==='predictions' ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#222]'}">${tr("التوقعات", "PREDICTIONS")}</button>`}
+        <section class="max-w-[1320px] mx-auto px-3 sm:px-4 py-6 sm:py-8">
+          <div class="nz-tabs max-w-2xl mx-auto mb-6 sm:mb-8">
+            ${[isResult && ["events", "الأحداث", "Events"], ["media", "الوسائط", "Media"], ["lineup", "التشكيلة", "Lineup"], ["stats", "الإحصائيات", "Stats"], !isResult && ["predictions", "التوقعات", "Predictions"]].filter(Boolean).map(([k, a, e]) => `<button type="button" onclick="state.matchDetailTab='${k}'; render();" ${state.matchDetailTab === k ? 'aria-current="true"' : ""}>${tr(a, e)}</button>`).join("")}
           </div>
           ${tabBody}
         </section>
@@ -2191,38 +2169,25 @@ footer{background:var(--m-bg)!important}
       const rest = filtered.slice(1);
 
       return `
-        <div data-admin-sec="news" class="max-w-[1320px] mx-auto px-4 pt-6 pb-4 flex flex-wrap items-center gap-2 border-b border-[#1E1E1E]">
+        <div data-admin-sec="news" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-4 flex flex-wrap items-center gap-2">
           ${cats.map(c => `
             <button type="button" onclick="state.newsCategory=${jsArg(c)}; render();" class="subnav-pill px-4 py-1.5 text-xs ${state.newsCategory===c ? 'active' : ''}">${c === 'الكل' ? tr('جميع التحديثات', 'ALL UPDATES') : trCat(c)}</button>
           `).join("")}
         </div>
 
-        <section data-admin-sec="news" class="max-w-[1320px] mx-auto px-4 py-8">
-          <div onclick="navigate('article-detail', null, '${lead.id}')" class="relative w-full h-[340px] sm:h-[440px] rounded-md overflow-hidden cursor-pointer group mb-6 border border-[#262626]">
-            <img src="${lead.img}" alt="${escAttr(leadTr.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
-            <div class="absolute bottom-0 right-0 left-0 p-6 sm:p-8">
-              <div class="text-xs text-[#E85F12] font-bold mb-2">${trCat(lead.category)} · ${leadTr.date || lead.date}</div>
-              <h1 class="text-xl sm:text-3xl font-black leading-snug max-w-3xl mb-2">${leadTr.title}</h1>
-              <p class="text-xs sm:text-sm text-[#D1D5DB] max-w-2xl">${leadTr.excerpt}</p>
+        <section data-admin-sec="news" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-4 pb-8">
+          <div onclick="navigate('article-detail', null, '${lead.id}')" class="nz-hero cursor-pointer mb-3 sm:mb-4">
+            <img src="${lead.img}" alt="${escAttr(leadTr.title)}" fetchpriority="high" decoding="async" class="absolute inset-0 -z-10 w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
+            <div class="absolute bottom-0 inset-x-0 p-4 sm:p-7">
+              <div class="text-xs text-[#E4E4E9] font-bold mb-1.5">${trCat(lead.category)} · ${leadTr.date || lead.date}</div>
+              <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug max-w-3xl">${leadTr.title}</h1>
+              <p class="text-[13px] sm:text-base text-[#E4E4E9] mt-1.5 max-w-2xl line-clamp-2">${leadTr.excerpt}</p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-            ${rest.map(n => {
-              const nTr = trNews(n);
-              return `
-              <article onclick="navigate('article-detail', null, '${n.id}')" class="relative news-card-aspect rounded-md overflow-hidden cursor-pointer group border border-[#262626]">
-                <img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-                <div class="absolute bottom-0 right-0 left-0 p-5">
-                  <div class="text-[11px] text-[#9CA3AF] mb-1.5">${trCat(n.category)} · ${nTr.date || n.date}</div>
-                  <h3 class="text-base sm:text-lg font-black leading-snug mb-3">${nTr.title}</h3>
-                  <span class="text-xs font-bold underline decoration-[#E85F12] underline-offset-4">${tr("اقرأ المزيد", "READ MORE")}</span>
-                </div>
-              </article>
-            `;
-            }).join("")}
+            ${rest.map(newsCard).join("")}
           </div>
         </section>
 
@@ -2238,16 +2203,16 @@ footer{background:var(--m-bg)!important}
       const related = APP_DATA.news.filter(n => n.id !== a.id).slice(0, 2);
 
       return `
-        <section data-admin-sec="news" class="relative w-full h-[360px] sm:h-[460px] overflow-hidden">
-          <img src="${a.img}" alt="${escAttr(aTr.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/30"></div>
-          <div class="absolute bottom-0 right-0 left-0 max-w-[1000px] mx-auto px-4 pb-8">
-            <div class="text-xs text-[#E85F12] font-bold mb-2">${trCat(a.category)} · ${aTr.date || a.date}</div>
-            <h1 class="text-2xl sm:text-4xl font-black leading-tight">${aTr.title}</h1>
+        <div class="nz-wrap pt-4"><section data-admin-sec="news" class="nz-hero">
+          <img src="${a.img}" alt="${escAttr(aTr.title)}" fetchpriority="high" decoding="async" class="absolute inset-0 -z-10 w-full h-full object-cover object-top" />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
+          <div class="absolute bottom-0 inset-x-0 p-4 sm:p-7">
+            <div class="text-xs text-[#E4E4E9] font-bold mb-1.5">${trCat(a.category)} · ${aTr.date || a.date}</div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug max-w-3xl">${aTr.title}</h1>
           </div>
-        </section>
+        </section></div>
 
-        <section class="w-full bg-transparent text-white py-12">
+        <section class="w-full text-white py-8 sm:py-10">
           <div class="max-w-[820px] mx-auto px-4 space-y-5 text-sm sm:text-base leading-relaxed">
             <p class="font-bold text-base sm:text-lg text-white">${aTr.excerpt}</p>
             ${aTr.body.map(p => `<p class="text-[#D1D5DB]">${p}</p>`).join("")}
@@ -2266,21 +2231,8 @@ footer{background:var(--m-bg)!important}
               <h2 class="text-2xl sm:text-3xl font-black mb-3">${tr("الأخبار ذات الصلة", "RELATED NEWS")}</h2>
               <button type="button" onclick="navigate('news')" class="btn-nz-solid px-5 py-2 text-xs">${tr("عرض جميع الأخبار", "VIEW ALL NEWS")}</button>
             </div>
-            <div class="md:w-2/3 grid grid-cols-2 gap-3 sm:gap-4">
-              ${related.map(r => {
-                const rTr = trNews(r);
-                return `
-                <article onclick="navigate('article-detail', null, '${r.id}')" class="relative h-72 rounded overflow-hidden cursor-pointer border border-[#262626]">
-                  <img src="${r.img}" alt="${escAttr(rTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-                  <div class="absolute bottom-0 right-0 left-0 p-4">
-                    <div class="text-[11px] text-[#9CA3AF] mb-1">${trCat(r.category)} · ${rTr.date || r.date}</div>
-                    <h4 class="font-black text-sm mb-2">${rTr.title}</h4>
-                    <span class="text-xs underline decoration-[#E85F12]">${tr("اقرأ المزيد", "READ MORE")}</span>
-                  </div>
-                </article>
-              `;
-              }).join("")}
+            <div class="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              ${related.map(newsCard).join("")}
             </div>
           </div>
         </section>
@@ -2773,15 +2725,15 @@ footer{background:var(--m-bg)!important}
       const trophyList = Array.isArray(p.trophies) ? p.trophies : [];
 
       return `
-        <section data-admin-sec="players" class="w-full ittihad-pattern-hero border-b border-[#262626]">
-          <div class="max-w-[1160px] mx-auto px-4 py-8 sm:py-12">
-            <div class="rounded-2xl overflow-hidden border border-[#2B2B2B] bg-[#141417] shadow-2xl">
-              <div class="px-5 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row items-center gap-5 sm:gap-7" style="background: linear-gradient(135deg, #E85F12 0%, #B44106 100%);">
-                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-white/25 bg-[#16161a] shrink-0 shadow-lg relative">
+        <section data-admin-sec="players" class="w-full">
+          <div class="max-w-[1160px] mx-auto px-3 sm:px-4 pt-4">
+            <div class="nz-player">
+              <div class="px-5 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
+                <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-[20px] overflow-hidden bg-[#D9DADF] shrink-0 relative">
                   ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(pn.first + ' ' + pn.last)}" onerror="this.style.display='none'" class="w-full h-full object-cover nz-player-photo" style="object-position:center 12%;" />` : `<div class="w-full h-full flex items-center justify-center">${getZulfiCrestSVG(56)}</div>`}
                 </div>
                 <div class="flex-1 ${isEn ? 'text-center sm:text-left' : 'text-center sm:text-right'} min-w-0">
-                  <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-black/25 text-white text-xs font-black mb-1.5">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E85F12] text-black text-xs font-bold mb-1.5">
                     <span>${trPos(p.pos)}</span>
                     ${p.num && p.num !== '--' ? `<span dir="ltr">#${escAttr(p.num)}</span>` : ''}
                   </div>
@@ -2791,15 +2743,15 @@ footer{background:var(--m-bg)!important}
                     ${p.injury ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-black">${tr("إصابة:", "Injury:")} ${escAttr(p.injury.reason || p.injury)}</span>` : ''}
                   </div>
                 </div>
-                ${ratingVal ? `<div class="shrink-0 bg-black/30 border border-white/20 rounded-xl px-4 py-2.5 text-center">
-                  <div class="text-2xl sm:text-3xl font-black text-white" dir="ltr">${ratingVal.toFixed(2)}</div>
+                ${ratingVal ? `<div class="nz-tile shrink-0 px-5 text-center">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-[#E85F12]" dir="ltr">${ratingVal.toFixed(2)}</div>
                   <div class="text-[10px] font-bold text-white/80">${tr("التقييم", "Rating")}</div>
                 </div>` : ''}
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-4 sm:p-6 bg-[#111114]">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 p-4 sm:p-6 pt-0 sm:pt-0">
                 ${infoRows.map(ir => `
-                  <div class="bg-[#19191d] border border-[#26262b] rounded-xl px-3.5 py-3 ${isEn ? 'text-left' : 'text-right'}">
+                  <div class="bg-[#212127] border border-[#2C2C34] rounded-[14px] px-3.5 py-3 ${isEn ? 'text-left' : 'text-right'}">
                     <div class="text-sm sm:text-base font-black ${ir.accent ? 'text-[#E85F12]' : 'text-white'}" ${ir.ltr ? 'dir="ltr"' : ''}>${escAttr(ir.val)}</div>
                     <div class="text-[11px] font-bold text-[#9CA3AF] mt-0.5">${ir.lbl}</div>
                   </div>
@@ -2977,13 +2929,11 @@ footer{background:var(--m-bg)!important}
         ["المجمع الرياضي", "صالة مغلقة ومسبح أولمبي على مساحة 75,000 م²", fac3Img]
       ];
       return `
-        <section data-admin-sec="club_info" class="relative w-full h-[300px] sm:h-[400px] overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${escAttr(heroImg)}" alt="${tr('نادي الزلفي', 'Al-Zulfi Club')}" class="w-full h-full object-cover opacity-65" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/30"></div>
-          <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-4 pb-8">
-            <h1 class="text-4xl sm:text-6xl font-black">${tr("النادي", "THE CLUB")}</h1>
-          </div>
-        </section>
+        <div class="nz-wrap pt-4"><section data-admin-sec="club_info" class="nz-hero nz-hero-low">
+          <img src="${escAttr(heroImg)}" alt="${tr('نادي الزلفي', 'Al-Zulfi Club')}" class="absolute inset-0 -z-10 w-full h-full object-cover" />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/25 to-transparent"></div>
+          <h1 class="absolute bottom-0 inset-x-0 p-4 sm:p-7 text-3xl sm:text-5xl font-extrabold">${tr("النادي", "The Club")}</h1>
+        </section></div>
 
         <section data-admin-sec="club_info" class="max-w-[1320px] mx-auto px-4 py-14 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div class="space-y-4">
@@ -3007,12 +2957,11 @@ footer{background:var(--m-bg)!important}
           <h2 class="text-2xl sm:text-3xl font-black mb-6">${tr("مرافق ومنظومة النادي", "CLUB FACILITIES")}</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
             ${facilities.map(([title, sub, img]) => `
-              <div class="relative h-64 rounded overflow-hidden border border-[#262626]">
-                <img src="${img}" alt="${title}" class="w-full h-full object-cover" />
-                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
-                <div class="absolute bottom-0 right-0 left-0 p-5">
-                  <h3 class="text-xl font-black mb-1">${title}</h3>
-                  <p class="text-xs text-[#D1D5DB]">${sub}</p>
+              <div class="ittihad-card overflow-hidden">
+                <div class="aspect-[16/10] overflow-hidden"><img src="${img}" alt="${title}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></div>
+                <div class="p-4 sm:p-5">
+                  <h3 class="text-base sm:text-lg font-extrabold mb-0.5">${title}</h3>
+                  <p class="text-[13px] text-[#B4B4BE]">${sub}</p>
                 </div>
               </div>
             `).join("")}
@@ -3278,7 +3227,7 @@ footer{background:var(--m-bg)!important}
       const tab = secs[state.videoTab - 1] ? state.videoTab : 0;
       const extraVids = tab ? [] : allVids.filter(v => !secs.includes(v.category));
       return `
-        <div data-admin-sec="videos" class="max-w-[1320px] mx-auto px-4 pt-6 pb-4 flex flex-wrap items-center gap-2 border-b border-[#1E1E1E]">
+        <div data-admin-sec="videos" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-4 flex flex-wrap items-center gap-2">
           ${[tr("الكل", "All"), ...secs.map(trText)].map((label, i) => `<button type="button" onclick="state.videoTab=${i}; render();" class="subnav-pill px-4 py-1.5 text-xs ${tab === i ? 'active' : ''}">${escAttr(label)}</button>`).join("")}
         </div>
         <section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
@@ -3286,7 +3235,7 @@ footer{background:var(--m-bg)!important}
             const list = allVids.filter(v => v.category === secName);
             return `
               <div class="space-y-5">
-                <div class="flex items-center gap-3 border-b border-[#262626] pb-3">
+                <div class="flex items-center gap-3">
                   <span class="w-2 h-6 bg-[#E85F12] rounded-sm shrink-0"></span>
                   <h2 class="text-2xl sm:text-3xl font-black text-white">${escAttr(trText(secName))}</h2>
                   <span class="text-xs text-[#9CA3AF] font-bold">(${list.length})</span>
@@ -3297,7 +3246,7 @@ footer{background:var(--m-bg)!important}
           }).join("")}
           ${extraVids.length ? `
             <div class="space-y-5">
-              <div class="flex items-center gap-3 border-b border-[#262626] pb-3">
+              <div class="flex items-center gap-3">
                 <span class="w-2 h-6 bg-[#6B7280] rounded-sm shrink-0"></span>
                 <h2 class="text-2xl sm:text-3xl font-black text-white">${tr("مقاطع أخرى", "Other Clips")}</h2>
               </div>
