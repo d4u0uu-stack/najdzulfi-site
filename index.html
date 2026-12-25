@@ -225,7 +225,7 @@ img[src*="/players/"],
 .adm{max-width:1440px;margin:0 auto;font-size:15px;line-height:1.6;color:#F3F3F4}
 .adm h1{font-size:24px;font-weight:800;line-height:1.3}.adm h2{font-size:17px;font-weight:800}
 .adm p,.adm small,.adm dt{color:#A9A9B2}.adm p{font-size:14px}
-.adm-bar{position:sticky;top:67px;z-index:30;background:#0E0E11;border-bottom:1px solid #2A2A31;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adm-bar{position:sticky;top:64px;z-index:30;background:#0E0E11;border-bottom:1px solid #2A2A31;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .adm-state{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-inline-end:auto}
 .adm-state::before{content:"";width:9px;height:9px;border-radius:50%;background:#22C55E}.adm-state.is-dirty::before{background:#FACC15}
 .adm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #3A3A43;background:#1B1B20;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
@@ -294,27 +294,58 @@ img[src*="/players/"],
 .adm-shell.preview-only{grid-template-columns:minmax(0,1fr)}
 @media (prefers-reduced-motion:reduce){.adm .animate-spin{animation:none}}
 </style>
+<style id="nz-modern">
+/* شكل الموقع العام: نفس روح لوحة التحكم */
+:root{--m-bg:#0A0A0C;--m-card:#17171C;--m-up:#212127;--m-line:#2C2C34;--m-line2:#3A3A43;--nz-bg:#0A0A0C;--nz-card:#17171C;--nz-card-alt:#212127;--nz-border:#2C2C34}
+html,body{overflow-x:clip}
+body{background:var(--m-bg)!important}
+.ittihad-card{background:var(--m-card);background-image:none;border:1px solid var(--m-line);border-radius:18px;clip-path:none}
+.ittihad-card:hover{border-color:var(--m-line2)}
+.ittihad-pattern-hero{background:var(--m-card);background-image:none}
+.btn-nz-solid,.btn-black-chamfer{clip-path:none;border-radius:12px}
+.btn-nz-solid:hover{opacity:1;filter:brightness(1.1)}
+.btn-nz-outline{border:1px solid var(--m-line2);background:var(--m-up);border-radius:12px}
+.btn-nz-outline:hover{background:#25252C;border-color:#7A7A86}
+.subnav-pill{border:1px solid var(--m-line);background:var(--m-up);border-radius:12px;min-height:40px;color:#C9C9D1}
+.subnav-pill.active{background:var(--nz-accent-bg,var(--nz-orange));border-color:transparent;color:#000}
+.nz-more{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:12px;background:var(--m-up);border:1px solid var(--m-line);font-weight:700;font-size:13px;color:#E4E4E9;white-space:nowrap}
+.nz-more:hover{border-color:#7A7A86}.nz-more svg{width:16px;height:16px;color:#E85F12}
+#appRoot :is(button,select,input,textarea,a,div).rounded,#appRoot .rounded-lg{border-radius:12px}
+#appRoot :is(.bg-\[\#111\],.bg-\[\#121212\],.bg-\[\#0B0B0B\]):not(.adm *){background-color:#1C1C22}
+#appRoot :is(.bg-\[\#141414\],.bg-\[\#161616\],.bg-\[\#1C1C1C\]):not(.adm *){background-color:var(--m-up)}
+#appRoot :is(.border-\[\#333\],.border-\[\#2B2B2B\],.border-\[\#262626\],.border-\[\#1E1E1E\],.border-\[\#222\]):not(.adm *){border-color:var(--m-line)}
+.nz-head{background:rgba(10,10,12,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.nz-lang{display:flex;padding:3px;border-radius:11px;background:var(--m-up);border:1px solid var(--m-line);font-size:12px;font-weight:700}
+.nz-lang .bg-black{background:transparent}.nz-lang button{border-radius:8px;min-width:32px;height:28px}
+#quickNavInner button{min-height:38px;border-radius:11px;padding-inline:13px;font-size:13px;font-weight:700}
+#quickNavInner{scrollbar-width:none}#quickNavInner::-webkit-scrollbar{display:none}
+.nz-wrap{max-width:1320px;margin-inline:auto;padding-inline:12px}@media(min-width:640px){.nz-wrap{padding-inline:16px}}
+.nz-top{display:grid;gap:12px;padding-top:12px}@media(min-width:1024px){.nz-top{gap:16px;padding-top:16px}.nz-top.is-two{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
+.nz-hero{position:relative;overflow:hidden;border-radius:22px;min-height:360px;border:1px solid var(--m-line);isolation:isolate}@media(min-width:1024px){.nz-hero{min-height:540px}}
+.nz-dots{display:flex;gap:6px}.nz-dots button{padding:12px 0}.nz-dots i{display:block;height:4px;width:26px;border-radius:4px;background:rgba(255,255,255,.35)}.nz-dots [aria-current] i{width:46px;background:var(--nz-orange)}
+.nz-match{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--m-line);background:var(--m-card);isolation:isolate}
+.nz-tile{border-radius:14px;background:rgba(27,27,32,.82);border:1px solid rgba(255,255,255,.08);padding:9px 4px}
+.nz-row td:first-child{border-start-start-radius:10px;border-end-start-radius:10px}.nz-row td:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
+.nz-table,.nz-pred{background:var(--m-card);border-radius:16px;overflow:hidden}.nz-pred td,.nz-pred th{border-color:var(--m-line)!important}
+.nz-shot{position:relative;overflow:hidden;border-radius:14px;background:#D9DADF}
+#sponsorsSection{background:var(--m-card)!important;color:#fff!important;border-block:1px solid var(--m-line)}
+footer{background:var(--m-bg)!important}
+:is(button,a,select,input,textarea):focus-visible{outline:2px solid #E85F12;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col bg-black text-white">
 
-  <div id="topAccentBar" class="w-full h-[3px] fixed top-0 left-0 z-50" style="background: var(--nz-accent-bg, var(--nz-orange));"></div>
-
-  <div class="w-full bg-[#0A0A0A] border-b border-[#1E1E1E] mt-[3px]">
-    <div class="max-w-[1320px] mx-auto px-4 h-8 flex items-center justify-between text-xs">
-      <div></div>
-      <div class="flex items-center border border-[#333] rounded overflow-hidden text-[11px] font-bold">
-        <button type="button" id="langArBtn" onclick="setLanguage('ar')" class="px-2 py-0.5 bg-white text-black">ع</button>
-        <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-0.5 bg-black text-[#9CA3AF] hover:text-white">EN</button>
-      </div>
-    </div>
-  </div>
-
-  <header data-admin-sec="header_footer" class="w-full bg-black border-b border-[#1A1A1A] sticky top-[3px] z-40">
+  <header data-admin-sec="header_footer" class="nz-head w-full sticky top-0 z-40">
     <div class="relative max-w-[1320px] mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
       <div class="flex items-center shrink-0 z-10">
         <button type="button" onclick="toggleDrawer(true)" aria-label="القائمة الرئيسية" class="p-1.5 text-white hover:text-[#E85F12] transition-colors">
           <i data-lucide="menu" class="w-6 h-6 sm:w-7 sm:h-7"></i>
         </button>
+        <div class="nz-lang ms-1 sm:ms-2">
+          <button type="button" id="langArBtn" onclick="setLanguage('ar')" class="px-2 py-0.5 bg-white text-black">ع</button>
+          <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-0.5 text-[#9CA3AF] hover:text-white">EN</button>
+        </div>
       </div>
 
       <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-auto">
@@ -332,7 +363,7 @@ img[src*="/players/"],
     </div>
   </header>
 
-  <nav id="quickNavBar" aria-label="التنقل السريع" class="w-full bg-[#090909] border-b border-[#1E1E1E] sticky top-[59px] sm:top-[67px] z-30">
+  <nav id="quickNavBar" aria-label="التنقل السريع" class="nz-head w-full border-b border-[#1E1E24] z-30">
     <div id="quickNavInner" class="max-w-[1320px] mx-auto px-2 sm:px-4 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5 whitespace-nowrap"></div>
   </nav>
 
@@ -478,15 +509,13 @@ img[src*="/players/"],
       const nameObj = trPlayerName(p);
       return `
         <div class="min-w-0">
-        <div onclick="navigate('player-detail', null, '${p.id}')" class="relative h-56 sm:h-72 lg:h-80 cursor-pointer group overflow-hidden" style="background: linear-gradient(180deg, #525252 0%, #3A3A3A 55%, #0D0D0D 100%); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);">
-          ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(nameObj.first + ' ' + nameObj.last)}" loading="lazy" decoding="async" onerror="this.outerHTML=getPlayerSilhouetteSVG('${p.id}')" class="absolute inset-x-0 bottom-0 mx-auto w-full h-[90%] object-contain object-bottom pointer-events-none transition-transform duration-300 group-hover:scale-105" />` : getPlayerSilhouetteSVG(p.id)}
-          <div class="absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-black via-black/75 to-transparent"></div>
-          <div class="absolute bottom-2.5 sm:bottom-4 right-2.5 sm:right-4 left-2.5 sm:left-4 flex items-end justify-between gap-1.5">
-            <div class="${state.lang === 'en' ? 'text-left' : 'text-right'} leading-tight min-w-0">
-              <div class="text-[11px] sm:text-sm font-extrabold text-white truncate">${escAttr(nameObj.first)}</div>
-              <div class="text-xs sm:text-base font-black text-white truncate">${escAttr(nameObj.last)}</div>
-            </div>
-            <span class="text-2xl sm:text-4xl lg:text-5xl font-black leading-none text-white tracking-tight shrink-0" dir="ltr">${escAttr(p.num)}</span>
+        <div onclick="navigate('player-detail', null, '${p.id}')" class="ittihad-card p-2 sm:p-2.5 cursor-pointer group">
+          <div class="nz-shot h-48 sm:h-64 lg:h-72">
+          ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(nameObj.first + ' ' + nameObj.last)}" loading="lazy" decoding="async" onerror="this.parentElement.style.background='#25252C'; this.outerHTML=getPlayerSilhouetteSVG('${p.id}')" class="absolute inset-0 w-full h-full object-cover object-top pointer-events-none transition-transform duration-300 group-hover:scale-105" />` : `<div class="absolute inset-0 bg-[#25252C]"></div>${getPlayerSilhouetteSVG(p.id)}`}
+          </div>
+          <div class="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1 text-start">
+            <div class="min-w-0 leading-snug"><div class="text-xs text-[#A9A9B2] truncate">${escAttr(nameObj.first)}</div><div class="text-sm sm:text-base font-extrabold truncate">${escAttr(nameObj.last)}</div></div>
+            <span class="text-2xl sm:text-3xl font-extrabold text-[#E85F12] shrink-0" dir="ltr">${escAttr(p.num)}</span>
           </div>
         </div>
         <button type="button" onclick="openPlayerStats('${p.id}')" class="w-full mt-2 py-2 btn-nz-outline text-[11px] sm:text-xs">${p.group === "الجهاز الفني" ? tr("شاهد سجل المدرب", "COACH RECORD") : tr("شاهد إحصائيات اللاعب", "PLAYER STATS")}</button>
@@ -575,10 +604,10 @@ img[src*="/players/"],
       const isZHome = home === "الزلفي" || home === "Al-Zulfi";
       const isZAway = away === "الزلفي" || away === "Al-Zulfi";
       if (isZHome) {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-sm" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>${tr('أرض الطواحين', 'Home')}</span></span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-lg" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>${tr('أرض الطواحين', 'Home')}</span></span>`;
       }
       if (isZAway) {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-sm" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="plane-takeoff" class="w-3.5 h-3.5"></i><span>${tr('خارج الأرض', 'Away')}</span></span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-black text-[11px] font-black rounded-lg" style="background: var(--nz-accent-bg, var(--nz-orange));"><i data-lucide="plane-takeoff" class="w-3.5 h-3.5"></i><span>${tr('خارج الأرض', 'Away')}</span></span>`;
       }
       return "";
     }
@@ -1205,40 +1234,26 @@ img[src*="/players/"],
     function renderMatchHero() {
       const m = APP_DATA.nextMatch;
       const isEn = state.lang === "en";
+      const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2.5">${getTeamCrestOrLogo(name || "", logo, badge, 68)}<span class="font-extrabold text-base sm:text-lg truncate max-w-full">${trClub(name || "")}</span></div>`;
+      const tile = (id, label, hot) => `<div class="nz-tile"><div id="${id}" class="text-xl sm:text-2xl font-extrabold leading-tight ${hot ? "text-[#E85F12]" : ""}">00</div><div class="text-[11px] text-[#A9A9B2]">${label}</div></div>`;
       return `
-        <section data-admin-sec="matches" class="relative w-full overflow-hidden border-b border-[#1E1E1E]">
-          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="${tr('ملعب نادي الزلفي', 'Al-Zulfi Stadium')}" class="absolute inset-0 w-full h-full object-cover object-[50%_50%] opacity-80" />
-          <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black"></div>
-          <div class="relative max-w-[900px] mx-auto px-3 sm:px-4 py-8 sm:py-14 text-center">
-            <div class="mb-2.5 flex justify-center">${getVenueBadgeHTML(m.home, m.away)}</div>
-            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black mb-4 sm:mb-6">${tr("المباراة القادمة", "NEXT MATCH")}</h1>
-            <div class="flex items-center justify-center gap-3 sm:gap-8 mb-3 sm:mb-4">
-              <div class="flex items-center gap-1.5 sm:gap-2.5">
-                <span class="font-black text-sm sm:text-xl">${trClub(m.home)}</span>
-                ${getTeamCrestOrLogo(m.home || '', m.homeLogo, (m.home || '').slice(0,3), 36)}
-              </div>
-              <span class="text-lg sm:text-3xl font-black text-white">${tr("ضد", "VS")}</span>
-              <div class="flex items-center gap-1.5 sm:gap-2.5">
-                ${getTeamCrestOrLogo(m.away || '', m.awayLogo, m.awayBadge || (m.away || '').slice(0,3), 36)}
-                <span class="font-black text-sm sm:text-xl">${trClub(m.away || '')}</span>
-              </div>
+        <section data-admin-sec="matches" class="nz-match flex flex-col">
+          <img src="${m.bgImg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.zulfiStadium}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover opacity-45" />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#17171C]/70 via-[#17171C]/60 to-[#17171C]"></div>
+          <div class="w-full max-w-[560px] mx-auto flex-1 flex flex-col justify-between gap-5 p-4 sm:p-6 text-center">
+            <div class="flex items-center justify-between gap-2"><h2 class="text-lg sm:text-xl font-extrabold">${tr("المباراة القادمة", "Next match")}</h2>${getVenueBadgeHTML(m.home, m.away)}</div>
+            <div class="flex items-center gap-2">
+              ${team(m.home, m.homeLogo, (m.home || "").slice(0, 3))}
+              <span class="text-sm font-bold text-[#A9A9B2] shrink-0">${tr("ضد", "VS")}</span>
+              ${team(m.away, m.awayLogo, m.awayBadge || (m.away || "").slice(0, 3))}
             </div>
-            <p class="text-[11px] sm:text-sm text-[#D1D5DB] mb-4 sm:mb-6">${isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText} | ${isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium}</p>
-
-            <div class="flex items-center justify-center gap-4 sm:gap-10 mb-5 sm:mb-8" dir="ltr">
-              <div><div id="cdDays" class="text-xl sm:text-3xl font-black">01</div><div class="text-[10px] sm:text-[11px] text-[#9CA3AF]">${tr("يوم", "DAYS")}</div></div>
-              <div><div id="cdHours" class="text-xl sm:text-3xl font-black">14</div><div class="text-[10px] sm:text-[11px] text-[#9CA3AF]">${tr("ساعة", "HRS")}</div></div>
-              <div><div id="cdMins" class="text-xl sm:text-3xl font-black">35</div><div class="text-[10px] sm:text-[11px] text-[#9CA3AF]">${tr("دقيقة", "MINS")}</div></div>
-              <div><div id="cdSecs" class="text-xl sm:text-3xl font-black text-[#E85F12]">14</div><div class="text-[10px] sm:text-[11px] text-[#9CA3AF]">${tr("ثانية", "SECS")}</div></div>
+            <div class="text-[13px] sm:text-sm leading-relaxed"><div class="font-bold">${isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText}</div><div class="text-[#A9A9B2]">${isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium}</div></div>
+            <div class="grid grid-cols-4 gap-2" dir="ltr">
+              ${tile("cdDays", tr("يوم", "Days"))}${tile("cdHours", tr("ساعة", "Hours"))}${tile("cdMins", tr("دقيقة", "Mins"))}${tile("cdSecs", tr("ثانية", "Secs"), 1)}
             </div>
-
-            <div class="max-w-[460px] mx-auto space-y-2">
-              <button type="button" onclick="navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();" class="w-full py-2 sm:py-2.5 btn-nz-solid text-xs sm:text-sm">
-                ${tr("توقعات الطواحين", "MATCH PREDICTIONS")}
-              </button>
-              <button type="button" onclick="navigate('match-detail', null, '${m.id}')" class="w-full py-2 sm:py-2.5 btn-nz-outline text-xs sm:text-sm">
-                ${tr("تعرف على المزيد", "FIND OUT MORE")}
-              </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();" class="min-h-[46px] btn-nz-solid text-[13px] sm:text-sm">${tr("توقعات الطواحين", "Predictions")}</button>
+              <button type="button" onclick="navigate('match-detail', null, '${m.id}')" class="min-h-[46px] btn-nz-outline text-[13px] sm:text-sm">${tr("تفاصيل المباراة", "Match details")}</button>
             </div>
           </div>
         </section>
@@ -1381,9 +1396,9 @@ img[src*="/players/"],
 
     // ---- أقسام الرئيسية المأخوذة تلقائياً من بيانات الموقع
     function homeTitle(title, btn, action) {
-      return `<div class="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-8">
-            <h2 class="text-xl sm:text-3xl lg:text-4xl font-black">${title}</h2>
-            <button type="button" onclick="${action}" class="btn-nz-solid px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm">${btn}</button>
+      return `<div class="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+            <h2 class="text-lg sm:text-2xl font-extrabold min-w-0">${title}</h2>
+            <button type="button" onclick="${action}" class="nz-more shrink-0">${btn}<i data-lucide="${state.lang === "en" ? "chevron-right" : "chevron-left"}"></i></button>
           </div>`;
     }
 
@@ -1424,7 +1439,7 @@ img[src*="/players/"],
           <h2 class="text-lg sm:text-2xl font-black mb-3">${tr("ترتيب الدوري", "STANDINGS")}</h2>
           <table class="w-full text-xs sm:text-sm text-center flex-1">
             <thead><tr class="text-[#9CA3AF] text-[11px]"><th class="py-2 w-8">#</th><th class="py-2 text-start">${tr("النادي", "Club")}</th><th class="py-2 w-10">${tr("لعب", "P")}</th><th class="py-2 w-12">${tr("الفارق", "GD")}</th><th class="py-2 w-12">${tr("نقاط", "Pts")}</th></tr></thead>
-            <tbody>${list.slice(from, from + 5).map(x => `<tr class="border-t border-[#262626] ${x.club === "الزلفي" ? "bg-[#E85F12] text-black font-black" : ""}">
+            <tbody>${list.slice(from, from + 5).map(x => `<tr class="border-t border-[#262626] ${x.club === "الزلفي" ? "nz-row bg-[#E85F12] text-black font-black" : ""}">
               <td class="py-2.5 font-black">${escAttr(x.pos)}</td>
               <td class="py-2.5"><span class="flex items-center gap-2 font-bold min-w-0">${getTeamCrestOrLogo(x.club, x.logo, (x.club || "").slice(0, 2), 24)}<span class="truncate">${trClub(x.club)}</span></span></td>
               <td>${escAttr(x.p)}</td><td dir="ltr">${x.gd > 0 ? "+" + x.gd : escAttr(x.gd)}</td><td class="font-black">${escAttr(x.pts)}</td></tr>`).join("")}</tbody>
@@ -1442,13 +1457,13 @@ img[src*="/players/"],
         if (!rows.length) return "";
         const { p, val } = rows[0], n = trPlayerName(p), same = rows.slice(1).filter(x => x.val === val).map(x => trPlayerName(x.p).last);
         return `<button type="button" onclick="navigate('player-detail', null, '${p.id}')" class="ittihad-card relative overflow-hidden text-start flex items-end min-w-0 h-36 sm:h-56">
-            <span class="relative z-10 p-4 sm:p-5 flex-1 min-w-0 self-stretch flex flex-col justify-between">
+            <span class="relative z-10 p-4 sm:p-5 w-[60%] min-w-0 self-stretch flex flex-col justify-between">
               <span class="text-xs sm:text-sm font-black text-[#E85F12]">${title}</span>
               <span class="block"><span class="text-4xl sm:text-5xl font-black">${key === "rating" ? val.toFixed(2) : val}</span> <span class="text-xs text-[#9CA3AF] font-bold">${unit}</span>
                 <span class="block font-black text-sm sm:text-lg truncate mt-1">${escAttr(n.first)} ${escAttr(n.last)}</span>
                 ${same.length ? `<span class="block text-[11px] text-[#9CA3AF] truncate">${tr("ومعه بنفس الرقم: ", "Level with: ")}${escAttr(same.join(tr("، ", ", ")))}</span>` : ""}</span>
             </span>
-            ${p.photo ? `<img src="${escAttr(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" class="h-full w-[42%] object-cover object-top shrink-0" />` : ""}
+            ${p.photo ? `<img src="${escAttr(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" class="absolute inset-y-2.5 end-2.5 w-[38%] h-[calc(100%-20px)] rounded-[14px] object-cover object-top bg-[#D9DADF]" />` : ""}
           </button>`;
       }).join("");
       return cards ? `<section data-admin-sec="players" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-10">
@@ -1489,30 +1504,20 @@ img[src*="/players/"],
       const zulfiHubCards = APP_DATA.hubCards || [];
 
       return `
-        <!-- 0. FULL-BLEED HERO NEWS SLIDER -->
-        ${isHomeHidden("hero") ? "" : `<section data-admin-sec="news" class="relative w-full h-[270px] sm:h-[420px] lg:h-[520px] overflow-hidden border-b border-[#1A1A1A]">
-          <img src="${activeHero.img}" alt="${escAttr(activeHeroTr.title)}" fetchpriority="high" decoding="async" onclick="navigate('article-detail', null, '${activeHero.id}')" class="w-full h-full object-cover object-top cursor-pointer" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/20 pointer-events-none"></div>
-          <div class="absolute bottom-0 right-0 left-0 max-w-[1320px] mx-auto px-3 sm:px-4 pb-3 sm:pb-8">
-            <div onclick="navigate('article-detail', null, '${activeHero.id}')" class="cursor-pointer max-w-3xl mb-3 sm:mb-6">
-              <p class="text-[11px] sm:text-sm text-[#D1D5DB] mb-1 line-clamp-2">${activeHeroTr.excerpt}</p>
-              <h1 class="text-lg sm:text-3xl lg:text-5xl font-black leading-snug sm:leading-tight text-white">${activeHeroTr.title}</h1>
+        ${isHomeHidden("hero") && isHomeHidden("match") ? "" : `<div class="nz-wrap nz-top ${isHomeHidden("hero") || isHomeHidden("match") ? "" : "is-two"}">
+        ${isHomeHidden("hero") ? "" : `<section data-admin-sec="news" class="nz-hero">
+          <img src="${activeHero.img}" alt="${escAttr(activeHeroTr.title)}" fetchpriority="high" decoding="async" onclick="navigate('article-detail', null, '${activeHero.id}')" class="absolute inset-0 -z-10 w-full h-full object-cover object-top cursor-pointer" />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/35 to-transparent pointer-events-none"></div>
+          <div class="absolute bottom-0 inset-x-0 p-4 sm:p-7 pb-2 sm:pb-4">
+            <div onclick="navigate('article-detail', null, '${activeHero.id}')" class="cursor-pointer max-w-2xl">
+              <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug text-white">${activeHeroTr.title}</h1>
+              <p class="text-[13px] sm:text-base text-[#E4E4E9] mt-1.5 line-clamp-2">${activeHeroTr.excerpt}</p>
             </div>
-            <div class="grid grid-cols-3 gap-2 sm:gap-5">
-              ${heroSlides.map((sl, idx) => {
-                const slTr = trNews(sl);
-                return `
-                <button type="button" onclick="setHeroSlide(${idx})" class="${isEn ? 'text-left' : 'text-right'} pt-2 border-t-2 transition-colors ${idx === state.heroSlideIndex ? 'border-[#E85F12] text-white' : 'border-white/25 text-[#9CA3AF] hover:text-white'}">
-                  <div class="text-[10px] sm:text-xs font-bold truncate">${slTr.title}</div>
-                </button>
-              `;
-              }).join("")}
-            </div>
+            <div class="nz-dots mt-1 sm:mt-3">${heroSlides.map((sl, idx) => `<button type="button" onclick="setHeroSlide(${idx})" aria-label="${escAttr(trNews(sl).title)}" ${idx === state.heroSlideIndex ? 'aria-current="true"' : ""}><i></i></button>`).join("")}</div>
           </div>
         </section>`}
-
-        <!-- 1. NEXT MATCH HERO + 4-COLUMN UPCOMING MATCH CARDS (Directly below hero news) -->
         ${isHomeHidden("match") ? "" : renderMatchHero()}
+        </div>`}
 
         ${isHomeHidden("result") && isHomeHidden("table") ? "" : `<section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-6 sm:pt-10 pb-4 sm:pb-6">
           <div class="grid grid-cols-1 ${isHomeHidden("result") || isHomeHidden("table") ? "" : "lg:grid-cols-2"} gap-2.5 sm:gap-5">
@@ -1567,27 +1572,16 @@ img[src*="/players/"],
 
         <!-- 3. SPLIT NEWS SECTION -->
         ${isHomeHidden("news") ? "" : `<section data-admin-sec="news" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-10">
-          <div class="nz-split-news">
-            <div class="${isEn ? 'text-left' : 'text-right'} space-y-3 sm:space-y-5">
-              <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight">${isEn ? 'LATEST<br/>NAJD ZULFI NEWS' : 'آخر أخبار طواحين نجد'}</h2>
-              <button type="button" onclick="navigate('news')" class="btn-nz-solid px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm">${tr("عرض جميع الأخبار", "VIEW ALL NEWS")}</button>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 sm:gap-5">
-              ${newsTwo.map(n => {
-                const nTr = trNews(n);
-                return `
-                <article onclick="navigate('article-detail', null, '${n.id}')" class="relative news-card-aspect ittihad-card overflow-hidden cursor-pointer group border-0 min-w-0">
-                  <img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent"></div>
-                  <div class="absolute bottom-0 right-0 left-0 p-2.5 sm:p-5">
-                    <div class="text-[9px] sm:text-[11px] text-[#D1D5DB] mb-1 truncate">${trCat(n.category)} - ${n.date}</div>
-                    <h3 class="text-xs sm:text-lg font-black leading-snug mb-1.5 sm:mb-3 line-clamp-2">${nTr.title}</h3>
-                    <span class="text-[10px] sm:text-xs font-bold underline decoration-white underline-offset-4">${tr("اقرأ المزيد", "READ MORE")}</span>
-                  </div>
-                </article>
-              `;
-              }).join("")}
-            </div>
+          ${homeTitle(tr("آخر أخبار طواحين نجد", "Latest news"), tr("كل الأخبار", "All news"), "navigate('news')")}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            ${newsTwo.map(n => { const nTr = trNews(n); return `
+              <article onclick="navigate('article-detail', null, '${n.id}')" class="ittihad-card overflow-hidden cursor-pointer group min-w-0">
+                <div class="aspect-[16/10] overflow-hidden"><img src="${n.img}" alt="${escAttr(nTr.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" /></div>
+                <div class="p-4 sm:p-5">
+                  <div class="text-xs text-[#A9A9B2] mb-1">${trCat(n.category)} · ${n.date}</div>
+                  <h3 class="text-base sm:text-xl font-extrabold leading-snug line-clamp-2">${nTr.title}</h3>
+                </div>
+              </article>`; }).join("")}
           </div>
         </section>`}
 
@@ -1598,28 +1592,17 @@ img[src*="/players/"],
           const xObj = (APP_DATA.socialLinks || []).find(s => s.id === "x" || (s.url || "").includes("x.com") || (s.url || "").includes("twitter.com"));
           const xUrl = (xObj && xObj.url) ? xObj.url : "https://x.com/najdzulfi";
           return `
-        <section data-admin-sec="header_footer" class="torn-banner w-full my-6">
-          <svg class="w-full h-5 sm:h-8 block text-black" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="currentColor">
-            <path d="M0,0 L1200,0 L1200,14 L1120,26 L1040,10 L960,28 L870,12 L780,25 L690,8 L590,26 L500,11 L410,27 L320,9 L230,24 L140,12 L60,25 L0,14 Z"/>
-          </svg>
-          <div class="nz-banner-side absolute top-0 bottom-0 right-4 w-12 bg-black -skew-x-12 opacity-95"></div>
-          <div class="nz-banner-side absolute top-0 bottom-0 left-4 w-10 bg-black skew-x-12 opacity-95"></div>
-          <div class="relative max-w-[800px] mx-auto px-4 py-10 sm:py-16 lg:py-20 text-center">
-            <h2 class="text-xl sm:text-3xl lg:text-5xl font-black leading-tight mb-4 sm:mb-6">${trText(APP_DATA.siteConfig.bannerTitle || "اشترك في حسابنا على إكس لتبقى على اطلاع")}</h2>
-            <a href="${escAttr(xUrl)}" target="_blank" rel="noopener noreferrer" class="btn-black-chamfer inline-flex items-center justify-center gap-2 px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm">${trText(APP_DATA.siteConfig.bannerBtn || "متابعة حسابنا على إكس (X)")}</a>
+        <section data-admin-sec="header_footer" class="nz-wrap py-4">
+          <div class="rounded-[22px] text-black p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-start" style="background: var(--nz-accent-bg, var(--nz-orange));">
+            <h2 class="text-lg sm:text-2xl font-extrabold leading-snug">${trText(APP_DATA.siteConfig.bannerTitle || "اشترك في حسابنا على إكس لتبقى على اطلاع")}</h2>
+            <a href="${escAttr(xUrl)}" target="_blank" rel="noopener noreferrer" class="btn-black-chamfer inline-flex items-center justify-center min-h-[46px] px-6 text-sm shrink-0">${trText(APP_DATA.siteConfig.bannerBtn || "متابعة حسابنا على إكس (X)")}</a>
           </div>
-          <svg class="w-full h-5 sm:h-8 block text-black" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="currentColor">
-            <path d="M0,40 L1200,40 L1200,20 L1110,10 L1020,28 L930,12 L840,26 L750,8 L650,24 L550,11 L460,27 L370,10 L280,25 L190,12 L90,26 L0,15 Z"/>
-          </svg>
         </section>`;
         })()}
 
         <!-- 4.5 VIDEOS & CLIPS SECTION -->
-        ${isHomeHidden("videos") ? "" : `<section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12 border-t border-[#1A1A1A]">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-8">
-            <h2 class="text-xl sm:text-3xl lg:text-4xl font-black">${tr("مقاطع طواحين نجد", "NAJD ZULFI CLIPS")}</h2>
-            <button type="button" onclick="navigate('videos')" class="btn-nz-solid px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm">${tr("عرض جميع المقاطع", "VIEW ALL CLIPS")}</button>
-          </div>
+        ${isHomeHidden("videos") ? "" : `<section data-admin-sec="videos" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
+          ${homeTitle(tr("مقاطع طواحين نجد", "NAJD ZULFI CLIPS"), tr("عرض جميع المقاطع", "VIEW ALL CLIPS"), "navigate('videos')")}
           <div class="nz-grid-2-4 items-start">
             ${(APP_DATA.videos || []).slice(0, 4).map(v => {
               const isTk = isTikTokVideo(v);
@@ -1627,8 +1610,8 @@ img[src*="/players/"],
               return `
               <div onclick="openVideoModal(${jsArg(v.ytId)}, ${jsArg(v.title)})" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
                 <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
-                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
-                  <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+                  <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-2.5 sm:p-3">
                     <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                       <i data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>
                     </div>
@@ -1649,10 +1632,7 @@ img[src*="/players/"],
 
         <!-- 5. FIRST TEAM CAROUSEL SECTION -->
         ${isHomeHidden("team") ? "" : `<section data-admin-sec="players" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-8">
-            <h2 class="text-xl sm:text-3xl lg:text-4xl font-black">${tr("الفريق الأول للرجال", "MEN'S FIRST TEAM")}</h2>
-            <button type="button" onclick="navigate('team')" class="btn-nz-solid px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm">${tr("عرض الفريق كاملاً", "VIEW FULL SQUAD")}</button>
-          </div>
+          ${homeTitle(tr("الفريق الأول للرجال", "MEN'S FIRST TEAM"), tr("عرض الفريق كاملاً", "VIEW FULL SQUAD"), "navigate('team')")}
           <div class="nz-grid-2-4">
             ${visiblePlayers.map(p => getPlayerCardHTML(p)).join("")}
           </div>
@@ -1789,7 +1769,7 @@ img[src*="/players/"],
       const months = [...new Set(seasonFixtures.map(f => f.month))];
       return `
         ${subNav}
-        ${state.season === '2026/27' ? renderMatchHero() : ''}
+        ${state.season === '2026/27' ? `<div class="nz-wrap pt-4">${renderMatchHero()}</div>` : ''}
         <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
           ${months.map(month => `
             <div>
@@ -2244,15 +2224,15 @@ img[src*="/players/"],
           </div>
         </section>
 
-        <section class="w-full bg-white text-[#111827] py-12">
+        <section class="w-full bg-transparent text-white py-12">
           <div class="max-w-[820px] mx-auto px-4 space-y-5 text-sm sm:text-base leading-relaxed">
-            <p class="font-bold text-base sm:text-lg text-black">${aTr.excerpt}</p>
-            ${aTr.body.map(p => `<p class="text-[#374151]">${p}</p>`).join("")}
+            <p class="font-bold text-base sm:text-lg text-white">${aTr.excerpt}</p>
+            ${aTr.body.map(p => `<p class="text-[#D1D5DB]">${p}</p>`).join("")}
             <div class="pt-4">
               <button type="button" onclick="navigate('news')" class="btn-nz-solid px-5 py-2 text-xs">${tr("العودة إلى جميع الأخبار", "BACK TO ALL NEWS")}</button>
             </div>
             <div class="pt-6">
-              ${renderStayCloseCard(true)}
+              ${renderStayCloseCard(false)}
             </div>
           </div>
         </section>
@@ -3015,8 +2995,8 @@ img[src*="/players/"],
       return `
         <div onclick="openVideoModal(${jsArg(v.ytId)}, ${jsArg(v.title)})" class="ittihad-card overflow-hidden cursor-pointer group flex flex-col">
           <div class="relative w-full ${isTk ? 'aspect-[9/16]' : 'aspect-video'} bg-black overflow-hidden">
-            <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85" />
-            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+            <img ${isTk ? `data-tk-id="${v.ytId}"` : ''} src="${escAttr(thumbSrc)}" alt="${escAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 " />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-3 sm:p-4">
               <div class="w-14 h-14 rounded-full bg-[#E85F12] text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                 <i data-lucide="play" class="w-6 h-6 fill-current"></i>
               </div>
@@ -3643,7 +3623,7 @@ img[src*="/players/"],
       inner.innerHTML = items.map(it => {
         const [v, sub] = it.target.split(":");
         const click = sub ? `navigate('${v}', '${sub}')` : `navigate('${v}')`;
-        return `<button type="button" onclick="${click}" class="px-3 py-1.5 rounded text-[11px] sm:text-xs font-black transition-colors shrink-0 ${it.active ? 'bg-[#E85F12] text-black' : 'text-[#D1D5DB] hover:bg-[#1B1B1B] hover:text-white'}">${it.label}</button>`;
+        return `<button type="button" onclick="${click}" class="px-3 py-1.5 rounded text-[11px] sm:text-xs font-black transition-colors shrink-0 ${it.active ? 'bg-[#25252C] text-white' : 'text-[#C9C9D1] hover:bg-[#17171B] hover:text-white'}">${it.label}</button>`;
       }).join("");
     }
 
