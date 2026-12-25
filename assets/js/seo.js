@@ -33,7 +33,7 @@
 
   function meta(d, path) {
     const c = d.siteConfig || {}, r = routeOf(path) || { view: "home" };
-    const out = (title, description, image, type) => ({ title: `${title} | ${BRAND}`, description: clean(description, 160), image: image || c.clubHeroImg || "", type: type || "website", url: SITE + (path === "/" ? "/" : path) });
+    const out = (title, description, image, type) => ({ title: `${title} | ${BRAND}`, description: clean(description, 160), image: image || "./assets/share-logo.png", type: type || "website", url: SITE + (path === "/" ? "/" : path) });
     const T = {
       fixtures: ["مواعيد مباريات نادي الزلفي القادمة", "جدول مباريات نادي الزلفي القادمة في دوري الدرجة الأولى السعودي: التاريخ والوقت والملعب والخصم."],
       results: ["نتائج مباريات نادي الزلفي", "نتائج نادي الزلفي هذا الموسم في دوري الدرجة الأولى السعودي مع الأهداف والتشكيلات وإحصائيات كل مباراة."],
