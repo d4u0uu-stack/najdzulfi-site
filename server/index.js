@@ -136,6 +136,32 @@ async function translateTexts(ai, texts) {
   return null;
 }
 
+const KSA = 3 * HOUR;
+const dayOf = (ms) => new Date(ms + KSA).toISOString().slice(0, 10); // اليوم بتوقيت السعودية
+const STAT_KINDS = ["view", "secs", "video", "click", "source", "country", "city", "device", "browser", "lang", "hour"];
+
+// يقرأ حركة الزائر من المتصفح ويتأكد من كل حقل. يرجع null للروبوتات والطلبات غير السليمة
+function readHit(request, data) {
+  const ua = request.headers.get("User-Agent") || "";
+  if (!ua || /bot|crawl|spider|slurp|preview|lighthouse|headless|facebookexternalhit|whatsapp|curl|wget|python/i.test(ua)) return null;
+  if (!data || !/^[0-9a-f]{32}$/.test(data.v) || !Array.isArray(data.e) || !data.e.length || data.e.length > 60) return null;
+  const events = [];
+  for (const e of data.e) {
+    if (!Array.isArray(e) || !["view", "secs", "video", "click", "ping"].includes(e[0])) return null;
+    const key = String(e[1] || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+    const n = e[0] === "secs" ? Math.min(3600, Math.max(0, Math.round(Number(e[2]) || 0))) : 1;
+    if (e[0] === "ping" || (key && n)) events.push([e[0], key, n]);
+  }
+  if (!events.length) return null;
+  const cf = request.cf || {};
+  const device = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) ? "تابلت" : /Mobi|iPhone|Android/i.test(ua) ? "جوال" : "كمبيوتر";
+  const browser = (/Instagram|TikTok|musical_ly|Snapchat|Twitter/i.exec(ua) || [""])[0].replace(/musical_ly/i, "TikTok").toLowerCase();
+  const name = { instagram: "داخل إنستقرام", tiktok: "داخل تيك توك", snapchat: "داخل سناب شات", twitter: "داخل إكس" }[browser]
+    || (/Edg/i.test(ua) ? "Edge" : /SamsungBrowser/i.test(ua) ? "Samsung" : /OPR/i.test(ua) ? "Opera" : /Firefox|FxiOS/i.test(ua) ? "Firefox" : /Chrome|CriOS/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "غيره");
+  const source = /^[\w.-]{1,80}$/.test(data.r || "") ? data.r.replace(/^(www|m|l|lm)\./, "") : "مباشر";
+  return { id: data.v, events, about: { source, country: String(cf.country || "").slice(0, 2), city: String(cf.city || "").slice(0, 60), device, browser: name, lang: data.l === "en" ? "الإنجليزية" : "العربية" } };
+}
+
 export class SiteStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -146,7 +172,56 @@ export class SiteStore extends DurableObject {
       CREATE INDEX IF NOT EXISTS hits_key ON hits (key, at);
       CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS stat (day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind, key)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS visit (day TEXT NOT NULL, id TEXT NOT NULL, last INTEGER NOT NULL, visits INTEGER NOT NULL, views INTEGER NOT NULL, secs INTEGER NOT NULL, PRIMARY KEY (day, id)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS visitor (id TEXT PRIMARY KEY, first TEXT NOT NULL) WITHOUT ROWID;
     `);
+  }
+
+  // ---- إحصائيات الزوار: أعداد مجمّعة باليوم، بدون أسماء ولا عناوين IP
+  bump(day, kind, key, n = 1) {
+    if (this.sql.exec("UPDATE stat SET n = n + ? WHERE day = ? AND kind = ? AND key = ? RETURNING n", n, day, kind, key).toArray().length) return;
+    // حد لعدد الأسماء المختلفة في اليوم، فلا يملأ أحد القاعدة بأسماء عشوائية
+    if (this.sql.exec("SELECT COUNT(*) AS c FROM stat WHERE day = ? AND kind = ?", day, kind).one().c >= 400) key = "أخرى";
+    this.sql.exec("INSERT INTO stat (day, kind, key, n) VALUES (?, ?, ?, ?) ON CONFLICT (day, kind, key) DO UPDATE SET n = n + excluded.n", day, kind, key, n);
+  }
+
+  track(net, hit) {
+    const now = Date.now(), day = dayOf(now);
+    // حماية في الذاكرة فقط: الحد عالٍ لأن شبكات الجوال يشترك فيها ناس كثير
+    const minute = Math.floor(now / MINUTE);
+    if (this.minute !== minute) { this.minute = minute; this.perNet = new Map(); }
+    const used = (this.perNet.get(net) || 0) + 1;
+    this.perNet.set(net, used);
+    if (used > 600) return;
+
+    const row = this.sql.exec("SELECT last FROM visit WHERE day = ? AND id = ?", day, hit.id).toArray()[0]
+      || this.sql.exec("SELECT last FROM visit WHERE day = ? AND id = ?", dayOf(now - DAY), hit.id).toArray()[0];
+    const isVisit = !row || now - row.last > 30 * MINUTE; // زيارة جديدة بعد نصف ساعة من آخر حركة
+    const views = hit.events.filter(e => e[0] === "view").length;
+    const secs = Math.min(3600, hit.events.reduce((t, e) => t + (e[0] === "secs" ? e[2] : 0), 0));
+    this.sql.exec("INSERT INTO visit (day, id, last, visits, views, secs) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (day, id) DO UPDATE SET last = excluded.last, visits = visits + excluded.visits, views = views + excluded.views, secs = secs + excluded.secs",
+      day, hit.id, now, isVisit ? 1 : 0, views, secs);
+    if (isVisit) {
+      this.sql.exec("INSERT OR IGNORE INTO visitor (id, first) VALUES (?, ?)", hit.id, day);
+      for (const [kind, key] of Object.entries(hit.about)) if (key) this.bump(day, kind, key);
+      this.bump(day, "hour", String(new Date(now + KSA).getUTCHours()));
+    }
+    for (const [kind, key, n] of hit.events) if (kind !== "ping") this.bump(day, kind, key, n);
+  }
+
+  statsReport(days) {
+    const now = Date.now(), from = days ? dayOf(now - (days - 1) * DAY) : "0";
+    const total = this.sql.exec("SELECT COUNT(DISTINCT id) AS visitors, COALESCE(SUM(visits), 0) AS visits, COALESCE(SUM(views), 0) AS views, COALESCE(SUM(secs), 0) AS secs FROM visit WHERE day >= ?", from).one();
+    const lists = {};
+    for (const kind of STAT_KINDS) lists[kind] = this.sql.exec("SELECT key, SUM(n) AS n FROM stat WHERE day >= ? AND kind = ? GROUP BY key ORDER BY n DESC LIMIT 200", from, kind).toArray();
+    return {
+      ...total, lists, today: dayOf(now),
+      fresh: this.sql.exec("SELECT COUNT(*) AS n FROM visitor WHERE first >= ?", from).one().n,
+      online: this.sql.exec("SELECT COUNT(DISTINCT id) AS n FROM visit WHERE day >= ? AND last > ?", dayOf(now - DAY), now - 2 * MINUTE).one().n,
+      since: this.sql.exec("SELECT MIN(day) AS d FROM visit").one().d,
+      byDay: this.sql.exec("SELECT day, COUNT(*) AS visitors, SUM(visits) AS visits, SUM(views) AS views FROM visit WHERE day >= ? GROUP BY day ORDER BY day", from).toArray()
+    };
   }
 
   config(key) {
@@ -262,6 +337,12 @@ async function handleApi(request, env, url) {
     return await store.addMessage(ip, msg) ? json({ ok: true }) : json({ error: "too_many" }, 429);
   }
 
+  if (route === "POST /api/track") {
+    const hit = readHit(request, await readJSON(request, 12_000));
+    if (hit) await store.track(networkOf(ip), hit);
+    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
+
   if (route === "GET /api/login") return json({ ready: await store.hasPasscode() });
 
   if (route === "POST /api/login") {
@@ -315,6 +396,10 @@ async function handleApi(request, env, url) {
   }
 
   if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+  if (route === "GET /api/stats") {
+    const days = Number(url.searchParams.get("days"));
+    return json(await store.statsReport([1, 7, 30, 90].includes(days) ? days : 0));
+  }
   if (route === "GET /api/messages") return json({ messages: await store.listMessages() });
   if (route === "POST /api/messages/seen") { await store.markSeen(); return json({ ok: true }); }
   if (route === "POST /api/logout") { await store.endSession(bearer(request)); return json({ ok: true }); }
@@ -326,7 +411,12 @@ async function handleApi(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
+    if (!url.pathname.startsWith("/api/")) {
+      if (!env.ASSETS) return new Response("Not found", { status: 404 });
+      // صفحة خبر أو مباراة ما انبنى لها ملف بعد: نفتح الموقع وهو يعرضها
+      if (request.method === "GET" && /^\/(news|match|player|fans)\/[^/]+\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(url.origin + "/", request));
+      return env.ASSETS.fetch(request);
+    }
     try {
       return await handleApi(request, env, url);
     } catch (err) {

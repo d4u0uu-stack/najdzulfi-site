@@ -6,14 +6,17 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
-  <title>طواحين نجد — الموقع الرسمي</title>
-  <meta id="metaDescEl" name="description" content="طواحين نجد منصة إعلامية جماهيرية مستقلة تتابع نادي الزلفي: الأخبار، المباريات، النتائج، الترتيب، والإحصائيات." />
+  <base href="/" />
+  <!--seo--><title>طواحين نجد — الموقع الرسمي</title>
+  <meta id="metaDescEl" name="description" content="طواحين نجد منصة إعلامية جماهيرية مستقلة تتابع نادي الزلفي: الأخبار، المباريات، النتائج، الترتيب، والإحصائيات." /><!--/seo-->
   <meta id="metaKeysEl" name="keywords" content="طواحين نجد، نادي الزلفي، دوري الأولى، أخبار الزلفي، مباريات الزلفي" />
   <link id="faviconLink" rel="icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet" />
   <script>window.__liveData = fetch("./data.json", { cache: "no-cache" }); window.__liveData.catch(() => {});</script>
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="./assets/js/seo.js"></script>
   <script src="./assets/vendor/tailwind-3.4.17.js"></script>
   <script src="./assets/vendor/lucide-0.460.0.js"></script>
   <style>
@@ -28,6 +31,7 @@
       --nz-border: #2B2B2B;
     }
     * { box-sizing: border-box; }
+    .js .nz-pre { position: absolute; height: 0; overflow: hidden; }
     html, body {
       max-width: 100%;
       overflow-x: hidden;
@@ -256,6 +260,11 @@ img[src*="/players/"],
 .adm-switch{position:relative;width:46px;height:26px;border-radius:13px;background:#3A3A43;flex:none;transition:background .15s}.adm-switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .adm-toggle[aria-checked="true"] .adm-switch{background:#E85F12}.adm-toggle[aria-checked="true"] .adm-switch::after{inset-inline-start:23px}.adm-toggle[aria-checked="false"] strong{color:#A9A9B2}
 .adm-updates{display:flex;flex-wrap:wrap;gap:10px}.adm-updates .adm-btn{flex:1 1 200px}
+.adm-periods{display:flex;gap:8px;flex-wrap:wrap}.adm-periods [aria-pressed]{background:#E85F12;border-color:#E85F12;color:#000}
+.adm-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.adm-tile{background:#131317;border:1px solid #26262D;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}.adm-tile b{font-size:22px;font-weight:800}
+.adm-stat-list{display:flex;flex-direction:column;gap:4px}.adm-stat-list li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;overflow:hidden;font-size:14px}.adm-stat-bar{position:absolute;inset-block:0;inset-inline-start:0;background:#2B1A10;border-radius:8px}.adm-stat-key,.adm-stat-list b{position:relative}.adm-stat-key{overflow-wrap:anywhere;min-width:0}.adm-stat-list b{white-space:nowrap}
+.adm-chart{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid #3A3A43}.adm-chart div{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0}.adm-chart span{width:100%;background:#E85F12;border-radius:3px 3px 0 0}
+@media (max-width:640px){.adm-tiles{grid-template-columns:1fr 1fr}}
 .nz-pred th{font-size:12px;font-weight:700;color:#9CA3AF;padding:10px 6px;border-bottom:1px solid #262626}.nz-pred td{padding:10px 6px;font-size:15px;border-bottom:1px solid #1A1A1A}.nz-pred .nz-pred-name{text-align:start}.nz-pred .nz-pred-pts{font-weight:900;font-size:18px;color:#E85F12}
 .nz-lightbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}.nz-lightbox img{max-width:100%;max-height:92vh;object-fit:contain}.nz-lightbox button{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;font-size:28px;color:#fff}
 @media (max-width:640px){.nz-pred{table-layout:fixed}.nz-pred th{font-size:8.5px;letter-spacing:-.2px;padding:8px 0;line-height:1.35}.nz-pred td{font-size:13px;padding:9px 1px}.nz-pred th.nz-pred-name{width:27%}.nz-pred th:nth-child(3){width:13.5%}.nz-pred .nz-pred-name span span{font-size:12px;overflow-wrap:anywhere}.nz-pred .nz-pred-pts{font-size:15px}
@@ -1115,63 +1124,39 @@ img[src*="/players/"],
       }
     }
 
+    // كل صفحة لها رابط مستقل (/news، /match/…) حتى تفهمها محركات البحث. اللوحة وحدها تبقى على #
     function syncRouteHash() {
-      let h = "";
-      if (state.view === "admin") h = "#/admin";
-      else if (state.view === "db") h = "#/db";
-      else if (state.view === "matches") h = "#/matches/" + (state.matchesTab || "fixtures");
-      else if (state.view === "match-detail" && state.selectedMatchId) h = "#/match-detail/" + encodeURIComponent(state.selectedMatchId);
-      else if (state.view === "article-detail" && state.selectedArticleId) h = "#/article-detail/" + encodeURIComponent(state.selectedArticleId);
-      else if (state.view === "player-detail" && state.selectedPlayerId) h = "#/player-detail/" + encodeURIComponent(state.selectedPlayerId);
-      else if (state.view === "fan-detail" && state.selectedFanId) h = "#/fan-detail/" + encodeURIComponent(state.selectedFanId);
-      else if (state.view && state.view !== "home") h = "#/" + state.view;
-      else h = "";
-      try {
-        const target = h ? (window.location.pathname + window.location.search + h) : (window.location.pathname + window.location.search);
-        if (window.location.hash !== h) history.replaceState(null, "", target);
-      } catch (e) {
-        if (h) window.location.hash = h;
-      }
+      const private_ = state.view === "admin" || state.view === "db";
+      const target = private_ ? "/#/" + state.view : NZ_SEO.pathOf(state) + location.search;
+      if (location.pathname + (private_ ? "" : location.search) + location.hash === target) return;
+      try { history[state.routed ? "pushState" : "replaceState"](null, "", target); } catch (e) {}
+      state.routed = true;
     }
 
+    // الروابط القديمة (#/news) تبقى شغالة
+    const OLD_ROUTES = { "match-detail": "match", "article-detail": "news", "player-detail": "player", "fan-detail": "fans", fan: "fans" };
     function applyRouteFromHash() {
-      const raw = (window.location.hash || "").trim();
-      if (!raw || raw === "#" || raw === "#/") {
-        state.view = "home";
-        state.adminPreviewOnly = false;
-        return;
-      }
-      if (raw === "#/admin" || raw === "#admin") {
-        state.view = "admin";
-        state.adminPreviewOnly = false;
-        return;
-      }
-      if (raw === "#/db" || raw === "#db") {
-        state.view = "db";
-        state.adminPreviewOnly = false;
-        return;
-      }
-      const clean = raw.replace(/^#\/?/, "");
-      const parts = clean.split("/").filter(Boolean);
-      const view = parts[0];
-      const allowed = ["home","club","news","videos","matches","team","stats","contact","match-detail","article-detail","player-detail","predictions","fan","fan-detail"];
-      if (!allowed.includes(view)) {
-        state.view = "home";
-        return;
-      }
-      state.view = view;
       state.adminPreviewOnly = false;
-      if (view === "matches") {
-        state.matchesTab = ["fixtures","results","standings"].includes(parts[1]) ? parts[1] : (state.matchesTab || "fixtures");
-      } else if (view === "match-detail" && parts[1]) {
-        state.selectedMatchId = decodeURIComponent(parts[1]);
-      } else if (view === "article-detail" && parts[1]) {
-        state.selectedArticleId = decodeURIComponent(parts[1]);
-      } else if (view === "player-detail" && parts[1]) {
-        state.selectedPlayerId = decodeURIComponent(parts[1]);
-      } else if (view === "fan-detail" && parts[1]) {
-        state.selectedFanId = decodeURIComponent(parts[1]);
+      const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+      if (parts[0] === "admin" || parts[0] === "db") { state.view = parts[0]; return; }
+      let path = location.pathname;
+      if (parts.length) path = "/" + (parts[0] === "matches" && ["results", "standings"].includes(parts[1]) ? parts[1] : parts[0] === "matches" ? "matches" : [OLD_ROUTES[parts[0]] || parts[0], ...parts.slice(1, 2)].join("/"));
+      const route = NZ_SEO.routeOf(path) || { view: "home" };
+      if (route.view === "match-detail") {
+        const m = NZ_SEO.findMatch(APP_DATA, route.selectedMatchId);
+        if (m) route.selectedMatchId = m.id;
       }
+      Object.assign(state, route);
+      if (parts.length) try { history.replaceState(null, "", NZ_SEO.pathOf(state) + location.search); } catch (e) {}
+    }
+
+    function applyPageMeta() {
+      if (state.view === "admin" || state.view === "db") return;
+      const m = NZ_SEO.meta(APP_DATA, NZ_SEO.pathOf(state));
+      document.title = state.lang === "en" ? enText(APP_DATA.siteConfig.seoTitle || m.title) : m.title;
+      const set = (id, attr, v) => { const el = document.getElementById(id); if (el && v) el.setAttribute(attr, v); };
+      set("metaDescEl", "content", m.description);
+      set("canonicalEl", "href", m.url);
     }
 
     function navigate(view, subTab = null, itemId = null) {
@@ -2838,6 +2823,7 @@ img[src*="/players/"],
       const fbLink = document.getElementById("videoModalFallbackLink");
       if (!m || !f || !t) return;
       t.textContent = title;
+      trackEvent("video", String(title || ytId));
       const raw = String(ytId || "").trim();
       const ttIdMatch = raw.match(/video\/(\d{15,22})/) || (/^\d{15,22}$/.test(raw) ? [raw, raw] : null);
       const isTikTokUrl = /tiktok\.com/i.test(raw);
@@ -3650,9 +3636,7 @@ img[src*="/players/"],
       setTxt("footerDomainEl", cfg.footerDomain);
       setTxt("footerCopyEl", trText(cfg.footerCopyright));
       setTxt("footerSocialTitleEl", isEn ? "NAJD ZULFI CHANNELS" : (APP_DATA.socialTitle || "حسابات طواحين نجد"));
-      if (cfg.seoTitle) document.title = isEn ? enText(cfg.seoTitle) : cfg.seoTitle;
-      const mDesc = document.getElementById("metaDescEl");
-      if (mDesc && cfg.seoDescription) mDesc.setAttribute("content", cfg.seoDescription);
+      applyPageMeta();
       const mKeys = document.getElementById("metaKeysEl");
       if (mKeys && cfg.seoKeywords) mKeys.setAttribute("content", cfg.seoKeywords);
       const fav = document.getElementById("faviconLink");
@@ -4216,6 +4200,7 @@ img[src*="/players/"],
     // =========================================================================
     const ADMIN_NAV = [
       ["home", "البداية", "layout-dashboard"],
+      ["visitors", "إحصائيات الزوار", "bar-chart-3"],
       ["news", "الأخبار", "newspaper"],
       ["videos", "المقاطع", "play-square"],
       ["media", "وسائط المباريات", "clapperboard"],
@@ -4251,7 +4236,7 @@ img[src*="/players/"],
 
     function openAdminPage(id) {
       if (!confirmDropDraft()) return;
-      const own = ["home", "images", "media", "messages", "predictions", "sections", "settings", "themes", "translate"].includes(id);
+      const own = ["home", "images", "media", "messages", "predictions", "sections", "settings", "themes", "translate", "visitors"].includes(id);
       state.adminTab = own ? id : "insert";
       if (!own) state.adminInsertSection = id;
       if (ADMIN_PREVIEW_FOR[id]) state.adminPreviewPage = ADMIN_PREVIEW_FOR[id];
@@ -4933,12 +4918,120 @@ img[src*="/players/"],
     document.addEventListener("input", e => { if (e.target.id && e.target.type !== "password" && e.target.closest && e.target.closest(".adm-main form:not(.adm-form)")) e.target.setAttribute("data-touched", "1"); });
     document.addEventListener("submit", e => { e.target.querySelectorAll("[data-touched]").forEach(x => x.removeAttribute("data-touched")); }, true);
 
+    // ---- إحصائيات الزوار: معرّف عشوائي في متصفح الزائر، بدون اسم ولا رقم
+    const VISITOR_KEY = "nz_visitor";
+    const track = { queue: [], path: "", from: 0, secs: 0, timer: 0, ref: "" };
+    try {
+      const q = new URLSearchParams(location.search).get("utm_source"), host = document.referrer ? new URL(document.referrer).hostname : "";
+      track.ref = q || (host && host !== location.hostname ? host : "");
+    } catch (e) {}
+    function trackingOff() { // أجهزة الأدمن ما تنحسب
+      try { return state.view === "admin" || state.view === "db" || Boolean(localStorage.getItem(ADMIN_SESSION_KEY)); } catch (e) { return true; }
+    }
+    function visitorId() {
+      try {
+        let id = localStorage.getItem(VISITOR_KEY);
+        if (!/^[0-9a-f]{32}$/.test(id || "")) localStorage.setItem(VISITOR_KEY, id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""));
+        return id;
+      } catch (e) { return ""; }
+    }
+    function trackSend() {
+      clearTimeout(track.timer); track.timer = 0;
+      const e = track.queue.splice(0, 60), v = e.length && !trackingOff() ? visitorId() : "";
+      if (v) try { navigator.sendBeacon("/api/track", JSON.stringify({ v, e, r: track.ref, l: state.lang })); } catch (err) {}
+    }
+    function trackEvent(kind, key, n) {
+      if (trackingOff()) return;
+      track.queue.push([kind, key, n || 1]);
+      if (track.queue.length > 40) trackSend();
+      else if (!track.timer) track.timer = setTimeout(trackSend, 1500);
+    }
+    // وقت المشاهدة الفعلي: يوقف العد إذا كانت الصفحة مخفية
+    function trackTime() {
+      if (track.from) track.secs += Math.min(120, (Date.now() - track.from) / 1000);
+      track.from = document.hidden ? 0 : Date.now();
+      const s = Math.floor(track.secs);
+      if (s > 0 && track.path) { track.secs -= s; track.queue.push(["secs", track.path, s]); }
+    }
+    function trackView() {
+      if (!state.booted || trackingOff()) return;
+      const path = NZ_SEO.pathOf(state);
+      if (path === track.path) return;
+      trackTime();
+      track.path = path;
+      trackEvent("view", decodeURIComponent(path));
+    }
+    setInterval(() => { if (!document.hidden && track.path && !trackingOff()) { trackTime(); trackEvent("ping"); } }, 60000);
+    document.addEventListener("visibilitychange", () => { trackTime(); if (document.hidden) trackSend(); });
+    window.addEventListener("pagehide", () => { trackTime(); trackSend(); });
+    document.addEventListener("click", e => {
+      const el = e.target.closest && e.target.closest("a,button,[onclick]");
+      if (!el || trackingOff()) return;
+      const title = el.querySelector("h1,h2,h3,h4"), text = (title && title.textContent) || el.getAttribute("aria-label") || el.innerText || el.title || (el.querySelector("img") || {}).alt || "";
+      const out = el.tagName === "A" && el.host && el.host !== location.host ? " ↗ " + el.host.replace(/^www\./, "") : "";
+      const label = (text.replace(/\s+/g, " ").trim().slice(0, 55) + out).trim();
+      if (label) trackEvent("click", label);
+      if (out) trackSend(); // قبل ما يطلع من الموقع
+    }, true);
+
+    // ---- صفحة الإحصائيات في اللوحة
+    async function loadStats(days) {
+      const box = state.stats = { days, loading: true };
+      render();
+      let r = null;
+      try { r = await siteApi("stats?days=" + days); } catch (e) {}
+      if (state.stats !== box) return;
+      state.stats = r && r.ok ? { days, data: r.data } : { days, error: true };
+      if (adminPage() === "visitors") render();
+    }
+    function statTime(s) { return s < 60 ? `${Math.round(s)} ثانية` : `${Math.floor(s / 60)} د ${Math.round(s % 60)} ث`; }
+    function statList(title, rows, label = k => k, value = n => n.toLocaleString("en")) {
+      if (!rows.length) return "";
+      const max = Math.max(...rows.map(r => r.n)), line = r => `<li><span class="adm-stat-bar" style="width:${Math.max(2, r.n / max * 100)}%"></span><span class="adm-stat-key">${escAttr(label(r.key))}</span><b>${value(r.n, r.key)}</b></li>`;
+      return `<div class="adm-card"><h2>${title}</h2><ol class="adm-stat-list">${rows.slice(0, 8).map(line).join("")}</ol>${rows.length > 8 ? `<details class="adm-more"><summary>عرض الكل (${rows.length})</summary><ol class="adm-stat-list">${rows.slice(8).map(line).join("")}</ol></details>` : ""}</div>`;
+    }
+    function statChart(title, bars) {
+      const max = Math.max(1, ...bars.map(b => b.n));
+      return `<div class="adm-card"><h2>${title}</h2><div class="adm-chart">${bars.map(b => `<div title="${escAttr(b.label)}: ${b.n}"><span style="height:${b.n / max * 100}%"></span></div>`).join("")}</div>
+        <div class="adm-row"><small>${escAttr(bars[0].label)}</small><small>أعلى قيمة ${max}</small><small>${escAttr(bars[bars.length - 1].label)}</small></div></div>`;
+    }
+    function renderAdminVisitors() {
+      if (!adminSession()) return admHead("إحصائيات الزوار", "") + renderPasscodeCard("عيّن رمز دخول جديد أول", "الإحصائيات ما تنفتح إلا بالرمز الجديد.");
+      const box = state.stats;
+      if (!box) { setTimeout(() => { if (!state.stats) loadStats(7); }, 0); return admHead("إحصائيات الزوار", "نجيب الأرقام..."); }
+      const head = admHead("إحصائيات الزوار", "أجهزة الأدمن ما تنحسب.", `<button type="button" class="adm-btn" onclick="loadStats(${box.days})"><i data-lucide="refresh-cw"></i>تحديث</button>`)
+        + `<div class="adm-periods">${[[1, "اليوم"], [7, "7 أيام"], [30, "30 يوم"], [90, "90 يوم"], [0, "الكل"]].map(([d, t]) => `<button type="button" class="adm-btn" ${d === box.days ? 'aria-pressed="true"' : ""} onclick="loadStats(${d})">${t}</button>`).join("")}</div>`;
+      if (box.loading) return head + `<p class="adm-note">نجيب الأرقام...</p>`;
+      if (box.error) return head + `<p class="adm-note">تعذر جلب الإحصائيات. اضغط تحديث.</p>`;
+      const d = box.data, L = d.lists, num = n => Number(n || 0).toLocaleString("en");
+      if (!d.since) return head + `<p class="adm-note">ما فيه زيارات مسجلة للحين. العد يبدأ من أول زائر بعد هذا التحديث.</p>`;
+      const tile = (t, v) => `<div class="adm-tile"><small>${t}</small><b>${v}</b></div>`;
+      const pageName = path => path === "/" ? "الرئيسية" : NZ_SEO.routeOf(encodeURI(path)) ? NZ_SEO.meta(APP_DATA, encodeURI(path)).title.replace(/ \| [^|]*$/, "") : path;
+      const views = Object.fromEntries(L.view.map(r => [r.key, r.n]));
+      const days = [], by = Object.fromEntries(d.byDay.map(x => [x.day, x]));
+      for (let t = Date.parse(box.days ? d.today : d.since) - Math.max(0, box.days - 1) * 86400000; t <= Date.parse(d.today); t += 86400000) { const k = new Date(t).toISOString().slice(0, 10); days.push({ label: k, n: (by[k] || {}).visitors || 0 }); }
+      const hours = Object.fromEntries(L.hour.map(r => [r.key, r.n]));
+      let country = k => k;
+      try { const names = new Intl.DisplayNames(["ar"], { type: "region" }); country = k => { try { return names.of(k); } catch (e) { return k; } }; } catch (e) {}
+      return head + `<div class="adm-tiles">
+          ${tile("في الموقع الحين", num(d.online))}${tile("الزوار", num(d.visitors))}${tile("الزيارات", num(d.visits))}${tile("مشاهدات الصفحات", num(d.views))}
+          ${tile("زوار جدد", num(d.fresh))}${tile("زوار رجعوا", num(Math.max(0, d.visitors - d.fresh)))}${tile("متوسط وقت الزيارة", statTime(d.visits ? d.secs / d.visits : 0))}${tile("صفحات لكل زيارة", (d.visits ? d.views / d.visits : 0).toFixed(1))}
+        </div>`
+        + (days.length > 1 ? statChart("الزوار باليوم", days) : "")
+        + statChart("الزيارات حسب الساعة (توقيت السعودية)", Array.from({ length: 24 }, (_, h) => ({ label: `الساعة ${h}:00`, n: hours[h] || 0 })))
+        + statList("أكثر الصفحات مشاهدة", L.view, pageName)
+        + statList("متوسط الوقت في الصفحة", L.secs.filter(r => views[r.key]).map(r => ({ key: r.key, n: r.n / views[r.key] })).sort((a, b) => b.n - a.n), pageName, n => statTime(n))
+        + statList("أكثر المقاطع تشغيلاً", L.video) + statList("أكثر الأزرار والروابط ضغطاً", L.click) + statList("من وين جاو", L.source)
+        + statList("الدول", L.country, country) + statList("المدن", L.city) + statList("الأجهزة", L.device) + statList("المتصفحات", L.browser) + statList("لغة الموقع", L.lang)
+        + `<p class="adm-note">العد من ${escAttr(d.since)}. الزائر يعني متصفح واحد، فاللي يدخل من جواله وكمبيوتره ينحسب اثنين، واللي يمسح بيانات متصفحه ينحسب جديد. المدينة تقريبية حسب شبكة الزائر.</p>`;
+    }
+
     // صفحة مفتوحة من زمان تبقى على النسخة القديمة: نجددها إذا رجع لها الزائر ونزلت نسخة جديدة
     let pageTag = "", tagCheckedAt = Date.now();
     async function checkNewVersion() {
       try {
-        const res = await fetch("/", { method: "HEAD", cache: "no-store" });
-        const tag = res.ok ? (res.headers.get("etag") || "").replace(/^W\//, "") : "";
+        const res = await fetch("/version.txt", { cache: "no-store" });
+        const tag = res.ok ? (await res.text()).trim().slice(0, 40) : "";
         if (!tag) return;
         if (pageTag && pageTag !== tag) {
           if (state.view === "admin") showToast("نزلت نسخة جديدة من اللوحة — حدّث الصفحة");
@@ -4960,6 +5053,7 @@ img[src*="/players/"],
       if (page === "players") return renderAdminPlayers();
       if (page === "images") return renderAdminImages();
       if (page === "sections") return renderAdminSections();
+      if (page === "visitors") return renderAdminVisitors();
       if (page === "predictions") return renderAdminPredictions();
       if (page === "media") return renderAdminMedia();
       if (page === "fanPages") return renderAdminFan();
@@ -5086,7 +5180,7 @@ img[src*="/players/"],
       if (adminSession() && !state.adminMessages) loadAdminMessages();
       const page = adminPage();
       const previewOnly = state.adminPreviewOnly;
-      const showPreview = previewOnly || !["home", "media", "messages", "settings", "standings", "translate"].includes(page);
+      const showPreview = previewOnly || !["home", "media", "messages", "settings", "standings", "translate", "visitors"].includes(page);
       const pagesList = [["home", "الرئيسية"], ["news", "الأخبار"], ["matches", "المباريات"], ["videos", "المقاطع"], ["team", "الفريق"], ["club", "النادي"], ["predictions", "التوقعات"], ["fan", "برامج الجمهور"], ["contact", "تواصل"]];
       return `
         <div class="adm">
@@ -6195,6 +6289,8 @@ img[src*="/players/"],
       if (admTab) admTab.parentElement.scrollLeft = admTab.offsetLeft - (admTab.parentElement.clientWidth - admTab.offsetWidth) / 2;
       if (window.lucide) window.lucide.createIcons();
       startCountdown();
+      applyPageMeta();
+      trackView();
     }
 
     // Anti-Copy & Content Protection
@@ -6606,6 +6702,7 @@ img[src*="/players/"],
       } catch (e) {}
       state.booted = true;
       applyRouteFromHash();
+      state.routed = true;
       applySiteTheme();
       renderPartners();
       render();
@@ -6616,7 +6713,7 @@ img[src*="/players/"],
       loadTokenOnce();
     });
 
-    window.addEventListener("hashchange", () => {
+    window.addEventListener("popstate", () => {
       applyRouteFromHash();
       render();
     });

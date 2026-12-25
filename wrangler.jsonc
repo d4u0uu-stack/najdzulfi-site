@@ -2,6 +2,8 @@
   "name": "najdzulfi-site",
   "main": "server/index.js",
   "compatibility_date": "2026-12-17",
+  // صفحات محركات البحث تُبنى مع كل رفع
+  "build": { "command": "node scripts/build-seo.mjs" },
   "observability": { "enabled": true },
   "assets": { "directory": ".", "binding": "ASSETS" },
   // ترجمة نصوص اللوحة إلى الإنجليزية

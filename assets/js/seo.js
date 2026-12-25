@@ -1,0 +1,75 @@
+// عناوين الصفحات وأوصافها، يستخدمها الموقع نفسه وسكربت البناء (scripts/build-seo.mjs) حتى يتطابقان
+(function (root) {
+  const SITE = "https://najdzulfi.com", BRAND = "طواحين نجد";
+  const VIEW_PATHS = { home: "/", club: "/club", news: "/news", videos: "/videos", team: "/team", stats: "/stats", contact: "/contact", predictions: "/predictions", fan: "/fans" };
+  const slug = id => String(id || "").replace(/^[mr]365-/, ""); // رابط المباراة ما يتغير بعد نهايتها
+  const clean = (t, max) => { const s = String(t || "").replace(/\s+/g, " ").trim(); return s.length > max ? s.slice(0, max - 1).replace(/\s+\S*$/, "") + "…" : s; };
+  const playerName = p => `${p.first || ""} ${p.last || ""}`.trim();
+  const findMatch = (d, id) => [...(d.results || []), ...(d.fixtures || [])].find(m => slug(m.id) === slug(id));
+
+  function pathOf(s) {
+    const id = x => encodeURIComponent(x);
+    if (s.view === "matches") return { results: "/results", standings: "/standings" }[s.matchesTab] || "/matches";
+    if (s.view === "match-detail" && s.selectedMatchId) return "/match/" + id(slug(s.selectedMatchId));
+    if (s.view === "article-detail" && s.selectedArticleId) return "/news/" + id(s.selectedArticleId);
+    if (s.view === "player-detail" && s.selectedPlayerId) return "/player/" + id(s.selectedPlayerId);
+    if (s.view === "fan-detail" && s.selectedFanId) return "/fans/" + id(s.selectedFanId);
+    return VIEW_PATHS[s.view] || "/";
+  }
+
+  // من الرابط إلى الصفحة. يرجع null إذا الرابط غير معروف
+  function routeOf(path) {
+    let p = String(path || "/").replace(/\/+$/, "").replace(/\.html$/, "") || "/";
+    if (p === "/index") p = "/";
+    const tab = { "/matches": "fixtures", "/results": "results", "/standings": "standings" }[p];
+    if (tab) return { view: "matches", matchesTab: tab };
+    const view = Object.keys(VIEW_PATHS).find(v => VIEW_PATHS[v] === p);
+    if (view) return { view };
+    const m = p.match(/^\/(news|match|player|fans)\/([^/]+)$/);
+    if (!m) return null;
+    let id; try { id = decodeURIComponent(m[2]); } catch (e) { return null; }
+    return { news: { view: "article-detail", selectedArticleId: id }, match: { view: "match-detail", selectedMatchId: id }, player: { view: "player-detail", selectedPlayerId: id }, fans: { view: "fan-detail", selectedFanId: id } }[m[1]];
+  }
+
+  function meta(d, path) {
+    const c = d.siteConfig || {}, r = routeOf(path) || { view: "home" };
+    const out = (title, description, image, type) => ({ title: `${title} | ${BRAND}`, description: clean(description, 160), image: image || c.clubHeroImg || "", type: type || "website", url: SITE + (path === "/" ? "/" : path) });
+    const T = {
+      fixtures: ["مواعيد مباريات نادي الزلفي القادمة", "جدول مباريات نادي الزلفي القادمة في دوري الدرجة الأولى السعودي: التاريخ والوقت والملعب والخصم."],
+      results: ["نتائج مباريات نادي الزلفي", "نتائج نادي الزلفي هذا الموسم في دوري الدرجة الأولى السعودي مع الأهداف والتشكيلات وإحصائيات كل مباراة."],
+      standings: ["ترتيب دوري الدرجة الأولى السعودي ومركز الزلفي", "جدول ترتيب دوري الدرجة الأولى السعودي محدّث: مركز نادي الزلفي ونقاطه وآخر خمس مباريات والمباراة القادمة لكل فريق."],
+      news: ["أخبار نادي الزلفي", "آخر أخبار نادي الزلفي: المباريات والانتقالات والفريق الأول وكل ما يخص الطواحين."],
+      videos: ["مقاطع وملخصات نادي الزلفي", "ملخصات مباريات نادي الزلفي وأهداف الفريق ومقاطع ما قبل المباراة وبعدها."],
+      team: ["لاعبو نادي الزلفي وتشكيلة الفريق الأول", "قائمة لاعبي نادي الزلفي والمدرب: المراكز والأرقام والجنسيات وإحصائيات كل لاعب."],
+      stats: ["إحصائيات نادي الزلفي", "هدافو نادي الزلفي وصنّاع اللعب والتقييمات وإحصائيات اللاعبين هذا الموسم."],
+      club: ["نبذة عن نادي الزلفي وتاريخه", `${c.clubFounding1 || ""} ${c.clubFounding2 || ""}`],
+      contact: ["تواصل معنا", "راسل منصة طواحين نجد، المنصة الجماهيرية المستقلة لمتابعة نادي الزلفي."],
+      predictions: ["دوري توقعات الطواحين", "ترتيب المشاركين في توقعات مباريات نادي الزلفي ونقاطهم بعد كل جولة."],
+      fan: ["برامج جمهور نادي الزلفي", "تشكيلات وفقرات وبرامج جمهور نادي الزلفي."]
+    };
+    if (r.view === "article-detail") {
+      const n = (d.news || []).find(x => x.id === r.selectedArticleId);
+      return n ? out(n.title, n.excerpt || [].concat(n.body || []).join(" "), n.img, "article") : out(...T.news);
+    }
+    if (r.view === "match-detail") {
+      const m = findMatch(d, r.selectedMatchId);
+      if (!m) return out(...T.fixtures);
+      return m.hs != null && m.hs !== "" ? out(`${m.home} ${m.hs}-${m.as} ${m.away} — نتيجة المباراة وأهدافها`, `نتيجة مباراة ${m.home} و${m.away} يوم ${m.date}: ${m.home} ${m.hs} - ${m.as} ${m.away}. الأهداف والتشكيلة والإحصائيات. ${m.stadium || ""}`)
+        : out(`موعد مباراة ${m.home} و${m.away}`, `موعد مباراة ${m.home} ضد ${m.away}: ${m.date}، ${m.time || ""}. ${m.stadium || ""}`);
+    }
+    if (r.view === "player-detail") {
+      const p = (d.players || []).find(x => x.id === r.selectedPlayerId);
+      return p ? out(`${playerName(p)} — ${p.pos || "لاعب"} نادي الزلفي`, `${playerName(p)}${p.firstEn ? ` (${p.firstEn} ${p.lastEn || ""})` : ""}، ${p.pos || "لاعب"} نادي الزلفي. ${p.nat ? "الجنسية: " + p.nat + ". " : ""}${p.stats || ""}`, p.photo, "profile") : out(...T.team);
+    }
+    if (r.view === "fan-detail") {
+      const f = (d.fanPages || []).find(x => x.id === r.selectedFanId);
+      return f ? out(f.title, [].concat(f.body || []).join(" ") || f.title, f.img || (f.images || [])[0], "article") : out(...T.fan);
+    }
+    if (r.view === "matches") return out(...T[r.matchesTab]);
+    if (T[r.view]) return out(...T[r.view]);
+    return { ...out("", c.seoDescription), title: c.seoTitle || BRAND };
+  }
+
+  const api = { SITE, BRAND, slug, clean, playerName, findMatch, pathOf, routeOf, meta };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NZ_SEO = api;
+})(typeof window !== "undefined" ? window : globalThis);
