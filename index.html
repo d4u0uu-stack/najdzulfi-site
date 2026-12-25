@@ -994,7 +994,7 @@ img[src*="/players/"],
         if (!res.ok) return;
         NAMES_AR = cleanData(await res.json());
         NAMES_EN = Object.fromEntries(Object.entries(NAMES_AR).map(([en, ar]) => [ar, en]));
-        if (state.view === "match-detail") render();
+        if (state.view === "match-detail" || state.view === "home") render();
       } catch (e) {}
     }
     function trPerson(name) {
@@ -1362,17 +1362,112 @@ img[src*="/players/"],
     const HOME_SECTIONS = [
       ["hero", "الأخبار المتحركة", "الصورة الكبيرة أول الصفحة"],
       ["match", "المباراة القادمة", "العد التنازلي وصورة الملعب"],
-      ["upcoming", "المباريات الجاية", "بطاقات أقرب 4 مباريات"],
+      ["result", "آخر نتيجة", "النتيجة ومسجلين الأهداف وزر الملخص"],
+      ["table", "الترتيب المصغر", "5 فرق حول الزلفي"],
+      ["upcoming", "المباريات القادمة", "أقرب 4 بعد المباراة القادمة"],
       ["cards", "بطاقات الواجهة", "قائمة الفريق، المباريات، الترتيب..."],
-      ["news", "آخر أخبار طواحين نجد", "آخر خبرين"],
+      ["news", "آخر أخبار طواحين نجد", "خبرين غير اللي في الصورة الكبيرة"],
+      ["stars", "نجوم الموسم", "الهداف وأفضل صانع والأعلى تقييم"],
       ["banner", "بنر حساب إكس", "الشريط البرتقالي"],
       ["videos", "مقاطع طواحين نجد", "آخر 4 مقاطع"],
-      ["team", "الفريق الأول", "صور اللاعبين"],
+      ["predictors", "متصدرو التوقعات", "أول 3 في دوري التوقعات"],
+      ["team", "الفريق الأول", "الأكثر مشاركة أول"],
       ["sponsors", "الشركاء والرعاة", "يختفي من كل صفحات الموقع"]
     ];
 
     function isHomeHidden(key) {
       return Boolean(((APP_DATA.siteConfig || {}).hiddenSections || {})[key]);
+    }
+
+    // ---- أقسام الرئيسية المأخوذة تلقائياً من بيانات الموقع
+    function homeTitle(title, btn, action) {
+      return `<div class="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-8">
+            <h2 class="text-xl sm:text-3xl lg:text-4xl font-black">${title}</h2>
+            <button type="button" onclick="${action}" class="btn-nz-solid px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm">${btn}</button>
+          </div>`;
+    }
+
+    function renderHomeResult() {
+      const m = (APP_DATA.results || [])[0];
+      if (!m) return "";
+      const goals = (m.matchEvents || []).filter(e => e.type === "goal");
+      const scorers = side => {
+        const by = new Map();
+        goals.filter(g => g.side === side).forEach(g => by.set(g.name, [...(by.get(g.name) || []), `${g.min}'${g.note === "pen" ? tr(" (ج)", " (P)") : g.note === "own" ? tr(" (عكسي)", " (OG)") : ""}`]));
+        return [...by].map(([name, mins]) => `<div>${escAttr(trPerson(name))} <span dir="ltr" class="inline-block text-[#9CA3AF]">${escAttr(mins.join(", "))}</span></div>`).join("");
+      };
+      const clip = matchMedia(m).videos.find(v => /ملخص/.test(v.title + " " + (v.category || "")));
+      const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2">${getTeamCrestOrLogo(name, logo, badge, 52)}<span class="font-black text-sm sm:text-lg truncate max-w-full">${trClub(name)}</span></div>`;
+      return `<div class="ittihad-card p-4 sm:p-6 flex flex-col min-w-0">
+          <h2 class="text-lg sm:text-2xl font-black">${tr("آخر نتيجة", "LATEST RESULT")}</h2>
+          <p class="text-[11px] sm:text-xs text-[#9CA3AF] mt-1">${escAttr(trDate(m.date))} · ${escAttr(trStadium(m.stadium))}</p>
+          <div class="flex-1 flex flex-col justify-center py-5">
+            <div class="flex items-center gap-2 sm:gap-4">
+              ${team(m.home, m.homeLogo, (m.home || "").slice(0, 2))}
+              <div class="text-3xl sm:text-5xl font-black whitespace-nowrap shrink-0 flex items-center gap-2 sm:gap-3"><span>${escAttr(m.hs)}</span><span class="text-[#E85F12]">-</span><span>${escAttr(m.as)}</span></div>
+              ${team(m.away, m.awayLogo, m.awayBadge)}
+            </div>
+            ${goals.length ? `<div class="grid grid-cols-2 gap-4 mt-5 pt-4 border-t border-[#262626] text-[11px] sm:text-sm font-bold leading-relaxed text-center"><div>${scorers("home")}</div><div>${scorers("away")}</div></div>` : ""}
+          </div>
+          <div class="flex gap-2">
+            ${clip ? `<button type="button" onclick="openVideoModal(${jsArg(clip.ytId)}, ${jsArg(clip.title)})" class="flex-1 py-2 btn-nz-solid text-[11px] sm:text-sm">${tr("ملخص المباراة", "HIGHLIGHTS")}</button>` : ""}
+            <button type="button" onclick="state.matchDetailTab='events'; navigate('match-detail', null, '${m.id}')" class="flex-1 py-2 btn-nz-outline text-[11px] sm:text-sm">${tr("تفاصيل المباراة", "MATCH DETAILS")}</button>
+          </div>
+        </div>`;
+    }
+
+    function renderHomeTable() {
+      const list = APP_DATA.standings || [], at = list.findIndex(x => x.club === "الزلفي");
+      if (!list.length) return "";
+      const from = Math.max(0, Math.min(at - 2, list.length - 5));
+      return `<div class="ittihad-card p-4 sm:p-6 flex flex-col min-w-0">
+          <h2 class="text-lg sm:text-2xl font-black mb-3">${tr("ترتيب الدوري", "STANDINGS")}</h2>
+          <table class="w-full text-xs sm:text-sm text-center flex-1">
+            <thead><tr class="text-[#9CA3AF] text-[11px]"><th class="py-2 w-8">#</th><th class="py-2 text-start">${tr("النادي", "Club")}</th><th class="py-2 w-10">${tr("لعب", "P")}</th><th class="py-2 w-12">${tr("الفارق", "GD")}</th><th class="py-2 w-12">${tr("نقاط", "Pts")}</th></tr></thead>
+            <tbody>${list.slice(from, from + 5).map(x => `<tr class="border-t border-[#262626] ${x.club === "الزلفي" ? "bg-[#E85F12] text-black font-black" : ""}">
+              <td class="py-2.5 font-black">${escAttr(x.pos)}</td>
+              <td class="py-2.5"><span class="flex items-center gap-2 font-bold min-w-0">${getTeamCrestOrLogo(x.club, x.logo, (x.club || "").slice(0, 2), 24)}<span class="truncate">${trClub(x.club)}</span></span></td>
+              <td>${escAttr(x.p)}</td><td dir="ltr">${x.gd > 0 ? "+" + x.gd : escAttr(x.gd)}</td><td class="font-black">${escAttr(x.pts)}</td></tr>`).join("")}</tbody>
+          </table>
+          <button type="button" onclick="navigate('matches', 'standings')" class="w-full mt-4 py-2 btn-nz-outline text-[11px] sm:text-sm">${tr("الجدول كامل", "FULL TABLE")}</button>
+        </div>`;
+    }
+
+    // عند التساوي: الأقل دقائق أول، ونذكر المتساوين معه
+    function renderHomeStars() {
+      const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));
+      const cards = [["goals", tr("الهداف", "TOP SCORER"), tr("هدف", "goals"), 0], ["assists", tr("أفضل صانع", "TOP ASSISTS"), tr("صناعة", "assists"), 0], ["rating", tr("الأعلى تقييماً", "TOP RATED"), tr("التقييم", "rating"), 5]].map(([key, title, unit, minApps]) => {
+        const rows = squad.map(p => ({ p, val: parsePlayerNumStat(p, key) })).filter(x => x.val > 0 && (Number(x.p.appearances) || 0) >= minApps)
+          .sort((a, b) => b.val - a.val || (Number(a.p.minutes) || 0) - (Number(b.p.minutes) || 0));
+        if (!rows.length) return "";
+        const { p, val } = rows[0], n = trPlayerName(p), same = rows.slice(1).filter(x => x.val === val).map(x => trPlayerName(x.p).last);
+        return `<button type="button" onclick="navigate('player-detail', null, '${p.id}')" class="ittihad-card relative overflow-hidden text-start flex items-end min-w-0 h-36 sm:h-56">
+            <span class="relative z-10 p-4 sm:p-5 flex-1 min-w-0 self-stretch flex flex-col justify-between">
+              <span class="text-xs sm:text-sm font-black text-[#E85F12]">${title}</span>
+              <span class="block"><span class="text-4xl sm:text-5xl font-black">${key === "rating" ? val.toFixed(2) : val}</span> <span class="text-xs text-[#9CA3AF] font-bold">${unit}</span>
+                <span class="block font-black text-sm sm:text-lg truncate mt-1">${escAttr(n.first)} ${escAttr(n.last)}</span>
+                ${same.length ? `<span class="block text-[11px] text-[#9CA3AF] truncate">${tr("ومعه بنفس الرقم: ", "Level with: ")}${escAttr(same.join(tr("، ", ", ")))}</span>` : ""}</span>
+            </span>
+            ${p.photo ? `<img src="${escAttr(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" class="h-full w-[42%] object-cover object-top shrink-0" />` : ""}
+          </button>`;
+      }).join("");
+      return cards ? `<section data-admin-sec="players" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-10">
+          ${homeTitle(tr("نجوم الموسم", "SEASON LEADERS"), tr("كل الإحصائيات", "ALL STATS"), "navigate('stats')")}
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-5">${cards}</div>
+        </section>` : "";
+    }
+
+    function renderHomePredictors() {
+      const top = predTable().slice(0, 3);
+      return top.length ? `<section data-admin-sec="predictions" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-10">
+          ${homeTitle(tr("متصدرو التوقعات", "PREDICTIONS LEADERS"), tr("الترتيب كامل", "FULL TABLE"), "navigate('predictions')")}
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-5">${top.map((x, i) => `<button type="button" onclick="navigate('predictions')" class="ittihad-card p-3 sm:p-6 flex flex-col items-center text-center min-w-0 ${i ? "" : "!border-[#E85F12]"}">
+            <span class="text-sm sm:text-lg font-black ${i ? "text-[#9CA3AF]" : "text-[#E85F12]"} mb-2">${i + 1}</span>
+            ${predAvatar(x.p, window.innerWidth < 640 ? 56 : 88)}
+            <span class="font-black text-sm sm:text-xl mt-3 truncate max-w-full">${escAttr(x.p.name)}</span>
+            <span class="text-xs sm:text-sm text-[#9CA3AF] mt-0.5"><b class="text-[#E85F12] text-base sm:text-2xl font-black">${x.pts}</b> ${tr("نقطة", "pts")}</span>
+          </button>`).join("")}</div>
+        </section>` : "";
     }
 
     function renderHomeView() {
@@ -1381,9 +1476,11 @@ img[src*="/players/"],
       const heroSlides = newsList.slice(0, 3);
       const activeHero = heroSlides[state.heroSlideIndex] || heroSlides[0];
       const activeHeroTr = trNews(activeHero);
-      const newsTwo = newsList.slice(0, 2);
-      const upcomingFour = (APP_DATA.fixtures || []).slice(0, 4);
-      const playersList = Array.isArray(APP_DATA.players) ? APP_DATA.players : [];
+      // الأخبار اللي مو في الصورة الكبيرة أول، ونكمل منها إذا ما كفت
+      const newsTwo = (isHomeHidden("hero") || newsList.length < 2 ? newsList : [...newsList.slice(3), ...newsList.slice(1, 3).reverse()]).slice(0, 2);
+      const next = APP_DATA.nextMatch || {};
+      const upcomingFour = (APP_DATA.fixtures || []).filter(f => isHomeHidden("match") || !(f.id === next.id || (samePair(f, next) && String(next.dateText || "").startsWith(f.date)))).slice(0, 4);
+      const playersList = (Array.isArray(APP_DATA.players) ? [...APP_DATA.players] : []).sort((a, b) => (Number(b.appearances) || 0) - (Number(a.appearances) || 0) || (Number(b.minutes) || 0) - (Number(a.minutes) || 0));
       const visiblePlayers = playersList.slice(state.teamCarouselIndex, state.teamCarouselIndex + 4);
       const totalPages = Math.max(1, Math.ceil(playersList.length / 4));
       const currentPage = Math.floor(state.teamCarouselIndex / 4);
@@ -1416,10 +1513,19 @@ img[src*="/players/"],
 
         <!-- 1. NEXT MATCH HERO + 4-COLUMN UPCOMING MATCH CARDS (Directly below hero news) -->
         ${isHomeHidden("match") ? "" : renderMatchHero()}
-        ${isHomeHidden("upcoming") ? "" : `<section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 ${isHomeHidden("match") ? "pt-8 sm:pt-10" : "-mt-4 sm:-mt-6"} relative z-10 pb-8 sm:pb-10">
+
+        ${isHomeHidden("result") && isHomeHidden("table") ? "" : `<section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 pt-6 sm:pt-10 pb-4 sm:pb-6">
+          <div class="grid grid-cols-1 ${isHomeHidden("result") || isHomeHidden("table") ? "" : "lg:grid-cols-2"} gap-2.5 sm:gap-5">
+            ${isHomeHidden("result") ? "" : renderHomeResult()}
+            ${isHomeHidden("table") ? "" : renderHomeTable()}
+          </div>
+        </section>`}
+
+        ${isHomeHidden("upcoming") || !upcomingFour.length ? "" : `<section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-4 sm:py-6">
+          ${homeTitle(tr("المباريات القادمة", "UPCOMING MATCHES"), tr("كل المباريات", "ALL MATCHES"), "navigate('matches', 'fixtures')")}
           <div class="nz-grid-2-4">
             ${upcomingFour.map(f => `
-              <div class="ittihad-card p-3 sm:p-5 flex flex-col justify-between text-center min-w-0">
+              <button type="button" onclick="navigate('match-detail', null, '${f.id}')" class="ittihad-card p-3 sm:p-5 block text-center min-w-0">
                 <div class="mb-2 sm:mb-3 flex justify-center">${getVenueBadgeHTML(f.home, f.away)}</div>
                 <div class="flex items-center justify-center gap-1.5 sm:gap-3 mb-2.5 sm:mb-4">
                   <div class="text-center min-w-0">
@@ -1434,12 +1540,8 @@ img[src*="/players/"],
                 </div>
                 <div class="font-black text-xs sm:text-lg mb-0.5 sm:mb-1 truncate">${f.date || ''}</div>
                 <div class="text-[10px] sm:text-xs font-bold text-[#D1D5DB] mb-0.5 sm:mb-1 truncate">${f.time || ''}</div>
-                <div class="text-[9px] sm:text-[11px] text-[#9CA3AF] mb-2.5 sm:mb-4 truncate">${f.stadium || ''}</div>
-                <div class="space-y-1.5 sm:space-y-2">
-                  <button type="button" onclick="navigate('match-detail', null, '${f.id}'); state.matchDetailTab='predictions'; render();" class="w-full py-1.5 sm:py-2 btn-nz-solid text-[10px] sm:text-xs">${tr("توقعات الطواحين", "PREDICTIONS")}</button>
-                  <button type="button" onclick="navigate('match-detail', null, '${f.id}')" class="w-full py-1.5 sm:py-2 btn-nz-outline text-[10px] sm:text-xs">${tr("تعرف على المزيد", "MORE INFO")}</button>
-                </div>
-              </div>
+                <div class="text-[9px] sm:text-[11px] text-[#9CA3AF]  truncate">${f.stadium || ''}</div>
+              </button>
             `).join("")}
           </div>
         </section>`}
@@ -1488,6 +1590,8 @@ img[src*="/players/"],
             </div>
           </div>
         </section>`}
+
+        ${isHomeHidden("stars") ? "" : renderHomeStars()}
 
         <!-- 4. TORN-EDGE SOLID ACCENT BANNER (X Subscribe) -->
         ${isHomeHidden("banner") ? "" : (() => {
@@ -1540,6 +1644,8 @@ img[src*="/players/"],
             }).join("")}
           </div>
         </section>`}
+
+        ${isHomeHidden("predictors") ? "" : renderHomePredictors()}
 
         <!-- 5. FIRST TEAM CAROUSEL SECTION -->
         ${isHomeHidden("team") ? "" : `<section data-admin-sec="players" class="max-w-[1320px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
