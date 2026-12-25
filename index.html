@@ -3832,8 +3832,8 @@ footer{background:var(--m-bg)!important}
             ? `<a href="${escAttr(b.url.trim())}" target="_blank" rel="noopener noreferrer" class="inline-block">${innerHTML}</a>`
             : innerHTML;
           const sep = idx > 0 ? `<div class="hidden sm:block h-8 w-[1px] bg-[#262626]"></div>` : "";
-          // مع صورة: العنوان على حد الصورة اليمين
-          return `${sep}<div class="${b.img ? "text-right" : "text-center"}">
+          // العنوان دايماً على الحد اليمين للصورة أو الكلام اللي تحته
+          return `${sep}<div class="nz-fbox text-right">
             ${b.label ? `<div class="text-[#9CA3AF] mb-1">${escAttr(trText(b.label))}</div>` : ""}
             ${valHTML}
           </div>`;
