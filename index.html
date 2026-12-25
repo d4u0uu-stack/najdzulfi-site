@@ -467,7 +467,7 @@ footer{background:var(--m-bg)!important}
   <footer data-admin-sec="header_footer" class="w-full bg-black text-white border-t border-[#1E1E1E]">
     <div class="max-w-[1320px] mx-auto px-4 py-8 sm:py-10">
       <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-center pb-7 sm:pb-8 border-b border-[#1E1E1E]">
-        <div id="footerBoxesEl" class="flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs"></div>
+        <div id="footerBoxesEl" class="flex flex-wrap items-end justify-center gap-6 sm:gap-14"></div>
       </div>
 
       <div id="footerNavEl" class="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2.5 py-5 sm:py-6 text-xs font-bold text-[#E5E7EB] border-b border-[#1E1E1E]">
@@ -3825,16 +3825,16 @@ footer{background:var(--m-bg)!important}
       const boxesEl = document.getElementById("footerBoxesEl");
       if (boxesEl) {
         boxesEl.innerHTML = (APP_DATA.footerBoxes || []).map((b, idx) => {
-          const imgHTML = b.img ? `<img src="${escAttr(b.img)}" alt="${escAttr(b.text || b.label)}" class="block h-10 max-w-[160px] object-contain object-right ml-auto mb-1" />` : "";
-          const textHTML = b.text ? `<div class="font-extrabold text-sm ${b.url && b.url.trim() ? 'hover:text-[#E85F12] underline decoration-[#E85F12]/50' : 'text-white'}">${escAttr(trText(b.text))}${b.url && b.url.trim() ? ' ↗' : ''}</div>` : "";
+          const imgHTML = b.img ? `<img src="${escAttr(b.img)}" alt="${escAttr(b.text || b.label)}" class="block h-16 sm:h-24 max-w-[150px] sm:max-w-[280px] object-contain object-right ml-auto" />` : "";
+          const textHTML = b.text ? `<div class="font-extrabold text-base sm:text-2xl ${b.url && b.url.trim() ? 'hover:text-[#E85F12] underline decoration-[#E85F12]/50' : 'text-white'}">${escAttr(trText(b.text))}${b.url && b.url.trim() ? ' ↗' : ''}</div>` : "";
           const innerHTML = `${imgHTML}${textHTML}`;
           const valHTML = (b.url && b.url.trim())
             ? `<a href="${escAttr(b.url.trim())}" target="_blank" rel="noopener noreferrer" class="inline-block">${innerHTML}</a>`
             : innerHTML;
-          const sep = idx > 0 ? `<div class="hidden sm:block h-8 w-[1px] bg-[#262626]"></div>` : "";
+          const sep = idx > 0 ? `<div class="hidden sm:block h-24 w-[1px] bg-[#2C2C34]"></div>` : "";
           // العنوان دايماً على الحد اليمين للصورة أو الكلام اللي تحته
           return `${sep}<div class="nz-fbox text-right">
-            ${b.label ? `<div class="text-[#9CA3AF] mb-1">${escAttr(trText(b.label))}</div>` : ""}
+            ${b.label ? `<div class="text-sm sm:text-lg font-bold text-[#B4B4BE] mb-2 sm:mb-3">${escAttr(trText(b.label))}</div>` : ""}
             ${valHTML}
           </div>`;
         }).join("");
