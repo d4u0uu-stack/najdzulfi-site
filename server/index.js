@@ -79,6 +79,7 @@ const GH_ROUTES = {
   "GET /api/gh/run": ["GET", "/actions/workflows/sync-fotmob.yml/runs?event=workflow_dispatch&per_page=1", "application/vnd.github+json"],
   "POST /api/gh/sync": ["POST", "/actions/workflows/sync-fotmob.yml/dispatches", "application/vnd.github+json"]
 };
+const SYNC_PARTS = ["full", "players", "stats", "videos"];
 const MAX_PUBLISH_BYTES = 30_000_000;
 
 async function callGitHub(route, request, token) {
@@ -88,7 +89,10 @@ async function callGitHub(route, request, token) {
   if (method === "PUT") {
     body = await request.arrayBuffer();
     if (body.byteLength > MAX_PUBLISH_BYTES) return json({ message: "too large" }, 413);
-  } else if (method === "POST") body = JSON.stringify({ ref: "main" });
+  } else if (method === "POST") {
+    const { part } = await readJSON(request, 200) || {};
+    body = JSON.stringify({ ref: "main", inputs: { part: SYNC_PARTS.includes(part) ? part : "full" } });
+  }
   if (body) headers["Content-Type"] = "application/json";
   const res = await fetch(REPO_API + path, { method, headers, body });
   return new Response(res.status === 204 ? "{}" : res.body, {

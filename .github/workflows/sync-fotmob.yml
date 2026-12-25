@@ -6,8 +6,14 @@ on:
     - cron: '2 * * * *'
     # بعد المباريات: فحص كل 20 دقيقة من 4 م إلى 1 ص، ويخرج فوراً إذا لم تنته مباراة
     - cron: '7,27,47 13-21 * * *'
-  # زر "تحديث شامل" في لوحة التحكم يشغّل هذا
+  # أزرار التحديث في لوحة التحكم تشغّل هذا
   workflow_dispatch:
+    inputs:
+      part:
+        description: الجزء المطلوب تحديثه
+        type: choice
+        options: [full, players, stats, videos]
+        default: full
   # بعد كل نشر من اللوحة: نقل الصور من data.json إلى ملفات ليبقى الموقع خفيفاً
   push:
     branches: [main]
@@ -33,9 +39,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      # لتصغير أغلفة المقاطع، والتحديث يكمل بدونها
+      - name: Install Pillow
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: pip install -q pillow
+
       - name: Run sync
         env:
-          MODE: ${{ github.event_name == 'push' && '--images' || github.event_name == 'workflow_dispatch' && '--full' || (github.event.schedule == '7,27,47 13-21 * * *' && '--after-match' || '') }}
+          MODE: ${{ github.event_name == 'push' && '--images' || github.event_name == 'workflow_dispatch' && format('--{0}', inputs.part) || (github.event.schedule == '7,27,47 13-21 * * *' && '--after-match' || '') }}
         run: python3 scripts/sync_fotmob.py $MODE
 
       - name: Commit and push updated data

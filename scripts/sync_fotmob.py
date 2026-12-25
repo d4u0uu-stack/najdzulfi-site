@@ -29,7 +29,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from names_ar import update_names  # noqa: E402
+from tiktok_clips import pull_clips  # noqa: E402
+from names_ar import known_words, transliterate, update_names  # noqa: E402
 from match_details import (  # noqa: E402
     extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data)
 
@@ -162,7 +163,8 @@ def load_from_team_page():
             f["home"].get("score"), f["away"].get("score"), st["utcTime"],
             bool(st.get("finished")) and not cancelled, cancelled))
     return {"standings": standings, "matches": matches,
-            "categories": (team.get("stats") or {}).get("players") or []}
+            "categories": (team.get("stats") or {}).get("players") or [],
+            "squad": (team.get("squad") or {}).get("squad") or []}
 
 
 def load_from_worker():
@@ -512,6 +514,55 @@ def update_appearances(data):
     data["playerAppsThrough"] = through.isoformat()
 
 
+# {قسم المصدر: (الخط, الخط بالإنجليزي, المركز)}
+SQUAD_GROUPS = {"keepers": ("حراسة المرمى", "Goalkeepers", "حارس مرمى"), "defenders": ("خط الدفاع", "Defenders", "الدفاع"),
+                "midfielders": ("خط الوسط", "Midfielders", "الوسط"), "attackers": ("خط الهجوم", "Forwards", "الهجوم")}
+COUNTRIES = {"KSA": "السعودية", "JOR": "الأردن", "BRA": "البرازيل", "MLI": "مالي", "TUN": "تونس", "ALB": "ألبانيا", "COD": "الكونغو الديمقراطية",
+             "CGO": "الكونغو", "CIV": "ساحل العاج", "FRA": "فرنسا", "SEN": "السنغال", "NGA": "نيجيريا", "GHA": "غانا", "CMR": "الكاميرون",
+             "MAR": "المغرب", "ALG": "الجزائر", "DZA": "الجزائر", "EGY": "مصر", "SYR": "سوريا", "YEM": "اليمن", "IRQ": "العراق", "SDN": "السودان",
+             "PLE": "فلسطين", "ARG": "الأرجنتين", "COL": "كولومبيا", "POR": "البرتغال", "ESP": "إسبانيا", "SRB": "صربيا", "CRO": "كرواتيا",
+             "GAM": "غامبيا", "GUI": "غينيا", "BFA": "بوركينا فاسو", "TOG": "توغو", "BEN": "بنين", "CPV": "الرأس الأخضر", "ANG": "أنغولا"}
+
+
+def update_squad(data, squad, force=False):
+    """بيانات اللاعبين من قائمة الفريق. لا نحذف أحداً، والرقم المكتوب يدوياً لا يتغير إلا من زر اللوحة (force)."""
+    players = data["players"]
+    by_id = {str(p["fotmobId"]): p for p in players if p.get("fotmobId")}
+    names = known = None
+    for part in squad:
+        group = SQUAD_GROUPS.get(part.get("title"))
+        for m in part.get("members") or []:
+            if not group:
+                continue
+            num = str(m.get("shirtNumber") or "")
+            p = by_id.get(str(m["id"]))
+            if p is None:
+                if names is None:
+                    names = json.loads((DATA_PATH.parent / "names.json").read_text(encoding="utf-8"))
+                    known = known_words(names)
+                name = (names.get(m["name"]) or transliterate(m["name"], known) or m["name"]).split(" ", 1)
+                en = m["name"].split(" ", 1)
+                p = {"id": f"fm-{m['id']}", "num": num or "--", "first": name[0], "last": name[1] if len(name) > 1 else "",
+                     "firstEn": en[0], "lastEn": en[1] if len(en) > 1 else "", "group": group[0], "groupEn": group[1], "pos": group[2],
+                     "nat": COUNTRIES.get(m.get("ccode"), ""), "photo": "", "bio": "", "fotmobId": m["id"], "joined": SEASON_LONG[:5] + SEASON_LONG[-2:],
+                     "goals": 0, "assists": 0, "yellowCards": 0, "redCards": 0, "appearances": 0, "starts": 0, "subsIn": 0, "benchUnused": 0,
+                     "stats": "0 مباراة (0 أساسي)", "statsEn": "0 apps (0 starts)"}
+                players.append(p)
+                print(f"[OK] لاعب جديد: {m['name']}")
+            if num and (force or str(p.get("num") or "--") == "--"):
+                p["num"] = num
+            for key, src in (("age", "age"), ("height", "height"), ("dateOfBirth", "dateOfBirth"), ("positionCode", "positionIdsDesc")):
+                if m.get(src):
+                    p[key] = m[src]
+            # «السعودية» كانت القيمة الافتراضية لمن لم تُعرف جنسيته
+            if m.get("ccode") in COUNTRIES and p.get("nat") in (None, "", "السعودية") and p.get("nat") != COUNTRIES[m["ccode"]]:
+                p["nat"], p["natEn"] = COUNTRIES[m["ccode"]], m.get("cname") or ""
+                print(f"[OK] جنسية {m['name']}: {p['nat']}")
+            if p.get("age"):
+                p["stats"] = re.sub(r"العمر: \d+", f"العمر: {p['age']}", str(p.get("stats") or ""))
+                p["statsEn"] = re.sub(r"Age: \d+", f"Age: {p['age']}", str(p.get("statsEn") or ""))
+
+
 def refresh_player_text(players):
     """يحدّث الأرقام داخل سطر الوصف مع إبقاء صيغته كما هي."""
     for p in players:
@@ -550,6 +601,24 @@ def save_upload(raw, ext):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(raw)
     return f"./assets/uploads/{name}"
+
+
+def cover_image(url):
+    """يحفظ غلاف مقطع بعرض 540 ليبقى الموقع خفيفاً."""
+    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=15) as resp:
+        raw = resp.read(5_000_000)
+    try:
+        import io
+        from PIL import Image
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+        img.thumbnail((540, 960))
+        out = io.BytesIO()
+        img.save(out, "JPEG", quality=80, optimize=True, progressive=True)
+        return save_upload(out.getvalue(), "jpg")
+    except ImportError:
+        if raw[:3] == b"\xff\xd8\xff" and len(raw) <= 800_000:
+            return save_upload(raw, "jpg")
+        raise
 
 
 def externalize_images(node):
@@ -650,20 +719,41 @@ def main():
     if "--after-match" in sys.argv and not match_awaiting_result(data):
         print("[INFO] لا توجد مباراة منتهية بانتظار التسجيل")
         return 0
+    if "--videos" in sys.argv:  # زر سحب المقاطع
+        if not pull_clips(data, fetch_text, cover_image):
+            return 1
+        return save(data, before)
     src = load_source()
     if src is None:
         print("[ERROR] فشلت كل المصادر — لم يتغير شيء", file=sys.stderr)
         return 1
+
+    if "--players" in sys.argv or "--stats" in sys.argv:  # زرّا اللاعبين والإحصائيات
+        if "--players" in sys.argv:
+            if not src.get("squad"):
+                print("[ERROR] قائمة الفريق غير متوفرة الآن", file=sys.stderr)
+                return 1
+            update_squad(data, src["squad"], force=True)
+        else:
+            if not src["categories"]:
+                print("[ERROR] الإحصائيات غير متوفرة الآن", file=sys.stderr)
+                return 1
+            update_player_stats(data["players"], src["categories"])
+            update_appearances(data)
+        refresh_player_text(data["players"])
+        return save(data, before)
 
     logos = build_logos(data)
     merge_standings(data, src["standings"], logos)
     merge_results(data, src["matches"], logos)
     merge_fixtures(data, use_federation_dates(src["matches"], load_federation_fixtures()), logos)
     fill_match_details(data, src["matches"], "--full" in sys.argv)
+    update_squad(data, src.get("squad") or [])
     update_player_stats(data["players"], src["categories"])
     update_appearances(data)
     refresh_player_text(data["players"])
     fix_videos(data)
+    pull_clips(data, fetch_text, cover_image)
     update_names(data, fetch_text, parse_ar_date)
     externalize_images(data)
     localize_images(data)

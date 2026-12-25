@@ -255,6 +255,7 @@ img[src*="/players/"],
 .adm-toggle{width:100%;min-height:62px;padding:10px 16px;gap:12px;text-align:start}.adm-toggle .adm-item-text{flex:1}.adm-toggle-state{font-size:13px;font-weight:700;color:#D9D9DF}
 .adm-switch{position:relative;width:46px;height:26px;border-radius:13px;background:#3A3A43;flex:none;transition:background .15s}.adm-switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .adm-toggle[aria-checked="true"] .adm-switch{background:#E85F12}.adm-toggle[aria-checked="true"] .adm-switch::after{inset-inline-start:23px}.adm-toggle[aria-checked="false"] strong{color:#A9A9B2}
+.adm-updates{display:flex;flex-wrap:wrap;gap:10px}.adm-updates .adm-btn{flex:1 1 200px}
 .adm-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .adm-quick button{display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 18px;border-radius:14px;background:#1B1B20;border:1px solid #2F2F37;font-weight:800;font-size:16px}
 .adm-quick button:hover{border-color:#E85F12}.adm-quick svg{width:24px;height:24px;color:#E85F12;flex:none}
@@ -461,6 +462,7 @@ img[src*="/players/"],
     function getPlayerCardHTML(p) {
       const nameObj = trPlayerName(p);
       return `
+        <div class="min-w-0">
         <div onclick="navigate('player-detail', null, '${p.id}')" class="relative h-56 sm:h-72 lg:h-80 cursor-pointer group overflow-hidden" style="background: linear-gradient(180deg, #525252 0%, #3A3A3A 55%, #0D0D0D 100%); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);">
           ${p.photo ? `<img src="${escAttr(p.photo)}" alt="${escAttr(nameObj.first + ' ' + nameObj.last)}" loading="lazy" decoding="async" onerror="this.outerHTML=getPlayerSilhouetteSVG('${p.id}')" class="absolute inset-x-0 bottom-0 mx-auto w-full h-[90%] object-contain object-bottom pointer-events-none transition-transform duration-300 group-hover:scale-105" />` : getPlayerSilhouetteSVG(p.id)}
           <div class="absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-black via-black/75 to-transparent"></div>
@@ -472,7 +474,15 @@ img[src*="/players/"],
             <span class="text-2xl sm:text-4xl lg:text-5xl font-black leading-none text-white tracking-tight shrink-0" dir="ltr">${escAttr(p.num)}</span>
           </div>
         </div>
+        <button type="button" onclick="openPlayerStats('${p.id}')" class="w-full mt-2 py-2 btn-nz-outline text-[11px] sm:text-xs">${p.group === "الجهاز الفني" ? tr("شاهد سجل المدرب", "COACH RECORD") : tr("شاهد إحصائيات اللاعب", "PLAYER STATS")}</button>
+        </div>
       `;
+    }
+
+    function openPlayerStats(id) {
+      navigate("player-detail", null, id);
+      const el = document.getElementById("playerStats");
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" });
     }
 
     function getZulfiCrestSVG(size = 40) {
@@ -1248,7 +1258,17 @@ img[src*="/players/"],
       const rows = limit ? seasonList.slice(0, limit) : seasonList;
       const colorMap = { W: "#22C55E", D: "#FACC15", L: "#EF4444" };
       const isEn = state.lang === "en";
+      // نظام دوري الأولى: أول 2 صعود، من 3 إلى 6 ملحق، آخر 3 هبوط
+      const ZONES = {
+        up: { color: "#22C55E", label: tr("صعود مباشر", "Promotion") },
+        playoff: { color: "#3B82F6", label: tr("ملحق الصعود", "Promotion play-offs") },
+        down: { color: "#EF4444", label: tr("هبوط", "Relegation") }
+      };
+      const zoneOf = pos => pos <= 2 ? ZONES.up : pos <= 6 ? ZONES.playoff : pos > seasonList.length - 3 ? ZONES.down : { color: "#6B7280" };
       return `
+        <div class="flex flex-wrap gap-x-5 gap-y-2 mb-3 text-[11px] sm:text-xs font-bold text-[#D1D5DB]">
+          ${Object.values(ZONES).map(z => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${z.color}"></span>${z.label}</span>`).join("")}
+        </div>
         <div data-admin-sec="standings" class="overflow-x-auto">
           <table class="w-full ${isEn ? 'text-left' : 'text-right'} border-collapse text-xs sm:text-sm">
             <thead>
@@ -1287,7 +1307,7 @@ img[src*="/players/"],
                 return `
                 <tr class="border-b border-[#1A1A1A] ${isZ ? (isEn ? 'bg-[#262626] border-l-4 border-l-[#E85F12]' : 'bg-[#262626] border-r-4 border-r-[#E85F12]') : 'hover:bg-[#121212]'} transition-colors">
                   <td class="py-3.5 px-2 font-bold whitespace-nowrap">
-                    <span class="inline-block w-1.5 h-1.5 rounded-full ${isEn ? 'mr-1.5' : 'ml-1.5'} ${r.pos <= 2 ? 'bg-[#22C55E]' : (isZ ? 'bg-[#E85F12]' : 'bg-[#6B7280]')}"></span>
+                    <span class="inline-block w-1.5 h-1.5 rounded-full ${isEn ? 'mr-1.5' : 'ml-1.5'} " style="background:${zoneOf(r.pos).color}"></span>
                     ${r.pos}
                   </td>
                   <td class="py-3.5 px-2 font-extrabold whitespace-nowrap">
@@ -2582,7 +2602,7 @@ img[src*="/players/"],
           </div>
         </section>
 
-        <section class="max-w-[1160px] mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <section id="playerStats" class="max-w-[1160px] mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div class="lg:col-span-8 space-y-5">
             <div class="ittihad-card p-5 sm:p-6 rounded-2xl">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -3419,6 +3439,15 @@ img[src*="/players/"],
       }
     }
 
+    function moveNavItemAdmin(i, step) {
+      const list = APP_DATA.navItems, j = i + step;
+      if (!list[i] || !list[j]) return;
+      pushUndoSnapshot();
+      [list[i], list[j]] = [list[j], list[i]];
+      applySiteTheme();
+      saveAdminData("تغيّر ترتيب القائمة — اضغط نشر عشان يظهر للزوار");
+    }
+
     function deleteNavItemAdmin(i) {
       ensureNavAndSubTabs();
       pushUndoSnapshot();
@@ -3835,14 +3864,16 @@ img[src*="/players/"],
 
             <div class="pt-2 border-t border-[#262626] space-y-2">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-[#E85F12]">أسماء القائمة الرئيسية (تعديل / إضافة / حذف)</span>
+                <span class="font-bold text-[#E85F12]">القائمة الرئيسية (ترتيب / تعديل / إضافة / حذف)</span>
                 <button type="button" onclick="addNavItemAdmin()" class="px-2 py-0.5 bg-[#1C1C1C] border border-[#E85F12] text-[#E85F12] rounded font-bold">+ إضافة</button>
               </div>
               ${(() => { ensureNavAndSubTabs(); return (APP_DATA.navItems || []).map((ni, i) => `
                 <div class="p-2 bg-[#111] border border-[#2B2B2B] rounded space-y-1.5">
                   <div class="flex items-center gap-1.5">
                     <input value="${escAttr(ni.label)}" placeholder="اسم العنصر" onchange="updateNavItemAdmin(${i}, 'label', this.value)" class="flex-1 bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white font-bold" />
-                    <button type="button" onclick="deleteNavItemAdmin(${i})" class="text-red-400 font-bold px-1.5">×</button>
+                    <button type="button" class="adm-icon" aria-label="تقديم" ${i === 0 ? "disabled" : ""} onclick="moveNavItemAdmin(${i}, -1)"><i data-lucide="arrow-up"></i></button>
+                    <button type="button" class="adm-icon" aria-label="تأخير" ${i === APP_DATA.navItems.length - 1 ? "disabled" : ""} onclick="moveNavItemAdmin(${i}, 1)"><i data-lucide="arrow-down"></i></button>
+                    <button type="button" aria-label="حذف" onclick="deleteNavItemAdmin(${i})" class="text-red-400 font-bold px-1.5">×</button>
                   </div>
                   <div class="grid grid-cols-2 gap-1.5">
                     <input value="${escAttr(ni.en || '')}" placeholder="English Label" onchange="updateNavItemAdmin(${i}, 'en', this.value)" class="bg-[#0B0B0B] border border-[#333] rounded px-2 py-1 text-white" dir="ltr" />
@@ -4182,8 +4213,16 @@ img[src*="/players/"],
     }
 
     // ---- تحديث شامل: يشغّل المزامنة على GitHub ثم يعرض النتيجة هنا
-    async function runFullUpdate() {
+    const UPDATE_PARTS = {
+      full: { label: "تحديث شامل الآن", icon: "refresh-cw", step: "نحدث النتائج والتشكيلات وإحصائيات اللاعبين... تقريباً دقيقة", done: () => "تم التحديث الشامل، وبيظهر للزوار خلال دقيقة تقريباً" },
+      players: { label: "تحديث بيانات اللاعبين", icon: "users", step: "نحدث أرقام اللاعبين وأعمارهم ومراكزهم...", done: (now, was) => now.players > was.players ? `تم التحديث، وانضاف ${now.players - was.players} لاعب جديد — راجع اسمه وصورته` : "تم تحديث بيانات اللاعبين" },
+      stats: { label: "تحديث الإحصائيات", icon: "bar-chart-3", step: "نحدث الأهداف والصناعة والتقييم...", done: () => "تم تحديث الأهداف والصناعة والتقييم" },
+      videos: { label: "سحب المقاطع الجديدة", icon: "download", step: "ندور مقاطع جديدة في تيك توك...", done: (now, was) => now.videos > was.videos ? `انضاف ${now.videos - was.videos} مقطع جديد، وبيظهر للزوار خلال دقيقة تقريباً` : "ما فيه مقاطع جديدة تتبع فقراتك" }
+    };
+    async function runFullUpdate(part = "full") {
       if (state.fullUpdate) return;
+      const job = UPDATE_PARTS[part], sizes = () => ({ players: APP_DATA.players.length, videos: APP_DATA.videos.length }), was = sizes();
+      state.updatePart = part;
       const setStep = (text) => { state.fullUpdate = text; if (state.view === "admin") render(); };
       const finish = (msg) => { state.fullUpdate = ""; if (state.view === "admin") render(); showToast(msg); };
       if (!state.ghSaved) { finish("للتحديث الشامل أضف رمز GitHub من نصوص وربط. والموقع يتحدث لحاله كل ساعة"); return; }
@@ -4195,9 +4234,9 @@ img[src*="/players/"],
       try {
         setStep("نبدأ التحديث...");
         const before = await lastRun();
-        const res = await siteApi("gh/sync", { method: "POST" });
+        const res = await siteApi("gh/sync", { method: "POST", body: { part } });
         if (!res.ok) throw new Error(ghError(res));
-        setStep("نحدث النتائج والتشكيلات وإحصائيات اللاعبين... تقريباً دقيقة");
+        setStep(job.step);
         let run = null;
         for (let i = 0; i < 60; i++) {
           await new Promise(r => setTimeout(r, 5000));
@@ -4213,7 +4252,7 @@ img[src*="/players/"],
         if (APP_DATA._dirty) protectPublishedData(remote, Number(APP_DATA._updatedAt || 0));
         else usePublishedData(remote);
         storeLocalData();
-        finish("تم التحديث الشامل، وبيظهر للزوار خلال دقيقة تقريباً");
+        finish(job.done(sizes(), was));
       } catch (err) {
         const denied = /^(401|403|404)$/.test(err.message);
         finish(err.message === "login" ? LOGIN_AGAIN : denied ? "الرمز ما له صلاحية تشغيل التحديث — أضف له صلاحية Actions (Read and write)" : "تعذر الاتصال بـ GitHub — تأكد من النت وجرب مرة ثانية");
@@ -4275,8 +4314,9 @@ img[src*="/players/"],
       return `<div class="adm-row adm-head"><div><h1>${title}</h1>${note ? `<p>${note}</p>` : ""}</div>${action}</div>`;
     }
 
-    function admUpdateButton() {
-      return `<button type="button" onclick="runFullUpdate()" class="adm-btn" ${state.fullUpdate ? "disabled" : ""}><i data-lucide="refresh-cw" class="${state.fullUpdate ? "animate-spin" : ""}"></i>${state.fullUpdate || "تحديث شامل الآن"}</button>`;
+    function admUpdateButton(part = "full") {
+      const busy = state.fullUpdate && state.updatePart === part, job = UPDATE_PARTS[part];
+      return `<button type="button" onclick="runFullUpdate('${part}')" class="adm-btn" ${state.fullUpdate ? "disabled" : ""}><i data-lucide="${busy ? "refresh-cw" : job.icon}" class="${busy ? "animate-spin" : ""}"></i>${busy ? state.fullUpdate : job.label}</button>`;
     }
 
     function renderAdminHome() {
@@ -4303,7 +4343,7 @@ img[src*="/players/"],
             <div><dt>المباراة القادمة</dt><dd>${escAttr(nm.home)} × ${escAttr(nm.away)}<br><small>${escAttr(nm.dateText)}</small></dd></div>
             <div><dt>الترتيب</dt><dd>${row.pos ? `المركز ${row.pos} — ${row.pts} نقطة` : "—"}</dd></div>
           </dl>
-          ${admUpdateButton()}
+          <div class="adm-updates">${Object.keys(UPDATE_PARTS).map(admUpdateButton).join("")}</div>
         </div>`;
     }
 
@@ -4335,6 +4375,7 @@ img[src*="/players/"],
           <p class="text-xs text-[#9CA3AF]">يوتيوب غلافه يجي لحاله. تيك توك ما يعطي الغلاف للمواقع: خذ لقطة لغلاف المقطع وارفعها هنا.</p>`);
       }
       return admHead("المقاطع", "الصق رابط يوتيوب أو تيك توك، حتى الروابط المختصرة.", `<button type="button" onclick="openAdminDraft('videos')" class="adm-btn adm-primary">مقطع جديد</button>`)
+        + `<div class="adm-card"><p>أي مقطع جديد في تيك توك فيه هاشتاق فقرة من فقراتك ينضاف لحاله كل ساعة مع غلافه. وإذا حذفته من هنا ما يرجع.</p><div class="adm-updates">${admUpdateButton("videos")}</div></div>`
         + admList("videos", APP_DATA.videos, v => ({ img: getVideoThumb(v), title: v.title, sub: [v.category, v.date].filter(Boolean).join(" · "), sortable: true }))
         + `<div class="adm-card"><h2>فقرات المقاطع</h2>
             ${APP_DATA.videoSections.map((s, i) => `<div class="adm-row"><input class="adm-grow" value="${escAttr(s)}" aria-label="اسم الفقرة" onchange="renameVideoSectionAdmin(${i}, this.value)" /><button type="button" onclick="if (confirm('تحذف الفقرة؟')) deleteVideoSectionAdmin(${i})" class="adm-btn adm-danger">حذف</button></div>`).join("")}
@@ -4355,6 +4396,7 @@ img[src*="/players/"],
       const q = state.adminPlayerQuery || "";
       const shown = APP_DATA.players.filter(p => `${p.first} ${p.last} ${p.num}`.includes(q.trim()));
       return admHead("اللاعبين", "اضغط على اللاعب لتغيير صورته أو بياناته.", `<button type="button" onclick="openAdminDraft('players')" class="adm-btn adm-primary">لاعب جديد</button>`)
+        + `<div class="adm-updates">${admUpdateButton("players")}${admUpdateButton("stats")}</div>`
         + `<form class="adm-row" onsubmit="event.preventDefault(); state.adminPlayerQuery = this.q.value; render();"><input name="q" class="adm-grow" value="${escAttr(q)}" placeholder="ابحث بالاسم أو الرقم" aria-label="بحث" /><button class="adm-btn">بحث</button></form>`
         + (shown.length ? admList("players", shown, p => ({ img: p.photo, round: true, title: `${p.first} ${p.last}`, sub: [p.num && p.num !== "--" ? "#" + p.num : "", p.pos].filter(Boolean).join(" · ") })) : `<p class="adm-note">ما لقينا لاعب بهذا الاسم.</p>`);
     }
