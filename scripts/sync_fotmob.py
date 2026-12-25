@@ -747,6 +747,9 @@ def main():
     merge_standings(data, src["standings"], logos)
     merge_results(data, src["matches"], logos)
     merge_fixtures(data, use_federation_dates(src["matches"], load_federation_fixtures()), logos)
+    if "--standings" in sys.argv:  # زر تحديث جدول الدوري
+        localize_images(data)
+        return save(data, before)
     fill_match_details(data, src["matches"], "--full" in sys.argv)
     update_squad(data, src.get("squad") or [])
     update_player_stats(data["players"], src["categories"])

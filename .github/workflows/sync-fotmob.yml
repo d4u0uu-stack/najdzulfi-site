@@ -12,7 +12,7 @@ on:
       part:
         description: الجزء المطلوب تحديثه
         type: choice
-        options: [full, players, stats, videos]
+        options: [full, players, standings, stats, videos]
         default: full
   # بعد كل نشر من اللوحة: نقل الصور من data.json إلى ملفات ليبقى الموقع خفيفاً
   push:

@@ -256,6 +256,12 @@ img[src*="/players/"],
 .adm-switch{position:relative;width:46px;height:26px;border-radius:13px;background:#3A3A43;flex:none;transition:background .15s}.adm-switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .adm-toggle[aria-checked="true"] .adm-switch{background:#E85F12}.adm-toggle[aria-checked="true"] .adm-switch::after{inset-inline-start:23px}.adm-toggle[aria-checked="false"] strong{color:#A9A9B2}
 .adm-updates{display:flex;flex-wrap:wrap;gap:10px}.adm-updates .adm-btn{flex:1 1 200px}
+.nz-pred th{font-size:12px;font-weight:700;color:#9CA3AF;padding:10px 6px;border-bottom:1px solid #262626}.nz-pred td{padding:10px 6px;font-size:15px;border-bottom:1px solid #1A1A1A}.nz-pred .nz-pred-name{text-align:start}.nz-pred .nz-pred-pts{font-weight:900;font-size:18px;color:#E85F12}
+.nz-lightbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}.nz-lightbox img{max-width:100%;max-height:92vh;object-fit:contain}.nz-lightbox button{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;font-size:28px;color:#fff}
+@media (max-width:640px){.nz-pred{table-layout:fixed}.nz-pred th{font-size:8.5px;letter-spacing:-.2px;padding:8px 0;line-height:1.35}.nz-pred td{font-size:13px;padding:9px 1px}.nz-pred th.nz-pred-name{width:27%}.nz-pred th:nth-child(3){width:13.5%}.nz-pred .nz-pred-name span span{font-size:12px;overflow-wrap:anywhere}.nz-pred .nz-pred-pts{font-size:15px}
+.nz-table th,.nz-table td{padding-inline:2px!important}.nz-table th{font-size:9px!important}.nz-table{font-size:11px!important}.nz-table .nz-form{gap:1px}.nz-table .nz-form span{width:14px;height:16px;font-size:8px;border-radius:3px}.nz-table .nz-next span{display:none}.nz-table .nz-club{gap:4px}}
+.adm-picks{display:flex;flex-direction:column}.adm-pick{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 58px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #26262D}.adm-pick-head{border:0;text-align:center}.adm-pick-name{display:flex;align-items:center;gap:8px;min-width:0}.adm .adm-pick input:not([type=checkbox]){width:100%;text-align:center;padding-inline:4px}.adm-pick input[type=checkbox]{width:24px;height:24px;min-height:0;justify-self:center;accent-color:#E85F12}
+.adm-fold{border-top:1px solid #26262D;padding-top:10px}.adm-fold summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.adm-fold[open]{display:flex;flex-direction:column;gap:12px}.adm-three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.adm-stack{display:flex;flex-direction:column;gap:12px}
 .adm-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .adm-quick button{display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 18px;border-radius:14px;background:#1B1B20;border:1px solid #2F2F37;font-weight:800;font-size:16px}
 .adm-quick button:hover{border-color:#E85F12}.adm-quick svg{width:24px;height:24px;color:#E85F12;flex:none}
@@ -309,7 +315,7 @@ img[src*="/players/"],
       </div>
 
       <div class="flex items-center justify-end shrink-0">
-        <button type="button" onclick="navigate('match-detail', null, (APP_DATA.nextMatch && APP_DATA.nextMatch.id) || ''); state.matchDetailTab='predictions'; render();" class="btn-nz-solid px-2.5 sm:px-4 py-1.5 text-[11px] sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap">
+        <button type="button" onclick="navigate('predictions')" class="btn-nz-solid px-2.5 sm:px-4 py-1.5 text-[11px] sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="trophy" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           <span id="navCtaText">توقعات الطواحين</span>
         </button>
@@ -586,7 +592,8 @@ img[src*="/players/"],
     const SAFE_ACTION = /^navigate\('[a-z-]+'(, (null|'[a-z-]*'))?\)$/;
     const PREDICT_ACTION = "navigate('match-detail', null, (APP_DATA.nextMatch && APP_DATA.nextMatch.id) || ''); state.matchDetailTab='predictions'; render();";
     function cleanText(v, key) {
-      if (key === "action") return SAFE_ACTION.test(v) || v === PREDICT_ACTION ? v : "navigate('home')";
+      if (key === "action" && v === PREDICT_ACTION) return "navigate('predictions')";
+      if (key === "action") return SAFE_ACTION.test(v) ? v : "navigate('home')";
       if (/^(id|ytId|autoThumbFor)$/.test(key)) return /^https?:/i.test(v) ? cleanText(v, "url").replace(/['&;()]/g, "") : v.replace(/[^\p{L}\p{N}_.:-]/gu, "");
       const bare = v.slice(0, 200).replace(/[\u0000-\u0020]/g, "");
       if (/^(javascript|vbscript):/i.test(bare) || (/^data:/i.test(bare) && !/^data:image\//i.test(bare))) return "";
@@ -1116,6 +1123,7 @@ img[src*="/players/"],
       else if (state.view === "match-detail" && state.selectedMatchId) h = "#/match-detail/" + encodeURIComponent(state.selectedMatchId);
       else if (state.view === "article-detail" && state.selectedArticleId) h = "#/article-detail/" + encodeURIComponent(state.selectedArticleId);
       else if (state.view === "player-detail" && state.selectedPlayerId) h = "#/player-detail/" + encodeURIComponent(state.selectedPlayerId);
+      else if (state.view === "fan-detail" && state.selectedFanId) h = "#/fan-detail/" + encodeURIComponent(state.selectedFanId);
       else if (state.view && state.view !== "home") h = "#/" + state.view;
       else h = "";
       try {
@@ -1146,7 +1154,7 @@ img[src*="/players/"],
       const clean = raw.replace(/^#\/?/, "");
       const parts = clean.split("/").filter(Boolean);
       const view = parts[0];
-      const allowed = ["home","club","news","videos","matches","team","stats","contact","match-detail","article-detail","player-detail"];
+      const allowed = ["home","club","news","videos","matches","team","stats","contact","match-detail","article-detail","player-detail","predictions","fan","fan-detail"];
       if (!allowed.includes(view)) {
         state.view = "home";
         return;
@@ -1161,6 +1169,8 @@ img[src*="/players/"],
         state.selectedArticleId = decodeURIComponent(parts[1]);
       } else if (view === "player-detail" && parts[1]) {
         state.selectedPlayerId = decodeURIComponent(parts[1]);
+      } else if (view === "fan-detail" && parts[1]) {
+        state.selectedFanId = decodeURIComponent(parts[1]);
       }
     }
 
@@ -1171,6 +1181,7 @@ img[src*="/players/"],
       if (view === "match-detail" && itemId) state.selectedMatchId = itemId;
       if (view === "article-detail" && itemId) state.selectedArticleId = itemId;
       if (view === "player-detail" && itemId) state.selectedPlayerId = itemId;
+      if (view === "fan-detail" && itemId) state.selectedFanId = itemId;
       syncRouteHash();
       window.scrollTo({ top: 0, behavior: "smooth" });
       render();
@@ -1266,11 +1277,8 @@ img[src*="/players/"],
       };
       const zoneOf = pos => pos <= 2 ? ZONES.up : pos <= 6 ? ZONES.playoff : pos > seasonList.length - 3 ? ZONES.down : { color: "#6B7280" };
       return `
-        <div class="flex flex-wrap gap-x-5 gap-y-2 mb-3 text-[11px] sm:text-xs font-bold text-[#D1D5DB]">
-          ${Object.values(ZONES).map(z => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${z.color}"></span>${z.label}</span>`).join("")}
-        </div>
         <div data-admin-sec="standings" class="overflow-x-auto">
-          <table class="w-full ${isEn ? 'text-left' : 'text-right'} border-collapse text-xs sm:text-sm">
+          <table class="nz-table w-full ${isEn ? 'text-left' : 'text-right'} border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-[#262626] text-[#9CA3AF] text-[11px] sm:text-xs">
                 <th class="py-3 px-2 font-bold">${tr("موضع", "POS")}</th>
@@ -1284,7 +1292,7 @@ img[src*="/players/"],
                 <th class="py-3 px-2 text-center font-bold">${tr("ف.أ", "GD")}</th>
                 <th class="py-3 px-2 text-center font-bold">${tr("نقاط", "PTS")}</th>
                 <th class="py-3 px-2 text-center font-bold">${tr("آخر 5", "FORM")}</th>
-                <th class="py-3 px-2 text-center font-bold hidden md:table-cell">${tr("القادمة", "NEXT")}</th>
+                <th class="py-3 px-2 text-center font-bold">${tr("القادمة", "NEXT")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1311,7 +1319,7 @@ img[src*="/players/"],
                     ${r.pos}
                   </td>
                   <td class="py-3.5 px-2 font-extrabold whitespace-nowrap">
-                    <div class="flex items-center gap-2">
+                    <div class="nz-club flex items-center gap-2">
                       ${getTeamCrestOrLogo(r.club, r.logo, (r.club || "").slice(0,2), 22)}
                       <span class="${isZ ? 'text-[#E85F12]' : 'text-white'}">${trClub(r.club)}</span>
                     </div>
@@ -1325,14 +1333,17 @@ img[src*="/players/"],
                   <td class="py-3.5 px-2 text-center" dir="ltr">${r.gd > 0 ? '+' + r.gd : r.gd}</td>
                   <td class="py-3.5 px-2 text-center font-black text-base">${r.pts}</td>
                   <td class="py-3.5 px-2 text-center whitespace-nowrap">
-                    ${formItems.length ? `<div class="inline-flex items-center gap-1" dir="ltr">${formItems.map(f => `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black text-black" style="background:${colorMap[f] || '#555'}">${formLabels[f] || f}</span>`).join("")}</div>` : '<span class="text-[#525252]">—</span>'}
+                    ${formItems.length ? `<div class="nz-form inline-flex items-center gap-1" dir="ltr">${formItems.map(f => `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black text-black" style="background:${colorMap[f] || '#555'}">${formLabels[f] || f}</span>`).join("")}</div>` : '<span class="text-[#525252]">—</span>'}
                   </td>
-                  <td class="py-3.5 px-2 text-center hidden md:table-cell whitespace-nowrap">${nextCell}</td>
+                  <td class="nz-next py-3.5 px-2 text-center whitespace-nowrap">${nextCell}</td>
                 </tr>
               `;
               }).join("")}
             </tbody>
           </table>
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 mt-4 text-[11px] sm:text-xs font-bold text-[#D1D5DB]">
+          ${Object.values(ZONES).map(z => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${z.color}"></span>${z.label}</span>`).join("")}
         </div>
       `;
     }
@@ -1858,6 +1869,7 @@ img[src*="/players/"],
               </div>
               <button type="submit" class="w-full py-2.5 btn-nz-solid text-sm">${tr("إرسال التوقع", "SUBMIT PREDICTION")}</button>
             </form>
+            <button type="button" onclick="navigate('predictions')" class="w-full mt-3 py-2.5 btn-nz-outline text-sm">${tr("جدول دوري التوقعات", "PREDICTIONS LEAGUE TABLE")}</button>
             ${state.predictions.length ? `
               <div class="mt-6 pt-5 border-t border-[#2B2B2B]">
                 <div class="text-xs font-bold text-[#E85F12] mb-3">${tr("أحدث توقعات الجماهير", "Latest Fan Predictions")}</div>
@@ -1936,7 +1948,7 @@ img[src*="/players/"],
       } else if (state.matchDetailTab === "events") {
         tabBody = renderMatchEvents(m);
       } else if (state.matchDetailTab === "media") {
-        tabBody = `
+        tabBody = renderMatchMedia(m) || `
           <div class="max-w-2xl mx-auto text-center py-10">
             <h3 class="text-2xl sm:text-3xl font-black mb-2">${tr("لا توجد وسائط إضافية حالياً", "No Additional Media Yet")}</h3>
             <p class="text-xs text-[#9CA3AF] mb-6">${tr("عد لاحقاً للتحقق من ملخص الفيديو والصور الرسمية لهذه المباراة", "Check back later for match highlights and official photos")}</p>
@@ -2927,6 +2939,143 @@ img[src*="/players/"],
       `;
     }
 
+    // ---- دوري توقعات الطواحين: الرصيد الأساسي + كل مباراة لها توقعات ونتيجة. تُحسب عند العرض فلا تتكرر النقاط
+    function predLeague() {
+      const pl = APP_DATA.predLeague = APP_DATA.predLeague || {};
+      pl.players = pl.players || [];
+      pl.rounds = pl.rounds || [];
+      return pl;
+    }
+    function samePair(a, b) { return Boolean(a && b) && a.home === b.home && a.away === b.away; }
+    function seasonOf(m) { // الموسم يبدأ في أغسطس
+      const d = new Date(parseArDateMs(m.date) || Date.now());
+      return d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
+    }
+    function predResult(round) {
+      const all = [...(APP_DATA.results || []), ...Object.values(APP_DATA.resultsBySeason || {}).flat()];
+      const r = all.find(x => samePair(x, round) && seasonOf(x) === seasonOf(round));
+      return r && r.hs != null && r.as != null && r.hs !== "" ? r : null;
+    }
+    function predOutcome(pick, r) {
+      const p = /^(\d+)-(\d+)$/.exec(pick || "");
+      if (!p || !r) return "";
+      const h = Number(p[1]), a = Number(p[2]), rh = Number(r.hs), ra = Number(r.as);
+      return h === rh && a === ra ? "exact" : Math.sign(h - a) === Math.sign(rh - ra) ? "partial" : "wrong";
+    }
+    function predTable() {
+      const pl = predLeague();
+      const rounds = pl.rounds.map(x => ({ x, r: predResult(x) })).filter(o => o.r);
+      return pl.players.map(p => {
+        const row = { p, exact: Number(p.exact) || 0, partial: Number(p.partial) || 0, wrong: Number(p.wrong) || 0, quiz: Number(p.quiz) || 0, played: Number(p.played) || 0, pts: Number(p.pts) || 0 };
+        rounds.forEach(({ x, r }) => {
+          const o = predOutcome((x.picks || {})[p.id], r);
+          if (o) { row[o]++; row.played++; row.pts += o === "exact" ? 2 : o === "partial" ? 1 : 0; }
+          if ((x.quiz || {})[p.id]) { row.quiz++; row.pts++; }
+        });
+        return row;
+      }).sort((a, b) => b.pts - a.pts); // عند التساوي يبقى الترتيب السابق
+    }
+    const PRED_COLORS = { exact: "#22C55E", partial: "#FACC15", wrong: "#EF4444" };
+    function predAvatar(p, size) {
+      return p.photo ? `<img src="${escAttr(p.photo)}" alt="" loading="lazy" class="rounded-full object-cover shrink-0" style="width:${size}px;height:${size}px" />`
+        : `<span class="rounded-full bg-[#262626] text-[#9CA3AF] grid place-items-center font-black shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px">${escAttr(String(p.name || "؟").slice(0, 1))}</span>`;
+    }
+    function renderPredRound(round) {
+      const r = predResult(round), pl = predLeague();
+      const list = pl.players.filter(p => /^\d+-\d+$/.test((round.picks || {})[p.id] || ""));
+      if (!list.length) return "";
+      return `
+        <div class="ittihad-card p-4 sm:p-6 mt-8">
+          <h2 class="text-base sm:text-xl font-black mb-1">${tr("توقعات", "Predictions:")} ${escAttr(trClub(round.home))} × ${escAttr(trClub(round.away))}</h2>
+          <p class="text-xs text-[#9CA3AF] mb-4">${r ? `${tr("النتيجة", "Result")}: ${escAttr(trClub(round.home))} ${escAttr(r.hs)} - ${escAttr(r.as)} ${escAttr(trClub(round.away))}` : tr("النقاط تنحسب بعد نهاية المباراة", "Points are added after the match")}</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+            ${list.map(p => {
+              const [h, a] = round.picks[p.id].split("-"), o = predOutcome(round.picks[p.id], r);
+              return `<div class="flex items-center gap-2 bg-[#121212] border border-[#222] rounded px-2.5 py-2 text-xs">${predAvatar(p, 24)}<span class="font-bold truncate flex-1">${escAttr(p.name)}</span><span class="font-black text-sm shrink-0" style="color:${PRED_COLORS[o] || "#E85F12"}">${h} - ${a}</span></div>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }
+    function renderPredictionsView() {
+      const rows = predTable(), rounds = predLeague().rounds;
+      const shown = rounds.find(x => !predResult(x)) || rounds[rounds.length - 1];
+      const cols = [tr("المشاركات", "Played"), tr("توقع دقيق", "Exact"), tr("توقع جزئي", "Partial"), tr("سؤال الجولة", "Quiz"), tr("توقع خاطئ", "Wrong"), tr("النقاط", "Points")];
+      return `
+        <section data-admin-sec="predictions" class="max-w-[1000px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
+          <h1 class="text-2xl sm:text-4xl font-black mb-2">${tr("دوري توقعات الطواحين", "AL-TAWAHEEN PREDICTIONS LEAGUE")}</h1>
+          <p class="text-xs sm:text-sm text-[#9CA3AF] mb-6">${tr("توقع دقيق نقطتين · توقع جزئي نقطة · سؤال الجولة نقطة · توقع خاطئ صفر", "Exact score 2 pts · Right outcome 1 pt · Round question 1 pt · Wrong 0")}</p>
+          ${rows.length ? `<table class="nz-pred w-full border-collapse text-center">
+            <thead><tr><th>${tr("الترتيب", "Pos")}</th><th class="nz-pred-name">${tr("الاسم", "Name")}</th>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+            <tbody>${rows.map((r, i) => `<tr>
+              <td class="font-black">${i + 1}</td>
+              <td class="nz-pred-name"><span class="flex items-center gap-1.5 sm:gap-2.5">${predAvatar(r.p, 28)}<span class="font-extrabold">${escAttr(r.p.name)}</span></span></td>
+              <td>${r.played}</td><td>${r.exact}</td><td>${r.partial}</td><td>${r.quiz}</td><td>${r.wrong}</td><td class="nz-pred-pts">${r.pts}</td>
+            </tr>`).join("")}</tbody></table>` : `<div class="ittihad-card p-8 text-center text-sm text-[#9CA3AF]">${tr("الجدول قريباً", "Table coming soon")}</div>`}
+          ${shown ? renderPredRound(shown) : ""}
+        </section>`;
+    }
+
+    // ---- وسائط المباراة: المضافة من اللوحة، ومعها مقاطع الموقع التي عنوانها «الفريق x الفريق»
+    function matchMedia(m) {
+      const current = [...(APP_DATA.results || []), ...(APP_DATA.fixtures || [])].some(x => x.id === m.id);
+      const own = (APP_DATA.matchMedia || []).filter(x => x.matchId === m.id || (current && samePair(x, m)));
+      const norm = s => String(s || "").replace(/\s+/g, " ").trim();
+      const clips = current ? (APP_DATA.videos || []).filter(v => norm(v.title).startsWith(`${m.home} x ${m.away}`) && !own.some(x => x.ytId === v.ytId)) : [];
+      return { videos: [...own.filter(x => x.ytId), ...clips], images: own.filter(x => x.img && !x.ytId) };
+    }
+    function renderMatchMedia(m) {
+      const { videos, images } = matchMedia(m);
+      if (!videos.length && !images.length) return "";
+      return `<div class="space-y-8">
+        ${videos.length ? `<div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-start">${videos.map(v => renderVideoCardHTML({ category: tr("مقطع", "Clip"), date: "", ...v })).join("")}</div>` : ""}
+        ${images.length ? renderGallery(images.map(x => x.img)) : ""}
+      </div>`;
+    }
+    function renderGallery(list) {
+      return `<div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">${list.map(src => `<button type="button" onclick="openImage(this.firstElementChild.src)" class="block rounded overflow-hidden border border-[#262626] bg-[#0B0B0B]"><img src="${escAttr(src)}" alt="" loading="lazy" decoding="async" class="w-full h-48 sm:h-64 object-cover" /></button>`).join("")}</div>`;
+    }
+    function openImage(src) {
+      const box = document.createElement("div");
+      box.className = "nz-lightbox";
+      box.innerHTML = `<img alt="" /><button type="button" aria-label="${tr("إغلاق", "Close")}">×</button>`;
+      box.firstChild.src = src;
+      const close = () => { box.remove(); document.removeEventListener("keydown", onKey); };
+      const onKey = e => { if (e.key === "Escape") close(); };
+      box.onclick = close;
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(box);
+    }
+
+    // ---- برامج الجمهور: صفحات يضيفها المشرف، لكل صفحة غلاف ونص وصور
+    function renderFanView() {
+      const pages = APP_DATA.fanPages || [];
+      return `
+        <section data-admin-sec="fanPages" class="max-w-[1320px] mx-auto px-4 py-10">
+          <h1 class="text-2xl sm:text-4xl font-black mb-6 sm:mb-8">${tr("برامج الجمهور", "FAN PROGRAMS")}</h1>
+          ${pages.length ? `<div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">${pages.map(p => {
+            const cover = p.img || (p.images || [])[0] || IMAGES.stadiumHero;
+            return `<article onclick="navigate('fan-detail', null, '${p.id}')" class="relative h-52 sm:h-72 rounded overflow-hidden cursor-pointer border border-[#262626] group">
+              <img src="${escAttr(cover)}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+              <h2 class="absolute bottom-0 right-0 left-0 p-3 sm:p-5 font-black text-sm sm:text-xl">${escAttr(trText(p.title))}</h2>
+            </article>`;
+          }).join("")}</div>` : `<div class="ittihad-card p-8 text-center text-sm text-[#9CA3AF]">${tr("قريباً", "Coming soon")}</div>`}
+        </section>`;
+    }
+    function renderFanDetailView() {
+      const p = (APP_DATA.fanPages || []).find(x => x.id === state.selectedFanId);
+      if (!p) return renderFanView();
+      const images = p.images || [];
+      return `
+        <section data-admin-sec="fanPages" class="max-w-[1100px] mx-auto px-4 py-10 space-y-6">
+          <button type="button" onclick="navigate('fan')" class="btn-nz-outline px-4 py-2 text-xs">${tr("كل برامج الجمهور", "ALL FAN PROGRAMS")}</button>
+          <h1 class="text-2xl sm:text-4xl font-black">${escAttr(trText(p.title))}</h1>
+          ${p.img ? `<img src="${escAttr(p.img)}" alt="" class="w-full max-h-[560px] object-contain rounded bg-[#0B0B0B]" />` : ""}
+          ${[].concat(p.body || []).map(t => `<p class="text-sm sm:text-base leading-relaxed text-[#D1D5DB]">${escAttr(trText(t))}</p>`).join("")}
+          ${images.length ? renderGallery(images) : ""}
+        </section>`;
+    }
+
     function renderVideosView() {
       const secs = ensureVideoSections();
       const allVids = APP_DATA.videos || [];
@@ -2968,7 +3117,7 @@ img[src*="/players/"],
       if (opts.body) headers["Content-Type"] = "application/json";
       const auth = opts.token || adminSession();
       if (auth) headers["Authorization"] = "Bearer " + auth;
-      if (opts.method === "PUT") headers["X-NZ-Merge"] = "1"; // اللوحات القديمة ما ترسلها، فيرفضها الخادم
+      if (opts.method === "PUT") headers["X-NZ-Merge"] = "2"; // اللوحات القديمة ما ترسلها، فيرفضها الخادم
       const res = await fetch("/api/" + path, { method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store" });
       let data = {};
       try { data = await res.json(); } catch (e) {}
@@ -3070,6 +3219,7 @@ img[src*="/players/"],
       if (!APP_DATA.hubCards[idx]) return;
       if (field === "ar" && APP_DATA.hubCards[idx].ar !== val) APP_DATA.hubCards[idx].en = ""; // تتجدد مع النشر
       APP_DATA.hubCards[idx][field] = val;
+      quietSave();
     }
 
     async function fetch365JSON(path) {
@@ -3361,6 +3511,7 @@ img[src*="/players/"],
 
     function saveAdminData(msg = "تم حفظ التعديلات وتطبيقها على الموقع") {
       APP_DATA._dirty = true;
+      state.editSeq = (state.editSeq || 0) + 1;
       const savedOk = storeLocalData();
       applySiteTheme();
       showToast(savedOk ? msg : "الصور كبيرة على ذاكرة المتصفح — التعديل ظاهر عندك الآن، اضغط نشر قبل إغلاق الصفحة حتى لا يضيع");
@@ -3392,6 +3543,8 @@ img[src*="/players/"],
         { label: tr("الفريق", "Squad"), target: "team", active: state.view === "team" || state.view === "player-detail" },
         { label: tr("الأخبار", "News"), target: "news", active: state.view === "news" || state.view === "article-detail" },
         { label: tr("المقاطع", "Videos"), target: "videos", active: state.view === "videos" },
+        { label: tr("التوقعات", "Predictions"), target: "predictions", active: state.view === "predictions" },
+        { label: tr("برامج الجمهور", "Fans"), target: "fan", active: state.view === "fan" || state.view === "fan-detail" },
         { label: tr("النادي", "Club"), target: "club", active: state.view === "club" },
         { label: tr("تواصل", "Contact"), target: "contact", active: state.view === "contact" }
       ];
@@ -3410,6 +3563,8 @@ img[src*="/players/"],
       { label: "الفريق الأول", en: "First Team", target: "team", highlight: false },
       { label: "الأخبار", en: "News", target: "news", highlight: false },
       { label: "المقاطع", en: "Videos", target: "videos", highlight: false },
+      { label: "توقعات الطواحين", en: "Predictions", target: "predictions", highlight: false },
+      { label: "برامج الجمهور", en: "Fan Programs", target: "fan", highlight: false },
       { label: "عن النادي", en: "About the Club", target: "club", highlight: false },
       { label: "تواصل معنا", en: "Contact Us", target: "contact", highlight: true }
     ];
@@ -3436,6 +3591,7 @@ img[src*="/players/"],
         if (field === "label" && APP_DATA.navItems[i].label !== val) APP_DATA.navItems[i].en = ""; // تتجدد مع النشر
         APP_DATA.navItems[i][field] = val;
         applySiteTheme();
+        quietSave();
       }
     }
 
@@ -3458,6 +3614,7 @@ img[src*="/players/"],
     function updateSubTabLabelAdmin(key, val) {
       ensureNavAndSubTabs();
       APP_DATA.subTabLabels[key] = val.trim() || key;
+      quietSave();
       render();
     }
 
@@ -3603,6 +3760,7 @@ img[src*="/players/"],
       ensurePartnersArray();
       if (!APP_DATA.footerBoxes[idx]) return;
       APP_DATA.footerBoxes[idx][field] = val;
+      quietSave();
     }
 
     function addFooterBoxAdmin() {
@@ -3844,6 +4002,8 @@ img[src*="/players/"],
       if (state.adminPreviewPage === "team") return renderTeamView();
       if (state.adminPreviewPage === "club") return renderClubView();
       if (state.adminPreviewPage === "contact") return renderContactView();
+      if (state.adminPreviewPage === "predictions") return renderPredictionsView();
+      if (state.adminPreviewPage === "fan") return renderFanView();
       return renderHomeView();
     }
 
@@ -4058,6 +4218,9 @@ img[src*="/players/"],
       ["home", "البداية", "layout-dashboard"],
       ["news", "الأخبار", "newspaper"],
       ["videos", "المقاطع", "play-square"],
+      ["media", "وسائط المباريات", "clapperboard"],
+      ["predictions", "توقعات الطواحين", "trophy"],
+      ["fanPages", "برامج الجمهور", "megaphone"],
       ["images", "صور الموقع", "image"],
       ["messages", "الرسائل", "mail"],
       ["players", "اللاعبين", "users"],
@@ -4071,7 +4234,7 @@ img[src*="/players/"],
       ["translate", "الترجمة", "languages"],
       ["themes", "الألوان", "palette"]
     ];
-    const ADMIN_PREVIEW_FOR = { news: "news", videos: "videos", players: "team", matches: "matches", standings: "matches", images: "club", sections: "home" };
+    const ADMIN_PREVIEW_FOR = { news: "news", videos: "videos", players: "team", matches: "matches", standings: "matches", images: "club", sections: "home", predictions: "predictions", fanPages: "fan" };
     const ADMIN_IMAGES = [
       ["clubHeroImg", "غلاف صفحة النادي", "tuwaiqClub", "club"],
       ["clubAboutImg", "نبذة عن النادي", "tuwaiqClub", "club"],
@@ -4088,7 +4251,7 @@ img[src*="/players/"],
 
     function openAdminPage(id) {
       if (!confirmDropDraft()) return;
-      const own = ["home", "images", "messages", "sections", "settings", "themes", "translate"].includes(id);
+      const own = ["home", "images", "media", "messages", "predictions", "sections", "settings", "themes", "translate"].includes(id);
       state.adminTab = own ? id : "insert";
       if (!own) state.adminInsertSection = id;
       if (ADMIN_PREVIEW_FOR[id]) state.adminPreviewPage = ADMIN_PREVIEW_FOR[id];
@@ -4103,10 +4266,11 @@ img[src*="/players/"],
       const blank = {
         news: { title: "", category: "اخبار النادي", date: formatGregAr(new Date()), excerpt: "", body: "", img: "" },
         videos: { rawUrl: "", title: "", category: (APP_DATA.videoSections || [])[0] || "", date: String(new Date().getFullYear()), thumb: "" },
+        fanPages: { title: "", body: "", img: "", images: [] },
         players: { first: "", last: "", num: "", group: "خط الوسط", pos: "وسط", nat: "السعودية", photo: "", bio: "" }
       }[kind];
       const data = src ? { ...src } : blank;
-      if (kind === "news") {
+      if (kind === "news" || kind === "fanPages") {
         data.body = Array.isArray(data.body) ? data.body.join("\n\n") : (data.body || "");
       }
       state.adminDraft = { kind, id: src ? id : null, data, changed: false };
@@ -4157,6 +4321,9 @@ img[src*="/players/"],
         if (!d.body.length) d.body = [d.title];
         d.excerpt = String(d.excerpt || "").trim() || d.body[0].slice(0, 140);
         d.img = d.img || IMAGES.stadiumHero;
+      } else if (kind === "fanPages") {
+        d.title = d.title.trim();
+        d.body = String(d.body || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
       } else if (kind === "videos") {
         d.rawUrl = String(d.rawUrl || d.ytId || "").trim();
         const parsed = await resolveVideoLink(d.rawUrl);
@@ -4185,7 +4352,7 @@ img[src*="/players/"],
       const idx = list.findIndex(x => x.id === draft.id);
       if (idx >= 0) list[idx] = { ...list[idx], ...d };
       else {
-        d.id = { news: "n-", videos: "v-", players: "p-" }[kind] + Date.now();
+        d.id = { news: "n-", videos: "v-", players: "p-", fanPages: "f-" }[kind] + Date.now();
         if (kind === "players") list.push(d); else list.unshift(d);
       }
       state.adminDraft = null;
@@ -4216,6 +4383,7 @@ img[src*="/players/"],
     const UPDATE_PARTS = {
       full: { label: "تحديث شامل الآن", icon: "refresh-cw", step: "نحدث النتائج والتشكيلات وإحصائيات اللاعبين... تقريباً دقيقة", done: () => "تم التحديث الشامل، وبيظهر للزوار خلال دقيقة تقريباً" },
       players: { label: "تحديث بيانات اللاعبين", icon: "users", step: "نحدث أرقام اللاعبين وأعمارهم ومراكزهم...", done: (now, was) => now.players > was.players ? `تم التحديث، وانضاف ${now.players - was.players} لاعب جديد — راجع اسمه وصورته` : "تم تحديث بيانات اللاعبين" },
+      standings: { label: "تحديث جدول الدوري", icon: "table", step: "نحدث الترتيب والنتائج والمواعيد...", done: () => "تم تحديث جدول الدوري والنتائج والمواعيد" },
       stats: { label: "تحديث الإحصائيات", icon: "bar-chart-3", step: "نحدث الأهداف والصناعة والتقييم...", done: () => "تم تحديث الأهداف والصناعة والتقييم" },
       videos: { label: "سحب المقاطع الجديدة", icon: "download", step: "ندور مقاطع جديدة في تيك توك...", done: (now, was) => now.videos > was.videos ? `انضاف ${now.videos - was.videos} مقطع جديد، وبيظهر للزوار خلال دقيقة تقريباً` : "ما فيه مقاطع جديدة تتبع فقراتك" }
     };
@@ -4445,6 +4613,8 @@ img[src*="/players/"],
         out.push({ group, ar });
       });
       (APP_DATA.news || []).forEach(n => add("الأخبار", n.title, n.excerpt, ...[].concat(n.body || []), n.category));
+      (APP_DATA.fanPages || []).forEach(p => add("برامج الجمهور", p.title, ...[].concat(p.body || [])));
+      (APP_DATA.matchMedia || []).forEach(x => add("المقاطع", x.title));
       add("المقاطع", ...(APP_DATA.videoSections || []));
       (APP_DATA.videos || []).forEach(v => add("المقاطع", v.title, v.category));
       add("نصوص الموقع", c.brandName, c.clubName, c.ctaText, c.bannerTitle, c.bannerBtn, c.sponsorsTitle, c.seoTitle, c.clubFounding1, c.clubFounding2);
@@ -4578,6 +4748,211 @@ img[src*="/players/"],
         }).join("");
     }
 
+    // حفظ بدون إعادة رسم الصفحة حتى لا يضيع مكان الكتابة
+    function quietSave() {
+      APP_DATA._dirty = true;
+      state.editSeq = (state.editSeq || 0) + 1;
+      storeLocalData();
+      const el = document.querySelector(".adm-state");
+      if (el) { el.textContent = "عندك تعديلات ما نُشرت"; el.classList.add("is-dirty"); }
+    }
+
+    // ---- لوحة التوقعات
+    function predMatches() {
+      const pl = predLeague(), res = APP_DATA.results || [];
+      const last = res.findIndex(r => r.id === pl.countedThrough); // ما قبلها محسوب في الرصيد الأساسي
+      return [...(APP_DATA.fixtures || []), ...res.slice(0, last < 0 ? 0 : last)];
+    }
+    function predPicked() {
+      const list = predMatches();
+      return list.find(m => m.home + "|" + m.away === state.predMatch) || list.find(m => samePair(m, APP_DATA.nextMatch)) || list[0];
+    }
+    function predRoundOf(m, make) {
+      const pl = predLeague();
+      const id = `pr-${seasonOf(m)}-${m.home}-${m.away}`.replace(/\s+/g, "-"); // ثابت، فلا تتكرر المباراة لو دخل جهازان
+      let round = pl.rounds.find(x => x.id === id);
+      if (!round && make) pl.rounds.push(round = { id, home: m.home, away: m.away, date: m.date || "", picks: {}, quiz: {} });
+      return round;
+    }
+    function setPick(pid, side, val) {
+      const round = predRoundOf(predPicked(), true);
+      round.picks = round.picks || {};
+      const parts = String(round.picks[pid] || "-").split("-");
+      parts[side] = toEnDigits(val).replace(/\D/g, "").slice(0, 2);
+      if (parts[0] || parts[1]) round.picks[pid] = parts.join("-"); else delete round.picks[pid];
+      quietSave();
+    }
+    function setQuiz(pid, on) {
+      const round = predRoundOf(predPicked(), true);
+      round.quiz = round.quiz || {};
+      if (on) round.quiz[pid] = true; else delete round.quiz[pid];
+      quietSave();
+    }
+    function setPredPlayer(id, field, val) {
+      const p = predLeague().players.find(x => x.id === id);
+      if (!p) return;
+      p[field] = field === "name" ? val.trim() || p.name : Number(toEnDigits(val)) || 0;
+      quietSave();
+    }
+    function addPredPlayer() {
+      const el = document.getElementById("admPredName"), name = el ? el.value.trim() : "";
+      if (!name) { showToast("اكتب اسم المتوقع أول"); return; }
+      pushUndoSnapshot();
+      predLeague().players.push({ id: "pp-" + Date.now(), name, photo: "", played: 0, exact: 0, partial: 0, quiz: 0, wrong: 0, pts: 0 });
+      saveAdminData("انضاف " + name);
+    }
+    function deletePredPlayer(id) {
+      const p = predLeague().players.find(x => x.id === id);
+      if (!p || !confirm("تحذف " + p.name + " من الدوري؟")) return;
+      pushUndoSnapshot();
+      APP_DATA.predLeague.players = APP_DATA.predLeague.players.filter(x => x.id !== id);
+      saveAdminData("تم الحذف — تقدر ترجعه بزر التراجع");
+    }
+    function renderAdminPredictions() {
+      const list = predMatches(), m = predPicked(), pl = predLeague();
+      const round = (m && predRoundOf(m)) || {}, r = m && predResult(m);
+      const label = { exact: "دقيق +2", partial: "جزئي +1", wrong: "خاطئ" };
+      const num = (p, f, t) => `<label class="adm-field"><span>${t}</span><input inputmode="numeric" value="${Number(p[f]) || 0}" onchange="setPredPlayer('${p.id}', '${f}', this.value)" /></label>`;
+      return admHead("توقعات الطواحين", "اختر المباراة واكتب توقع كل واحد، ثم انشر. النقاط والترتيب ينحسبون لحالهم إذا نزلت النتيجة.")
+        + (m ? `<div class="adm-card">
+          <label class="adm-field"><span>المباراة</span><select onchange="state.predMatch=this.value; render();">${list.map(x => `<option value="${escAttr(x.home + "|" + x.away)}" ${x === m ? "selected" : ""}>${escAttr(x.home)} × ${escAttr(x.away)} — ${escAttr(x.date)}</option>`).join("")}</select></label>
+          <p>${r ? `النتيجة: ${escAttr(m.home)} ${escAttr(r.hs)} - ${escAttr(r.as)} ${escAttr(m.away)}` : "اللي ما توقع خل خاناته فاضية. وعلّم «سؤال الجولة» للي جاوب صح."}</p>
+          <div class="adm-picks"><div class="adm-pick adm-pick-head"><span></span><small>${escAttr(m.home)}</small><small>${escAttr(m.away)}</small><small>سؤال الجولة</small></div>
+          ${pl.players.map(p => {
+            const [h = "", a = ""] = String((round.picks || {})[p.id] || "").split("-"), o = predOutcome((round.picks || {})[p.id], r);
+            return `<div class="adm-pick"><span class="adm-pick-name">${predAvatar(p, 32)}<b>${escAttr(p.name)}</b>${o ? `<small style="color:${PRED_COLORS[o]}">${label[o]}</small>` : ""}</span>
+              <input inputmode="numeric" maxlength="2" value="${escAttr(h)}" aria-label="${escAttr(p.name + " — " + m.home)}" oninput="setPick('${p.id}', 0, this.value)" />
+              <input inputmode="numeric" maxlength="2" value="${escAttr(a)}" aria-label="${escAttr(p.name + " — " + m.away)}" oninput="setPick('${p.id}', 1, this.value)" />
+              <input type="checkbox" aria-label="${escAttr(p.name)}: سؤال الجولة" ${(round.quiz || {})[p.id] ? "checked" : ""} onchange="setQuiz('${p.id}', this.checked)" /></div>`;
+          }).join("")}</div></div>` : `<p class="adm-note">ما فيه مباراة قادمة الحين.</p>`)
+        + `<div class="adm-card"><h2>المشاركين</h2><p>الأرقام هنا هي الرصيد قبل بداية التوقعات في الموقع. نقاط المباريات الجديدة تنضاف فوقها لحالها.</p>
+          ${pl.players.map(p => `<details class="adm-fold"><summary>${predAvatar(p, 32)}<b>${escAttr(p.name)}</b></summary>
+            <label class="adm-field"><span>الاسم</span><input value="${escAttr(p.name)}" onchange="setPredPlayer('${p.id}', 'name', this.value)" /></label>
+            <div class="adm-three">${num(p, "played", "المشاركات")}${num(p, "exact", "دقيق")}${num(p, "partial", "جزئي")}${num(p, "quiz", "سؤال الجولة")}${num(p, "wrong", "خاطئ")}${num(p, "pts", "النقاط")}</div>
+            <div class="adm-row"><label class="adm-btn">تغيير الصورة<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => { pushUndoSnapshot(); predLeague().players.find(x => x.id === '${p.id}').photo = url; saveAdminData('تغيرت الصورة'); }, { maxDim: 160 })" /></label>
+            <button type="button" class="adm-btn adm-danger" onclick="deletePredPlayer('${p.id}')">حذف</button></div></details>`).join("")}
+          <div class="adm-row"><input id="admPredName" class="adm-grow" placeholder="اسم مشارك جديد" /><button type="button" onclick="addPredPlayer()" class="adm-btn">إضافة</button></div>
+        </div>`;
+    }
+
+    // ---- وسائط المباريات
+    function mediaMatches() { return [...(APP_DATA.results || []), ...(APP_DATA.fixtures || []).slice(0, 3)]; }
+    function mediaPicked() { return mediaMatches().find(m => m.id === state.mediaMatch) || mediaMatches()[0]; }
+    function addMatchMedia(items) {
+      const m = mediaPicked();
+      pushUndoSnapshot();
+      APP_DATA.matchMedia = [...(APP_DATA.matchMedia || []), ...items.map((x, i) => ({ id: "mm-" + Date.now() + "-" + i, matchId: m.id, home: m.home, away: m.away, ...x }))];
+      saveAdminData("انضاف للمباراة — اضغط نشر عشان يظهر للزوار");
+    }
+    async function addMatchClip(e) {
+      e.preventDefault();
+      const rawUrl = document.getElementById("admMediaUrl").value.trim(), title = document.getElementById("admMediaTitle").value.trim();
+      const parsed = await resolveVideoLink(rawUrl);
+      if (!parsed.isTikTok && !/^[A-Za-z0-9_-]{11}$/.test(parsed.id || "")) { showToast("الرابط مو واضح — انسخ رابط المقطع من يوتيوب أو تيك توك"); return false; }
+      const m = mediaPicked();
+      addMatchMedia([{ rawUrl, ytId: parsed.id, platform: parsed.isTikTok ? "tiktok" : "youtube", title: title || `${m.home} x ${m.away}`, thumb: "" }]);
+    }
+    function setMediaThumb(id, url) {
+      pushUndoSnapshot();
+      APP_DATA.matchMedia.find(x => x.id === id).thumb = url;
+      saveAdminData("تغير الغلاف");
+    }
+    function deleteMatchMedia(id) {
+      pushUndoSnapshot();
+      APP_DATA.matchMedia = APP_DATA.matchMedia.filter(x => x.id !== id);
+      saveAdminData("تم الحذف — تقدر ترجعه بزر التراجع");
+    }
+    // يصغّر عدة صور ثم يسلّمها دفعة واحدة
+    function readImages(inputEl, maxDim, done) {
+      Promise.all([...inputEl.files].map(f => new Promise(ok => handleAdminImageUpload({ files: [f] }, ok, { maxDim })))).then(urls => { if (urls.length) done(urls); });
+    }
+    function renderAdminMedia() {
+      const m = mediaPicked();
+      if (!m) return admHead("وسائط المباريات", "ما فيه مباريات.");
+      const own = (APP_DATA.matchMedia || []).filter(x => x.matchId === m.id || samePair(x, m));
+      const auto = matchMedia(m).videos.filter(v => !own.some(x => x.ytId === v.ytId)).length;
+      return admHead("وسائط المباريات", "مقاطع وصور كل مباراة. تظهر في صفحة المباراة تحت «الوسائط».") + `
+        <div class="adm-card">
+          <label class="adm-field"><span>المباراة</span><select onchange="state.mediaMatch=this.value; render();">${mediaMatches().map(x => `<option value="${escAttr(x.id)}" ${x === m ? "selected" : ""}>${escAttr(x.home)} × ${escAttr(x.away)} — ${escAttr(x.date)}</option>`).join("")}</select></label>
+          ${auto ? `<p>فيه ${auto} من مقاطع الموقع يظهر هنا لحاله لأن عنوانه باسم المباراة.</p>` : ""}
+          <form class="adm-stack" onsubmit="state.formJob = addMatchClip(event)">
+            <label class="adm-field"><span>رابط مقطع من يوتيوب أو تيك توك</span><input id="admMediaUrl" required dir="ltr" placeholder="https://" /></label>
+            <label class="adm-field"><span>عنوان المقطع</span><input id="admMediaTitle" /></label>
+            <button class="adm-btn">إضافة المقطع</button>
+          </form>
+          <label class="adm-btn adm-primary">إضافة صور<input type="file" accept="image/*" multiple class="hidden" onchange="readImages(this, 1600, urls => addMatchMedia(urls.map(img => ({ img }))))" /></label>
+        </div>
+        ${own.length ? `<div class="adm-images">${own.map(x => `<div class="adm-image"><label><img src="${escAttr(x.ytId ? getVideoThumb(x) : x.img)}" alt="" /><span>${x.ytId ? escAttr(x.title) + " — تغيير الغلاف" : "صورة"}</span>${x.ytId ? `<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => setMediaThumb('${x.id}', url), { maxDim: 1280 })" />` : ""}</label><button type="button" onclick="deleteMatchMedia('${x.id}')">حذف</button></div>`).join("")}</div>` : `<p class="adm-note">ما أضفت شي لهذي المباراة.</p>`}`;
+    }
+
+    // ---- برامج الجمهور
+    function renderAdminFan() {
+      if (state.adminDraft && state.adminDraft.kind === "fanPages") {
+        const images = state.adminDraft.data.images || [];
+        return admDraftForm(state.adminDraft.id ? "تعديل الصفحة" : "صفحة جديدة", `
+          ${admField("عنوان الصفحة", "title", { required: true })}
+          ${admDraftImage("img", "صورة الغلاف", 1600)}
+          ${admField("النص", "body", { rows: 5 })}
+          <label class="adm-btn">إضافة صور (تقدر تختار أكثر من صورة)<input type="file" accept="image/*" multiple class="hidden" onchange="addDraftImages(this)" /></label>
+          ${images.length ? `<div class="adm-images">${images.map((src, i) => `<div class="adm-image"><label><img src="${escAttr(src)}" alt="" /></label><button type="button" onclick="setDraft('images', state.adminDraft.data.images.filter((x, n) => n !== ${i})); render();">حذف</button></div>`).join("")}</div>` : ""}`);
+      }
+      return admHead("برامج الجمهور", "كل صفحة لها عنوان وغلاف ونص وصور، مثل التشكيلات وفقرات الجمهور.", `<button type="button" onclick="openAdminDraft('fanPages')" class="adm-btn adm-primary">صفحة جديدة</button>`)
+        + ((APP_DATA.fanPages || []).length ? admList("fanPages", APP_DATA.fanPages, p => ({ img: p.img || (p.images || [])[0], title: p.title, sub: `${(p.images || []).length} صورة`, sortable: true })) : `<p class="adm-note">ما فيه صفحات للحين. اضغط «صفحة جديدة».</p>`);
+    }
+    function addDraftImages(inputEl) {
+      const draft = state.adminDraft;
+      readImages(inputEl, 1600, urls => {
+        if (state.adminDraft !== draft) return;
+        setDraft("images", [...(draft.data.images || []), ...urls]);
+        render();
+      });
+    }
+
+    // يحفظ أي شي مكتوب ومفتوح قبل النشر. يرجع false إذا فيه خانة ناقصة
+    async function saveOpenEdits() {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (state.adminDraft && state.adminDraft.changed) {
+        const form = document.querySelector(".adm-form");
+        if (form && !form.reportValidity()) return false;
+        await saveAdminDraft({ preventDefault() {} });
+        if (state.adminDraft) return false;
+      }
+      state.adminDraft = null;
+      for (let i = 0; i < 6; i++) {
+        const form = [...document.querySelectorAll(".adm-main form:not(.adm-form)")].find(f => f.querySelector("[data-touched]") && !f.querySelector('[type="password"], [name="q"]'));
+        if (!form) break;
+        if (!form.reportValidity()) return false;
+        form.requestSubmit();
+        await new Promise(r => setTimeout(r, 0));
+        const ok = await state.formJob;
+        state.formJob = null;
+        if (ok === false) return false;
+      }
+      return true;
+    }
+    document.addEventListener("input", e => { if (e.target.id && e.target.type !== "password" && e.target.closest && e.target.closest(".adm-main form:not(.adm-form)")) e.target.setAttribute("data-touched", "1"); });
+    document.addEventListener("submit", e => { e.target.querySelectorAll("[data-touched]").forEach(x => x.removeAttribute("data-touched")); }, true);
+
+    // صفحة مفتوحة من زمان تبقى على النسخة القديمة: نجددها إذا رجع لها الزائر ونزلت نسخة جديدة
+    let pageTag = "", tagCheckedAt = Date.now();
+    async function checkNewVersion() {
+      try {
+        const res = await fetch("/", { method: "HEAD", cache: "no-store" });
+        const tag = res.ok ? (res.headers.get("etag") || "").replace(/^W\//, "") : "";
+        if (!tag) return;
+        if (pageTag && pageTag !== tag) {
+          if (state.view === "admin") showToast("نزلت نسخة جديدة من اللوحة — حدّث الصفحة");
+          else if (!APP_DATA._dirty) location.reload();
+        } else pageTag = tag;
+      } catch (e) {}
+    }
+    checkNewVersion();
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || Date.now() - tagCheckedAt < 300000) return;
+      tagCheckedAt = Date.now();
+      checkNewVersion();
+    });
+
     function renderAdminPageBody(page, settingsHTML) {
       if (page === "home") return renderAdminHome();
       if (page === "news") return renderAdminNews();
@@ -4585,11 +4960,14 @@ img[src*="/players/"],
       if (page === "players") return renderAdminPlayers();
       if (page === "images") return renderAdminImages();
       if (page === "sections") return renderAdminSections();
+      if (page === "predictions") return renderAdminPredictions();
+      if (page === "media") return renderAdminMedia();
+      if (page === "fanPages") return renderAdminFan();
       if (page === "messages") return renderAdminMessages();
       if (page === "translate") return renderAdminTranslate();
       const title = (ADMIN_NAV.find(n => n[0] === page) || ["", ""])[1];
       const auto = page === "matches" || page === "standings";
-      return admHead(title, auto ? "هذا القسم يتحدث لحاله. عدّل يدوياً بس إذا احتجت، والتحديث الجاي ممكن يرجّع بيانات المصدر." : "", auto ? admUpdateButton() : "")
+      return admHead(title, auto ? "هذا القسم يتحدث لحاله. عدّل يدوياً بس إذا احتجت، والتحديث الجاي ممكن يرجّع بيانات المصدر." : "", auto ? admUpdateButton("standings") : "")
         + `<div class="adm-card adm-legacy">${settingsHTML}</div>` + (page === "settings" ? renderPasscodeCard("رمز دخول اللوحة", "غيّره متى ما تبي. إذا تغيّر، تطلع كل الأجهزة الداخلة ويلزمها الرمز الجديد.") : "");
     }
 
@@ -4708,15 +5086,15 @@ img[src*="/players/"],
       if (adminSession() && !state.adminMessages) loadAdminMessages();
       const page = adminPage();
       const previewOnly = state.adminPreviewOnly;
-      const showPreview = previewOnly || !["home", "messages", "settings", "standings", "translate"].includes(page);
-      const pagesList = [["home", "الرئيسية"], ["news", "الأخبار"], ["matches", "المباريات"], ["videos", "المقاطع"], ["team", "الفريق"], ["club", "النادي"], ["contact", "تواصل"]];
+      const showPreview = previewOnly || !["home", "media", "messages", "settings", "standings", "translate"].includes(page);
+      const pagesList = [["home", "الرئيسية"], ["news", "الأخبار"], ["matches", "المباريات"], ["videos", "المقاطع"], ["team", "الفريق"], ["club", "النادي"], ["predictions", "التوقعات"], ["fan", "برامج الجمهور"], ["contact", "تواصل"]];
       return `
         <div class="adm">
           <div class="adm-bar">
             <span class="adm-state ${APP_DATA._dirty ? "is-dirty" : ""}">${APP_DATA._dirty ? "عندك تعديلات ما نُشرت" : "كل التعديلات منشورة"}</span>
             <button type="button" onclick="adminUndo()" class="adm-btn" ${state.undoStack.length ? "" : "disabled"}><i data-lucide="undo-2"></i>تراجع</button>
             <button type="button" onclick="state.adminPreviewOnly=!state.adminPreviewOnly; render();" class="adm-btn"><i data-lucide="${previewOnly ? "pencil" : "eye"}"></i>${previewOnly ? "رجوع للتعديل" : "معاينة"}</button>
-            <button type="button" onclick="publishToGitHubLive()" class="adm-btn adm-primary">نشر</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="publishToGitHubLive()" class="adm-btn adm-primary">نشر</button>
           </div>
           <div class="adm-shell ${previewOnly ? "preview-only" : (showPreview ? "" : "no-preview")}">
             ${previewOnly ? "" : `
@@ -5778,6 +6156,7 @@ img[src*="/players/"],
       if (typeof renderQuickNav === "function") renderQuickNav();
       const root = document.getElementById("appRoot");
       if (!root) return;
+      const typed = state.view === "admin" ? [...root.querySelectorAll("[data-touched]")].map(x => [x.id, x.value]) : [];
       try {
         if (state.view === "home") root.innerHTML = renderHomeView();
         else if (state.view === "matches") root.innerHTML = renderMatchesView();
@@ -5790,6 +6169,9 @@ img[src*="/players/"],
         else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
         else if (state.view === "club") root.innerHTML = renderClubView();
         else if (state.view === "contact") root.innerHTML = renderContactView();
+        else if (state.view === "predictions") root.innerHTML = renderPredictionsView();
+        else if (state.view === "fan") root.innerHTML = renderFanView();
+        else if (state.view === "fan-detail") root.innerHTML = renderFanDetailView();
         else if (state.view === "admin") root.innerHTML = renderAdminView();
         else if (state.view === "db") root.innerHTML = renderPrivateDbView();
         else if (state.view === "db") root.innerHTML = renderPrivateDbView();
@@ -5800,6 +6182,7 @@ img[src*="/players/"],
         root.innerHTML = `<div class="max-w-xl mx-auto my-12 p-6 bg-[#141414] border border-[#E85F12] rounded text-center space-y-3"><div class="text-lg font-black text-[#E85F12]">حدث خطأ أثناء عرض الصفحة</div><div class="text-xs text-[#9CA3AF]" dir="ltr">${escAttr(err && err.message ? err.message : String(err))}</div><button type="button" onclick="try{localStorage.removeItem('nz_official_data_v2');}catch(e){} location.reload();" class="btn-nz-solid px-5 py-2 text-xs">إصلاح وإعادة التحميل</button></div>`;
       }
 
+      typed.forEach(([id, v]) => { const el = document.getElementById(id); if (el) { el.value = v; el.setAttribute("data-touched", "1"); } });
       document.querySelectorAll(".nav-link").forEach(btn => {
         btn.classList.toggle("text-[#E85F12]", btn.dataset.view === state.view);
       });
@@ -5865,9 +6248,10 @@ img[src*="/players/"],
       ["hubCards","fixtures","standings","news","players"].forEach(k => {
         if (Array.isArray(parsed[k]) && parsed[k].length > 0) APP_DATA[k] = parsed[k];
       });
-      ["results","videos","videoSections","navItems","footerBoxes","socialLinks","partners","partnersSets"].forEach(k => {
+      ["results","videos","videoSections","navItems","footerBoxes","socialLinks","partners","partnersSets","clipsSeen","fanPages","matchMedia"].forEach(k => {
         if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
       });
+      if (isObj(parsed.predLeague)) APP_DATA.predLeague = parsed.predLeague;
       // نسخ قديمة محفوظة على بعض الأجهزة فيها القائمة السابقة واسم «دوري يلو»
       if ((APP_DATA.navItems || []).some(n => /دوري يلو/.test(n.label))) APP_DATA.navItems = JSON.parse(JSON.stringify(DEFAULT_NAV_ITEMS));
       (APP_DATA.partnersSets || []).forEach(set => { const i = Array.isArray(set) ? set.indexOf("دوري يلو") : -1; if (i >= 0) set[i] = "دوري الأولى"; });
@@ -6082,7 +6466,7 @@ img[src*="/players/"],
 
       for (const k of new Set([...Object.keys(remote), ...Object.keys(APP_DATA)])) {
         if (SPORTS_OR_META.has(k)) continue;
-        const v = combine(k, APP_DATA[k], remote[k]);
+        const v = APP_DATA[k] === undefined ? remote[k] : combine(k, APP_DATA[k], remote[k]);
         if (v !== undefined) APP_DATA[k] = v;
       }
 
@@ -6114,7 +6498,7 @@ img[src*="/players/"],
     }
 
     async function publishToGitHubLive() {
-      if (state.publishing || !confirmDropDraft()) return;
+      if (state.publishing || !await saveOpenEdits()) return;
       if (!state.ghSaved && !await loadTokenState()) {
         state.adminTab = "settings";
         render();
@@ -6124,7 +6508,7 @@ img[src*="/players/"],
       state.publishing = true;
       showToast("جاري النشر للموقع...");
       try {
-        let putRes, untranslated = 0, adminAt = 0;
+        let putRes, untranslated = 0, adminAt = 0, sentSeq = 0, sentText = "";
         // لو نشر جهاز ثاني أو المزامنة في نفس اللحظة يرفض GitHub (409): نقرأ الجديد وندمج ونعيد
         for (let attempt = 0; attempt < 4; attempt++) {
           const file = await siteApi("gh/file"); // الرقم قبل البيانات: لو تغيّرت بينهما يُرفض النشر بدل ما يمسح
@@ -6134,9 +6518,11 @@ img[src*="/players/"],
           protectPublishedData(live.data, Number(APP_DATA._updatedAt || 0));
           untranslated = await translateMissing();
           adminAt = Date.now();
+          sentSeq = state.editSeq || 0;
+          sentText = JSON.stringify({ ...APP_DATA, _dirty: undefined, _sportsAt: undefined, _adminAt: adminAt, _updatedAt: adminAt }, null, 2);
           const payload = {
             message: "Update site data from Admin",
-            content: utf8ToBase64(JSON.stringify({ ...APP_DATA, _dirty: undefined, _sportsAt: undefined, _adminAt: adminAt, _updatedAt: adminAt }, null, 2)),
+            content: utf8ToBase64(sentText),
             branch: "main"
           };
           if (file.data.sha) payload.sha = file.data.sha;
@@ -6147,8 +6533,8 @@ img[src*="/players/"],
         if (putRes.ok) {
           APP_DATA._adminAt = adminAt;
           APP_DATA._updatedAt = adminAt;
-          APP_DATA._dirty = false;
-          rememberPublished(cleanData(APP_DATA));
+          APP_DATA._dirty = (state.editSeq || 0) !== sentSeq; // تعديل كُتب أثناء النشر يبقى للنشر الجاي
+          rememberPublished(cleanData(JSON.parse(sentText)));
           storeLocalData();
           render();
           showToast("تم النشر! يظهر للجميع خلال ~30 ثانية" + (untranslated ? " — بقي " + untranslated + " نص بلا ترجمة إنجليزية، تلقاها في صفحة الترجمة" : ""));

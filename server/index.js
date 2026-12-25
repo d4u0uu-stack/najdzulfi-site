@@ -79,7 +79,7 @@ const GH_ROUTES = {
   "GET /api/gh/run": ["GET", "/actions/workflows/sync-fotmob.yml/runs?event=workflow_dispatch&per_page=1", "application/vnd.github+json"],
   "POST /api/gh/sync": ["POST", "/actions/workflows/sync-fotmob.yml/dispatches", "application/vnd.github+json"]
 };
-const SYNC_PARTS = ["full", "players", "stats", "videos"];
+const SYNC_PARTS = ["full", "players", "standings", "stats", "videos"];
 const MAX_PUBLISH_BYTES = 30_000_000;
 
 async function callGitHub(route, request, token) {
@@ -286,7 +286,7 @@ async function handleApi(request, env, url) {
   if (GH_ROUTES[route]) {
     if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
     // صفحات اللوحة المفتوحة من قبل دمج التعديلات ترسل نسختها القديمة كاملة وتمسح شغل غيرها
-    if (request.method === "PUT" && request.headers.get("X-NZ-Merge") !== "1") return json({ message: "صفحة اللوحة قديمة — حدّث الصفحة وانشر مرة ثانية" }, 409);
+    if (request.method === "PUT" && request.headers.get("X-NZ-Merge") !== "2") return json({ message: "صفحة اللوحة قديمة — حدّث الصفحة وانشر مرة ثانية" }, 409);
     const token = await cookieToken(request, store);
     if (!token) return json({ error: "token" }, 403);
     return callGitHub(route, request, token);
