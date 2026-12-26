@@ -264,6 +264,7 @@ img[src*="/players/"],
 .adm-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.adm-tile{background:#131317;border:1px solid #26262D;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}.adm-tile b{font-size:22px;font-weight:800}
 .adm-stat-list{display:flex;flex-direction:column;gap:4px}.adm-stat-list li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;overflow:hidden;font-size:14px}.adm-stat-bar{position:absolute;inset-block:0;inset-inline-start:0;background:#2B1A10;border-radius:8px}.adm-stat-key,.adm-stat-list b{position:relative}.adm-stat-key{overflow-wrap:anywhere;min-width:0}.adm-stat-list b{white-space:nowrap}
 .adm-chart{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid #3A3A43}.adm-chart div{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0}.adm-chart span{width:100%;background:#E85F12;border-radius:3px 3px 0 0}
+@media (max-width:767px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}} /* أصغر من 16 يكبّر الآيفون الصفحة عند الكتابة */
 @media (max-width:640px){.adm-tiles{grid-template-columns:1fr 1fr}}
 .nz-pred th{font-size:12px;font-weight:700;color:#9CA3AF;padding:10px 6px;border-bottom:1px solid #262626}.nz-pred td{padding:10px 6px;font-size:15px;border-bottom:1px solid #1A1A1A}.nz-pred .nz-pred-name{text-align:start}.nz-pred .nz-pred-pts{font-weight:900;font-size:18px;color:#E85F12}
 .nz-lightbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}.nz-lightbox img{max-width:100%;max-height:92vh;object-fit:contain}.nz-lightbox button{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;font-size:28px;color:#fff}
@@ -511,7 +512,7 @@ footer{background:var(--m-bg)!important}
     </div>
   </div>
 
-  <div id="toastEl" class="fixed bottom-5 left-5 z-50 hidden bg-[#1C1C1C] border border-[#E85F12] text-white px-4 py-3 rounded shadow-2xl text-xs font-bold flex items-center gap-2">
+  <div id="toastEl" style="max-width:calc(100vw - 40px)" class="fixed bottom-5 left-5 z-50 hidden bg-[#1C1C1C] border border-[#E85F12] text-white px-4 py-3 rounded shadow-2xl text-xs font-bold flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-[#E85F12]"></i>
     <span id="toastMsg"></span>
   </div>
@@ -943,17 +944,18 @@ footer{background:var(--m-bg)!important}
       "جدة": "Jeddah", "الجندل": "Al-Jandal", "أبها": "Abha", "البكيرية": "Al-Bukiryah",
       "العربي": "Al-Arabi", "العين": "Al-Ain", "الصفا": "Al-Safa", "الباطن": "Al-Batin",
       "الجبيل": "Al-Jubail", "الحزم": "Al-Hazem", "الطائي": "Al-Tai", "الفيصلي": "Al-Faisaly",
-      "نيوم": "NEOM", "أحد": "Ohod", "القادسية": "Al-Qadsiah", "العروبة": "Al-Orobah", "هجر": "Hajer", "الخلود": "Al-Kholood", "الرياض": "Al-Riyadh", "المنافس": "Opponent"
+      "نيوم": "NEOM", "أحد": "Ohod", "القادسية": "Al-Qadsiah", "العروبة": "Al-Orobah", "هجر": "Hajer", "الخلود": "Al-Kholood", "الرياض": "Al-Riyadh", "المنافس": "Opponent",
+      "الأهلي": "Al-Ahli", "الاتحاد": "Al-Ittihad", "الاتفاق": "Al-Ettifaq", "التعاون": "Al-Taawoun", "الخليج": "Al-Khaleej", "الرجاء البيضاوي": "Raja Casablanca", "الساحل": "Al-Sahel", "السلط": "Al-Salt", "الشارقة": "Sharjah", "الشباب": "Al-Shabab", "الشبيبة القيروانية": "JS Kairouan", "الشعلة": "Al-Shoulla", "الفتح": "Al-Fateh", "الفيحاء": "Al-Fayha", "اللواء": "Al-Lewaa", "الهلال": "Al-Hilal", "الوحدات": "Al-Wehdat", "الوطني": "Al-Watani", "بولو سبور": "Boluspor", "تشاهلاول بياترا نيامتس": "Ceahlaul Piatra Neamt", "تيوتا دورس": "Teuta Durres", "دينامو تيرانا": "Dinamo Tirana", "ريد بل براغانتينو": "RB Bragantino", "سبورتينج براغا": "Sporting Braga", "ستاد ماليان": "Stade Malien", "سكنديربيو": "Skenderbeu", "عمراني سبور": "Umraniyespor", "فلامورتاري فلوري": "Flamurtari", "فيتوريا": "Vitoria", "فيسوا كراكوف": "Wisla Krakow", "كلوج": "CFR Cluj", "لوفتتاري غييروكاستر": "Luftetari Gjirokaster", "لوفيردينسي": "Luverdense", "مازيمبي": "TP Mazembe", "مانيسا": "Manisa", "نادي قطر": "Qatar SC", "نجران": "Najran", "وج": "Wej"
     };
     const CAT_EN_MAP = { "الكل": "All", "استعدادات الفريق": "Team Preparations", "مشروع جديد": "New Project", "القيمة السوقية": "Market Value", "الفريق الأول": "First Team", "النادي": "The Club", "المسؤولية الاجتماعية": "Social Responsibility", "تيك توك الطواحين": "Al-Tawaheen TikTok", "ملخصات وأهداف": "Highlights & Goals" };
-    const POS_EN_MAP = {
+    const POS_EN_MAP = { "جناح": "Winger", "ظهير": "Full-back",
       "حراسة المرمى": "Goalkeepers", "حارس مرمى": "Goalkeeper", "حارس": "Goalkeeper",
       "خط الدفاع": "Defenders", "الدفاع": "Defender", "مدافع": "Defender",
       "خط الوسط": "Midfielders", "الوسط": "Midfielder", "وسط": "Midfielder",
       "خط الهجوم": "Forwards", "الهجوم": "Forward", "مهاجم": "Forward",
       "الجهاز الفني": "Coaching Staff", "المدير الفني": "Head Coach", "مدرب": "Coach", "لاعب": "Player"
     };
-    const NAT_EN_MAP = { "السعودية": "Saudi Arabia", "البرازيل": "Brazil", "الأرجنتين": "Argentina", "الأردن": "Jordan", "ساحل العاج": "Ivory Coast", "مالي": "Mali", "الكونغو": "DR Congo", "تونس": "Tunisia" };
+    const NAT_EN_MAP = { "السعودية": "Saudi Arabia", "البرازيل": "Brazil", "الأرجنتين": "Argentina", "الأردن": "Jordan", "ساحل العاج": "Ivory Coast", "مالي": "Mali", "الكونغو": "DR Congo", "الكونغو الديمقراطية": "DR Congo", "ألبانيا": "Albania", "تونس": "Tunisia" };
     const PLAYER_EN_MAP = {
       "p-22": ["Saad", "Al-Saleh", "Age: 33 | Rating 7.31", "Experienced first-team goalkeeper in the First Division."],
       "p-44": ["Abdullah", "Al-Meshouh", "Age: 35", "Veteran goalkeeper providing reliability in the squad."],
@@ -990,7 +992,7 @@ footer{background:var(--m-bg)!important}
     function trPosCodes(codes) {
       return state.lang === "en" ? codes : String(codes || "").split(",").map(c => POS_CODE_AR[c.trim()] || c.trim()).join("، ");
     }
-    function trPos(pos) { return state.lang === "en" ? (POS_EN_MAP[pos] || pos) : pos; }
+    function trPos(pos) { return state.lang === "en" ? (POS_EN_MAP[String(pos || "").trim()] || pos) : pos; }
     function trNat(nat) { return state.lang === "en" ? (NAT_EN_MAP[nat] || nat) : nat; }
     function trDate(s) {
       if (state.lang !== "en" || !s) return s || "";
@@ -1016,7 +1018,7 @@ footer{background:var(--m-bg)!important}
     function trStadium(s) {
       if (state.lang !== "en" || !s) return s || "";
       return String(s)
-        .replace(/دوري الأولى|دوري الأولى|دوري الأولى|دوري الأولى|دوري الأولى/g, "First Division")
+        .replace(/دوري الدرجة الأولى|دوري الأولى/g, "First Division")
         .replace(/كأس خادم الحرمين الشريفين|كأس الملك/g, "King's Cup")
         .replace(/الجولة\s*(\d+)/g, "Round $1")
         .replace(/دور الـ\s*(\d+)/g, "Round of $1")
@@ -1033,8 +1035,9 @@ footer{background:var(--m-bg)!important}
     function trPlayerName(p) {
       if (state.lang !== "en") return { first: p.first, last: p.last, stats: p.stats, bio: p.bio };
       const e = PLAYER_EN_MAP[p.id];
-      const first = p.firstEn || (e ? e[0] : enText(p.first));
-      const last = p.lastEn || (e ? e[1] : enText(p.last));
+      const full = p.firstEn || e ? "" : String(NAMES_EN[`${p.first} ${p.last}`.trim()] || ""); // الاسم كامل من names.json
+      const first = p.firstEn || (e ? e[0] : full ? full.split(" ")[0] : enText(p.first));
+      const last = p.lastEn || (e ? e[1] : full ? full.split(" ").slice(1).join(" ") : enText(p.last));
       const stats = p.statsEn || (e ? e[2] : enText(p.stats));
       const bio = p.bioEn || (APP_DATA.textsEn || {})[String(p.bio || "").trim()] || (e ? e[3] : `${first} ${last} — ${trPos(p.pos)} at Al-Zulfi Club.`);
       return { first, last, stats, bio };
@@ -1603,9 +1606,9 @@ footer{background:var(--m-bg)!important}
                     <div class="text-[9px] sm:text-[10px] text-[#9CA3AF] mt-1 truncate max-w-[60px] sm:max-w-none">${trClub(f.away || '')}</div>
                   </div>
                 </div>
-                <div class="font-black text-xs sm:text-lg mb-0.5 sm:mb-1 truncate">${f.date || ''}</div>
-                <div class="text-[10px] sm:text-xs font-bold text-[#D1D5DB] mb-0.5 sm:mb-1 truncate">${f.time || ''}</div>
-                <div class="text-[9px] sm:text-[11px] text-[#9CA3AF]  truncate">${f.stadium || ''}</div>
+                <div class="font-black text-xs sm:text-lg mb-0.5 sm:mb-1 truncate">${trDate(f.date)}</div>
+                <div class="text-[10px] sm:text-xs font-bold text-[#D1D5DB] mb-0.5 sm:mb-1 truncate">${trTime(f.time)}</div>
+                <div class="text-[9px] sm:text-[11px] text-[#9CA3AF]  truncate">${trStadium(f.stadium)}</div>
               </button>
             `).join("")}
           </div>
@@ -1768,7 +1771,7 @@ footer{background:var(--m-bg)!important}
           <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
             ${months.map(month => `
               <div>
-                <h2 class="text-2xl sm:text-3xl font-black mb-5">${month}</h2>
+                <h2 class="text-2xl sm:text-3xl font-black mb-5">${trDate(month)}</h2>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                   ${seasonResults.filter(r => r.month === month).map(r => `
                     <div class="ittihad-card p-5 flex flex-col justify-between text-center">
@@ -1817,7 +1820,7 @@ footer{background:var(--m-bg)!important}
         <section data-admin-sec="matches" class="max-w-[1320px] mx-auto px-4 py-10 space-y-12">
           ${months.map(month => `
             <div>
-              <h2 class="text-2xl sm:text-3xl font-black mb-5">${month}</h2>
+              <h2 class="text-2xl sm:text-3xl font-black mb-5">${trDate(month)}</h2>
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 ${seasonFixtures.filter(f => f.month === month).map(f => `
                   <div class="ittihad-card p-5 flex flex-col justify-between text-center">
@@ -1833,9 +1836,9 @@ footer{background:var(--m-bg)!important}
                         <div class="text-[10px] text-[#9CA3AF] mt-1">${trClub(f.away)}</div>
                       </div>
                     </div>
-                    <div class="font-black text-base mb-1">${f.date}</div>
-                    <div class="text-xs font-bold text-[#D1D5DB] mb-1">${f.time}</div>
-                    <div class="text-[11px] text-[#9CA3AF] mb-4 truncate">${f.stadium}</div>
+                    <div class="font-black text-base mb-1">${trDate(f.date)}</div>
+                    <div class="text-xs font-bold text-[#D1D5DB] mb-1">${trTime(f.time)}</div>
+                    <div class="text-[11px] text-[#9CA3AF] mb-4 truncate">${trStadium(f.stadium)}</div>
                     <div class="space-y-2">
                       ${(f.hs !== undefined || String(f.time || "").startsWith("النتيجة:")) ? `
                         <button type="button" onclick="navigate('match-detail', null, '${f.id}'); state.matchDetailTab='stats'; render();" class="w-full py-2 btn-nz-solid text-xs">${tr("معلومات المباراة", "MATCH INFO")}</button>
@@ -2666,7 +2669,8 @@ footer{background:var(--m-bg)!important}
       const seasonOrder = ["2026/2027", "2025/2026", "2024/2025"];
       const sbs = (p.statsBySeason && typeof p.statsBySeason === "object") ? p.statsBySeason : {};
       const extraSeasons = Object.keys(sbs).filter(k => !seasonOrder.includes(k));
-      let availableSeasons = [...seasonOrder, ...extraSeasons].filter(k => sbs[k] && Object.keys(sbs[k]).length > 0);
+      const totals = p.seasonTotals || {}; // مجموع المواسم الماضية مع أي نادٍ
+      let availableSeasons = isStaff ? [] : [...seasonOrder, ...extraSeasons].filter(k => k === "2026/2027" || totals[k] || (sbs[k] && Object.keys(sbs[k]).length > 0));
       if (!availableSeasons.length) availableSeasons = ["2026/2027"];
       if (!state.selectedPlayerSeasonById) state.selectedPlayerSeasonById = {};
       let activeSeason = state.selectedPlayerSeasonById[p.id];
@@ -2675,12 +2679,13 @@ footer{background:var(--m-bg)!important}
         state.selectedPlayerSeasonById[p.id] = activeSeason;
       }
       const isPrimarySeason = (activeSeason === "2026/2027");
-      const ds = (sbs[activeSeason] && Object.keys(sbs[activeSeason]).length > 0) ? sbs[activeSeason] : (p.detailedStats || {});
+      const ds = (sbs[activeSeason] && Object.keys(sbs[activeSeason]).length > 0) ? sbs[activeSeason] : isPrimarySeason ? (p.detailedStats || {}) : {};
 
-      const goalsVal = isPrimarySeason ? parsePlayerNumStat(p, "goals") : (ds.goals != null ? Number(ds.goals) : 0);
-      const assistsVal = isPrimarySeason ? parsePlayerNumStat(p, "assists") : (ds.goal_assist != null ? Number(ds.goal_assist) : 0);
+      const past = isPrimarySeason ? null : totals[activeSeason];
+      const goalsVal = isPrimarySeason ? parsePlayerNumStat(p, "goals") : past ? past.goals : Number(ds.goals) || 0;
+      const assistsVal = isPrimarySeason ? parsePlayerNumStat(p, "assists") : past ? past.assists : Number(ds.goal_assist) || 0;
       const ratingVal = isPrimarySeason ? parsePlayerNumStat(p, "rating") : (ds.rating != null ? Number(ds.rating) : 0);
-      const appsVal = isPrimarySeason ? (p.appearances != null ? Number(p.appearances) : 0) : null;
+      const appsVal = isPrimarySeason ? (p.appearances != null ? Number(p.appearances) : 0) : past ? past.n : null;
       const startsVal = isPrimarySeason ? (p.starts != null ? Number(p.starts) : 0) : null;
       const subsInVal = isPrimarySeason ? (p.subsIn != null ? Number(p.subsIn) : 0) : null;
       const minsVal = ds.mins_played != null ? Number(ds.mins_played) : (isPrimarySeason ? (p.minutes || 0) : 0);
@@ -2700,21 +2705,22 @@ footer{background:var(--m-bg)!important}
       const seasonTiles = [];
       if (!isStaff) {
         const contribVal = (Number(goalsVal) || 0) + (Number(assistsVal) || 0);
-        const minsDisplay = (minsVal != null && minsVal !== "" ? Number(minsVal) : 0) + "'";
-        seasonTiles.push({ val: appsVal != null ? appsVal : "—", lbl: tr("المباريات", "Matches"), accent: appsVal != null });
-        seasonTiles.push({ val: startsVal != null ? startsVal : "—", lbl: tr("أساسي", "Starts"), accent: startsVal != null });
-        seasonTiles.push({ val: subsInVal != null ? subsInVal : "—", lbl: tr("بديل", "Subbed In"), accent: subsInVal != null });
-        seasonTiles.push({ val: minsDisplay, lbl: tr("الدقائق", "Minutes"), accent: true });
-        seasonTiles.push({ val: goalsVal ?? 0, lbl: tr("الأهداف", "Goals"), accent: true });
-        seasonTiles.push({ val: assistsVal ?? 0, lbl: tr("الصناعات", "Assists"), accent: true });
-        seasonTiles.push({ val: contribVal, lbl: tr("المساهمات", "G+A"), accent: true });
-        seasonTiles.push({ val: ycVal ?? 0, lbl: tr("صفراء", "Yellow"), accent: true });
-        seasonTiles.push({ val: rcVal ?? 0, lbl: tr("حمراء", "Red"), accent: true });
-        seasonTiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), accent: true });
+        const tile = (val, lbl, show = true) => { if (show) seasonTiles.push({ val, lbl, accent: true }); };
+        const has = k => isPrimarySeason || ds[k] != null; // الموسم الماضي: نعرض الموجود فقط، بلا أصفار وهمية
+        tile(appsVal, tr("المباريات", "Matches"), appsVal != null);
+        tile(startsVal, tr("أساسي", "Starts"), startsVal != null);
+        tile(subsInVal, tr("بديل", "Subbed In"), subsInVal != null);
+        tile((Number(minsVal) || 0) + "'", tr("الدقائق", "Minutes"), has("mins_played"));
+        tile(goalsVal || 0, tr("الأهداف", "Goals"));
+        tile(assistsVal || 0, tr("الصناعات", "Assists"));
+        tile(contribVal, tr("المساهمات", "G+A"));
+        tile(ycVal || 0, tr("صفراء", "Yellow"), has("yellow_card"));
+        tile(rcVal || 0, tr("حمراء", "Red"), has("red_card"));
+        tile(ratingVal ? ratingVal.toFixed(2) : "—", tr("التقييم", "Rating"), isPrimarySeason || Boolean(ratingVal));
       } else {
-        if (winMatch) seasonTiles.push({ val: winMatch[1] + "%", lbl: tr("نسبة الفوز", "Win Rate"), accent: true });
-        seasonTiles.push({ val: ratingVal ? ratingVal.toFixed(2) : (p.rating || "—"), lbl: tr("التقييم", "Rating"), badge: true });
-        if (p.joined) seasonTiles.push({ val: p.joined, lbl: tr("سنة الانضمام", "Joined") });
+        const hist = p.coachHistory || [], now = hist.find(x => x.season === activeSeason) || hist[hist.length - 1];
+        if (now) [[now.matches, tr("المباريات", "Matches")], [now.win, tr("فوز", "Won")], [now.draw, tr("تعادل", "Drawn")], [now.loss, tr("خسارة", "Lost")], [now.winPct + "%", tr("نسبة الفوز", "Win Rate")], [now.pointsPerGame, tr("نقطة في المباراة", "Points per match")]].forEach(([val, lbl]) => seasonTiles.push({ val, lbl, accent: true }));
+        else if (winMatch) seasonTiles.push({ val: winMatch[1] + "%", lbl: tr("نسبة الفوز", "Win Rate"), accent: true });
       }
 
       // Build grouped detailed stats bars (from activeSeason ds)
@@ -2751,6 +2757,8 @@ footer{background:var(--m-bg)!important}
       // Optional career / trophies sections (shown automatically if populated in data.json)
       const careerList = Array.isArray(p.career) ? p.career : [];
       const trophyList = Array.isArray(p.trophies) ? p.trophies : [];
+      const promotions = isStaff && Array.isArray(p.promotions) ? p.promotions : [];
+      const period = s => isEn ? String(s || "").replace("الآن", "now") : s || "";
 
       return `
         <section data-admin-sec="players" class="w-full">
@@ -2801,6 +2809,7 @@ footer{background:var(--m-bg)!important}
                   : `<span class="px-2.5 py-1 rounded bg-[#121216] border border-[#2B2B2B] text-[11px] font-bold text-[#9CA3AF]" dir="ltr">${tr("موسم", "Season")} ${escAttr(activeSeason)}</span>`)
                 : `<span class="text-[11px] font-bold text-[#9CA3AF]">${tr("دوري الدرجة الأولى", "First Division")}</span>`}
               </div>
+              ${past ? `<p class="text-xs text-[#9CA3AF] mb-3">${tr(`مع ${escAttr(past.club)}${past.part ? "، والمسجل له جزء من الموسم" : ""}`, `With ${escAttr(trClub(past.club))}${past.part ? " (part of the season recorded)" : ""}`)}</p>` : isPrimarySeason && !isStaff && !appsVal ? `<p class="text-xs text-[#9CA3AF] mb-3">${tr("لم يشارك هذا الموسم", "No appearances this season")}</p>` : ""}
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                 ${seasonTiles.map(t => `
                   <div class="bg-[#121216] border border-[#26262b] rounded-xl p-3.5">
@@ -2877,7 +2886,7 @@ footer{background:var(--m-bg)!important}
               </div>
             ` : `
               <div class="ittihad-card p-5 sm:p-6 rounded-2xl ${isEn ? 'text-left' : 'text-right'}">
-                <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-2">${tr("نبذة عن اللاعب", "Player Bio")}</h2>
+                <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-2">${isStaff ? tr("نبذة عن المدرب", "Coach Bio") : tr("نبذة عن اللاعب", "Player Bio")}</h2>
                 <p class="text-sm text-[#D1D5DB] leading-relaxed">${escAttr(pn.bio)}</p>
               </div>
             `}
@@ -2901,26 +2910,36 @@ footer{background:var(--m-bg)!important}
 
             ${careerList.length ? `
               <div class="ittihad-card p-5 rounded-2xl space-y-3">
-                <h2 class="text-sm sm:text-base font-black text-white ${isEn ? 'text-left' : 'text-right'}">${tr("المسيرة والانتقالات", "Career & Transfers")}</h2>
+                <h2 class="text-sm sm:text-base font-black text-white ${isEn ? 'text-left' : 'text-right'}">${isStaff ? tr("مسيرته التدريبية", "Coaching Career") : tr("المسيرة والانتقالات", "Career & Transfers")}</h2>
                 <div class="space-y-2">
                   ${careerList.map(c => `
                     <div class="flex items-center justify-between gap-2 bg-[#141418] border border-[#26262b] rounded-lg px-3 py-2 text-xs">
-                      <span class="font-bold text-white">${escAttr(c.club || "")}</span>
-                      <span class="text-[#9CA3AF]" dir="ltr">${escAttr(c.period || "")}</span>
+                      <span class="font-bold text-white">${escAttr(trClub(c.club || ""))}${c.role ? ` <span class="text-[#9CA3AF] font-normal">(${escAttr(trText(c.role))})</span>` : ""}</span>
+                      <span class="text-[#9CA3AF] shrink-0">${escAttr(period(c.period))}</span>
                     </div>
                   `).join("")}
                 </div>
               </div>
             ` : ''}
 
+            ${promotions.length ? `
+              <div class="ittihad-card p-5 rounded-2xl space-y-3">
+                <h2 class="text-sm sm:text-base font-black text-white text-start">${tr("الصعود إلى دوري المحترفين", "Promotions to the Pro League")} (${promotions.length})</h2>
+                <div class="space-y-2">${promotions.map(x => `<div class="flex items-center justify-between gap-2 bg-[#141418] border border-[#26262b] rounded-lg px-3 py-2 text-xs"><span class="font-bold text-white">${escAttr(trClub(x.club))}</span><span class="text-[#E85F12] font-black" dir="ltr">${escAttr(x.season)}</span></div>`).join("")}</div>
+              </div>` : ""}
+            ${isStaff && p.playing ? `
+              <div class="ittihad-card p-5 rounded-2xl space-y-3">
+                <h2 class="text-sm sm:text-base font-black text-white text-start">${tr("مسيرته لاعبًا", "Playing Career")}</h2>
+                <div class="flex items-center justify-between gap-2 bg-[#141418] border border-[#26262b] rounded-lg px-3 py-2 text-xs"><span class="font-bold text-white">${escAttr(trClub(p.playing.club))} <span class="text-[#9CA3AF] font-normal">(${escAttr(trPos(p.playing.pos))})</span></span><span class="text-[#9CA3AF]" dir="ltr">${escAttr(p.playing.period)}</span></div>
+              </div>` : ""}
             ${trophyList.length ? `
               <div class="ittihad-card p-5 rounded-2xl space-y-3">
                 <h2 class="text-sm sm:text-base font-black text-white ${isEn ? 'text-left' : 'text-right'}">${tr("الألقاب والإنجازات", "Trophies & Honours")}</h2>
                 <div class="space-y-2">
                   ${trophyList.map(t => `
                     <div class="flex items-center justify-between gap-2 bg-[#141418] border border-[#26262b] rounded-lg px-3 py-2 text-xs">
-                      <span class="font-bold text-white">${escAttr(t.title || "")}</span>
-                      <span class="text-[#E85F12] font-black">${escAttr(t.season || "")}</span>
+                      <span class="font-bold text-white">${escAttr(trText(t.title || ""))}</span>
+                      <span class="text-[#E85F12] font-black shrink-0" dir="ltr">${escAttr(t.season || "")}</span>
                     </div>
                   `).join("")}
                 </div>
@@ -3176,8 +3195,7 @@ footer{background:var(--m-bg)!important}
             ${options.length ? `<div class="grid sm:grid-cols-2 gap-2 mt-3">${options.map(([n, t]) => {
               const right = r && q.answer === n;
               return `<div class="flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs sm:text-sm" style="border-color:${right ? PRED_COLORS.exact : "#262626"}"><b class="grid place-items-center w-6 h-6 rounded-full shrink-0 text-black" style="background:${right ? PRED_COLORS.exact : "#E85F12"}">${n}</b><span class="font-bold">${escAttr(trText(t))}</span>${right ? `<span class="ms-auto font-black" style="color:${PRED_COLORS.exact}">${tr("الإجابة", "Answer")}</span>` : ""}</div>`;
-            }).join("")}</div>
-            <p class="text-xs text-[#9CA3AF] mt-3">${tr("جاوب برقم الإجابة فقط.", "Answer with the number only.")}</p>` : ""}
+            }).join("")}</div>` : ""}
           </div>` : ""}
           <p class="text-xs text-[#9CA3AF] mb-4">${r ? `${tr("النتيجة", "Result")}: ${escAttr(trClub(round.home))} ${escAttr(r.hs)} - ${escAttr(r.as)} ${escAttr(trClub(round.away))}` : tr("النقاط تنحسب بعد نهاية المباراة", "Points are added after the match")}</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -3188,23 +3206,44 @@ footer{background:var(--m-bg)!important}
           </div>
         </div>`;
     }
+    // نصوص «نظام البطولة»: تتعدل من اللوحة وتُحفظ في predLeague.rules. {عدد} يصير عدد المشاركين
+    const PRED_RULES = [
+      ["title", "عنوان البطاقة", "نظام البطولة", "How it works"],
+      ["intro", "المقدمة", "مسابقة جماهيرية ينظمها حساب «طواحين نجد». يتوقع المشاركون نتائج مباريات الزلفي ويجمعون النقاط طوال الدوري.", "A fan competition run by Tawaheen Najd. Participants predict Al-Zulfi results and collect points all season."],
+      ["exact", "التوقع الدقيق", "الفائز والنتيجة صح", "Right winner and right score"],
+      ["partial", "التوقع الجزئي", "الفائز صح والنتيجة غلط", "Right winner, wrong score"],
+      ["quiz", "نقطة سؤال الجولة", "إجابة صحيحة", "Correct answer"],
+      ["wrong", "التوقع الخاطئ", "الفائز غلط", "Wrong winner"],
+      ["t1", "العنوان الأول", "المشاركون", "Participants"],
+      ["b1", "نص العنوان الأول", "{عدد} مشارك حالياً في جدول ترتيب واحد، والعدد قابل للزيادة حسب الإقبال.", "{عدد} participants in one table for now. More can join depending on demand."],
+      ["t2", "العنوان الثاني", "سؤال الجولة", "Round question"],
+      ["b2", "نص العنوان الثاني", "سؤال إضافي مع كل جولة عن أحداث المباراة وتفاصيلها.", "An extra question every round about the match."],
+      ["t3", "العنوان الثالث", "الترتيب والتتويج", "Table and winner"],
+      ["b3", "نص العنوان الثالث", "تُجمع النقاط ويتحدث الترتيب بعد كل جولة، وصاحب أعلى رصيد في نهاية الدوري هو البطل.", "Points are added and the table is updated after every round. The highest total at the end of the league wins."]
+    ];
+    function predRule(key) {
+      const [, , ar, en] = PRED_RULES.find(x => x[0] === key), own = (predLeague().rules || {})[key];
+      const fill = s => s.replace("{عدد}", predLeague().players.length);
+      return escAttr(own ? trText(fill(own)) : fill(tr(ar, en)));
+    }
+    function setPredRule(key, val) {
+      const pl = predLeague(), v = val.trim();
+      pl.rules = pl.rules || {};
+      if (v && v !== PRED_RULES.find(x => x[0] === key)[2]) pl.rules[key] = v; else delete pl.rules[key];
+      quietSave();
+    }
     function renderPredRules() {
-      const count = predLeague().players.length;
       const points = [
-        ["exact", tr("التوقع الدقيق", "Exact prediction"), tr("الفائز والنتيجة صح", "Right winner and right score"), tr("نقطتان", "2 pts")],
-        ["partial", tr("التوقع الجزئي", "Partial prediction"), tr("الفائز صح والنتيجة غلط", "Right winner, wrong score"), tr("نقطة", "1 pt")],
-        ["quiz", tr("سؤال الجولة", "Round question"), tr("إجابة صحيحة", "Correct answer"), tr("نقطة", "1 pt")],
-        ["wrong", tr("التوقع الخاطئ", "Wrong prediction"), tr("الفائز غلط", "Wrong winner"), tr("صفر", "0 pts")]
+        ["exact", tr("التوقع الدقيق", "Exact prediction"), predRule("exact"), tr("نقطتان", "2 pts")],
+        ["partial", tr("التوقع الجزئي", "Partial prediction"), predRule("partial"), tr("نقطة", "1 pt")],
+        ["quiz", tr("سؤال الجولة", "Round question"), predRule("quiz"), tr("نقطة", "1 pt")],
+        ["wrong", tr("التوقع الخاطئ", "Wrong prediction"), predRule("wrong"), tr("صفر", "0 pts")]
       ];
-      const parts = [
-        [tr("المشاركون", "Participants"), tr(`${count} مشارك حالياً في جدول ترتيب واحد، والعدد قابل للزيادة حسب الإقبال.`, `${count} participants in one table for now. More can join depending on demand.`)],
-        [tr("سؤال الجولة", "Round question"), tr("سؤال إضافي مع كل جولة عن أحداث المباراة وتفاصيلها. المشارك يختار رقم الإجابة فقط، بدون ما يكتبها.", "An extra question every round about the match. Participants answer with the option number only.")],
-        [tr("الترتيب والتتويج", "Table and winner"), tr("تُجمع النقاط ويتحدث الترتيب بعد كل جولة، وصاحب أعلى رصيد في نهاية الدوري هو البطل.", "Points are added and the table is updated after every round. The highest total at the end of the league wins.")]
-      ];
+      const parts = [1, 2, 3].map(n => [predRule("t" + n), predRule("b" + n)]);
       return `
         <div class="ittihad-card p-4 sm:p-6 mt-8">
-          <h2 class="text-base sm:text-xl font-black mb-2">${tr("نظام البطولة", "How it works")}</h2>
-          <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${tr("مسابقة جماهيرية ينظمها حساب «طواحين نجد». يتوقع المشاركون نتائج مباريات الزلفي ويجمعون النقاط طوال الدوري.", "A fan competition run by Tawaheen Najd. Participants predict Al-Zulfi results and collect points all season.")}</p>
+          <h2 class="text-base sm:text-xl font-black mb-2">${predRule("title")}</h2>
+          <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${predRule("intro")}</p>
           <div class="grid sm:grid-cols-2 gap-2 mt-4">${points.map(([k, name, what, pts]) => `<div class="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#121212] px-3.5 py-3"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${PRED_COLORS[k] || "#FFFFFF"}"></span><span class="min-w-0 flex-1"><b class="block text-sm">${name}</b><span class="block text-xs text-[#9CA3AF]">${what}</span></span><b class="text-sm shrink-0 text-[#E85F12]">${pts}</b></div>`).join("")}</div>
           <div class="grid sm:grid-cols-3 gap-4 mt-5">${parts.map(([t, body]) => `<div><h3 class="font-black text-sm mb-1">${t}</h3><p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${body}</p></div>`).join("")}</div>
         </div>`;
@@ -3234,7 +3273,7 @@ footer{background:var(--m-bg)!important}
       const current = [...(APP_DATA.results || []), ...(APP_DATA.fixtures || [])].some(x => x.id === m.id);
       const own = (APP_DATA.matchMedia || []).filter(x => x.matchId === m.id || (current && samePair(x, m)));
       const norm = s => String(s || "").replace(/\s+/g, " ").trim();
-      const clips = current ? (APP_DATA.videos || []).filter(v => norm(v.title).startsWith(`${m.home} x ${m.away}`) && !own.some(x => x.ytId === v.ytId)) : [];
+      const clips = current ? (APP_DATA.videos || []).filter(v => (v.match === m.home + "|" + m.away || norm(v.title).startsWith(`${m.home} x ${m.away}`)) && !own.some(x => x.ytId === v.ytId)) : [];
       return { videos: [...own.filter(x => x.ytId), ...clips], images: own.filter(x => x.img && !x.ytId) };
     }
     function renderMatchMedia(m) {
@@ -3768,6 +3807,7 @@ footer{background:var(--m-bg)!important}
         { label: tr("النتائج", "Results"), target: "matches:results", active: state.view === "matches" && state.matchesTab === "results" },
         { label: tr("الجداول", "Standings"), target: "matches:standings", active: state.view === "matches" && state.matchesTab === "standings" },
         { label: tr("الإحصائيات", "Stats"), target: "stats", active: state.view === "stats" },
+        { label: tr("إحصائيات الفريق", "Team stats"), target: "team-stats", active: state.view === "team-stats" },
         { label: tr("الفريق", "Squad"), target: "team", active: state.view === "team" || state.view === "player-detail" },
         { label: tr("الأخبار", "News"), target: "news", active: state.view === "news" || state.view === "article-detail" },
         { label: tr("المقاطع", "Videos"), target: "videos", active: state.view === "videos" },
@@ -3789,6 +3829,7 @@ footer{background:var(--m-bg)!important}
       { label: "النتائج", en: "Results", target: "matches:results", highlight: false },
       { label: "جدول الترتيب", en: "Standings", target: "matches:standings", highlight: false },
       { label: "الفريق الأول", en: "First Team", target: "team", highlight: false },
+      { label: "إحصائيات الفريق", en: "Team Stats", target: "team-stats", highlight: false },
       { label: "الأخبار", en: "News", target: "news", highlight: false },
       { label: "المقاطع", en: "Videos", target: "videos", highlight: false },
       { label: "توقعات الطواحين", en: "Predictions", target: "predictions", highlight: false },
@@ -4631,26 +4672,20 @@ footer{background:var(--m-bg)!important}
       const setStep = (text) => { state.fullUpdate = text; if (state.view === "admin") render(); };
       const finish = (msg) => { state.fullUpdate = ""; if (state.view === "admin") render(); showToast(msg); };
       if (!state.ghSaved) { finish("للتحديث الشامل أضف رمز GitHub من نصوص وربط. والموقع يتحدث لحاله كل ساعة"); return; }
-      const lastRun = async () => {
-        const res = await siteApi("gh/run");
-        if (!res.ok) throw new Error(ghError(res));
-        return (res.data.workflow_runs || [])[0] || null;
-      };
       try {
         setStep("نبدأ التحديث...");
-        const before = await lastRun();
         const res = await siteApi("gh/sync", { method: "POST", body: { part } });
         if (!res.ok) throw new Error(ghError(res));
         setStep(job.step);
-        let run = null;
-        for (let i = 0; i < 60; i++) {
+        let done = null;
+        for (let i = 0; i < 60 && !done; i++) {
           await new Promise(r => setTimeout(r, 5000));
-          run = await lastRun();
-          if (run && (!before || run.id !== before.id) && run.status === "completed") break;
-          run = null;
+          const st = await siteApi("gh/request");
+          if (!st.ok && st.status === 401) throw new Error(ghError(st));
+          if (st.ok && st.data && (st.data.done === res.data.id || (st.data.id !== res.data.id && st.data.done === st.data.id && Number(st.data.id) > Number(res.data.id)))) done = st.data;
         }
-        if (!run) { finish("التحديث طوّل أكثر من المعتاد — بيكمل لحاله، حدّث الصفحة بعد شوي"); return; }
-        if (run.conclusion !== "success") { finish("ما اكتمل التحديث — المصدر ما استجاب. بياناتك مثل ما هي، جرب بعد شوي"); return; }
+        if (!done) { finish("التحديث طوّل أكثر من المعتاد — بيكمل لحاله، حدّث الصفحة بعد شوي"); return; }
+        if (done.ok === false) { finish("ما اكتمل التحديث — المصدر ما استجاب. بياناتك مثل ما هي، جرب بعد شوي"); return; }
         const raw = await siteApi("gh/data");
         if (!raw.ok) throw new Error(ghError(raw));
         const remote = raw.data;
@@ -4660,7 +4695,7 @@ footer{background:var(--m-bg)!important}
         finish(job.done(sizes(), was));
       } catch (err) {
         const denied = /^(401|403|404)$/.test(err.message);
-        finish(err.message === "login" ? LOGIN_AGAIN : denied ? "الرمز ما له صلاحية تشغيل التحديث — أضف له صلاحية Actions (Read and write)" : "تعذر الاتصال بـ GitHub — تأكد من النت وجرب مرة ثانية");
+        finish(err.message === "login" ? LOGIN_AGAIN : denied ? "الرمز انتهى أو ما له صلاحية النشر — احفظ رمز جديد من نصوص وربط" : "تعذر الاتصال بـ GitHub — تأكد من النت وجرب مرة ثانية");
       }
     }
 
@@ -4942,6 +4977,7 @@ footer{background:var(--m-bg)!important}
       (APP_DATA.fanPages || []).forEach(p => add("برامج الجمهور", fanSection(p), fanName(p), ...[].concat(p.body || [])));
       (APP_DATA.matchMedia || []).forEach(x => add("المقاطع", x.title));
       add("المقاطع", ...(APP_DATA.videoSections || []));
+      add("نظام التوقعات", ...Object.values((APP_DATA.predLeague || {}).rules || {}).map(x => x.replace("{عدد}", predLeague().players.length)));
       ((APP_DATA.predLeague || {}).rounds || []).forEach(x => { const q = x.q || {}; add("سؤال الجولة", q.text, q.o1, q.o2, q.o3, q.o4); });
       (APP_DATA.videos || []).forEach(v => add("المقاطع", v.title, v.category));
       add("نصوص الموقع", c.brandName, c.clubName, c.ctaText, c.bannerTitle, c.bannerBtn, c.sponsorsTitle, c.seoTitle, c.clubFounding1, c.clubFounding2);
@@ -5164,6 +5200,10 @@ footer{background:var(--m-bg)!important}
               <input inputmode="numeric" maxlength="2" value="${escAttr(a)}" aria-label="${escAttr(p.name + " — " + m.away)}" oninput="setPick('${p.id}', 1, this.value)" />
               <select aria-label="${escAttr(p.name)}: إجابة سؤال الجولة" onchange="setQuizAnswer('${p.id}', this.value)"><option value="">–</option>${["1", "2", "3", "4"].map(n => `<option ${(round.answers || {})[p.id] === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>`;
           }).join("")}</div></div>` : `<p class="adm-note">ما فيه مباراة قادمة الحين.</p>`)
+        + (m ? `<div class="adm-card"><h2>صورة التوقعات لتويتر</h2><p>تصميم فيه اسم كل مشارك وصورته وتوقعه وإجابته في سؤال الجولة. حدّثها بعد أي تعديل.</p>
+          <div class="adm-row"><button type="button" class="adm-btn adm-primary" onclick="makePredCard(0)">جهّز الصورة</button><button type="button" class="adm-btn" onclick="makePredCard(1)">تنزيل الصورة</button></div>
+          <canvas id="predCard" class="hidden" style="width:100%;max-width:520px;border-radius:14px;margin-top:12px" role="img" aria-label="صورة توقعات الجولة"></canvas></div>` : "")
+        + `<div class="adm-card"><h2>نصوص نظام البطولة</h2><p>اكتب {عدد} في أي نص ويطلع مكانها عدد المشاركين. لو مسحت النص يرجع الأصلي.</p><details class="adm-fold"><summary><b>تعديل النصوص</b></summary>${PRED_RULES.map(([k, label, ar]) => `<label class="adm-field"><span>${label}</span><textarea rows="${ar.length > 45 ? 3 : 1}" onchange="setPredRule('${k}', this.value)">${escAttr((pl.rules || {})[k] || ar)}</textarea></label>`).join("")}</details></div>`
         + `<div class="adm-card"><h2>المشاركين</h2><p>الأرقام هنا هي الرصيد قبل بداية التوقعات في الموقع. نقاط المباريات الجديدة تنضاف فوقها لحالها.</p>
           ${pl.players.map(p => `<details class="adm-fold"><summary>${predAvatar(p, 32)}<b>${escAttr(p.name)}</b></summary>
             <label class="adm-field"><span>الاسم</span><input value="${escAttr(p.name)}" onchange="setPredPlayer('${p.id}', 'name', this.value)" /></label>
@@ -5172,6 +5212,59 @@ footer{background:var(--m-bg)!important}
             <button type="button" class="adm-btn adm-danger" onclick="deletePredPlayer('${p.id}')">حذف</button></div></details>`).join("")}
           <div class="adm-row"><input id="admPredName" class="adm-grow" placeholder="اسم مشارك جديد" /><button type="button" onclick="addPredPlayer()" class="adm-btn">إضافة</button></div>
         </div>`;
+    }
+
+    // ---- صورة توقعات الجولة لتويتر
+    async function makePredCard(save) {
+      const m = predPicked(), round = m && predRoundOf(m), pl = predLeague();
+      const picks = (round && round.picks) || {}, ans = (round && round.answers) || {}, q = (round && round.q) || {}, opts = round ? quizOptions(round) : [], r = m && predResult(m);
+      const list = pl.players.filter(p => /^\d+-\d+$/.test(picks[p.id] || "") || ans[p.id]);
+      if (!list.length) { showToast("اكتب توقعات المشاركين أول"); return; }
+      const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+      const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
+      const [hl, al, ...pics] = await Promise.all([load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
+      await document.fonts.ready;
+      const W = 1080, cols = list.length > 7 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 56, gap = 18, rowH = 100, qLines = [];
+      const cv = document.getElementById("predCard"), c = cv.getContext("2d"), fam = getComputedStyle(document.body).fontFamily, F = (s, w = 800) => c.font = `${w} ${s}px ${fam}`;
+      F(32); String(q.text || "").split(" ").forEach(w => { const last = qLines[qLines.length - 1]; if (last && c.measureText(last + " " + w).width <= W - pad * 2 - 64) qLines[qLines.length - 1] = last + " " + w; else if (w) qLines.push(w); });
+      const optRows = Math.ceil(opts.length / 2), qH = q.text ? 92 + qLines.length * 44 + optRows * 52 + 24 : 0, top = 330;
+      const H = Math.max(1080, top + qH + (qH ? 28 : 0) + rows * (rowH + gap) + 96);
+      cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "middle";
+      const box = (x, y, w, h, rad, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, rad); c.fill(); };
+      const text = (s, x, y, size, col, align = "right", max = 0, weight = 800) => { F(size, weight); while (max && c.measureText(s).width > max && size > 16) F(--size, weight); c.fillStyle = col; c.textAlign = align; c.fillText(s, x, y); };
+      c.fillStyle = "#101014"; c.fillRect(0, 0, W, H); c.fillStyle = "#E85F12"; c.fillRect(0, 0, W, 12);
+      text("توقعات الطواحين", W / 2, 76, 52, "#FFFFFF", "center", 0, 900);
+      const crest = (img, x) => { if (!img) return; const k = Math.min(104 / img.width, 104 / img.height); c.drawImage(img, x - img.width * k / 2, 196 - img.height * k / 2, img.width * k, img.height * k); };
+      crest(hl, W / 2 + 330); crest(al, W / 2 - 330);
+      text(m.home, W / 2 + 175, 196, 42, "#FFFFFF", "center", 190); text(m.away, W / 2 - 175, 196, 42, "#FFFFFF", "center", 190);
+      c.direction = "ltr"; text(r ? `${r.as} - ${r.hs}` : "×", W / 2, 196, r ? 52 : 46, "#E85F12", "center", 0, 900); c.direction = "rtl";
+      text(r ? "النتيجة النهائية" : String(m.date || ""), W / 2, 284, 28, "#A9A9B2", "center", 0, 600);
+      let y = top;
+      if (qH) {
+        box(pad, y, W - pad * 2, qH, 22, "#1B1B21");
+        text("سؤال الجولة", W - pad - 32, y + 44, 26, "#E85F12");
+        qLines.forEach((l, i) => text(l, W - pad - 32, y + 92 + i * 44, 32, "#FFFFFF"));
+        opts.forEach(([n, t], i) => {
+          const x = W - pad - 32 - (i % 2) * ((W - pad * 2 - 32) / 2), yy = y + 92 + qLines.length * 44 + Math.floor(i / 2) * 52 + 8, right = r && q.answer === n;
+          box(x - 38, yy - 19, 38, 38, 19, right ? PRED_COLORS.exact : "#E85F12"); text(n, x - 19, yy + 1, 23, "#000000", "center", 0, 900); text(t, x - 52, yy, 27, right ? PRED_COLORS.exact : "#E6E6EA", "right", (W - pad * 2) / 2 - 110, 700);
+        });
+        y += qH + 28;
+      }
+      const w = (W - pad * 2 - gap * (cols - 1)) / cols;
+      list.forEach((p, i) => {
+        const x = W - pad - w - (i % cols) * (w + gap), yy = y + Math.floor(i / cols) * (rowH + gap), mid = yy + rowH / 2, o = predOutcome(picks[p.id], r), col = PRED_COLORS[o] || "#E85F12";
+        box(x, yy, w, rowH, 18, "#1B1B21");
+        const ax = x + w - 56; c.save(); c.beginPath(); c.arc(ax, mid, 36, 0, 7); c.clip();
+        if (pics[i]) { const s = Math.min(pics[i].width, pics[i].height); c.drawImage(pics[i], (pics[i].width - s) / 2, (pics[i].height - s) / 2, s, s, ax - 36, mid - 36, 72, 72); } else { c.fillStyle = "#34343D"; c.fillRect(ax - 36, mid - 36, 72, 72); text(String(p.name).slice(0, 1), ax, mid, 32, "#A9A9B2", "center"); }
+        c.restore();
+        const a = ans[p.id], ok = r && q.answer && a, [ph = "", pa = ""] = String(picks[p.id] || "").split("-"), left = x + 22;
+        if (a) { box(left, mid - 25, 50, 50, 25, ok ? (a === q.answer ? PRED_COLORS.exact : PRED_COLORS.wrong) : "#34343D"); text(a, left + 25, mid + 1, 26, "#FFFFFF", "center", 0, 900); }
+        if (ph) { c.direction = "ltr"; text(`${pa} - ${ph}`, left + (qH ? 128 : 60), mid, 38, col, "center", 0, 900); c.direction = "rtl"; }
+        text(p.name, x + w - 108, mid, 32, "#FFFFFF", "right", w - 108 - (qH ? 218 : 140));
+      });
+      text("najdzulfi.com", W / 2, H - 46, 26, "#A9A9B2", "center", 0, 700);
+      cv.classList.remove("hidden");
+      if (save) cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `tawaheen-predictions-${Date.now()}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
     }
 
     // ---- وسائط المباريات
@@ -5795,12 +5888,8 @@ footer{background:var(--m-bg)!important}
       if (!state.dbSeason) state.dbSeason = "2026/27";
       if (!state.dbSearch) state.dbSearch = "";
       if (!state.dbPosFilter) state.dbPosFilter = "الكل";
-      if (!state.dbTweetType) state.dbTweetType = "scorers";
-      if (typeof state.dbTweetVariant !== "number") state.dbTweetVariant = 0;
       const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));
       if (!state.dbSelectedPlayerId && squad[0]) state.dbSelectedPlayerId = squad[0].id;
-      if (!state.dbCompareA && squad[0]) state.dbCompareA = squad[0].id;
-      if (!state.dbCompareB && squad[1]) state.dbCompareB = squad[1].id;
       try {
         const raw = localStorage.getItem(DB_LOCAL_KEY);
         if (raw && !state._dbHydrated) {
@@ -5989,132 +6078,7 @@ footer{background:var(--m-bg)!important}
       return list.find(r => r.isZulfi || r.club === "الزلفي") || null;
     }
 
-    function buildDbTweetContent(type, variant) {
-      ensureDbStores();
-      const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));
-      const season = state.dbSeason || "2026/27";
-      const z26 = getDbSeasonRow("2026/27");
-      const z25 = getDbSeasonRow("2025/26");
-      const z24 = getDbSeasonRow("2024/25");
-      const topScorer = [...squad].map(p => ({ p, s: getPlayerDbStats(p.id, season) })).sort((a,b) => b.s.goals - a.s.goals)[0];
-      const topAssist = [...squad].map(p => ({ p, s: getPlayerDbStats(p.id, season) })).sort((a,b) => b.s.assists - a.s.assists)[0];
-      const lr = APP_DATA.lastResult || (APP_DATA.results || [])[0] || {};
-      const nm = APP_DATA.nextMatch || (APP_DATA.fixtures || [])[0] || {};
-      const pA = squad.find(p => p.id === state.dbCompareA) || squad[0];
-      const pB = squad.find(p => p.id === state.dbCompareB) || squad[1];
-      const sA = pA ? getPlayerDbStats(pA.id, season) : {};
-      const sB = pB ? getPlayerDbStats(pB.id, season) : {};
-      const pSel = (APP_DATA.players || []).find(p => p.id === state.dbSelectedPlayerId) || squad[0];
-      const sSel = pSel ? getPlayerDbStats(pSel.id, season) : {};
-      const v = (variant || 0) % 2;
 
-      if (type === "scorers" && topScorer) {
-        const name = (topScorer.p.first + " " + topScorer.p.last).trim();
-        const card = {
-          kicker: "أرقام الطواحين · " + season,
-          title: name,
-          subtitle: topScorer.p.pos || "",
-          stats: [
-            ["الأهداف", topScorer.s.goals],
-            ["الصناعات", topScorer.s.assists],
-            ["التقييم", topScorer.s.rating ? topScorer.s.rating.toFixed(2) : "—"]
-          ]
-        };
-        const text = v === 0
-          ? `أرقام تتكلم في دوري الأولى\n\n${name} يتصدر قائمة هدافي #الزلفي موسم ${season}\n• الأهداف: ${topScorer.s.goals}\n• الصناعات: ${topScorer.s.assists}\n• التقييم: ${topScorer.s.rating ? topScorer.s.rating.toFixed(2) : "—"}\n\n#طواحين_نجد #دوري_الأولى`
-          : `ما شاء الله تبارك الله\n${topScorer.s.goals} أهداف + ${topScorer.s.assists} صناعات لـ ${name} حتى الآن في موسم ${season}.\nكم تتوقعون يضيف في الجولة القادمة؟\n\n#الزلفي #طواحين_نجد`;
-        return { text, card };
-      }
-
-      if (type === "compare" && pA && pB) {
-        const nA = (pA.first + " " + pA.last).trim();
-        const nB = (pB.first + " " + pB.last).trim();
-        const card = {
-          kicker: "مقارنة الطواحين · " + season,
-          title: nA + " × " + nB,
-          subtitle: "مقارنة مباشرة بالأرقام",
-          stats: [
-            ["الأهداف", sA.goals + " - " + sB.goals],
-            ["الصناعات", sA.assists + " - " + sB.assists],
-            ["التقييم", (sA.rating ? sA.rating.toFixed(2) : "—") + " - " + (sB.rating ? sB.rating.toFixed(2) : "—")]
-          ]
-        };
-        const text = v === 0
-          ? `مقارنة رقمية بين نجمَي #الزلفي (${season})\n\n${nA} × ${nB}\n• الأهداف: ${sA.goals} — ${sB.goals}\n• الصناعات: ${sA.assists} — ${sB.assists}\n• المساهمات: ${sA.goals + sA.assists} — ${sB.goals + sB.assists}\n• التقييم: ${sA.rating ? sA.rating.toFixed(2) : "—"} — ${sB.rating ? sB.rating.toFixed(2) : "—"}\n\n#طواحين_نجد`
-          : `لو تختار واحد للبدء أساسياً في الجولة القادمة؟\n${nA} (${sA.goals} هدف · ${sA.assists} أسيست)\nأم\n${nB} (${sB.goals} هدف · ${sB.assists} أسيست)؟\n\n#الزلفي #طواحين_نجد`;
-        return { text, card };
-      }
-
-      if (type === "last_result" && lr.home) {
-        const card = {
-          kicker: "نهاية اللقاء",
-          title: `${lr.home} ${lr.hs} - ${lr.as} ${lr.away}`,
-          subtitle: lr.dateText || "دوري الأولى",
-          stats: [
-            ["الترتيب", z26 ? "#" + z26.pos : "—"],
-            ["النقاط", z26 ? z26.pts : "—"],
-            ["الفارق", z26 ? (z26.gd > 0 ? "+" + z26.gd : z26.gd) : "—"]
-          ]
-        };
-        const text = `نهاية المباراة\n${lr.home} ${lr.hs} - ${lr.as} ${lr.away}\n\n${z26 ? `رصيد #الزلفي يرتفع إلى ${z26.pts} نقطة في المركز ${z26.pos} بدوري الأولى (${z26.w} فوز · ${z26.d} تعادل · ${z26.l} خسارة).` : ""}\n\n#طواحين_نجد #دوري_الأولى`;
-        return { text, card };
-      }
-
-      if (type === "next_match" && nm.home) {
-        const card = {
-          kicker: "المواجهة القادمة",
-          title: `${nm.home} × ${nm.away}`,
-          subtitle: (nm.dateText || "") + (nm.stadium ? " | " + nm.stadium : ""),
-          stats: [
-            ["المركز", z26 ? "#" + z26.pos : "—"],
-            ["النقاط", z26 ? z26.pts : "—"],
-            ["المسجل", z26 ? z26.gf : "—"]
-          ]
-        };
-        const text = `المواجهة القادمة للطواحين\n${nm.home} × ${nm.away}\n${nm.dateText || ""}\n${nm.stadium || ""}\n\nشاركنا توقعك للنتيجة!\n\n#الزلفي #طواحين_نجد #دوري_الأولى`;
-        return { text, card };
-      }
-
-      if (type === "seasons") {
-        const card = {
-          kicker: "رحلة الزلفي في 3 مواسم",
-          title: "تطور طواحين نجد",
-          subtitle: "دوري الأولى 2024/25 ← 2026/27",
-          stats: [
-            ["2024/25", z24 ? "#" + z24.pos + " (" + z24.pts + "ن)" : "—"],
-            ["2025/26", z25 ? "#" + z25.pos + " (" + z25.pts + "ن)" : "—"],
-            ["2026/27", z26 ? "#" + z26.pos + " (" + z26.pts + "ن)" : "—"]
-          ]
-        };
-        const text = `ثلاثة مواسم من الثبات والتطور لـ #الزلفي في دوري الأولى\n\n• 2024/25: المركز ${z24 ? z24.pos : "—"} (${z24 ? z24.pts : "—"} نقطة)\n• 2025/26: المركز ${z25 ? z25.pos : "—"} (${z25 ? z25.pts : "—"} نقطة)\n• 2026/27 (الحالي): المركز ${z26 ? z26.pos : "—"} (${z26 ? z26.pts : "—"} نقطة من ${z26 ? z26.p : "—"} مباراة)\n\n#طواحين_نجد #دوري_الأولى`;
-        return { text, card };
-      }
-
-      const selName = pSel ? (pSel.first + " " + pSel.last).trim() : "لاعب الطواحين";
-      const card = {
-        kicker: "بطاقة لاعب · " + season,
-        title: selName,
-        subtitle: pSel ? (pSel.pos || "") : "",
-        stats: [
-          ["المباريات", sSel.matches || 0],
-          ["الأهداف", sSel.goals || 0],
-          ["الصناعات", sSel.assists || 0]
-        ]
-      };
-      const text = `ملف رقمي | ${selName} (${season})\n• المباريات: ${sSel.matches || 0} (أساسي: ${sSel.starts || 0} · بديل: ${sSel.subs || 0})\n• الدقائق: ${sSel.minutes || 0}'\n• الأهداف: ${sSel.goals || 0} | الصناعات: ${sSel.assists || 0}\n• البطاقات: ${sSel.yellow || 0} صفراء · ${sSel.red || 0} حمراء\n\n#الزلفي #طواحين_نجد`;
-      return { text, card };
-    }
-
-    function copyDbTweetText() {
-      const el = document.getElementById("dbTweetText");
-      const txt = el ? el.value : "";
-      if (!txt) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => showToast("تم نسخ التغريدة جاهزة للنشر")).catch(() => showToast("انسخ النص يدوياً"));
-      } else {
-        showToast("انسخ النص يدوياً");
-      }
-    }
 
     function exportPrivateDbJson() {
       ensureDbStores();
@@ -6151,17 +6115,18 @@ footer{background:var(--m-bg)!important}
       reader.readAsText(file);
     }
 
-    // ملف الاستوديو يُحمَّل عند فتح الصفحة الخاصة فقط، فلا يثقل على الزوار
-    function loadStudio() {
-      if (!document.getElementById("studioJs")) {
+    // ملفات تُحمَّل عند فتح صفحتها فقط، فلا تثقل على الزوار
+    function loadPart(id, src) {
+      if (!document.getElementById(id)) {
         const s = document.createElement("script");
-        s.id = "studioJs"; s.src = "/assets/js/studio.js?v=4";
+        s.id = id; s.src = src;
         s.onload = () => render();
-        s.onerror = () => { s.remove(); showToast("تعذر فتح الاستوديو، حدّث الصفحة"); };
+        s.onerror = () => { s.remove(); showToast(tr("تعذر فتح الصفحة، حدّثها", "Could not open the page, please refresh")); };
         document.head.appendChild(s);
       }
-      return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">نفتح الاستوديو...</div>`;
+      return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=5");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6189,7 +6154,7 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs"].includes(state.dbTab)) {
+      if (["pstats", "articles", "clubs", "compare", "tweets"].includes(state.dbTab)) {
         body = window.nzStudio ? nzStudio.view(state.dbTab) : loadStudio();
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
@@ -6299,7 +6264,7 @@ footer{background:var(--m-bg)!important}
                     <label class="block space-y-1 text-xs"><span class="text-[#9CA3AF]">ملاحظات / تفاصيل إضافية</span><input id="dbp_notes" value="${escAttr(st.notes)}" class="w-full bg-[#161616] border border-[#333] rounded px-2 py-1.5 text-white" /></label>
                     <div class="flex flex-wrap gap-2">
                       <button type="button" onclick="savePlayerDbStats('${sel.id}', '${state.dbSeason}')" class="btn-nz-solid px-5 py-2 text-xs">حفظ إحصائيات اللاعب</button>
-                      <button type="button" onclick="state.dbTweetType='player_card'; state.dbTab='tweets'; render();" class="btn-nz-outline px-4 py-2 text-xs">تجهيز تغريدة للاعب</button>
+                      <button type="button" onclick="state.dbTweet=['pcard', '${sel.id}']; state.dbTab='tweets'; render();" class="btn-nz-outline px-4 py-2 text-xs">تجهيز تغريدة للاعب</button>
                     </div>
                   </div>
                 ` : `<div class="text-xs text-[#9CA3AF] bg-[#111] border border-[#262626] rounded-lg p-3">هذا العرض يجمع إحصائيات ${getPlayerDbAllLabel(selSeasons).replace('إجمالي ', '')} تلقائياً. للتعديل، اختر موسماً محدداً من القائمة أعلاه.</div>`}
@@ -6371,7 +6336,7 @@ footer{background:var(--m-bg)!important}
           <div class="ittihad-card p-5 sm:p-7 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-xl font-black text-white">مقارنة الزلفي في آخر 3 مواسم (دوري الأولى)</h2>
-              <button type="button" onclick="state.dbTweetType='seasons'; state.dbTab='tweets'; render();" class="btn-nz-solid px-4 py-1.5 text-xs">تجهيز تغريدة مقارنة المواسم</button>
+              <button type="button" onclick="state.dbTweet=['compare3']; state.dbTab='tweets'; render();" class="btn-nz-solid px-4 py-1.5 text-xs">تجهيز تغريدة مقارنة المواسم</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-right text-xs sm:text-sm border-collapse">
@@ -6409,116 +6374,6 @@ footer{background:var(--m-bg)!important}
                   }).join("")}
                 </tbody>
               </table>
-            </div>
-          </div>
-        `;
-      } else if (state.dbTab === "compare") {
-        const pA = squad.find(p => p.id === state.dbCompareA) || squad[0];
-        const pB = squad.find(p => p.id === state.dbCompareB) || squad[1];
-        const sA = pA ? getPlayerDbStats(pA.id, state.dbSeason) : {};
-        const sB = pB ? getPlayerDbStats(pB.id, state.dbSeason) : {};
-        const metrics = [
-          ["المباريات", sA.matches || 0, sB.matches || 0],
-          ["أساسي", sA.starts || 0, sB.starts || 0],
-          ["بديل", sA.subs || 0, sB.subs || 0],
-          ["دقائق اللعب", sA.minutes || 0, sB.minutes || 0],
-          ["الأهداف", sA.goals || 0, sB.goals || 0],
-          ["الصناعات", sA.assists || 0, sB.assists || 0],
-          ["المساهمات (G+A)", (sA.goals || 0) + (sA.assists || 0), (sB.goals || 0) + (sB.assists || 0)],
-          ["بطاقة صفراء", sA.yellow || 0, sB.yellow || 0],
-          ["بطاقة حمراء", sA.red || 0, sB.red || 0],
-          ["التقييم", sA.rating || 0, sB.rating || 0]
-        ];
-        body = `
-          <div class="ittihad-card p-5 sm:p-7 space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <select onchange="state.dbCompareA=this.value; render();" class="bg-[#0B0B0B] border border-[#E85F12] rounded px-3 py-2 text-xs font-bold text-white">
-                ${squad.map(p => `<option value="${p.id}" ${pA && pA.id===p.id?'selected':''}>${escAttr(p.first + ' ' + p.last)}</option>`).join("")}
-              </select>
-              <select onchange="state.dbSeason=this.value; render();" class="bg-[#0B0B0B] border border-[#333] rounded px-3 py-2 text-xs font-bold text-[#E85F12] text-center">
-                <option value="2026/27" ${state.dbSeason==='2026/27'?'selected':''}>موسم 2026/27</option>
-                <option value="2025/26" ${state.dbSeason==='2025/26'?'selected':''}>موسم 2025/26</option>
-                <option value="2024/25" ${state.dbSeason==='2024/25'?'selected':''}>موسم 2024/25</option>
-                <option value="all" ${state.dbSeason==='all'?'selected':''}>إجمالي 3 مواسم</option>
-              </select>
-              <select onchange="state.dbCompareB=this.value; render();" class="bg-[#0B0B0B] border border-[#555] rounded px-3 py-2 text-xs font-bold text-white">
-                ${squad.map(p => `<option value="${p.id}" ${pB && pB.id===p.id?'selected':''}>${escAttr(p.first + ' ' + p.last)}</option>`).join("")}
-              </select>
-            </div>
-            <div class="space-y-3.5 max-w-2xl mx-auto">
-              ${metrics.map(([lbl, a, b]) => {
-                const tot = (Number(a) || 0) + (Number(b) || 0);
-                const pa = tot ? Math.round((Number(a) / tot) * 100) : 50;
-                const pb = tot ? 100 - pa : 50;
-                return `
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs sm:text-sm">
-                      <span class="font-black text-[#E85F12] w-16 text-right">${lbl==='التقييم' ? Number(a).toFixed(2) : a}</span>
-                      <span class="text-[#9CA3AF] font-bold">${lbl}</span>
-                      <span class="font-black text-white w-16 text-left">${lbl==='التقييم' ? Number(b).toFixed(2) : b}</span>
-                    </div>
-                    <div class="flex h-2 rounded-full overflow-hidden bg-[#222]" dir="rtl">
-                      <div style="width:${pa}%" class="bg-[#E85F12]"></div>
-                      <div style="width:${pb}%" class="bg-[#6B7280]"></div>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-            <div class="text-center">
-              <button type="button" onclick="state.dbTweetType='compare'; state.dbTab='tweets'; render();" class="btn-nz-solid px-6 py-2 text-xs">تجهيز تغريدة مقارنة بين اللاعبَين</button>
-            </div>
-          </div>
-        `;
-      } else if (state.dbTab === "tweets") {
-        const tw = buildDbTweetContent(state.dbTweetType, state.dbTweetVariant);
-        const charLen = tw.text.length;
-        const tTypes = [
-          ["scorers", "هداف الطواحين"],
-          ["compare", "مقارنة لاعبَين"],
-          ["last_result", "ملخص آخر نتيجة"],
-          ["next_match", "المباراة القادمة"],
-          ["seasons", "مقارنة 3 مواسم"],
-          ["player_card", "بطاقة لاعب"]
-        ];
-        body = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-7 ittihad-card p-5 space-y-4">
-              <div class="flex flex-wrap gap-1.5">
-                ${tTypes.map(([k, lbl]) => `
-                  <button type="button" onclick="state.dbTweetType='${k}'; render();" class="px-3 py-1.5 rounded text-xs font-black ${state.dbTweetType===k ? 'bg-[#E85F12] text-black' : 'bg-[#141414] border border-[#333] text-[#D1D5DB]'}">${lbl}</button>
-                `).join("")}
-              </div>
-              <textarea id="dbTweetText" rows="8" class="w-full bg-[#0B0B0B] border border-[#333] focus:border-[#E85F12] rounded-xl p-4 text-sm text-white leading-relaxed outline-none">${tw.text}</textarea>
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="text-xs font-bold ${charLen > 280 ? 'text-red-400' : 'text-[#9CA3AF]'}" dir="ltr">${charLen} / 280</span>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="state.dbTweetVariant=(state.dbTweetVariant+1)%2; render();" class="btn-nz-outline px-4 py-2 text-xs">تبديل الصياغة</button>
-                  <button type="button" onclick="copyDbTweetText()" class="btn-nz-solid px-5 py-2 text-xs">نسخ التغريدة</button>
-                </div>
-              </div>
-            </div>
-            <div class="lg:col-span-5 ittihad-card p-5 space-y-3">
-              <div class="text-xs font-black text-[#9CA3AF]">معاينة بطاقة إحصائية (جاهزة للتصوير للنشر)</div>
-              <div class="rounded-2xl overflow-hidden border border-[#E85F12]/50 bg-gradient-to-br from-[#1C120B] via-[#0F0F0F] to-black p-6 space-y-5 text-center">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-[#E85F12] text-black">${escAttr(tw.card.kicker)}</span>
-                  <span class="text-[11px] font-black text-[#E85F12]" dir="ltr">@najdzulfi</span>
-                </div>
-                <div class="space-y-1 py-2">
-                  <div class="text-2xl font-black text-white">${escAttr(tw.card.title)}</div>
-                  <div class="text-xs text-[#9CA3AF]">${escAttr(tw.card.subtitle)}</div>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                  ${tw.card.stats.map(([lbl, val]) => `
-                    <div class="rounded-xl bg-white/5 border border-white/10 p-3">
-                      <div class="text-lg font-black text-[#E85F12]" dir="ltr">${escAttr(val)}</div>
-                      <div class="text-[10px] text-[#D1D5DB] font-bold mt-0.5">${escAttr(lbl)}</div>
-                    </div>
-                  `).join("")}
-                </div>
-                <div class="text-[10px] text-[#6B7280] font-bold">طواحين نجد · نادي الزلفي السعودي</div>
-              </div>
             </div>
           </div>
         `;
@@ -6645,6 +6500,7 @@ footer{background:var(--m-bg)!important}
         else if (state.view === "article-detail") root.innerHTML = renderArticleDetailView();
         else if (state.view === "team") root.innerHTML = renderTeamView();
         else if (state.view === "stats") root.innerHTML = renderStatsView();
+        else if (state.view === "team-stats") root.innerHTML = window.nzTeamStats ? nzTeamStats.view() : loadPart("teamStatsJs", "/assets/js/team-stats.js?v=1");
         else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
         else if (state.view === "club") root.innerHTML = renderClubView();
         else if (state.view === "contact") root.innerHTML = renderContactView();

@@ -1,7 +1,7 @@
 // عناوين الصفحات وأوصافها، يستخدمها الموقع نفسه وسكربت البناء (scripts/build-seo.mjs) حتى يتطابقان
 (function (root) {
   const SITE = "https://najdzulfi.com", BRAND = "طواحين نجد";
-  const VIEW_PATHS = { home: "/", club: "/club", news: "/news", videos: "/videos", team: "/team", stats: "/stats", contact: "/contact", predictions: "/predictions", fan: "/fans" };
+  const VIEW_PATHS = { home: "/", club: "/club", news: "/news", videos: "/videos", team: "/team", stats: "/stats", "team-stats": "/team-stats", contact: "/contact", predictions: "/predictions", fan: "/fans" };
   const slug = id => String(id || "").replace(/^[mr]365-/, ""); // رابط المباراة ما يتغير بعد نهايتها
   const clean = (t, max) => { const s = String(t || "").replace(/\s+/g, " ").trim(); return s.length > max ? s.slice(0, max - 1).replace(/\s+\S*$/, "") + "…" : s; };
   const playerName = p => `${p.first || ""} ${p.last || ""}`.trim();
@@ -41,6 +41,7 @@
       news: ["أخبار نادي الزلفي", "آخر أخبار نادي الزلفي: المباريات والانتقالات والفريق الأول وكل ما يخص الطواحين."],
       videos: ["مقاطع وملخصات نادي الزلفي", "ملخصات مباريات نادي الزلفي وأهداف الفريق ومقاطع ما قبل المباراة وبعدها."],
       team: ["لاعبو نادي الزلفي وتشكيلة الفريق الأول", "قائمة لاعبي نادي الزلفي والمدرب: المراكز والأرقام والجنسيات وإحصائيات كل لاعب."],
+      "team-stats": ["إحصائيات فريق الزلفي", "أرقام نادي الزلفي هذا الموسم في دوري الأولى: نقاط القوة والضعف، ومعدلاته في المباراة، وترتيبه بين أندية الدوري."],
       stats: ["إحصائيات نادي الزلفي", "هدافو نادي الزلفي وصنّاع اللعب والتقييمات وإحصائيات اللاعبين هذا الموسم."],
       club: ["نبذة عن نادي الزلفي وتاريخه", `${c.clubFounding1 || ""} ${c.clubFounding2 || ""}`],
       contact: ["تواصل معنا", "راسل منصة طواحين نجد، المنصة الجماهيرية المستقلة لمتابعة نادي الزلفي."],

@@ -31,7 +31,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiktok_clips import pull_clips  # noqa: E402
 from names_ar import known_words, transliterate, update_names  # noqa: E402
-from league_clubs import update_clubs  # noqa: E402
+from league_clubs import update_clubs
+from league_extra import update_coach_seasons, update_league  # noqa: E402
+from player_career import fill_careers  # noqa: E402
 from match_details import (  # noqa: E402
     extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data,
     extract_player_stats)
@@ -165,6 +167,7 @@ def load_from_team_page():
             f["home"].get("score"), f["away"].get("score"), st["utcTime"],
             bool(st.get("finished")) and not cancelled, cancelled))
     return {"standings": standings, "matches": matches,
+            "coaches": (team.get("overview") or {}).get("coachHistory") or [],
             "categories": (team.get("stats") or {}).get("players") or [],
             "team_categories": (team.get("stats") or {}).get("teams") or [],
             "squad": (team.get("squad") or {}).get("squad") or []}
@@ -524,12 +527,24 @@ def update_player_stats(players, categories, season_id=None, primary_id=None, se
 
 
 def refresh_clubs(data, src, payloads, force=False):
-    """أرقام الأندية للمقارنة. أي خلل فيها لا يوقف تحديث الموقع."""
+    """أرقام الأندية ولاعبي الدوري للمقارنة. أي خلل فيها لا يوقف تحديث الموقع."""
+    ext = DATA_PATH.parent / "assets" / "ext"
+    stamp = lambda: (ext / "clubs.json").stat().st_mtime_ns if (ext / "clubs.json").exists() else 0
+    before = stamp()
     try:
-        update_clubs(data, DATA_PATH.parent / "assets" / "ext" / "clubs.json", src.get("team_categories") or [], payloads,
-                     fetch_text, federation_records, force)
+        update_clubs(data, ext / "clubs.json", src.get("team_categories") or [], payloads, fetch_text, federation_records, force)
     except Exception as exc:
         print(f"[WARN] تعذرت أرقام الأندية: {exc!r}", file=sys.stderr)
+    try:
+        update_coach_seasons(data, src.get("coaches"))
+        if payloads and (force or stamp() != before or not (ext / "league.json").exists()):  # مع تحديث الأندية فقط، وليس كل ساعة
+            update_league(data, ext / "league.json", payloads, {r["clubEn"]: r["id"] for r in src["standings"]}, fetch_text, extract_next_data)
+    except Exception as exc:
+        print(f"[WARN] تعذرت أرقام لاعبي الدوري: {exc!r}", file=sys.stderr)
+    try:
+        fill_careers(data, fetch_text, extract_next_data)  # لاعب جديد بلا مسيرة: تُجلب مرة واحدة
+    except Exception as exc:
+        print(f"[WARN] مسيرة اللاعبين: {exc!r}", file=sys.stderr)
 
 
 def update_appearances(data):
@@ -540,6 +555,7 @@ def update_appearances(data):
         return
     through = date.fromisoformat(through)
     by_name = {f"{p.get('first', '')} {p.get('last', '')}".strip(): p for p in data["players"]}
+    by_num = {str(p.get("num")): p for p in data["players"] if p.get("num")}  # أسماء بعض التشكيلات بالإنجليزي
     today = datetime.now(KSA).date()
     for row in reversed(data["results"]):
         d = parse_ar_date(row.get("date"))
@@ -553,7 +569,7 @@ def update_appearances(data):
             side = "home" if row["home"] == ZULFI else "away"
             for group, starter in ((lu.get(side), True), (lu.get(side + "Subs"), False)):
                 for x in group or []:
-                    p = by_name.get(x["name"])
+                    p = by_name.get(x["name"]) or by_num.get(str(x.get("num")))
                     if not p:
                         continue
                     field = "starts" if starter else ("subsIn" if x["pos"].startswith("دخل") else "benchUnused")
@@ -561,6 +577,23 @@ def update_appearances(data):
                     p["appearances"] = int(p.get("starts") or 0) + int(p.get("subsIn") or 0)
         through = d
     data["playerAppsThrough"] = through.isoformat()
+
+
+def fill_minutes(data):
+    """دقائق من لا يذكرهم المصدر في قوائمه (دقائق قليلة): تُجمع من ملفات مباريات الدوري هذا الموسم."""
+    start = date(2026, 7, 1) if datetime.now(KSA).date() < date(2027, 7, 1) else date(datetime.now(KSA).year, 7, 1)
+    for p in data["players"]:
+        if not int(p.get("appearances") or 0) or not (p.get("minutes") is None or p.get("minutesFromMatches")):
+            continue
+        total = 0
+        for row in data["results"]:
+            d, side = parse_ar_date(row.get("date")), "h" if row["home"] == ZULFI else "a"
+            path = player_stats_file(row.get("fotmobId") or 0)
+            if d and d >= start and "دوري" in str(row.get("stadium")) and path.exists():
+                got = json.loads(path.read_text(encoding="utf-8")).get(f"{side}{p.get('num')}") or {}
+                total += int((got.get("s") or {}).get("minutes_played") or 0)
+        if total:
+            p["minutes"], p["minutesFromMatches"] = total, True
 
 
 # {قسم المصدر: (الخط, الخط بالإنجليزي, المركز)}
@@ -769,6 +802,34 @@ def match_awaiting_result(data):
     return bool(d and (now.date() - d).days <= 1 and not (last.get("matchEvents") and last.get("matchLineups")))
 
 
+REQUEST_PATH = DATA_PATH.parent / ".github" / "sync-request.json"
+REQUEST_PARTS = {"full": ["--full"], "players": ["--players"], "standings": ["--standings"], "stats": ["--stats"], "videos": ["--videos"]}
+
+
+def pending_request():
+    """طلب تحديث من أزرار اللوحة: {id, part}، ونكتب done بعد تنفيذه لتعرف اللوحة أنه انتهى."""
+    try:
+        req = json.loads(REQUEST_PATH.read_text(encoding="utf-8"))
+        return req if req.get("id") and req.get("done") != req["id"] and req.get("part") in REQUEST_PARTS else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def run():
+    req = pending_request()
+    if not req:
+        return main()
+    if "--images" in sys.argv or "--after-match" in sys.argv or len(sys.argv) == 1:
+        sys.argv[1:] = REQUEST_PARTS[req["part"]]
+    try:
+        ok = main() == 0
+    except Exception as exc:
+        print(f"[ERROR] {exc!r}", file=sys.stderr)
+        ok = False
+    REQUEST_PATH.write_text(json.dumps({**req, "done": req["id"], "ok": ok}, ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0  # حتى تُحفظ النتيجة وتقرأها اللوحة
+
+
 def save(data, before):
     if data == before:
         print("[INFO] لا يوجد جديد")
@@ -812,6 +873,7 @@ def main():
                 return 1
             refresh_clubs(data, src, update_player_stats(data["players"], src["categories"]), force=True)
             update_appearances(data)
+            fill_minutes(data)
         true_ratings(data)
         refresh_player_text(data["players"])
         return save(data, before)
@@ -827,6 +889,7 @@ def main():
     update_squad(data, src.get("squad") or [])
     refresh_clubs(data, src, update_player_stats(data["players"], src["categories"]))
     update_appearances(data)
+    fill_minutes(data)
     true_ratings(data)
     refresh_player_text(data["players"])
     fix_videos(data)
@@ -845,4 +908,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

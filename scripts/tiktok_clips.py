@@ -1,6 +1,6 @@
 """يسحب مقاطع @najdzulfi الجديدة من صفحة التضمين الرسمية في تيك توك (آخر 10 مقاطع) ويضعها في فقراتها.
 
-- المقطع يدخل إذا كان وصفه يخص فقرة موجودة في videoSections (بالهاشتاق أو بصيغته المعتادة)، وغيره يُترك.
+- المقطع يدخل إذا كان وصفه يخص فقرة موجودة في videoSections (بالهاشتاق أو بصيغته المعتادة)، أو عليه هاشتاق مباراة (#الجبلين_الزلفي) فيدخل وسائطها. غيره يُترك.
 - data["clipsSeen"] أرقام كل المقاطع التي دخلت الموقع، حتى لا يرجع مقطع حذفه المشرف.
 """
 import json
@@ -54,10 +54,17 @@ def load_profile(fetch):
     return state["source"]["data"][f"/embed/@{PROFILE}"]["videoList"]
 
 
+def tag_match(video, caption):
+    """يربط المقطع بمباراته من هاشتاق الفريقين (#الجبلين_الزلفي) فيظهر في وسائطها."""
+    teams = teams_of(caption)
+    if teams and not video.get("match"):
+        video["match"] = f"{teams[0]}|{teams[1]}"
+
+
 def pull_clips(data, fetch, save_cover):
     """يرجع False إذا تعذرت قراءة تيك توك."""
     videos = data.setdefault("videos", [])
-    seen = {str(x) for x in data.get("clipsSeen") or []} | {str(v["ytId"]) for v in videos if re.fullmatch(r"\d{15,22}", str(v.get("ytId") or ""))}
+    seen = {str(x) for x in data.get("clipsSeen") or []} | {str(v["ytId"]) for v in videos + (data.get("matchMedia") or []) if re.fullmatch(r"\d{15,22}", str(v.get("ytId") or ""))}
     try:
         clips = load_profile(fetch)
     except Exception as exc:
@@ -67,13 +74,22 @@ def pull_clips(data, fetch, save_cover):
     new = []
     for clip in clips:
         cid = str(clip.get("id") or "")
+        caption = JUNK.sub("", str(clip.get("desc") or ""))
+        for v in videos:
+            if str(v.get("ytId")) == cid:
+                tag_match(v, caption)
         if not re.fullmatch(r"\d{15,22}", cid) or cid in seen or clip.get("privateItem"):
             continue
-        caption = JUNK.sub("", str(clip.get("desc") or ""))
-        section = section_of(caption, data.get("videoSections") or [])
-        if not section:
+        section, teams = section_of(caption, data.get("videoSections") or []), teams_of(caption)
+        game = teams and next((m for m in (data.get("results") or []) + (data.get("fixtures") or []) if (m["home"], m["away"]) == teams), None)
+        if not section and not game:
             continue
-        title, title_en = title_of(caption, section, clubs_en)
+        if section:
+            title, title_en = title_of(caption, section, clubs_en)
+        else:  # عليه هاشتاق مباراة بلا فقرة: يظهر في وسائط المباراة فقط
+            words = " ".join(EMOJI.sub("", re.sub(r"#\w+", "", caption)).split()).strip(" |.،-")
+            words = re.match(r"[^؟?!،.|]*[؟?!]?", words).group().strip()  # أول جملة تكفي عنواناً
+            title, title_en = words[:80] or f"{teams[0]} x {teams[1]}", ""
         thumb = ""
         for key in ("coverUrl", "originCoverUrl"):
             try:
@@ -81,8 +97,15 @@ def pull_clips(data, fetch, save_cover):
                 break
             except Exception as exc:
                 print(f"[WARN] غلاف {cid}: {exc!r}", file=sys.stderr)
+        if not section:
+            data.setdefault("matchMedia", []).append({"id": f"mm-tt-{cid}", "matchId": game["id"], "home": teams[0], "away": teams[1], "platform": "tiktok", "ytId": cid,
+                                                      "rawUrl": f"https://www.tiktok.com/@{PROFILE}/video/{cid}", "title": title, "thumb": thumb})
+            seen.add(cid)
+            print(f"[OK] مقطع مباراة: {title}")
+            continue
         new.append({"id": f"tt-{cid}", "platform": "tiktok", "ytId": cid, "rawUrl": f"https://www.tiktok.com/@{PROFILE}/video/{cid}",
                     "title": title, "category": section, "date": str(datetime.fromtimestamp(int(cid) >> 32, timezone.utc).year), "thumb": thumb})
+        tag_match(new[-1], caption)
         if title_en:
             data.setdefault("textsEn", {}).setdefault(title, title_en)
         seen.add(cid)

@@ -6,7 +6,7 @@ on:
     - cron: '2 * * * *'
     # بعد المباريات: فحص كل 20 دقيقة من 4 م إلى 1 ص، ويخرج فوراً إذا لم تنته مباراة
     - cron: '7,27,47 13-21 * * *'
-  # أزرار التحديث في لوحة التحكم تشغّل هذا
+  # تشغيل يدوي من صفحة Actions
   workflow_dispatch:
     inputs:
       part:
@@ -15,9 +15,10 @@ on:
         options: [full, players, standings, stats, videos]
         default: full
   # بعد كل نشر من اللوحة: نقل الصور من data.json إلى ملفات ليبقى الموقع خفيفاً
+  # وملف الطلب تكتبه أزرار التحديث في اللوحة، فلا يحتاج الرمز صلاحية Actions
   push:
     branches: [main]
-    paths: [data.json]
+    paths: [data.json, .github/sync-request.json]
 
 permissions:
   contents: write
@@ -41,7 +42,6 @@ jobs:
 
       # لتصغير أغلفة المقاطع، والتحديث يكمل بدونها
       - name: Install Pillow
-        if: github.event_name != 'push'
         continue-on-error: true
         run: pip install -q pillow
 
@@ -52,7 +52,7 @@ jobs:
 
       - name: Commit and push updated data
         run: |
-          git add data.json names.json
+          git add data.json names.json .github/sync-request.json
           git add assets/uploads assets/ext 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes"

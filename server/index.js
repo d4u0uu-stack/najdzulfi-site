@@ -91,8 +91,9 @@ const GH_ROUTES = {
   "GET /api/gh/file": ["GET", "/contents/data.json?ref=main", "application/vnd.github.object+json"],
   "GET /api/gh/data": ["GET", "/contents/data.json?ref=main", "application/vnd.github.raw+json"],
   "PUT /api/gh/data": ["PUT", "/contents/data.json", "application/vnd.github+json"],
-  "GET /api/gh/run": ["GET", "/actions/workflows/sync-fotmob.yml/runs?event=workflow_dispatch&per_page=1", "application/vnd.github+json"],
-  "POST /api/gh/sync": ["POST", "/actions/workflows/sync-fotmob.yml/dispatches", "application/vnd.github+json"]
+  // أزرار التحديث تكتب طلبها في هذا الملف وتقرأ نتيجته منه: يكفيها نفس صلاحية النشر
+  "GET /api/gh/request": ["GET", "/contents/.github/sync-request.json?ref=main", "application/vnd.github.raw+json"],
+  "POST /api/gh/sync": ["PUT", "/contents/.github/sync-request.json", "application/vnd.github+json"]
 };
 const SYNC_PARTS = ["full", "players", "standings", "stats", "videos"];
 const MAX_PUBLISH_BYTES = 30_000_000;
@@ -101,15 +102,20 @@ async function callGitHub(route, request, token) {
   const [method, path, accept] = GH_ROUTES[route];
   const headers = { "Authorization": "Bearer " + token, "Accept": accept, "User-Agent": "najdzulfi-site" };
   let body;
-  if (method === "PUT") {
+  const id = String(Date.now());
+  if (request.method === "POST") {
+    const { part } = await readJSON(request, 200) || {}, chosen = SYNC_PARTS.includes(part) ? part : "full";
+    const now = await fetch(REPO_API + path + "?ref=main", { headers: { ...headers, "Accept": "application/vnd.github.object+json" } });
+    if (!now.ok && now.status !== 404) return json({ message: "read" }, now.status);
+    const sha = now.ok ? (await now.json()).sha : undefined;
+    body = JSON.stringify({ message: "Update request: " + chosen, branch: "main", sha, content: btoa(JSON.stringify({ id, part: chosen }) + "\n") });
+  } else if (method === "PUT") {
     body = await request.arrayBuffer();
     if (body.byteLength > MAX_PUBLISH_BYTES) return json({ message: "too large" }, 413);
-  } else if (method === "POST") {
-    const { part } = await readJSON(request, 200) || {};
-    body = JSON.stringify({ ref: "main", inputs: { part: SYNC_PARTS.includes(part) ? part : "full" } });
   }
   if (body) headers["Content-Type"] = "application/json";
   const res = await fetch(REPO_API + path, { method, headers, body });
+  if (request.method === "POST" && res.ok) return json({ id });
   return new Response(res.status === 204 ? "{}" : res.body, {
     status: res.status === 204 ? 200 : res.status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
