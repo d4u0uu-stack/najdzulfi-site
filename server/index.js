@@ -62,13 +62,28 @@ async function sealToken(token, hexKey) {
   return toB64(iv) + "." + toB64(new Uint8Array(box));
 }
 
-async function cookieToken(request, store) {
-  const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)nz_gh=([\w-]+)\.([\w-]+)/);
+async function openToken(sealed, store) {
+  const m = /^([\w-]+)\.([\w-]+)$/.exec(sealed || "");
   if (!m) return "";
   try {
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(m[1]) }, await aesKey(await store.cookieKey()), fromB64(m[2]));
     return new TextDecoder().decode(plain);
   } catch { return ""; }
+}
+
+function cookieToken(request, store) {
+  const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)nz_gh=([\w.-]+)/);
+  return openToken(m && m[1], store);
+}
+
+// رمز النشر محفوظ هنا مشفّراً، ويعمل من أي جهاز وعنوان لمن دخل اللوحة. الجهاز اللي حفظه قبل ينتقل رمزه لحاله.
+// null: ما انحفظ أبداً، و"" : صاحبه حذفه من كل الأجهزة
+async function publishToken(request, store) {
+  const saved = await store.config("gh_token");
+  if (saved !== null) return openToken(saved, store);
+  const token = await cookieToken(request, store);
+  if (token && await canPublish(token)) await store.setConfig("gh_token", await sealToken(token, await store.cookieKey()));
+  return token;
 }
 
 // طلبات GitHub المسموحة للوحة، ولا غيرها
@@ -372,23 +387,32 @@ async function handleApi(request, env, url) {
     return json(result, status);
   }
 
-  if (route === "GET /api/token") return json({ saved: Boolean(await cookieToken(request, store)) });
-  if (route === "DELETE /api/token") return withCookie(json({ ok: true }), "", 0);
+  if (route === "GET /api/token") {
+    const device = Boolean(await cookieToken(request, store)); // هذا الجهاز نفسه لُصق فيه الرمز
+    return json({ device, saved: await store.validSession(bearer(request)) ? Boolean(await publishToken(request, store)) : device });
+  }
+  if (route === "DELETE /api/token") {
+    if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+    await store.setConfig("gh_token", "");
+    return withCookie(json({ ok: true }), "", 0);
+  }
   if (route === "POST /api/token") {
     const data = await readJSON(request, 1000);
     const token = String((data && data.token) || "").trim();
     if (!/^[\w-]{20,300}$/.test(token)) return json({ error: "invalid" }, 400);
     if (!await store.allowVisitor("token", ip, 10, HOUR)) return json({ error: "too_many" }, 429);
     if (!await canPublish(token)) return json({ error: "denied" }, 403);
-    return withCookie(json({ ok: true }), await sealToken(token, await store.cookieKey()), TOKEN_DAYS * 86400);
+    const sealed = await sealToken(token, await store.cookieKey());
+    if (await store.validSession(bearer(request))) await store.setConfig("gh_token", sealed);
+    return withCookie(json({ ok: true }), sealed, TOKEN_DAYS * 86400);
   }
 
-  // النشر يحتاج الاثنين: دخول اللوحة ورمز النشر المحفوظ في هذا الجهاز
+  // النشر يحتاج دخول اللوحة، ورمز النشر المحفوظ في الخادم
   if (GH_ROUTES[route]) {
     if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
     // صفحات اللوحة المفتوحة من قبل دمج التعديلات ترسل نسختها القديمة كاملة وتمسح شغل غيرها
     if (request.method === "PUT" && request.headers.get("X-NZ-Merge") !== "2") return json({ message: "صفحة اللوحة قديمة — حدّث الصفحة وانشر مرة ثانية" }, 409);
-    const token = await cookieToken(request, store);
+    const token = await publishToken(request, store);
     if (!token) return json({ error: "token" }, 403);
     return callGitHub(route, request, token);
   }

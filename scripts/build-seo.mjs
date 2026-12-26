@@ -63,7 +63,7 @@ function build() {
     "/stats": () => `<h1>إحصائيات نادي الزلفي</h1>${list([...players].sort((x, y) => (Number(y.goals) || 0) - (Number(x.goals) || 0)).filter(p => p.appearances).map(p => h(`${S.playerName(p)}: ${p.appearances} مباراة، ${p.goals || 0} هدف، ${p.assists || 0} صناعة`)))}`,
     "/club": () => `<h1>نادي الزلفي</h1>${paras([c.clubFounding1, c.clubFounding2]).map(t => `<p>${h(t)}</p>`).join("")}`,
     "/contact": () => `<h1>تواصل معنا</h1><p>طواحين نجد منصة جماهيرية مستقلة تتابع نادي الزلفي.</p>`,
-    "/predictions": () => `<h1>دوري توقعات الطواحين</h1><p>توقع دقيق نقطتين، توقع جزئي نقطة، سؤال الجولة نقطة.</p>`,
+    "/predictions": () => `<h1>دوري توقعات الطواحين</h1><p>مسابقة جماهيرية ينظمها حساب طواحين نجد لتوقع نتائج مباريات الزلفي. التوقع الدقيق نقطتين، والتوقع الجزئي نقطة، وسؤال الجولة نقطة، والتوقع الخاطئ صفر.</p>`,
     "/fans": () => `<h1>برامج جمهور نادي الزلفي</h1>${list(fans.map(f => a("/fans/" + encodeURIComponent(f.id), f.title)))}`
   };
   const LD = {};

@@ -269,7 +269,7 @@ img[src*="/players/"],
 .nz-lightbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}.nz-lightbox img{max-width:100%;max-height:92vh;object-fit:contain}.nz-lightbox button{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;font-size:28px;color:#fff}
 @media (max-width:640px){.nz-pred{table-layout:fixed}.nz-pred th{font-size:8.5px;letter-spacing:-.2px;padding:8px 0;line-height:1.35}.nz-pred td{font-size:13px;padding:9px 1px}.nz-pred th.nz-pred-name{width:27%}.nz-pred th:nth-child(3){width:13.5%}.nz-pred .nz-pred-name span span{font-size:12px;overflow-wrap:anywhere}.nz-pred .nz-pred-pts{font-size:15px}
 .nz-table th,.nz-table td{padding-inline:2px!important}.nz-table th{font-size:9px!important}.nz-table{font-size:11px!important}.nz-table .nz-form{gap:1px}.nz-table .nz-form span{width:14px;height:16px;font-size:8px;border-radius:3px}.nz-table .nz-next span{display:none}.nz-table .nz-club{gap:4px}}
-.adm-picks{display:flex;flex-direction:column}.adm-pick{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 58px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #26262D}.adm-pick-head{border:0;text-align:center}.adm-pick-name{display:flex;align-items:center;gap:8px;min-width:0}.adm .adm-pick input:not([type=checkbox]){width:100%;text-align:center;padding-inline:4px}.adm-pick input[type=checkbox]{width:24px;height:24px;min-height:0;justify-self:center;accent-color:#E85F12}
+.adm-picks{display:flex;flex-direction:column}.adm-pick{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 58px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #26262D}.adm-pick-head{border:0;text-align:center}.adm-pick-name{display:flex;align-items:center;gap:8px;min-width:0}.adm .adm-pick input:not([type=checkbox]){width:100%;text-align:center;padding-inline:4px}.adm .adm-pick select{width:100%;padding-inline:4px;text-align:center;text-align-last:center}
 .adm-fold{border-top:1px solid #26262D;padding-top:10px}.adm-fold summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.adm-fold[open]{display:flex;flex-direction:column;gap:12px}.adm-three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.adm-stack{display:flex;flex-direction:column;gap:12px}
 .adm-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .adm-quick button{display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 18px;border-radius:14px;background:#1B1B20;border:1px solid #2F2F37;font-weight:800;font-size:16px}
@@ -3135,6 +3135,15 @@ footer{background:var(--m-bg)!important}
       const h = Number(p[1]), a = Number(p[2]), rh = Number(r.hs), ra = Number(r.as);
       return h === rh && a === ra ? "exact" : Math.sign(h - a) === Math.sign(rh - ra) ? "partial" : "wrong";
     }
+    // سؤال الجولة: المشارك يختار رقم، والنقطة تنحسب إذا طابق رقم الإجابة الصحيحة
+    function quizOptions(round) {
+      const q = round.q || {};
+      return ["1", "2", "3", "4"].map(n => [n, String(q["o" + n] || "").trim()]).filter(x => x[1]);
+    }
+    function quizRight(round, pid) {
+      const right = (round.q || {}).answer;
+      return right ? (round.answers || {})[pid] === right : Boolean((round.quiz || {})[pid]);
+    }
     function predTable() {
       const pl = predLeague();
       const rounds = pl.rounds.map(x => ({ x, r: predResult(x) })).filter(o => o.r);
@@ -3143,7 +3152,7 @@ footer{background:var(--m-bg)!important}
         rounds.forEach(({ x, r }) => {
           const o = predOutcome((x.picks || {})[p.id], r);
           if (o) { row[o]++; row.played++; row.pts += o === "exact" ? 2 : o === "partial" ? 1 : 0; }
-          if ((x.quiz || {})[p.id]) { row.quiz++; row.pts++; }
+          if (quizRight(x, p.id)) { row.quiz++; row.pts++; }
         });
         return row;
       }).sort((a, b) => b.pts - a.pts); // عند التساوي يبقى الترتيب السابق
@@ -3156,10 +3165,20 @@ footer{background:var(--m-bg)!important}
     function renderPredRound(round) {
       const r = predResult(round), pl = predLeague();
       const list = pl.players.filter(p => /^\d+-\d+$/.test((round.picks || {})[p.id] || ""));
-      if (!list.length) return "";
+      const q = round.q || {}, options = quizOptions(round);
+      if (!list.length && !q.text) return "";
       return `
         <div class="ittihad-card p-4 sm:p-6 mt-8">
           <h2 class="text-base sm:text-xl font-black mb-1">${tr("توقعات", "Predictions:")} ${escAttr(trClub(round.home))} × ${escAttr(trClub(round.away))}</h2>
+          ${q.text ? `<div class="my-4 rounded-xl border border-[#262626] bg-[#121212] p-4">
+            <div class="text-xs font-bold text-[#E85F12] mb-1">${tr("سؤال الجولة", "Round question")}</div>
+            <div class="font-black text-sm sm:text-base">${escAttr(trText(q.text))}</div>
+            ${options.length ? `<div class="grid sm:grid-cols-2 gap-2 mt-3">${options.map(([n, t]) => {
+              const right = r && q.answer === n;
+              return `<div class="flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs sm:text-sm" style="border-color:${right ? PRED_COLORS.exact : "#262626"}"><b class="grid place-items-center w-6 h-6 rounded-full shrink-0 text-black" style="background:${right ? PRED_COLORS.exact : "#E85F12"}">${n}</b><span class="font-bold">${escAttr(trText(t))}</span>${right ? `<span class="ms-auto font-black" style="color:${PRED_COLORS.exact}">${tr("الإجابة", "Answer")}</span>` : ""}</div>`;
+            }).join("")}</div>
+            <p class="text-xs text-[#9CA3AF] mt-3">${tr("جاوب برقم الإجابة فقط.", "Answer with the number only.")}</p>` : ""}
+          </div>` : ""}
           <p class="text-xs text-[#9CA3AF] mb-4">${r ? `${tr("النتيجة", "Result")}: ${escAttr(trClub(round.home))} ${escAttr(r.hs)} - ${escAttr(r.as)} ${escAttr(trClub(round.away))}` : tr("النقاط تنحسب بعد نهاية المباراة", "Points are added after the match")}</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             ${list.map(p => {
@@ -3167,6 +3186,27 @@ footer{background:var(--m-bg)!important}
               return `<div class="flex items-center gap-2 bg-[#121212] border border-[#222] rounded px-2.5 py-2 text-xs">${predAvatar(p, 24)}<span class="font-bold truncate flex-1">${escAttr(p.name)}</span><span class="font-black text-sm shrink-0" style="color:${PRED_COLORS[o] || "#E85F12"}">${h} - ${a}</span></div>`;
             }).join("")}
           </div>
+        </div>`;
+    }
+    function renderPredRules() {
+      const count = predLeague().players.length;
+      const points = [
+        ["exact", tr("التوقع الدقيق", "Exact prediction"), tr("الفائز والنتيجة صح", "Right winner and right score"), tr("نقطتان", "2 pts")],
+        ["partial", tr("التوقع الجزئي", "Partial prediction"), tr("الفائز صح والنتيجة غلط", "Right winner, wrong score"), tr("نقطة", "1 pt")],
+        ["quiz", tr("سؤال الجولة", "Round question"), tr("إجابة صحيحة", "Correct answer"), tr("نقطة", "1 pt")],
+        ["wrong", tr("التوقع الخاطئ", "Wrong prediction"), tr("الفائز غلط", "Wrong winner"), tr("صفر", "0 pts")]
+      ];
+      const parts = [
+        [tr("المشاركون", "Participants"), tr(`${count} مشارك حالياً في جدول ترتيب واحد، والعدد قابل للزيادة حسب الإقبال.`, `${count} participants in one table for now. More can join depending on demand.`)],
+        [tr("سؤال الجولة", "Round question"), tr("سؤال إضافي مع كل جولة عن أحداث المباراة وتفاصيلها. المشارك يختار رقم الإجابة فقط، بدون ما يكتبها.", "An extra question every round about the match. Participants answer with the option number only.")],
+        [tr("الترتيب والتتويج", "Table and winner"), tr("تُجمع النقاط ويتحدث الترتيب بعد كل جولة، وصاحب أعلى رصيد في نهاية الدوري هو البطل.", "Points are added and the table is updated after every round. The highest total at the end of the league wins.")]
+      ];
+      return `
+        <div class="ittihad-card p-4 sm:p-6 mt-8">
+          <h2 class="text-base sm:text-xl font-black mb-2">${tr("نظام البطولة", "How it works")}</h2>
+          <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${tr("مسابقة جماهيرية ينظمها حساب «طواحين نجد». يتوقع المشاركون نتائج مباريات الزلفي ويجمعون النقاط طوال الدوري.", "A fan competition run by Tawaheen Najd. Participants predict Al-Zulfi results and collect points all season.")}</p>
+          <div class="grid sm:grid-cols-2 gap-2 mt-4">${points.map(([k, name, what, pts]) => `<div class="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#121212] px-3.5 py-3"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${PRED_COLORS[k] || "#FFFFFF"}"></span><span class="min-w-0 flex-1"><b class="block text-sm">${name}</b><span class="block text-xs text-[#9CA3AF]">${what}</span></span><b class="text-sm shrink-0 text-[#E85F12]">${pts}</b></div>`).join("")}</div>
+          <div class="grid sm:grid-cols-3 gap-4 mt-5">${parts.map(([t, body]) => `<div><h3 class="font-black text-sm mb-1">${t}</h3><p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">${body}</p></div>`).join("")}</div>
         </div>`;
     }
     function renderPredictionsView() {
@@ -3185,6 +3225,7 @@ footer{background:var(--m-bg)!important}
             </tr>`).join("")}</tbody></table>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5 text-xs sm:text-sm text-[#9CA3AF]">${[["#22C55E", tr("توقع دقيق: نقطتين", "Exact score: 2 pts")], ["#C07A3A", tr("توقع جزئي: نقطة", "Right outcome: 1 pt")], ["#FFFFFF", tr("سؤال الجولة: نقطة", "Round question: 1 pt")], ["#EF4444", tr("توقع خاطئ: صفر", "Wrong: 0 pts")]].map(([color, label]) => `<span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>${label}</span>`).join("")}</div>` : `<div class="ittihad-card p-8 text-center text-sm text-[#9CA3AF]">${tr("الجدول قريباً", "Table coming soon")}</div>`}
           ${shown ? renderPredRound(shown) : ""}
+          ${renderPredRules()}
         </section>`;
     }
 
@@ -4901,6 +4942,7 @@ footer{background:var(--m-bg)!important}
       (APP_DATA.fanPages || []).forEach(p => add("برامج الجمهور", fanSection(p), fanName(p), ...[].concat(p.body || [])));
       (APP_DATA.matchMedia || []).forEach(x => add("المقاطع", x.title));
       add("المقاطع", ...(APP_DATA.videoSections || []));
+      ((APP_DATA.predLeague || {}).rounds || []).forEach(x => { const q = x.q || {}; add("سؤال الجولة", q.text, q.o1, q.o2, q.o3, q.o4); });
       (APP_DATA.videos || []).forEach(v => add("المقاطع", v.title, v.category));
       add("نصوص الموقع", c.brandName, c.clubName, c.ctaText, c.bannerTitle, c.bannerBtn, c.sponsorsTitle, c.seoTitle, c.clubFounding1, c.clubFounding2);
       add("القائمة والفوتر", c.drawerLine1, c.drawerLine2, c.footerCopyright);
@@ -5067,10 +5109,16 @@ footer{background:var(--m-bg)!important}
       if (parts[0] || parts[1]) round.picks[pid] = parts.join("-"); else delete round.picks[pid];
       quietSave();
     }
-    function setQuiz(pid, on) {
+    function setQuizAnswer(pid, n) {
       const round = predRoundOf(predPicked(), true);
-      round.quiz = round.quiz || {};
-      if (on) round.quiz[pid] = true; else delete round.quiz[pid];
+      round.answers = round.answers || {};
+      if (n) round.answers[pid] = n; else delete round.answers[pid];
+      quietSave();
+    }
+    function setQuestion(field, val) {
+      const round = predRoundOf(predPicked(), true);
+      round.q = round.q || {};
+      if (val.trim()) round.q[field] = val.trim(); else delete round.q[field];
       quietSave();
     }
     function setPredPlayer(id, field, val) {
@@ -5096,19 +5144,25 @@ footer{background:var(--m-bg)!important}
     function renderAdminPredictions() {
       const list = predMatches(), m = predPicked(), pl = predLeague();
       const round = (m && predRoundOf(m)) || {}, r = m && predResult(m);
+      const q = round.q || {};
       const label = { exact: "دقيق +2", partial: "جزئي +1", wrong: "خاطئ" };
       const num = (p, f, t) => `<label class="adm-field"><span>${t}</span><input inputmode="numeric" value="${Number(p[f]) || 0}" onchange="setPredPlayer('${p.id}', '${f}', this.value)" /></label>`;
       return admHead("توقعات الطواحين", "اختر المباراة واكتب توقع كل واحد، ثم انشر. النقاط والترتيب ينحسبون لحالهم إذا نزلت النتيجة.")
         + (m ? `<div class="adm-card">
           <label class="adm-field"><span>المباراة</span><select onchange="state.predMatch=this.value; render();">${list.map(x => `<option value="${escAttr(x.home + "|" + x.away)}" ${x === m ? "selected" : ""}>${escAttr(x.home)} × ${escAttr(x.away)} — ${escAttr(x.date)}</option>`).join("")}</select></label>
-          <p>${r ? `النتيجة: ${escAttr(m.home)} ${escAttr(r.hs)} - ${escAttr(r.as)} ${escAttr(m.away)}` : "اللي ما توقع خل خاناته فاضية. وعلّم «سؤال الجولة» للي جاوب صح."}</p>
+          <p>${r ? `النتيجة: ${escAttr(m.home)} ${escAttr(r.hs)} - ${escAttr(r.as)} ${escAttr(m.away)}` : "اللي ما توقع خل خاناته فاضية. وفي عمود السؤال اختر الرقم اللي جاوب فيه."}</p>
+          <details class="adm-fold" ${q.text ? "" : "open"}><summary><b>سؤال الجولة${q.text ? ": " + escAttr(q.text) : ""}</b></summary>
+            <label class="adm-field"><span>السؤال</span><input value="${escAttr(q.text || "")}" placeholder="كم هدف بيتسجل من الكرات الثابتة؟" onchange="setQuestion('text', this.value)" /></label>
+            ${["1", "2", "3", "4"].map(n => `<label class="adm-field"><span>الخيار ${n}${n > 2 ? " (اختياري)" : ""}</span><input value="${escAttr(q["o" + n] || "")}" onchange="setQuestion('o${n}', this.value)" /></label>`).join("")}
+          </details>
+          <label class="adm-field"><span>الإجابة الصحيحة لسؤال الجولة (بعد المباراة)</span><select onchange="setQuestion('answer', this.value)"><option value="">ما تحددت للحين</option>${["1", "2", "3", "4"].map(n => `<option value="${n}" ${q.answer === n ? "selected" : ""}>${n}${q["o" + n] ? " — " + escAttr(q["o" + n]) : ""}</option>`).join("")}</select></label>
           <div class="adm-picks"><div class="adm-pick adm-pick-head"><span></span><small>${escAttr(m.home)}</small><small>${escAttr(m.away)}</small><small>سؤال الجولة</small></div>
           ${pl.players.map(p => {
             const [h = "", a = ""] = String((round.picks || {})[p.id] || "").split("-"), o = predOutcome((round.picks || {})[p.id], r);
             return `<div class="adm-pick"><span class="adm-pick-name">${predAvatar(p, 32)}<b>${escAttr(p.name)}</b>${o ? `<small style="color:${PRED_COLORS[o]}">${label[o]}</small>` : ""}</span>
               <input inputmode="numeric" maxlength="2" value="${escAttr(h)}" aria-label="${escAttr(p.name + " — " + m.home)}" oninput="setPick('${p.id}', 0, this.value)" />
               <input inputmode="numeric" maxlength="2" value="${escAttr(a)}" aria-label="${escAttr(p.name + " — " + m.away)}" oninput="setPick('${p.id}', 1, this.value)" />
-              <input type="checkbox" aria-label="${escAttr(p.name)}: سؤال الجولة" ${(round.quiz || {})[p.id] ? "checked" : ""} onchange="setQuiz('${p.id}', this.checked)" /></div>`;
+              <select aria-label="${escAttr(p.name)}: إجابة سؤال الجولة" onchange="setQuizAnswer('${p.id}', this.value)"><option value="">–</option>${["1", "2", "3", "4"].map(n => `<option ${(round.answers || {})[p.id] === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>`;
           }).join("")}</div></div>` : `<p class="adm-note">ما فيه مباراة قادمة الحين.</p>`)
         + `<div class="adm-card"><h2>المشاركين</h2><p>الأرقام هنا هي الرصيد قبل بداية التوقعات في الموقع. نقاط المباريات الجديدة تنضاف فوقها لحالها.</p>
           ${pl.players.map(p => `<details class="adm-fold"><summary>${predAvatar(p, 32)}<b>${escAttr(p.name)}</b></summary>
@@ -5475,11 +5529,11 @@ footer{background:var(--m-bg)!important}
 
             <div class="p-3 bg-[#111] border border-[#E85F12]/50 rounded space-y-2">
               <div class="font-black text-[#E85F12]">4. ربط النشر والتحديث (رمز GitHub)</div>
-              <p class="text-[11px] text-[#9CA3AF] leading-relaxed">الصق الرمز مرة واحدة على هذا الجهاز. يحتاج صلاحيتين على مستودع الموقع: Contents و Actions، كلها Read and write. ينحفظ مشفّر وما يقدر أي كود في الصفحة يقراه.</p>
-              <input id="admGhToken" type="password" autocomplete="off" value="" placeholder="${ghTok ? 'محفوظ على هذا الجهاز' : 'github_pat_...'}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
+              <p class="text-[11px] text-[#9CA3AF] leading-relaxed">الصق الرمز مرة واحدة فقط، ويشتغل من أي جهاز بعد ما تدخل برمز الدخول. يحتاج صلاحيتين على مستودع الموقع: Contents و Actions، كلها Read and write. ينحفظ مشفّر وما يقدر أي كود في الصفحة يقراه.</p>
+              <input id="admGhToken" type="password" autocomplete="off" value="" placeholder="${ghTok ? 'محفوظ — ما يحتاج تلصقه مرة ثانية' : 'github_pat_...'}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-2.5 py-1.5 text-white" dir="ltr" />
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="saveGitHubTokenAdmin()" class="py-1.5 bg-[#1C1C1C] border border-[#333] hover:border-[#E85F12] rounded font-bold">حفظ الرمز</button>
-                <button type="button" onclick="removeGitHubToken()" ${ghTok ? "" : "disabled"} class="py-1.5 bg-[#1C1C1C] border border-[#333] text-red-400 rounded font-bold">حذف الرمز من الجهاز</button>
+                <button type="button" onclick="removeGitHubToken()" ${ghTok ? "" : "disabled"} class="py-1.5 bg-[#1C1C1C] border border-[#333] text-red-400 rounded font-bold">حذف الرمز</button>
               </div>
             </div>
           </div>
@@ -5700,7 +5754,8 @@ footer{background:var(--m-bg)!important}
       const inp = document.getElementById(inputId);
       const code = inp ? inp.value.trim() : "";
       if (code.length < 8) { showToast("اختر رمز من 8 خانات أو أكثر"); return; }
-      if (!await loadTokenState()) { showToast("أضف رمز GitHub أول من \"نصوص وربط\" — هو اللي يثبت إنك صاحب الموقع"); return; }
+      await loadTokenState();
+      if (!state.ghDevice) { showToast("لتغيير رمز الدخول الصق رمز GitHub في هذا الجهاز من \"نصوص وربط\" — هو اللي يثبت إنك صاحب الموقع"); return; }
       let res;
       try { res = await siteApi("passcode", { method: "POST", body: { code } }); } catch (e) { res = { status: 0, data: {} }; }
       if (res.ok && res.data.session) {
@@ -6718,7 +6773,7 @@ footer{background:var(--m-bg)!important}
       return btoa(bin);
     }
 
-    // رمز GitHub في كوكي مشفّر يرسله المتصفح لخادم الموقع فقط (server/index.js). الصفحة تعرف هل هو محفوظ، ولا تقدر تقراه
+    // رمز GitHub محفوظ مشفّر في خادم الموقع (server/index.js). الصفحة تعرف هل هو محفوظ، ولا تقدر تقراه
     const LOGIN_AGAIN = "انتهت مدة دخولك — سجّل دخول مرة ثانية. تعديلاتك محفوظة على هذا الجهاز";
     function ghError(res) { return res.data && res.data.error === "login" ? "login" : String(res.status); }
 
@@ -6731,7 +6786,8 @@ footer{background:var(--m-bg)!important}
       try {
         const old = localStorage.getItem("nz_gh_token"); // كان ينحفظ مكشوف في المتصفح
         if (old) await storeGitHubToken(old);
-        state.ghSaved = Boolean((await siteApi("token")).data.saved);
+        const saved = await siteApi("token");
+        if (saved.ok) { state.ghSaved = Boolean(saved.data.saved); state.ghDevice = Boolean(saved.data.device); }
       } catch (e) {}
       return Boolean(state.ghSaved);
     }
@@ -6751,14 +6807,14 @@ footer{background:var(--m-bg)!important}
       else showToast(res.status === 403 ? "الرمز ما له صلاحية على المستودع أو انتهت مدته" : "ما انحفظ الرمز — حاول بعد شوي");
     }
     async function removeGitHubToken() {
-      if (!confirm("تحذف رمز GitHub من هذا الجهاز؟ ما راح تقدر تنشر منه إلا إذا لصقته من جديد.")) return;
-      let ok = false;
-      try { ok = (await siteApi("token", { method: "DELETE" })).ok; } catch (e) {}
-      if (!ok) { showToast("ما انحذف الرمز — حاول بعد شوي"); return; }
-      state.ghSaved = false;
+      if (!confirm("تحذف رمز GitHub؟ النشر بيوقف من كل الأجهزة إلى أن تلصق رمز من جديد.")) return;
+      let res = { status: 0 };
+      try { res = await siteApi("token", { method: "DELETE" }); } catch (e) {}
+      if (!res.ok) { showToast(res.status === 401 ? LOGIN_AGAIN : "ما انحذف الرمز — حاول بعد شوي"); return; }
+      state.ghSaved = state.ghDevice = false;
       try { localStorage.removeItem("nz_gh_token"); } catch (e) {}
       render();
-      showToast("انحذف الرمز من هذا الجهاز");
+      showToast("انحذف الرمز من كل الأجهزة");
     }
 
     // ===== دمج التعديلات =====
@@ -6972,7 +7028,7 @@ footer{background:var(--m-bg)!important}
           showToast("خطأ " + putRes.status + (errTxt ? ": " + errTxt : " — تأكد من صلاحية GitHub Token"));
         }
       } catch (err) {
-        showToast(err.message === "login" ? LOGIN_AGAIN : "لم يتم النشر — تعذرت قراءة النسخة المنشورة من GitHub. تأكد من الرمز والاتصال ثم أعد المحاولة");
+        showToast(err.message === "login" ? LOGIN_AGAIN : err.message === "401" ? "ما انتشر: رمز GitHub انتهت مدته أو انحذف — الصق رمز جديد في آخر صفحة «نصوص وربط»" : "لم يتم النشر — تعذرت قراءة النسخة المنشورة من GitHub. تأكد من الرمز والاتصال ثم أعد المحاولة");
       } finally {
         state.publishing = false;
       }
