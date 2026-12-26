@@ -6100,7 +6100,7 @@ footer{background:var(--m-bg)!important}
     function loadStudio() {
       if (!document.getElementById("studioJs")) {
         const s = document.createElement("script");
-        s.id = "studioJs"; s.src = "/assets/js/studio.js";
+        s.id = "studioJs"; s.src = "/assets/js/studio.js?v=3";
         s.onload = () => render();
         s.onerror = () => { s.remove(); showToast("تعذر فتح الاستوديو، حدّث الصفحة"); };
         document.head.appendChild(s);
@@ -6122,6 +6122,7 @@ footer{background:var(--m-bg)!important}
       const tabs = [
         ["pstats", "إحصائيات اللاعبين"],
         ["articles", "المقالات"],
+        ["clubs", "مقارنة الأندية"],
         ["players", "ملفات اللاعبين"],
         ["matches", "أرشيف المباريات"],
         ["seasons", "إحصائيات المواسم"],
@@ -6133,7 +6134,7 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (state.dbTab === "pstats" || state.dbTab === "articles") {
+      if (["pstats", "articles", "clubs"].includes(state.dbTab)) {
         body = window.nzStudio ? nzStudio.view(state.dbTab) : loadStudio();
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
@@ -6559,7 +6560,7 @@ footer{background:var(--m-bg)!important}
             </div>
             `;
           })()}
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div class="flex flex-wrap items-center gap-1.5 pb-1">
             ${tabs.map(([k, lbl]) => `
               <button type="button" onclick="state.dbTab='${k}'; render();" class="px-4 py-2 rounded-lg text-xs font-black shrink-0 ${state.dbTab===k ? 'bg-[#E85F12] text-black' : 'bg-[#141414] border border-[#2B2B2B] text-[#D1D5DB] hover:border-[#E85F12]'}">${lbl}</button>
             `).join("")}

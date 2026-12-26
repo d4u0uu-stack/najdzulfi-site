@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiktok_clips import pull_clips  # noqa: E402
 from names_ar import known_words, transliterate, update_names  # noqa: E402
+from league_clubs import update_clubs  # noqa: E402
 from match_details import (  # noqa: E402
     extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data,
     extract_player_stats)
@@ -165,6 +166,7 @@ def load_from_team_page():
             bool(st.get("finished")) and not cancelled, cancelled))
     return {"standings": standings, "matches": matches,
             "categories": (team.get("stats") or {}).get("players") or [],
+            "team_categories": (team.get("stats") or {}).get("teams") or [],
             "squad": (team.get("squad") or {}).get("squad") or []}
 
 
@@ -187,15 +189,26 @@ def load_from_worker():
     return {"standings": standings, "matches": matches, "categories": []}
 
 
-def load_federation_fixtures():
-    """مباريات الزلفي التي لم تُلعب من جدول الاتحاد السعودي. يرجع [] إذا تعذر."""
-    try:
+def federation_records():
+    """كل مباريات الدوري (18 نادياً) من جدول الاتحاد السعودي. يرجع [] إذا تعذر."""
+    if federation_records.rows is None:
+        federation_records.rows = []
         comps = json.loads(fetch_text(f"{SAFF_API}/competitions?limit=100"))["data"]["records"]
         comp = next(c for c in comps if c["name_ar"].strip() == SAFF_LEAGUE and c.get("gender") == "male"
                     and c["season"]["year"] == SEASON_LONG.replace("/", "-"))
         rows = json.loads(fetch_text(f"{SAFF_API}/competitions/{comp['code']}/matches?page=1&limit=500&scope=all"))
+        federation_records.rows = rows["data"]["records"]
+    return federation_records.rows
+
+
+federation_records.rows = None
+
+
+def load_federation_fixtures():
+    """مباريات الزلفي التي لم تُلعب من جدول الاتحاد السعودي. يرجع [] إذا تعذر."""
+    try:
         out = []
-        for r in rows["data"]["records"]:
+        for r in federation_records():
             home, away = r["home"]["name_ar"].strip(), r["away"]["name_ar"].strip()
             if ZULFI not in (home, away) or r["status"] != "upcoming" or not r.get("played_at"):
                 continue
@@ -507,6 +520,16 @@ def update_player_stats(players, categories, season_id=None, primary_id=None, se
                     field, cast = DIRECT_STATS[key]
                     p[field] = cast(val)
     print(f"[{'OK' if ok else 'WARN'}] إحصائيات اللاعبين {season}: {ok}/{len(categories)} فئة")
+    return {key: payload for key, payload in loaded if key and payload}
+
+
+def refresh_clubs(data, src, payloads, force=False):
+    """أرقام الأندية للمقارنة. أي خلل فيها لا يوقف تحديث الموقع."""
+    try:
+        update_clubs(data, DATA_PATH.parent / "assets" / "ext" / "clubs.json", src.get("team_categories") or [], payloads,
+                     fetch_text, federation_records, force)
+    except Exception as exc:
+        print(f"[WARN] تعذرت أرقام الأندية: {exc!r}", file=sys.stderr)
 
 
 def update_appearances(data):
@@ -787,7 +810,7 @@ def main():
             if not src["categories"]:
                 print("[ERROR] الإحصائيات غير متوفرة الآن", file=sys.stderr)
                 return 1
-            update_player_stats(data["players"], src["categories"])
+            refresh_clubs(data, src, update_player_stats(data["players"], src["categories"]), force=True)
             update_appearances(data)
         true_ratings(data)
         refresh_player_text(data["players"])
@@ -802,7 +825,7 @@ def main():
         return save(data, before)
     fill_match_details(data, src["matches"], "--full" in sys.argv)
     update_squad(data, src.get("squad") or [])
-    update_player_stats(data["players"], src["categories"])
+    refresh_clubs(data, src, update_player_stats(data["players"], src["categories"]))
     update_appearances(data)
     true_ratings(data)
     refresh_player_text(data["players"])

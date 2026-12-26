@@ -66,20 +66,23 @@
   function resolver() {
     const map = {}, num = {};
     squad().forEach(p => { map[norm(nameOf(p))] = p; map[norm((p.firstEn || "") + " " + (p.lastEn || ""))] = p; if (/^\d+$/.test(p.num || "")) num[p.num] = p; });
-    return (pl, season) => map[norm(pl.name)] || (season === SEASON && /[a-z]/i.test(pl.name) ? num[pl.num] : null) || null;
+    const first = n => norm(String(n).trim().split(/\s+/)[0]);
+    // نفس الرقم هذا الموسم + نفس الاسم الأول = نفس اللاعب («علي عبدالهادي النخلي» = «علي النخلي»)
+    return (pl, season) => { const p = num[pl.num]; return map[norm(pl.name)] || (season === SEASON && p && (/[a-z]/i.test(pl.name) || first(pl.name) === first(p.first)) ? p : null); };
   }
   // كل ظهور للاعب: المباراة + أرقامه فيها
   let CACHE = null;
   function appearances() {
     if (CACHE && CACHE.src === APP_DATA.results && CACHE.ps === APP_DATA.players) return CACHE;
-    const find = resolver(), byId = {}, matches = official(allMatches());
+    const find = resolver(), byId = {}, alias = {}, matches = official(allMatches());
     matches.forEach(x => {
       const lu = x.m.matchLineups || {}, stats = PM[pmOf(x.m)] || {};
       x.hasStats = Object.keys(stats).length > 0;
       x.team = [];
       [...(lu[x.side] || []).map(p => [p, true]), ...(lu[x.side + "Subs"] || []).map(p => [p, false])].forEach(([pl, start]) => {
         const st = stats[(x.home ? "h" : "a") + pl.num], p = find(pl, x.season);
-        const row = { x, start, name: p ? nameOf(p) : pl.name, p, s: st && st.s, played: Boolean(st && st.s && st.s.minutes_played) };
+        if (p) alias[AR(pl.name)] = nameOf(p);
+        const row = { x, start, name: p ? nameOf(p) : AR(pl.name), p, s: st && st.s, played: Boolean(st && st.s && st.s.minutes_played) };
         x.team.push(row);
         if (p) (byId[p.id] = byId[p.id] || []).push(row);
       });
@@ -88,7 +91,7 @@
       byId[g.id] = g.matches.map(m => ({ start: m.start, p: g, name: nameOf(g), s: m.s, played: true, x: { m: { id: m.id, date: m.date }, season: g.season, side: m.home ? "home" : "away", home: m.home, opp: m.opp, club: g.club,
         gf: m.gf, ga: m.ga, res: m.gf > m.ga ? "w" : m.gf < m.ga ? "l" : "d", t: parseArDateMs(m.date), round: "", hasStats: true, team: [] } }));
     });
-    return CACHE = { src: APP_DATA.results, ps: APP_DATA.players, matches, byId };
+    return CACHE = { src: APP_DATA.results, ps: APP_DATA.players, matches, byId, alias };
   }
 
   // ---------- الجمع
@@ -165,7 +168,7 @@
 
   // ---------- الاختيارات
   function S() {
-    if (!state.studio) state.studio = { period: "last5", match: "", size: "post", keys: null, photo: "", art: "player", off: {}, seed: 0, artMatch: "", artPeriod: "season", text: null };
+    if (!state.studio) state.studio = { period: "last5", match: "", size: "post", keys: null, photo: "", art: "player", off: {}, seed: 0, artMatch: "", artPeriod: "season", text: null, open: {}, scope: "season", club: "", cmp: "all", cmpOn: {} };
     const st = state.studio, ap = appearances();
     if (!pool().some(p => p.id === st.player)) {
       const last = ap.matches.find(x => x.hasStats), best = last && last.team.filter(r => r.played && r.p).sort((a, b) => b.s.rating_title - a.s.rating_title)[0];
@@ -278,7 +281,7 @@
   function tableRow(club) { return (APP_DATA.standings || []).find(r => r.club === club); }
 
   function artMatch(x) {
-    const out = [], a = [], L = appearances().matches, i = L.indexOf(x), st = x.m.matchStats || [], ev = x.m.matchEvents || [];
+    const out = [], a = [], L = appearances().matches, i = L.indexOf(x), st = x.m.matchStats || [], ev = evs(x);
     const get = n => { const r = st.find(q => q.name === n); return r ? [x.home ? r.home : r.away, x.home ? r.away : r.home] : null; };
     out.push(["title", x.res === "w" ? `الزلفي يفوز على ${x.opp} ${x.gf}-${x.ga}` : x.res === "l" ? `الزلفي يخسر من ${x.opp} ${x.ga}-${x.gf}` : `الزلفي يتعادل مع ${x.opp} ${x.gf}-${x.ga}`]);
     out.push(["where", `${x.home ? "على أرض الطواحين" : "خارج الأرض"}${x.round ? ` في الجولة ${x.round} من دوري الأولى` : x.cup ? " في كأس الملك" : ""}، ${x.m.date}`]);
@@ -288,6 +291,8 @@
     if (as.length) out.push(["assists", "صناعة الأهداف: " + as.join("، ")]);
     const pos = get("الاستحواذ"), sh = get("إجمالي التسديدات"), on = get("التسديدات على المرمى");
     if (pos && sh) out.push(["stats", `استحوذ الزلفي على الكرة بنسبة ${pos[0]}، وسدد ${N.recov(Number(sh[0]))}${on && Number(on[0]) ? `، منها ${some(Number(on[0]))} على المرمى` : ""}، مقابل ${N.recov(Number(sh[1]))} ${to(x.opp)}`]);
+    const ht = halfScore(x, "first"); if (ht) out.push(["ht", ht[0] === ht[1] ? `انتهى الشوط الأول بالتعادل ${ht[0]}-${ht[1]}` : ht[0] > ht[1] ? `تقدم الزلفي في الشوط الأول ${ht[0]}-${ht[1]}` : `تأخر الزلفي في الشوط الأول ${ht[1]}-${ht[0]}`]);
+    out.push(...lines("big|box where pass half cross drib duel air def save corner foul card off", [x]));
     const top = x.team.filter(r => r.played && r.s.rating_title).sort((p, q) => q.s.rating_title - p.s.rating_title)[0];
     if (top) {
       const t = sum([top]), bits = [t.get("goals") && N.goalG(t.get("goals")), t.get("assists") && N.assist(t.get("assists")), t.get("chances_created") && `صناعة ${N.chance(t.get("chances_created"))}`, t.get("saves") && N.saveG(t.get("saves"))].filter(Boolean);
@@ -357,17 +362,376 @@
       ["list", (list.length > 1 ? "الخطوط الدفاعية من الأكثر استخدامًا:" : "الخط الدفاعي:") + "\n" + list.map(([k, m], i) => `${i + 1}- ${k} (${N.match(m.length)})`).join("\n")],
       ["best", (() => { const r = rec(list[0][1]); return `الخط الأكثر استخدامًا ${r.ga ? `استقبل ${N.goal(r.ga)}` : "لم يستقبل أي هدف"} في ${N.match(r.n)}، وخرج بشباك نظيفة ${list[0][1].some(x => !x.ga) ? "في " + N.match(list[0][1].filter(x => !x.ga).length) : "ولا مرة"}`.replace("وخرج بشباك نظيفة ولا مرة", "ولم يخرج بشباك نظيفة"); })()]];
   }
-  const ARTS = [["player", "مقال عن لاعب"], ["match", "ملخص مباراة"], ["preview", "قبل المباراة"], ["team", "أرقام الفريق"], ["lines", "الخطوط الدفاعية"]];
-  function facts() {
-    const st = S();
-    if (st.art === "player") return artPlayer(player(), st.artPeriod);
-    if (st.art === "match") { const L = appearances().matches; return artMatch(L.find(x => x.m.id === st.artMatch) || L[0]); }
-    return st.art === "preview" ? artPreview() : st.art === "team" ? artTeam() : artLines();
+  // ---------- أرقام الفريق من إحصائيات المباراة أو الشوط
+  const FIRST = "first", SECOND = "second", HALF_AR = { first: "الشوط الأول", second: "الشوط الثاني" };
+  const AR = n => NAMES_AR[n] || n;
+  const sameName = n => appearances().alias[AR(n)] || AR(n);
+  const evs = x => (x.m.matchEvents || []).map(e => ({ ...e, name: sameName(e.name), assist: sameName(e.assist), out: sameName(e.out) }));
+  const oneDp = n => String(Math.round(n * 10) / 10);
+  const goalHalf = e => parseInt(e.min, 10) <= 45 ? FIRST : SECOND;
+  const goalsOf = (x, h) => evs(x).filter(e => e.type === "goal" && (!h || goalHalf(e) === h));
+  function halfScore(x, h) {
+    const g = goalsOf(x), z = g.filter(e => e.side === x.side).length;
+    if (z !== x.gf || g.length - z !== x.ga) return null; // أحداث ناقصة: لا نخمن
+    const q = goalsOf(x, h), a = q.filter(e => e.side === x.side).length; return [a, q.length - a];
   }
+  function cell(x, name, h) {
+    const r = ((h ? (x.m.matchHalves || {})[h] : x.m.matchStats) || []).find(q => q.name === name); if (!r) return null;
+    const z = parseFloat(x.home ? r.home : r.away), o = parseFloat(x.home ? r.away : r.home); return isNaN(z) || isNaN(o) ? null : [z, o];
+  }
+  // مجموع الرقم في مباريات عدة: [الزلفي، الخصوم، عدد المباريات]
+  function tot(list, name, h) { const v = list.map(x => cell(x, name, h)).filter(Boolean); return v.length ? { z: v.reduce((a, q) => a + q[0], 0), o: v.reduce((a, q) => a + q[1], 0), n: v.length } : null; }
+  // أسطر الأرقام: جملة واحدة لكل موضوع، بصيغة المباراة الواحدة أو المعدل
+  function statLine(key, list, h) {
+    const one = list.length === 1, x = list[0], T = n => tot(list, n, h), per = h ? "في الشوط" : "في المباراة", vs = one ? to(x.opp) : "للخصوم";
+    const A = (t, k) => oneDp(t[k || "z"] / t.n);
+    const t = T({ pos: "الاستحواذ", shots: "إجمالي التسديدات", where: "تسديدات داخل المنطقة", box: "لمسات داخل منطقة الخصم", big: "فرص محققة", pass: "التمريرات الصحيحة", half: "تمريرات في نصف ملعب الخصم", long: "تمريرات طويلة صحيحة", cross: "عرضيات صحيحة", drib: "مراوغات ناجحة", duel: "صراعات ثنائية ناجحة", air: "صراعات هوائية ناجحة", def: "الافتكاكات", save: "تصديات الحارس", corner: "الركنيات", foul: "الأخطاء", off: "التسلل", card: "بطاقات صفراء" }[key]);
+    if (!t) return "";
+    if (key === "pos") return one ? `استحوذ الزلفي على الكرة بنسبة ${oneDp(t.z)}% مقابل ${oneDp(t.o)}% ${vs}` : `متوسط استحواذ الزلفي ${A(t)}%`;
+    if (key === "shots") {
+      const on = T("التسديدات على المرمى");
+      return one ? `سدد الزلفي ${N.recov(t.z)}${on && on.z ? on.z === t.z ? "، كلها على المرمى" : `، منها ${some(on.z)} على المرمى` : ""}، مقابل ${N.recov(t.o)} ${vs}${on && on.o ? ` (${some(on.o)} على المرمى)` : ""}`
+        : `معدل تسديدات الزلفي ${A(t)} ${per}${on ? `، منها ${A(on)} على المرمى` : ""}، مقابل ${A(t, "o")} ${vs}`;
+    }
+    if (key === "where") { const out = T("تسديدات خارج المنطقة"); return out && t.z + out.z ? `${pct(t.z, t.z + out.z)}% من تسديدات الزلفي كانت من داخل المنطقة (${t.z} من ${t.z + out.z})` : ""; }
+    if (key === "box") return one ? `لمس لاعبو الزلفي الكرة ${N.recov(t.z)} داخل منطقة ${x.opp}، مقابل ${N.recov(t.o)} للخصم` : `معدل لمسات الزلفي داخل منطقة الخصم ${A(t)} ${per}، مقابل ${A(t, "o")} ${vs}`;
+    if (key === "big") { const m = T("فرص محققة ضائعة"); return t.z ? `صنع الزلفي ${N.chance(t.z)} محققة${m && m.z ? `، أهدر منها ${m.z}` : ""}، مقابل ${t.o ? one ? some(t.o) : t.o : "لا شيء"} ${vs}`.replace("فرصتين محققة", "فرصتين محققتين") : t.o ? `لم يصنع الزلفي أي فرصة محققة، مقابل ${one ? some(t.o) : t.o} ${vs}` : ""; }
+    if (key === "pass") { const all = T("التمريرات"); return all && all.z ? one ? `بلغت دقة تمرير الزلفي ${pct(t.z, all.z)}% (${t.z} من ${all.z})، مقابل ${pct(t.o, all.o)}% ${vs}` : `معدل التمريرات الصحيحة ${A(t)} ${per} بدقة ${pct(t.z, all.z)}%، مقابل ${A(t, "o")} ${vs}` : ""; }
+    if (key === "half") return one ? `مرر الزلفي ${N.okpass(t.z)} في نصف ملعب الخصم، مقابل ${t.o} ${vs}` : `معدل تمريرات الزلفي في نصف ملعب الخصم ${A(t)} ${per}، مقابل ${A(t, "o")} ${vs}`;
+    if (key === "long") return one ? `نجح الزلفي في ${t.z} من الكرات الطويلة، مقابل ${t.o} ${vs}` : `معدل الكرات الطويلة الناجحة ${A(t)} ${per}، مقابل ${A(t, "o")} ${vs}`;
+    if (key === "cross") return one ? `العرضيات الناجحة: ${t.z} للزلفي مقابل ${t.o} ${vs}` : `معدل العرضيات الناجحة ${A(t)} ${per}، مقابل ${A(t, "o")} ${vs}`;
+    if (key === "drib") return one ? `المراوغات الناجحة: ${t.z} للزلفي مقابل ${t.o} ${vs}` : `معدل المراوغات الناجحة ${A(t)} ${per}، مقابل ${A(t, "o")} ${vs}`;
+    if (key === "duel") return t.z + t.o ? `كسب الزلفي ${pct(t.z, t.z + t.o)}% من الالتحامات (${t.z} من ${t.z + t.o})` : "";
+    if (key === "air") return t.z + t.o ? `في الكرات الهوائية كسب الزلفي ${t.z} من ${t.z + t.o} (${pct(t.z, t.z + t.o)}%)` : "";
+    if (key === "def") { const i = T("الاعتراضات"), c = T("التشتيتات"); return i && c ? one ? `دفاعيًا، قدّم الزلفي ${join([t.z && N.tackle(t.z), i.z && N.inter(i.z), c.z && N.clear(c.z)].filter(Boolean)) || "أرقامًا محدودة"}` : `معدل الزلفي الدفاعي ${per}: ${A(t)} تدخل و${A(i)} اعتراض و${A(c)} تشتيت` : ""; }
+    if (key === "save") return one ? t.z || t.o ? `تصديات الحارس: ${t.z} للزلفي مقابل ${t.o} ${vs}` : "" : `معدل تصديات حراس الزلفي ${A(t)} ${per}`;
+    if (key === "corner") return one ? `الركنيات: ${t.z} للزلفي مقابل ${t.o} ${vs}` : `معدل ركنيات الزلفي ${A(t)} ${per}، مقابل ${A(t, "o")} ${vs}`;
+    if (key === "foul") return one ? `ارتكب الزلفي ${t.z} من الأخطاء، مقابل ${t.o} ${vs}` : `معدل أخطاء الزلفي ${A(t)} ${per}، مقابل ${A(t, "o")} ${vs}`;
+    if (key === "off") return one ? `التسلل: ${t.z} على الزلفي و${t.o} على ${x.opp}` : `معدل وقوع الزلفي في التسلل ${A(t)} ${per}`;
+    if (key === "card") { const r = T("بطاقات حمراء"), w = r && (r.z || r.o) ? `، والحمراء: ${r.z} للزلفي و${r.o} ${vs}` : ""; return `البطاقات الصفراء: ${t.z} للزلفي و${t.o} ${vs}${w}`; }
+    return "";
+  }
+  // أسطر جاهزة؛ ما بعد «|» يكون غير مختار في البداية ويضيفه المستخدم
+  function lines(keys, list, h) {
+    const [on, off] = keys.split("|"), mk = (s, extra) => (s || "").split(" ").filter(Boolean).map(k => ["s-" + k, statLine(k, list, h), extra]);
+    return [...mk(on, false), ...mk(off, true)].filter(f => f[1]);
+  }
+
+  // ---------- نطاق المقال
+  const SCOPES = [["match", "مباراة واحدة"], ["last5", "آخر 5 مباريات"], ["season", "هذا الموسم"], ["prev", "الموسم الماضي"]];
+  function scoped() {
+    const st = S(), L = appearances().matches, cur = L.filter(x => x.season === SEASON);
+    if (st.scope === "match") return [L.find(x => x.m.id === st.artMatch) || L[0]];
+    return st.scope === "last5" ? L.slice(0, 5) : st.scope === "prev" ? L.filter(x => x.season === PREV) : cur;
+  }
+  const scopeWords = list => { const st = S(); return st.scope === "match" ? `أمام ${list[0].opp}` : st.scope === "last5" ? `في آخر ${N.match(list.length)}` : st.scope === "prev" ? `في موسم ${PREV}` : "هذا الموسم"; };
+  const names = (list, n) => list.slice(0, n).map(q => `${q[0]} (${q[1]})`).join("، ");
+  const tally = list => { const o = {}; list.forEach(n => { if (n) o[n] = (o[n] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+  const zGoals = (list, h) => list.flatMap(x => goalsOf(x, h).filter(e => e.side === x.side).map(e => ({ ...e, x })));
+  const oGoals = (list, h) => list.flatMap(x => goalsOf(x, h).filter(e => e.side !== x.side).map(e => ({ ...e, x })));
+  const times = (n, verb) => `${verb} ${N.recov(n)}`;
+  function squadTop(list, fn, min) {
+    const by = {}; // من تشكيلات المباريات نفسها، فيدخل من غادر الفريق أيضًا
+    list.forEach(x => x.team.forEach(r => (by[r.name] = by[r.name] || []).push(r)));
+    return Object.entries(by).map(([n, rows]) => { const a = sum(rows); return [n, a.n >= (min || 1) ? fn(a) : 0]; }).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]);
+  }
+  const opener = x => goalsOf(x).slice().sort((a, b) => parseInt(a.min, 10) - parseInt(b.min, 10) || String(a.min).length - String(b.min).length)[0];
+
+  function artHalf(h) {
+    const list = scoped(), one = list.length === 1, x = list[0], hn = HALF_AR[h], out = [], when = scopeWords(list), other = h === FIRST ? SECOND : FIRST;
+    const known = list.filter(q => halfScore(q, h)), sc = known.map(q => halfScore(q, h)), gf = sc.reduce((a, q) => a + q[0], 0), ga = sc.reduce((a, q) => a + q[1], 0);
+    out.push(["title", `أداء الزلفي في ${hn} ${when}`]);
+    if (one && sc.length) {
+      const how = gf > ga ? `بتقدم الزلفي ${gf}-${ga}` : gf < ga ? `بتقدم ${x.opp} ${ga}-${gf}` : `بالتعادل ${gf}-${ga}`;
+      out.push(["score", h === FIRST ? `انتهى الشوط الأول ${how}، والمباراة انتهت ${endedWith(x)}` : `${gf > ga ? `كسب الزلفي الشوط الثاني وحده ${gf}-${ga}` : gf < ga ? `خسر الزلفي الشوط الثاني وحده ${ga}-${gf}` : `انتهى الشوط الثاني وحده بالتعادل ${gf}-${ga}`}، والمباراة انتهت ${endedWith(x)}`]);
+      const g = zGoals(list, h); if (g.length) out.push(["scorers", `أهداف الزلفي في الشوط: ${g.map(e => `${e.note === "own" ? "هدف عكسي" : e.name} (الدقيقة ${e.min}${e.note === "pen" ? " من ركلة جزاء" : ""}${e.assist ? `، صناعة ${e.assist}` : ""})`).join("، ")}`]);
+      const og = oGoals(list, h); if (og.length) out.push(["against", `استقبل الزلفي ${N.goal(og.length)} في الدقيقة ${join(og.map(e => e.min))}`]);
+    } else if (sc.length) {
+      const w = sc.filter(q => q[0] > q[1]).length, d = sc.filter(q => q[0] === q[1]).length, l = sc.length - w - d, tg = known.reduce((a, q) => a + q.gf, 0);
+      out.push(["goals", `سجل الزلفي ${N.goal(gf)} في ${hn}${tg ? ` (${pct(gf, tg)}% من أهدافه)` : ""}، واستقبل ${ga ? N.goal(ga) : "لا شيء"} في ${N.match(sc.length)}`]);
+      out.push(["rec", h === FIRST ? `أنهى الشوط الأول متقدمًا ${N.recov(w)}، ومتعادلًا ${N.recov(d)}، ومتأخرًا ${N.recov(l)}` : `لو حُسب الشوط الثاني وحده: ${recWords({ w, d, l }, "الزلفي")}`]);
+      if (h === FIRST) {
+        const up = known.filter(q => { const s = halfScore(q, h); return s[0] > s[1]; }), dn = known.filter(q => { const s = halfScore(q, h); return s[0] < s[1]; });
+        if (up.length) out.push(["keep", `من ${N.match(up.length)} تقدم فيها بالشوط الأول، ${up.filter(q => q.res === "w").length ? times(up.filter(q => q.res === "w").length, "فاز") : "لم يفز"}`]);
+        if (dn.length) out.push(["back", `من ${N.match(dn.length)} تأخر فيها بالشوط الأول، ${dn.some(q => q.res !== "l") ? `عاد بنتيجة إيجابية ${N.recov(dn.filter(q => q.res !== "l").length)}` : "لم يعد بأي نتيجة إيجابية"}`]);
+      } else {
+        const late = zGoals(known).filter(e => parseInt(e.min, 10) > 75).length, bad = oGoals(known).filter(e => parseInt(e.min, 10) > 75).length;
+        if (late || bad) out.push(["late", `بعد الدقيقة 75 ${late ? `سجل ${N.goal(late)}` : "لم يسجل"} و${bad ? `استقبل ${N.goal(bad)}` : "لم يستقبل أي هدف"}`]);
+        const dec = known.filter(q => { const s = halfScore(q, FIRST); return q.res === "w" && s[0] <= s[1]; }).length; if (dec) out.push(["turn", `حسم الفوز ${N.recov(dec)} بعد أن أنهى الشوط الأول دون تقدم`]);
+      }
+      const top = tally(zGoals(known, h).filter(e => e.note !== "own").map(e => e.name)); if (top.length) out.push(["scorers", `أكثر من سجل للزلفي في ${hn}: ${names(top, 3)}`]);
+      const as = tally(zGoals(known, h).map(e => e.assist)); if (as.length) out.push(["assists", `أكثر من صنع في ${hn}: ${names(as, 3)}`, true]);
+      const cs = sc.filter(q => !q[1]).length; if (cs) out.push(["clean", `خرج من ${hn} بشباك نظيفة ${N.recov(cs)}`, true]);
+      const best = known.slice().sort((a, b) => { const p = halfScore(a, h), q = halfScore(b, h); return (q[0] - q[1]) - (p[0] - p[1]) || q[0] - p[0]; })[0], bs = halfScore(best, h);
+      if (bs[0] > bs[1]) out.push(["best", `أفضل ${h === FIRST ? "شوط أول" : "شوط ثانٍ"} له كان أمام ${best.opp} بنتيجة ${bs[0]}-${bs[1]}`, true]);
+    }
+    out.push(...lines("pos shots box big pass duel|where half cross drib long air def save corner foul card off", list, h));
+    const a = tot(list, "إجمالي التسديدات", h), b = tot(list, "إجمالي التسديدات", other), p = tot(list, "الاستحواذ", h), q = tot(list, "الاستحواذ", other);
+    if (a && b && p && q) { const u = one ? a.z : oneDp(a.z / a.n), v = one ? b.z : oneDp(b.z / b.n), P = oneDp(p.z / p.n), Q = oneDp(q.z / q.n), w = (m, n, hi, lo) => Number(m) > Number(n) ? hi : Number(m) < Number(n) ? lo : "بنفس الرقم"; out.push(["versus", `مقارنة ب${HALF_AR[other]}: التسديدات ${w(u, v, "أكثر", "أقل")} (${u} مقابل ${v})، والاستحواذ ${w(P, Q, "أعلى", "أقل")} (${P}% مقابل ${Q}%)`]); }
+    if (h === SECOND) {
+      const sb = list.flatMap(m => evs(m).filter(e => e.type === "sub" && e.side === m.side && goalHalf(e) === SECOND));
+      if (one && sb.length) out.push(["subs", `تبديلات الزلفي في الشوط: ${sb.map(e => `${e.name} بدل ${e.out} (${e.min})`).join("، ")}`, true]);
+    }
+    return out.filter(f => f[1]);
+  }
+
+  function artHalves() {
+    const list = scoped(), one = list.length === 1, out = [["title", `الزلفي بين الشوطين ${scopeWords(list)}`]], known = list.filter(x => halfScore(x, FIRST));
+    const add = (h, k) => known.reduce((a, x) => a + halfScore(x, h)[k], 0);
+    if (known.length) {
+      const f = [add(FIRST, 0), add(FIRST, 1)], s = [add(SECOND, 0), add(SECOND, 1)];
+      out.push(["goals", `سجل الزلفي ${f[0] ? N.goal(f[0]) : "لا شيء"} في الشوط الأول و${s[0] ? N.goal(s[0]) : "لا شيء"} في الثاني`]);
+      out.push(["against", `استقبل ${f[1] ? N.goal(f[1]) : "لا شيء"} في الشوط الأول و${s[1] ? N.goal(s[1]) : "لا شيء"} في الثاني`]);
+      if (f[0] - f[1] !== s[0] - s[1]) out.push(["best", `الشوط ${f[0] - f[1] > s[0] - s[1] ? "الأول" : "الثاني"} هو الأفضل للزلفي بفارق الأهداف`]);
+    }
+    [["pos", "الاستحواذ", "%"], ["shots", "إجمالي التسديدات", ""], ["sot", "التسديدات على المرمى", ""], ["box", "لمسات داخل منطقة الخصم", ""], ["big", "فرص محققة", ""], ["pass", "التمريرات الصحيحة", ""], ["duel", "صراعات ثنائية ناجحة", ""], ["corner", "الركنيات", ""], ["tackle", "الافتكاكات", "", 1], ["inter", "الاعتراضات", "", 1], ["clear", "التشتيتات", "", 1], ["save", "تصديات الحارس", "", 1], ["foul", "الأخطاء", "", 1], ["card", "بطاقات صفراء", "", 1]].forEach(([k, n, u, extra]) => {
+      const a = tot(list, n, FIRST), b = tot(list, n, SECOND); if (!a || !b) return;
+      const v = t => (one ? oneDp(t.z) : oneDp(t.z / t.n)) + u; out.push(["h-" + k, `${n}${one || k === "pos" ? "" : " (معدل)"}: ${v(a)} في الشوط الأول، ${v(b)} في الثاني`, Boolean(extra)]);
+    });
+    return out.length > 1 ? out : [["none", "ما فيه تفاصيل أشواط مسجلة لهذه الفترة"]];
+  }
+
+  function artTiming() {
+    const all = scoped(), list = all.filter(x => halfScore(x, FIRST)), out = [["title", `متى يسجل الزلفي ومتى يستقبل ${scopeWords(all)}؟`]];
+    if (!list.length) return [["none", "ما فيه أوقات أهداف مسجلة لهذه الفترة"]];
+    const B = [["1 إلى 15", 0], ["16 إلى 30", 1], ["31 إلى نهاية الشوط الأول", 2], ["46 إلى 60", 3], ["61 إلى 75", 4], ["76 إلى نهاية المباراة", 5]], slot = e => { const m = parseInt(e.min, 10); return m > 90 ? 5 : Math.min(5, Math.floor((m - 1) / 15)); };
+    const bins = g => { const c = [0, 0, 0, 0, 0, 0]; g.forEach(e => c[slot(e)]++); return c; }, z = bins(zGoals(list)), o = bins(oGoals(list)), tz = zGoals(list).length, to_ = oGoals(list).length;
+    if (tz || to_) out.push(["bins", `الأهداف حسب الدقائق:\n${B.map(([n, i]) => `من ${n}: سجل ${z[i]}، استقبل ${o[i]}`).join("\n")}`]);
+    const peak = (c, t) => { const m = Math.max(...c), k = c.map((v, i) => v === m ? B[i][0] : "").filter(Boolean); return m > 1 && k.length === 1 ? [k[0], m, pct(m, t)] : null; }, pz = peak(z, tz), po = peak(o, to_);
+    if (pz) out.push(["peak", `أخطر فترات الزلفي من الدقيقة ${pz[0]}، وسجل فيها ${N.goal(pz[1])} (${pz[2]}%)`]);
+    if (po) out.push(["weak", `أكثر فترة يستقبل فيها الأهداف من الدقيقة ${po[0]}، ${by(N.goalG(po[1]))}`]);
+    const first = list.filter(x => opener(x)), mine = first.filter(x => opener(x).side === x.side), his = first.filter(x => opener(x).side !== x.side);
+    if (mine.length) out.push(["open", `افتتح الزلفي التسجيل ${N.recov(mine.length)}، ${mine.some(x => x.res === "w") ? times(mine.filter(x => x.res === "w").length, "فاز منها") : "ولم يفز في أي منها"}`]);
+    if (his.length) out.push(["behind", `سجل الخصم أولًا ${N.recov(his.length)}، ${his.some(x => x.res !== "l") ? `وتجنب الزلفي الخسارة ${N.recov(his.filter(x => x.res !== "l").length)}` : "وخسرها الزلفي كلها"}`]);
+    const e = zGoals(list).sort((a, b) => parseInt(a.min, 10) - parseInt(b.min, 10))[0]; if (e) out.push(["fast", `أسرع هدف للزلفي سجله ${e.note === "own" ? "الخصم بالخطأ" : e.name} في الدقيقة ${e.min} أمام ${e.x.opp}`]);
+    const late = zGoals(list).filter(g => parseInt(g.min, 10) >= 85); if (late.length) out.push(["late", `سجل ${N.goal(late.length)} من الدقيقة 85 فما بعد: ${late.slice(0, 4).map(g => `${g.note === "own" ? "هدف عكسي" : g.name} أمام ${g.x.opp}`).join("، ")}`]);
+    return out;
+  }
+
+  function artAttack() {
+    const list = scoped(), one = list.length === 1, r = rec(list), out = [["title", `هجوم الزلفي ${scopeWords(list)}`]];
+    out.push(["goals", one ? `سجل الزلفي ${r.gf ? N.goal(r.gf) : "لا شيء"} في المباراة` : `سجل الزلفي ${N.goal(r.gf)} في ${N.match(r.n)}، بمعدل ${oneDp(r.gf / r.n)} في المباراة`]);
+    const sh = tot(list, "إجمالي التسديدات"); { const own = zGoals(list).filter(e => e.note === "own").length, g = r.gf - own; if (sh && sh.n === r.n && g > 0) out.push(["rate", `حوّل الزلفي ${pct(g, sh.z)}% من تسديداته إلى أهداف (${g} من ${sh.z})`]); }
+    const g = zGoals(list), top = tally(g.filter(e => e.note !== "own").map(e => e.name)), as = tally(g.map(e => e.assist));
+    if (top.length) out.push(["scorers", `الهدافون: ${names(top, 5)}`]);
+    if (as.length) out.push(["assists", `الصنّاع: ${names(as, 5)}`]);
+    out.push(...lines("shots where box big|corner cross drib half off", list));
+    const pen = g.filter(e => e.note === "pen").length; if (pen) out.push(["pen", `سجل من ركلات الجزاء ${N.goal(pen)}`, true]);
+    if (!one) { const z = list.filter(x => !x.gf).length, m = list.filter(x => x.gf >= 3).length; out.push(["blank", z ? `لم يسجل في ${N.match(z)}` : "سجل في كل مبارياته"]); if (m) out.push(["three", `سجل 3 أهداف أو أكثر في ${N.match(m)}`]); }
+    const ch = squadTop(list, a => a.get("chances_created")); if (ch.length) out.push(["chances", `أكثر من صنع الفرص: ${names(ch, 3)}`, true]);
+    const st = squadTop(list, a => a.get("total_shots")); if (st.length) out.push(["shooters", `الأكثر تسديدًا: ${names(st, 3)}`, true]);
+    const bx = squadTop(list, a => a.get("touches_opp_box")); if (bx.length) out.push(["boxers", `الأكثر لمسًا للكرة داخل منطقة الخصم: ${names(bx, 3)}`, true]);
+    return out;
+  }
+  function artDefence() {
+    const list = scoped(), one = list.length === 1, r = rec(list), cs = list.filter(x => !x.ga).length, out = [["title", `دفاع الزلفي ${scopeWords(list)}`]];
+    out.push(["goals", one ? r.ga ? `استقبل الزلفي ${N.goal(r.ga)} في المباراة` : "خرج الزلفي بشباك نظيفة" : `استقبل الزلفي ${r.ga ? N.goal(r.ga) : "لا شيء"} في ${N.match(r.n)}، بمعدل ${oneDp(r.ga / r.n)} في المباراة`]);
+    if (!one) out.push(["clean", cs ? `حافظ على نظافة شباكه في ${N.match(cs)} (${pct(cs, r.n)}%)` : "لم يخرج بشباك نظيفة"]);
+    const sh = tot(list, "إجمالي التسديدات"), on = tot(list, "التسديدات على المرمى"); if (sh && on) out.push(["faced", one ? `واجه ${count(sh.o, "تسديدة واحدة", "تسديدتين", "تسديدات", "تسديدة")}، منها ${some(on.o)} على المرمى` : `معدل التسديدات عليه ${oneDp(sh.o / sh.n)} في المباراة، منها ${oneDp(on.o / on.n)} على المرمى`]);
+    out.push(...lines("def duel air save|foul card", list));
+    [["tk", "التدخلات", "tackles"], ["it", "اعتراض الكرة", "interceptions"], ["cl", "التشتيت", "clearances", 1], ["rc", "استعادة الكرة", "recoveries", 1], ["ar", "الكرات الهوائية", "aerials_won", 1], ["bl", "صد التسديدات", "shot_blocks", 1]].forEach(([k, n, f, extra]) => { const t = squadTop(list, a => a.get(f)); if (t.length) out.push(["p-" + k, `الأكثر في ${n}: ${names(t, 3)}`, Boolean(extra)]); });
+    const pen = oGoals(list).filter(e => e.note === "pen").length; if (pen) out.push(["pen", `استقبل من ركلات الجزاء ${N.goal(pen)}`, true]);
+    return out;
+  }
+  function artPassing() {
+    const list = scoped(), out = [["title", `الاستحواذ والتمرير في الزلفي ${scopeWords(list)}`], ...lines("pos pass half long cross drib|", list)];
+    if (list.length > 1) {
+      const p = list.map(x => [x, cell(x, "الاستحواذ")]).filter(q => q[1]).sort((a, b) => b[1][0] - a[1][0]);
+      if (p.length) { out.push(["max", `أعلى استحواذ له كان ${p[0][1][0]}% أمام ${p[0][0].opp}، وأقله ${p[p.length - 1][1][0]}% أمام ${p[p.length - 1][0].opp}`]);
+        const more = p.filter(q => q[1][0] > 50).map(q => q[0]), less = p.filter(q => q[1][0] < 50).map(q => q[0]);
+        if (more.length && less.length) out.push(["split", `عندما استحوذ أكثر من خصمه: ${recWords(rec(more), "")}. وعندما استحوذ أقل: ${recWords(rec(less), "")}`]); }
+    }
+    const min = list.length > 4 ? 3 : 1, ps = squadTop(list, a => a.get("accurate_passes")), th = squadTop(list, a => a.get("passes_into_final_third")), ac = squadTop(list, a => a.t.accurate_passes >= 20 * min ? pct(a.v.accurate_passes, a.t.accurate_passes) : 0, min);
+    if (ps.length) out.push(["p-pass", `الأكثر تمريرًا: ${names(ps, 3)}`]);
+    if (ac.length) out.push(["p-acc", `الأدق تمريرًا: ${ac.slice(0, 3).map(q => `${q[0]} (${q[1]}%)`).join("، ")}`]);
+    if (th.length) out.push(["p-third", `الأكثر تمريرًا للثلث الأخير: ${names(th, 3)}`, true]);
+    const dr = squadTop(list, a => a.get("dribbles_succeeded")); if (dr.length) out.push(["p-drib", `الأكثر مراوغة: ${names(dr, 3)}`, true]);
+    return out.length > 1 ? out : [["none", "ما فيه أرقام تمرير مسجلة لهذه الفترة"]];
+  }
+  function artVenue() {
+    if (S().scope === "match") return [["none", "اختر فترة أطول من مباراة واحدة"]];
+    const list = scoped(), out = [["title", `الزلفي على أرضه وخارجها ${scopeWords(list)}`]], h = list.filter(x => x.home), a = list.filter(x => !x.home);
+    [["h", "على أرضه", h], ["a", "خارج أرضه", a]].forEach(([k, n, l]) => {
+      if (!l.length) return; const r = rec(l), sh = tot(l, "إجمالي التسديدات"), ps = tot(l, "الاستحواذ"), cs = l.filter(x => !x.ga).length;
+      out.push([k + "rec", `${n} ${recWords(r, "الزلفي")} في ${N.match(r.n)}`], [k + "goals", `${n} ${r.gf ? `سجل ${N.goal(r.gf)}` : "لم يسجل"} و${r.ga ? `استقبل ${N.goal(r.ga)}` : "لم يستقبل أي هدف"}`]);
+      if (cs) out.push([k + "cs", `${n} خرج بشباك نظيفة ${N.recov(cs)}`]);
+      if (sh && ps) out.push([k + "st", `${n} يستحوذ بمعدل ${oneDp(ps.z / ps.n)}% ويسدد ${oneDp(sh.z / sh.n)} في المباراة`]);
+      const b = l.filter(x => x.res === "w").sort((p, q) => (q.gf - q.ga) - (p.gf - p.ga) || q.gf - p.gf)[0]; if (b && l.length > 1) out.push([k + "big", `أكبر انتصار ${n} كان على ${b.opp} ${b.gf}-${b.ga}`, true]);
+    });
+    return out;
+  }
+  function artSubs() {
+    const list = scoped(), out = [["title", `بدلاء الزلفي ${scopeWords(list)}`]], ev = list.flatMap(x => evs(x).filter(e => e.type === "sub" && e.side === x.side).map(e => ({ ...e, x })));
+    if (!ev.length) return [["none", "ما فيه تبديلات مسجلة لهذه الفترة"]];
+    const wit = new Set(ev.map(e => e.x.m.id)).size, rows = list.flatMap(x => x.team.filter(r => !r.start && r.played)), g = rows.filter(r => r.s.goals).map(r => [r.name, r.s.goals]), a = rows.filter(r => r.s.assists).map(r => [r.name, r.s.assists]);
+    const add = l => { const o = {}; l.forEach(([n, v]) => { o[n] = (o[n] || 0) + v; }); return Object.entries(o).sort((p, q) => q[1] - p[1]); }, G = add(g), A = add(a), t = l => l.reduce((s, q) => s + q[1], 0);
+    if (list.length === 1) out.push(["list", `التبديلات: ${ev.map(e => `${e.name} بدل ${e.out} (${e.min})`).join("، ")}`]);
+    else { out.push(["n", `أجرى الزلفي ${count(ev.length, "تبديلًا واحدًا", "تبديلين", "تبديلات", "تبديلًا")} في ${N.match(wit)}، بمعدل ${oneDp(ev.length / wit)} في المباراة`]);
+      const first = list.map(x => ev.filter(e => e.x === x).map(e => parseInt(e.min, 10)).sort((p, q) => p - q)[0]).filter(Boolean); out.push(["first", `متوسط أول تبديل عند الدقيقة ${Math.round(first.reduce((s, m) => s + m, 0) / first.length)}`]); }
+    out.push(["goals", G.length ? `سجل البدلاء ${N.goal(t(G))}: ${names(G, 5)}${G.length > 5 ? " وغيرهم" : ""}` : "لم يسجل البدلاء أي هدف"]);
+    if (A.length) out.push(["assists", `صنع البدلاء ${N.goal(t(A))}: ${names(A, 5)}${A.length > 5 ? " وغيرهم" : ""}`]);
+    if (list.length > 1) { out.push(["most", `أكثر من دخل بديلًا: ${names(tally(ev.map(e => e.name)), 3)}`], ["off", `أكثر من خرج مستبدلًا: ${names(tally(ev.map(e => e.out)), 3)}`]); }
+    const best = rows.filter(r => r.s.rating_title && r.s.minutes_played >= 10).sort((p, q) => q.s.rating_title - p.s.rating_title)[0]; if (best) out.push(["best", `أعلى تقييم لبديل: ${best.name} بـ${Number(best.s.rating_title).toFixed(1)} أمام ${best.x.opp}`]);
+    return out;
+  }
+  function artCards() {
+    const list = scoped(), one = list.length === 1, out = [["title", `بطاقات الزلفي وأخطاؤه ${scopeWords(list)}`]], ev = t => list.flatMap(x => evs(x).filter(e => e.type === t && e.side === x.side).map(e => ({ ...e, x })));
+    out.push(...lines("card foul off|", list)); const y = ev("yellow"), r = ev("red");
+    if (y.length) out.push(["y", one ? `البطاقات الصفراء للزلفي: ${y.map(e => `${e.name} (${e.min})`).join("، ")}` : `الأكثر إنذارًا: ${names(tally(y.map(e => e.name)), 5)}`]);
+    if (r.length) out.push(["r", `حالات الطرد: ${r.map(e => `${e.name} أمام ${e.x.opp} (الدقيقة ${e.min})`).join("، ")}`]); else out.push(["r", `لم يتعرض أي لاعب من الزلفي للطرد`]);
+    const f = squadTop(list, a => a.get("fouls")), w = squadTop(list, a => a.get("was_fouled")); if (f.length) out.push(["f", `الأكثر ارتكابًا للأخطاء: ${names(f, 3)}`]); if (w.length) out.push(["w", `الأكثر حصولًا على الأخطاء: ${names(w, 3)}`]);
+    return out;
+  }
+  function artStars() {
+    const list = scoped(), min = list.length >= 10 ? 5 : list.length >= 5 ? 3 : 1, out = [["title", `الأفضل في الزلفي ${scopeWords(list)}`]];
+    [["g", "الهدافون", a => a.get("goals")], ["a", "صناعة الأهداف", a => a.get("assists")], ["r", "الأعلى تقييمًا", a => a.rating, 0, 1], ["c", "صناعة الفرص", a => a.get("chances_created")], ["s", "التسديد على المرمى", a => a.get("ShotsOnTarget")], ["d", "المراوغات الناجحة", a => a.get("dribbles_succeeded")], ["t", "التدخلات", a => a.get("tackles")], ["v", "استعادة الكرة", a => a.get("recoveries")], ["i", "اعتراض الكرة", a => a.get("interceptions"), 1], ["l", "التشتيت", a => a.get("clearances"), 1], ["p", "التمريرات الصحيحة", a => a.get("accurate_passes"), 1], ["u", "الالتحامات الناجحة", a => a.get("duel_won"), 1], ["m", "الأكثر لعبًا بالدقائق", a => a.get("minutes_played"), 1], ["k", "التصديات", a => a.get("saves"), 1]].forEach(([k, n, fn, extra, rate]) => {
+      const t = squadTop(list, fn, rate ? min : 1); if (t.length) out.push([k, `${n}: ${rate ? t.slice(0, 3).map(q => `${q[0]} (${q[1].toFixed(list.length > 1 ? 2 : 1)})`).join("، ") : names(t, 3)}`, Boolean(extra)]);
+    });
+    return out;
+  }
+  function artYears() {
+    const L = appearances().matches, cur = L.filter(x => x.season === SEASON && x.round), n = cur.length, prev = L.filter(x => x.season === PREV && x.round && Number(x.round) <= Math.max(...cur.map(q => Number(q.round))));
+    if (!n || !prev.length) return [["none", "ما فيه مباريات كافية للمقارنة"]];
+    const a = rec(cur), b = rec(prev), P = r => r.w * 3 + r.d, d = P(a) - P(b), cs = l => l.filter(x => !x.ga).length, out = [["title", `الزلفي بعد ${N.match(n)} في الدوري: هذا الموسم والموسم الماضي`]];
+    out.push(["pts", `جمع ${N.point(P(a))} هذا الموسم مقابل ${P(b)} ${prev.length === n ? "في نفس الفترة من" : `من ${N.match(prev.length)} في`} الموسم الماضي${d ? `، بفارق ${d > 0 ? "إيجابي" : "سلبي"} قدره ${Math.abs(d)}` : ""}`]);
+    out.push(["rec", `هذا الموسم ${recWords(a, "الزلفي")}، والموسم الماضي ${recWords(b, "")}`], ["gf", `سجل ${a.gf} هذا الموسم مقابل ${b.gf}، واستقبل ${a.ga} مقابل ${b.ga}`], ["cs", `الشباك النظيفة: ${cs(cur)} هذا الموسم مقابل ${cs(prev)}`]);
+    [["pos", "الاستحواذ", "%"], ["shots", "إجمالي التسديدات", ""], ["sot", "التسديدات على المرمى", ""], ["big", "فرص محققة", ""], ["pass", "التمريرات الصحيحة", "", 1], ["corner", "الركنيات", "", 1], ["box", "لمسات داخل منطقة الخصم", "", 1]].forEach(([k, name, u, extra]) => { const p = tot(cur, name), q = tot(prev, name); if (p && q) out.push(["y-" + k, `معدل ${name}: ${oneDp(p.z / p.n)}${u} هذا الموسم مقابل ${oneDp(q.z / q.n)}${u}`, Boolean(extra)]); });
+    return out;
+  }
+  // مقال حر: كل معلومات الأنواع الثانية في مكان واحد، والمستخدم يختار
+  const FREE = [["match", "ملخص المباراة", x => x], ["half1"], ["half2"], ["halves"], ["timing"], ["attack"], ["defence"], ["passing"], ["venue"], ["subs"], ["cards"], ["stars"], ["team"], ["years"], ["lines"], ["preview"], ["player"]];
+  function freeGroups() {
+    return FREE.map(([k]) => [k, (ARTS.find(a => a[0] === k) || [])[1], factsOf(k).filter(f => f[0] !== "none" && f[0] !== "title").map(f => [`${k}:${f[0]}`, f[1], true])]).filter(g => g[2].length);
+  }
+
+  const ARTS = [["player", "مقال عن لاعب"], ["match", "ملخص مباراة"], ["half1", "أداء الشوط الأول"], ["half2", "أداء الشوط الثاني"], ["halves", "مقارنة الشوطين"], ["preview", "قبل المباراة"], ["team", "أرقام الفريق"], ["timing", "توقيت الأهداف"], ["attack", "الهجوم"], ["defence", "الدفاع"], ["passing", "الاستحواذ والتمرير"], ["stars", "الأفضل في الفريق"], ["subs", "البدلاء"], ["venue", "الأرض وخارجها"], ["cards", "البطاقات والأخطاء"], ["years", "مقارنة بالموسم الماضي"], ["lines", "الخطوط الدفاعية"], ["free", "مقال حر"]];
+  const NO_SCOPE = ["player", "match", "preview", "team", "years", "lines"];
+  function factsOf(k) {
+    const st = S();
+    if (k === "player") return artPlayer(player(), st.artPeriod);
+    if (k === "match") { const L = appearances().matches; return artMatch(L.find(x => x.m.id === st.artMatch) || L[0]); }
+    return { preview: artPreview, team: artTeam, lines: artLines, half1: () => artHalf(FIRST), half2: () => artHalf(SECOND), halves: artHalves, timing: artTiming, attack: artAttack, defence: artDefence, passing: artPassing, venue: artVenue, subs: artSubs, cards: artCards, stars: artStars, years: artYears }[k]();
+  }
+  function facts() {
+    const st = S(); if (st.art !== "free") return factsOf(st.art);
+    return [["title", "الزلفي بالأرقام"], ...freeGroups().flatMap(g => g[2])];
+  }
+  // الثالث true: معلومة إضافية لا تدخل المقال إلا باختيارها
+  const picked = f => S().off[f[0]] === undefined ? !f[2] : !S().off[f[0]];
   function articleText() {
     const st = S();
     if (st.text != null) return st.text;
-    return facts().filter(f => !st.off[f[0]]).map(f => f[1]).join("\n\n") + "\n\n#الزلفي #طواحين_نجد";
+    return facts().filter(picked).map(f => f[1]).join("\n\n") + "\n\n#الزلفي #طواحين_نجد";
+  }
+
+  // ---------- مقارنة الزلفي بأي نادٍ من الدوري (assets/ext/clubs.json)
+  let CLUBS = {};
+  const CMP = [["all", "شامل"], ["results", "النتائج"], ["stats", "الإحصائيات"], ["goals", "الهدافين"], ["goal_assist", "الأعلى صناعة"], ["rating", "الأعلى تقييمًا"], ["_goals_and_goal_assist", "المساهمات"], ["total_att_assist", "صناعة الفرص"], ["h2h", "المواجهات المباشرة"]];
+  const CMP_LIST = { goals: "هدافو الفريقين هذا الموسم", goal_assist: "الأعلى صناعة في الفريقين هذا الموسم", rating: "الأعلى تقييمًا في الفريقين هذا الموسم", _goals_and_goal_assist: "الأكثر مساهمة بالأهداف هذا الموسم", total_att_assist: "الأكثر صناعة للفرص هذا الموسم" };
+  // [المفتاح، الاسم، الأفضل: 1 الأعلى، -1 الأقل، 0 بلا أفضلية، منازل، لاحقة، مختار من البداية]
+  const CMP_STATS = [["rating_team", "تقييم الفريق", 1, 2, "", 1], ["possession_percentage_team", "الاستحواذ", 1, 1, "%", 1], ["ontarget_scoring_att_team", "تسديدات على المرمى في المباراة", 1, 1, "", 1], ["big_chance_team", "فرص محققة", 1, 0, "", 1], ["touches_in_opp_box_team", "لمسات داخل منطقة الخصم", 1, 0, "", 1], ["accurate_pass_team", "تمريرات صحيحة في المباراة", 1, 1, "", 1], ["clean_sheet_team", "شباك نظيفة", 1, 0, "", 1], ["total_tackle_team", "تدخلات في المباراة", 1, 1, "", 1], ["interception_team", "اعتراضات في المباراة", 1, 1, "", 1], ["corner_taken_team", "ركنيات", 1, 0, "", 1],
+    ["big_chance_missed_team", "فرص محققة ضائعة", -1, 0, ""], ["accurate_long_balls_team", "كرات طويلة ناجحة في المباراة", 1, 1, ""], ["accurate_cross_team", "عرضيات ناجحة في المباراة", 1, 1, ""], ["_set_piece_goals_team", "أهداف من كرات ثابتة", 1, 0, ""], ["_set_piece_goals_conceded_team", "أهداف عليه من كرات ثابتة", -1, 0, ""], ["penalty_won_team", "ركلات جزاء له", 1, 0, ""], ["penalty_conceded_team", "ركلات جزاء عليه", -1, 0, ""], ["effective_clearance_team", "تشتيتات في المباراة", 0, 1, ""], ["poss_won_att_3rd_team", "استعادة الكرة في الثلث الأخير", 1, 1, ""], ["saves_team", "تصديات في المباراة", 0, 1, ""], ["fk_foul_lost_team", "أخطاء في المباراة", -1, 1, ""], ["total_yel_card_team", "بطاقات صفراء", -1, 0, ""], ["total_red_card_team", "بطاقات حمراء", -1, 0, ""]];
+  const ZERO_OK = ["penalty_won_team", "penalty_conceded_team", "total_red_card_team", "_set_piece_goals_team", "_set_piece_goals_conceded_team", "clean_sheet_team"]; // المصدر لا يذكر من رقمه صفر
+  const rivals = () => (APP_DATA.standings || []).map(r => r.club).filter(c => c !== ZULFI && CLUBS[c]);
+  function rival() {
+    const st = S(), all = rivals(), n = APP_DATA.nextMatch || {}, nx = n.home === ZULFI ? n.away : n.home;
+    if (!all.includes(st.club)) st.club = all.includes(nx) ? nx : all[0];
+    return st.club;
+  }
+  const cres = c => ((CLUBS[c] || {}).results || []).map(([day, home, opp, gf, ga]) => ({ day, home: Boolean(home), opp, gf, ga, res: gf > ga ? "w" : gf < ga ? "l" : "d" }));
+  const wdl = l => { const r = rec(l); return `${r.w} فوز، ${r.d} تعادل، ${r.l} خسارة`; };
+  // صف: [المفتاح، الاسم، قيمة الزلفي، قيمة الخصم، من الأفضل (1 الزلفي، -1 الخصم، 0)، مختار من البداية]
+  function cmpRows(kind) {
+    const o = rival(), a = tableRow(ZULFI) || {}, b = tableRow(o) || {}, A = CLUBS[ZULFI] || { stats: {}, players: {} }, B = CLUBS[o] || { stats: {}, players: {} }, out = [];
+    const win = (x, y, dir) => !dir || x === y || isNaN(x) || isNaN(y) ? 0 : (x > y) === (dir > 0) ? 1 : -1;
+    const num = (k, l, x, y, dir, on = true, show = String) => out.push([k, l, show(x), show(y), win(Number(x), Number(y), dir), on]);
+    const stat = ([k, l, dir, dp, u, on]) => { const f = C => C.stats[k] ? C.stats[k][0] : ZERO_OK.includes(k) ? 0 : null, x = f(A), y = f(B); if (x == null || y == null) return; num(k, l, x, y, dir, Boolean(on), v => Number(v).toFixed(dp) + u); };
+    const topOf = (C, k) => { const l = C.players[k] || []; return l.length ? `${l[0][0]} (${k === "rating" ? l[0][1].toFixed(2) : l[0][1]})` : "-"; };
+    const best = (k, l) => out.push([k, l, topOf(A, k), topOf(B, k), win(((A.players[k] || [])[0] || [])[1], ((B.players[k] || [])[0] || [])[1], 1), true]);
+    const ra = cres(ZULFI), rb = cres(o), both = ra.length && rb.length;
+    if (kind === "all" || kind === "results") {
+      num("pos", "المركز", a.pos, b.pos, -1); num("pts", "النقاط", a.pts, b.pts, 1);
+      num("w", "الفوز", a.w, b.w, 1); num("d", "التعادل", a.d, b.d, 0); num("l", "الخسارة", a.l, b.l, -1);
+      num("gf", "الأهداف له", a.gf, b.gf, 1); num("ga", "الأهداف عليه", a.ga, b.ga, -1);
+    }
+    if (kind === "all") { ["clean_sheet_team", "possession_percentage_team", "rating_team"].forEach(k => stat(CMP_STATS.find(s => s[0] === k))); best("goals", "الهداف"); best("goal_assist", "الأعلى صناعة"); best("rating", "الأعلى تقييمًا"); }
+    if (kind === "results" && both) {
+      const pts = l => l.reduce((s, x) => s + (x.res === "w" ? 3 : x.res === "d" ? 1 : 0), 0), two = (k, l, f, on) => { const x = f(ra), y = f(rb); out.push([k, l, x[0], y[0], win(x[1], y[1], 1), on]); };
+      two("five", "نقاط آخر 5 مباريات", l => [String(pts(l.slice(0, 5))), pts(l.slice(0, 5))], true);
+      two("home", "نقاطه على أرضه", l => [String(pts(l.filter(x => x.home))), pts(l.filter(x => x.home))], true);
+      two("away", "نقاطه خارج أرضه", l => [String(pts(l.filter(x => !x.home))), pts(l.filter(x => !x.home))], true);
+      const big = (l, r) => l.filter(x => x.res === r).sort((p, q) => Math.abs(q.gf - q.ga) - Math.abs(p.gf - p.ga) || q.gf + q.ga - p.gf - p.ga)[0], say = x => x ? `${Math.max(x.gf, x.ga)}-${Math.min(x.gf, x.ga)} ${x.res === "w" ? "على" : "من"} ${x.opp}` : "";
+      out.push(["bigw", "أكبر فوز", say(big(ra, "w")) || "لم يفز", say(big(rb, "w")) || "لم يفز", 0, true], ["bigl", "أكبر خسارة", say(big(ra, "l")) || "لم يخسر", say(big(rb, "l")) || "لم يخسر", 0, true]);
+      two("run", "مباريات متتالية بلا خسارة", l => { const n = streak(l, x => x.res !== "l"); return [String(n), n]; }, false);
+      two("blank", "مباريات لم يسجل فيها", l => { const n = l.filter(x => !x.gf).length; return [String(n), -n]; }, false);
+      const opp = new Set(rb.map(x => x.opp + x.home)), sh = ra.filter(x => x.opp !== o && opp.has(x.opp + x.home)), keys = new Set(sh.map(x => x.opp + x.home)), sb = rb.filter(x => keys.has(x.opp + x.home));
+      if (sh.length > 2) out.push(["same", `نقاط أمام نفس الخصوم (${N.match(sh.length)})`, String(pts(sh)), String(pts(sb)), win(pts(sh), pts(sb), 1), false]);
+    }
+    if (kind === "stats") { num("gpm", "أهداف في المباراة", a.gf / a.p, b.gf / b.p, 1, true, v => Number(v).toFixed(1)); num("gapm", "أهداف عليه في المباراة", a.ga / a.p, b.ga / b.p, -1, true, v => Number(v).toFixed(1)); CMP_STATS.forEach(stat); }
+    return out;
+  }
+  const h2h = () => appearances().matches.filter(x => x.opp === rival());
+  function cmpData() {
+    const st = S(), kind = st.cmp, o = rival();
+    if (CMP_LIST[kind]) { const f = c => ((CLUBS[c] || { players: {} }).players[kind] || []).map(p => [p[0], kind === "rating" ? p[1].toFixed(2) : String(p[1]), p[2]]); return { title: CMP_LIST[kind], lists: [f(ZULFI), f(o)] }; }
+    if (kind === "h2h") {
+      const l = h2h(), r = rec(l); return { title: l.length ? `مواجهات الفريقين منذ موسم ${l[l.length - 1].season}` : "المواجهات المباشرة", games: l, rows: l.length ? [["w", "الفوز", String(r.w), String(r.l), Math.sign(r.w - r.l), true], ["g", "الأهداف", String(r.gf), String(r.ga), Math.sign(r.gf - r.ga), true]] : [] };
+    }
+    const rows = cmpRows(kind); return { title: { all: `مقارنة شاملة، موسم ${SEASON}`, results: `النتائج في الدوري، موسم ${SEASON}`, stats: `إحصائيات الفريقين، موسم ${SEASON}` }[kind], all: rows, rows: rows.filter(r => { const k = kind + ":" + r[0]; return st.cmpOn[k] === undefined ? r[5] : st.cmpOn[k]; }) };
+  }
+  function cmpText() {
+    const o = rival(), d = cmpData(), z = d.rows || [], up = z.filter(r => r[4] > 0).length, dn = z.filter(r => r[4] < 0).length, L = [`الزلفي × ${o} | ${d.title}`];
+    if (d.lists) [ZULFI, o].forEach((c, i) => L.push(`${c}:\n` + (d.lists[i].map((p, n) => `${n + 1}- ${p[0]}: ${p[1]}`).join("\n") || "لا توجد أرقام")));
+    else if (d.games) {
+      if (!d.games.length) L.push(`لا توجد مواجهات مسجلة بين الفريقين منذ موسم ${PREV}`);
+      else L.push(`التقى الفريقان ${N.recov(d.games.length)}، ${recWords(rec(d.games), "الزلفي")}`, d.games.map(x => `• ${x.m.date}: الزلفي ${x.gf}-${x.ga} ${o}${x.cup ? " (الكأس)" : ""}`).join("\n"));
+    } else {
+      L.push(z.map(r => `• ${r[1]}: الزلفي ${r[2]} | ${o} ${r[3]}`).join("\n"));
+      if (up + dn > 2) L.push(up === dn ? `الفريقان متساويان في عدد الأرقام المتفوق فيها (${up} لكل فريق)` : `${up > dn ? "الزلفي" : o} يتفوق في ${count(Math.max(up, dn), "رقم واحد", "رقمين", "أرقام", "رقمًا")} من أصل ${z.length} في هذه المقارنة`);
+    }
+    return L.join("\n\n") + "\n\n#الزلفي #طواحين_نجد";
+  }
+  async function drawClubs(cv) {
+    const st = S(), size = st.size, wide = size === "wide", story = size === "story", o = rival(), d = cmpData();
+    const { c, W, H } = await base(cv, size, st.photo, H0(size)); if (st.photo) { c.fillStyle = "rgba(11,11,14,.78)"; c.fillRect(0, 0, W, H); }
+    const logos = await Promise.all([ZULFI, o].map(n => img((tableRow(n) || {}).logo))), ls = wide ? 120 : 170, ly = story ? 320 : wide ? 48 : 170, cx = [W * .75, W * .25];
+    c.textAlign = "center";
+    [ZULFI, o].forEach((n, i) => { const g = logos[i]; if (g) { const k = Math.min(ls / g.width, ls / g.height); c.drawImage(g, cx[i] - g.width * k / 2, ly + (ls - g.height * k) / 2, g.width * k, g.height * k); } fit(c, n, wide ? 40 : 50, 900, W * .4, 26); c.fillStyle = i ? "#fff" : "#FF7A2E"; c.fillText(n, cx[i], ly + ls + (wide ? 46 : 62)); });
+    font(c, 54, 900); c.fillStyle = "#A9A9B2"; c.fillText("×", W / 2, ly + ls / 2 + 18);
+    let y = ly + ls + (wide ? 66 : 92); const bh = wide ? 56 : 70, bottom = H - (story ? 240 : wide ? 92 : 108);
+    rr(c, 64, y, W - 128, bh, 22); c.fillStyle = "#E85F12"; c.fill(); fit(c, d.title, wide ? 28 : 32, 800, W - 190, 20); c.fillStyle = "#0B0B0E"; c.fillText(d.title, W / 2, y + bh * .66); y += bh + 20;
+    const box = (x, yy, w, h) => { rr(c, x, yy, w, h, 20); c.fillStyle = "rgba(33,33,39,.94)"; c.fill(); c.strokeStyle = "#34343D"; c.lineWidth = 2; c.stroke(); };
+    if (d.lists) {
+      const n = Math.max(1, ...d.lists.map(l => l.length)), gap = 14, h = Math.min(120, (bottom - y - gap * (n - 1)) / n), w = (W - 128 - 24) / 2;
+      d.lists.forEach((l, i) => l.forEach((p, q) => { const x = i ? 64 : 64 + w + 24, yy = y + q * (h + gap), m = yy + h / 2, k = Math.min(1, h / 90); box(x, yy, w, h); c.textAlign = "left"; c.direction = "ltr"; font(c, 44 * k, 900); c.fillStyle = q ? "#fff" : "#FF7A2E"; const vw = c.measureText(p[1]).width; c.fillText(p[1], x + 22, m + 15 * k); c.direction = "rtl"; c.textAlign = "right"; fit(c, p[0], Math.round(34 * k), 800, w - vw - 62, 16); c.fillStyle = "#fff"; c.fillText(p[0], x + w - 22, m + 12 * k); }));
+    } else {
+      const games = (d.games || []).slice(0, wide ? 4 : 7), rows = d.rows || [], n = rows.length + games.length, cols = wide && n > 6 ? 2 : 1, per = Math.ceil(n / cols), gap = 12, h = Math.min(104, (bottom - y - gap * (per - 1)) / Math.max(1, per)), w = (W - 128 - 24 * (cols - 1)) / cols, k = Math.min(1, h / 60);
+      const at = i => [64 + (cols - 1 - Math.floor(i / per)) * (w + 24), y + (i % per) * (h + gap)];
+      rows.forEach((r, i) => { const [x, yy] = at(i), m = yy + h / 2, long = r[2].length > 9 || r[3].length > 9, side = long ? .34 : .24; box(x, yy, w, h); c.textAlign = "center";
+        c.direction = "rtl"; fit(c, r[1], Math.round(30 * k), 700, w * (1 - 2 * side) - 16, 13); c.fillStyle = "#C9C9D1"; c.fillText(r[1], x + w / 2, m + 10 * k);
+        [[r[2], x + w * (1 - side / 2), r[4] > 0], [r[3], x + w * side / 2, r[4] < 0]].forEach(([v, px, on]) => { c.direction = long ? "rtl" : "ltr"; fit(c, v, Math.round((long ? 28 : 42) * k), 900, w * side - 24, 13); c.fillStyle = on ? "#FF7A2E" : "#fff"; c.fillText(v, px, m + (long ? 10 : 15) * k); }); });
+      games.forEach((g, j) => { const [x, yy] = at(rows.length + j), m = yy + h / 2; box(x, yy, w, h); c.textAlign = "center"; c.direction = "rtl"; font(c, Math.round(27 * k), 700); c.fillStyle = "#C9C9D1"; c.fillText(g.m.date + (g.cup ? "، الكأس" : ""), x + w * .5, m + 9 * k); font(c, Math.round(44 * k), 900); c.fillStyle = g.res === "w" ? "#FF7A2E" : "#fff"; c.fillText(String(g.gf), x + w * .88, m + 15 * k); c.fillStyle = g.res === "l" ? "#FF7A2E" : "#fff"; c.fillText(String(g.ga), x + w * .12, m + 15 * k); });
+      if (!n) { font(c, 36, 700); c.fillStyle = "#C9C9D1"; c.fillText("لا توجد أرقام لهذه المقارنة", W / 2, y + 120); }
+    }
+    foot(c, W, H, size);
+  }
+  const H0 = size => SIZES[size][1];
+  function viewClubs() {
+    if (!rivals().length || !CLUBS[ZULFI]) return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">تعذر فتح أرقام الأندية. حدّث الصفحة بعد شوي.</div>`;
+    const st = S(), o = rival(), d = cmpData(), cell_ = (v, on) => `<span class="font-black text-sm break-words ${on ? "text-[#FF7A2E]" : "text-white"}">${esc(v)}</span>`;
+    const head = `<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center py-2">${[ZULFI, "", o].map(c => c ? `<div class="flex flex-col items-center gap-2 min-w-0"><img src="${esc((tableRow(c) || {}).logo)}" alt="" class="w-14 h-14 object-contain" /><b class="text-sm">${esc(c)}</b></div>` : `<span class="text-[#A9A9B2] font-black">×</span>`).join("")}</div>`;
+    const body = d.lists ? `<div class="grid grid-cols-2 gap-3">${d.lists.map(l => `<div class="space-y-2 min-w-0">${l.map((p, i) => `<div class="p-3 rounded-xl bg-[#212127] border border-[#34343D] flex items-center justify-between gap-2"><span class="min-w-0"><b class="block text-[13px] break-words">${esc(p[0])}</b><small class="text-[#A9A9B2]">${p[2] ? esc(N.match(p[2])) : ""}</small></span>${cell_(p[1], !i)}</div>`).join("") || `<p class="text-xs text-[#A9A9B2]">ما فيه أرقام مسجلة</p>`}</div>`).join("")}</div>`
+      : `<div class="space-y-2">${(d.rows || []).map(r => `<div class="grid grid-cols-[1fr_1.2fr_1fr] items-center gap-2 text-center p-3 rounded-xl bg-[#212127] border border-[#34343D]">${cell_(r[2], r[4] > 0)}<span class="text-xs text-[#C9C9D1]">${esc(r[1])}</span>${cell_(r[3], r[4] < 0)}</div>`).join("")}
+        ${(d.games || []).map(g => `<div class="grid grid-cols-[1fr_1.2fr_1fr] items-center gap-2 text-center p-3 rounded-xl bg-[#212127] border border-[#34343D]">${cell_(g.gf, g.res === "w")}<span class="text-xs text-[#C9C9D1]">${esc(g.m.date)}${g.cup ? "، الكأس" : ""}</span>${cell_(g.ga, g.res === "l")}</div>`).join("")}
+        ${d.games && !d.games.length ? `<p class="text-sm text-[#A9A9B2] text-center py-4">ما فيه مواجهات مسجلة بين الفريقين منذ موسم ${PREV}.</p>` : ""}</div>`;
+    return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5 min-w-0">
+      <div>${lab("قارن الزلفي مع")}${sel("nzStudio.set('club', this.value)", rivals().map(c => opt(c, c, c === o)).join(""))}</div>
+      <div>${lab("نوع المقارنة")}<div class="flex flex-wrap gap-2">${CMP.map(([k, n]) => chip(st.cmp === k, `nzStudio.set('cmp','${k}')`, n)).join("")}</div></div>
+      ${head}${body}
+      ${d.all ? `<div>${lab(`الأرقام في المقارنة (${d.rows.length})`)}<div class="flex flex-wrap gap-2">${d.all.map(r => chip(d.rows.includes(r), `nzStudio.cmpKey('${st.cmp}:${r[0]}', ${!d.rows.includes(r)})`, esc(r[1]))).join("")}</div></div>` : ""}
+      <div>${lab("النص")}<textarea id="studioText" rows="10" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(cmpText())}</textarea>
+        <button type="button" onclick="nzStudio.copy()" class="mt-2 w-full min-h-[44px] btn-nz-outline text-sm">نسخ النص</button></div>
+      <p class="text-xs text-[#A9A9B2]">${st.cmp === "h2h" ? `المواجهات المسجلة عندنا منذ موسم ${PREV}، وتشمل الكأس.` : "الأرقام من مباريات الدوري هذا الموسم، والأفضل باللون البرتقالي."}</p></div>${preview()}</div>`;
   }
 
   // ---------- الرسم
@@ -471,6 +835,7 @@
     y = Math.max(y, head ? y0 + (wide ? 100 : 140) : 0) + 30;
     let px = 40, lines; const gap = () => px * .85, total = () => { font(c, px, 600); lines = parts.map(p => wrap(c, p, W - 170)); return lines.reduce((s, l) => s + l.length * px * 1.6, 0) + gap() * (lines.length - 1); };
     while (total() > bottom - y && px > 16) px--;
+    const tip = document.getElementById("studioTip"); if (tip) tip.hidden = px >= 22;
     lines.forEach(l => { c.fillStyle = "#E85F12"; rr(c, X - 6, y + 4, 6, l.length * px * 1.6 - 8, 3); c.fill(); font(c, px, 600); c.fillStyle = "#EDEDF1"; l.forEach(t => { c.fillText(t, X - 30, y + px * 1.12); y += px * 1.6; }); y += gap(); });
     foot(c, W, H, size);
   }
@@ -479,7 +844,7 @@
     const cv = document.getElementById("studioCanvas"); if (!cv || !ready) return;
     const no = ++drawNo, off = document.createElement("canvas");
     try { await Promise.all([600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين نجد 123"))); } catch (e) {}
-    await (state.dbTab === "articles" ? drawArticle(off) : drawStats(off));
+    await (state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : drawStats(off));
     if (no !== drawNo || !cv.isConnected) return;
     cv.width = off.width; cv.height = off.height; cv.getContext("2d").drawImage(off, 0, 0);
   }
@@ -522,13 +887,16 @@
         <button type="button" onclick="nzStudio.copy()" class="mt-2 w-full min-h-[44px] btn-nz-outline text-sm">نسخ النص</button></div>
       ${st.period === "all" && !p.matches ? `<p class="text-xs text-[#A9A9B2]">الأرقام المفصلة عندنا تبدأ من موسم ${PREV}، وما تشمل أنديته السابقة.</p>` : ""}</div>${preview()}</div>`;
   }
+  const tick = ([k, x, extra]) => `<label class="flex items-start gap-3 py-2 cursor-pointer text-[13px] leading-relaxed text-[#D1D5DB]"><input type="checkbox" class="mt-1 w-4 h-4 accent-[#E85F12] shrink-0" ${picked([k, x, extra]) ? "checked" : ""} onchange="nzStudio.fact('${k}', this.checked)" /><span>${esc(x.split("\n")[0])}</span></label>`;
   function viewArticles() {
     const st = S(), f = facts(), L = appearances().matches, t = articleText();
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5">
       <div>${lab("نوع المقال")}<div class="flex flex-wrap gap-2">${ARTS.map(([k, n]) => chip(st.art === k, `nzStudio.set('art','${k}')`, n)).join("")}</div></div>
       ${st.art === "player" ? `<div>${lab("اللاعب")}${playerPicker()}</div><div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${[["match", "آخر مباراة له"], ["last5", "آخر 5 مباريات"], ["season", "هذا الموسم"], ["prev", "الموسم الماضي"], ["all", "الموسمين"]].map(([k, n]) => chip(st.artPeriod === k, `nzStudio.set('artPeriod','${k}')`, n)).join("")}</div></div>` : ""}
-      ${st.art === "match" ? `<div>${lab("المباراة")}${sel("nzStudio.set('artMatch', this.value)", matchOpts(L, st.artMatch || (L[0] && L[0].m.id)))}</div>` : ""}
-      <div>${lab("المعلومات اللي تبيها في المقال")}<div class="space-y-1">${f.map(([k, x]) => `<label class="flex items-start gap-3 py-2 cursor-pointer text-[13px] leading-relaxed text-[#D1D5DB]"><input type="checkbox" class="mt-1 w-4 h-4 accent-[#E85F12] shrink-0" ${st.off[k] ? "" : "checked"} onchange="nzStudio.fact('${k}')" /><span>${esc(x.split("\n")[0])}</span></label>`).join("")}</div></div>
+      ${st.art !== "free" && NO_SCOPE.includes(st.art) ? "" : `<div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${SCOPES.filter(q => st.art !== "venue" || q[0] !== "match").map(([k, n]) => chip(st.scope === k, `nzStudio.set('scope','${k}')`, n)).join("")}</div></div>`}
+      ${st.art === "match" || st.art === "free" || (!NO_SCOPE.includes(st.art) && st.scope === "match") ? `<div>${lab("المباراة")}${sel("nzStudio.set('artMatch', this.value)", matchOpts(L, st.artMatch || (L[0] && L[0].m.id)))}</div>` : ""}
+      <div>${lab(`المعلومات اللي تبيها في المقال (${f.filter(picked).length} من ${f.length})`)}${st.art === "free" ? tick(f[0]) + freeGroups().map(g => `<details class="border-t border-[#34343D]" ${st.open[g[0]] ? "open" : ""} ontoggle="nzStudio.open('${g[0]}', this.open)"><summary class="py-3 text-sm font-bold cursor-pointer">${g[1]} (${g[2].filter(picked).length} من ${g[2].length})</summary>${g[2].map(tick).join("")}</details>`).join("") : `<div class="space-y-1">${f.map(tick).join("")}</div>`}
+        <p id="studioTip" hidden class="text-xs text-[#FF8A45] mt-2">المعلومات كثيرة وصار الخط في الصورة صغير. خفف منها أو استخدم مقاس الستوري.</p></div>
       <div>${lab("المقال، وتقدر تعدل عليه")}<textarea id="studioText" rows="14" oninput="nzStudio.typed(this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(t)}</textarea>
         <div class="flex items-center justify-between text-xs text-[#A9A9B2] mt-1"><span id="studioLen">${t.length} حرف</span>${st.text != null ? `<button type="button" onclick="nzStudio.set('text', null)" class="font-bold text-[#FF8A45] underline">رجّع النص الأصلي</button>` : ""}</div>
         <div class="grid ${st.art === "player" ? "grid-cols-2" : ""} gap-2 mt-3"><button type="button" onclick="nzStudio.copy()" class="min-h-[46px] btn-nz-solid text-sm">نسخ المقال</button>${st.art === "player" ? `<button type="button" onclick="nzStudio.set('seed', ${st.seed + 1})" class="min-h-[46px] btn-nz-outline text-sm">صياغة ثانية</button>` : ""}</div></div></div>${preview()}</div>`;
@@ -541,19 +909,20 @@
         if (!loading) {
           const ids = [...new Set(allMatches().map(x => pmOf(x.m)).filter(Boolean))].filter(id => !PM[id]);
           const scouts = SCOUT_IDS.map(id => fetch(`/assets/ext/scout-${id}.json`).then(r => r.ok ? r.json() : null).then(g => { if (g) GUESTS.push(g); }).catch(() => {}));
-          loading = Promise.all(scouts.concat(ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ready = true; loading = null; CACHE = null; render(); });
+          const clubs = fetch(`/assets/ext/clubs.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) CLUBS = d.clubs; }).catch(() => {});
+          loading = Promise.all(scouts.concat(clubs, ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ready = true; loading = null; CACHE = null; render(); });
         }
         return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">نجهز أرقام المباريات...</div>`;
       }
       if (!squad().length) return `<div class="ittihad-card p-8 text-center text-sm">ما فيه لاعبين مسجلين.</div>`;
       setTimeout(draw, 0);
-      return tab === "articles" ? viewArticles() : viewStats();
+      return tab === "articles" ? viewArticles() : tab === "clubs" ? viewClubs() : viewStats();
     },
     set(k, v) {
       const st = S(); st[k] = v;
       if (k === "player" && st.period === "career") st.period = "all";
       if (["player", "period"].includes(k)) st.keys = null;
-      if (["player", "art", "artPeriod", "artMatch", "seed"].includes(k)) { st.text = null; if (k !== "seed") st.off = {}; }
+      if (["player", "art", "artPeriod", "artMatch", "seed", "scope"].includes(k)) { st.text = null; if (k !== "seed") st.off = {}; }
       render();
     },
     key(k) {
@@ -561,7 +930,9 @@
       if (cur.includes(k)) cur.splice(cur.indexOf(k), 1); else if (cur.length >= 9) { showToast("الصورة تكفي 9 أرقام، شيل واحد أول"); return; } else cur.push(k);
       st.keys = cur; render();
     },
-    fact(k) { const st = S(); st.off[k] = !st.off[k]; st.text = null; render(); },
+    fact(k, on) { const st = S(); st.off[k] = !on; st.text = null; render(); },
+    open(k, on) { S().open[k] = on; },
+    cmpKey(k, on) { S().cmpOn[k] = on; render(); },
     typed(v) { S().text = v; const l = document.getElementById("studioLen"); if (l) l.textContent = v.length + " حرف"; clearTimeout(typing); typing = setTimeout(draw, 400); },
     photo(input) {
       const f = input.files && input.files[0]; if (!f) return;
@@ -575,7 +946,7 @@
     async download() {
       await draw();
       const cv = document.getElementById("studioCanvas"), st = S(); if (!cv) return;
-      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : st.player}-${st.size}.png`;
+      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : state.dbTab === "clubs" ? "zulfi-vs-" + ((tableRow(st.club) || {}).clubEn || "club").replace(/\s+/g, "-").toLowerCase() : st.player}-${st.size}.png`;
       try {
         cv.toBlob(b => {
           if (!b) { showToast("تعذر تجهيز الصورة"); return; }
@@ -584,6 +955,6 @@
         }, "image/png");
       } catch (e) { showToast("تعذر تجهيز الصورة"); }
     },
-    _test: { appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
+    _test: { ARTS, SCOPES, CMP, rivals, cmpData, cmpText, factsOf, articleText, halfScore, clubs: () => CLUBS, appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
   };
 })();
