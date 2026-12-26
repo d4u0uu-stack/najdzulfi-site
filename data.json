@@ -15091,7 +15091,7 @@
       "pos": "حارس مرمى",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "—",
+      "rating": "",
       "stats": "العمر: 34 سنة | 0 مباراة (دكة البدلاء: 17)",
       "bio": "عقبة  المشوح — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/bf4bc50b177369f2.jpg",
@@ -15396,8 +15396,8 @@
       "pos": "الهجوم",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "العمر: 29 سنة | 10 مباراة (4 أساسي) | تقييم 7.00",
+      "rating": "6.33",
+      "stats": "العمر: 29 سنة | 10 مباراة (4 أساسي) | تقييم 6.33",
       "bio": "نواف بوعامر — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/34f0ee6e0b7d6e36.jpg",
       "firstEn": "Nawaf",
@@ -15416,7 +15416,7 @@
       "appearances": 10,
       "yellowCards": 0,
       "redCards": 0,
-      "statsEn": "Age: 29 | 10 apps (4 starts) | Rating 7.00",
+      "statsEn": "Age: 29 | 10 apps (4 starts) | Rating 6.33",
       "detailedStats": {
         "goal_assist": 1.0,
         "_goals_and_goal_assist": 1.0,
@@ -15488,8 +15488,8 @@
       "pos": "الوسط",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "العمر: 27 سنة | 8 مباراة (0 أساسي) | تقييم 7.00",
+      "rating": "",
+      "stats": "العمر: 27 سنة | 8 مباراة (0 أساسي)",
       "bio": "ماهر المطيري — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/061fccf77352ab09.jpg",
       "firstEn": "Maher",
@@ -15512,7 +15512,7 @@
       "subsIn": 8,
       "benchUnused": 5,
       "appearances": 8,
-      "statsEn": "Age: 27 | 8 apps (0 starts) | Rating 7.00",
+      "statsEn": "Age: 27 | 8 apps (0 starts)",
       "detailedStats": {
         "mins_played": 14.0
       },
@@ -15579,8 +15579,8 @@
       "pos": "الوسط",
       "nat": "السعودية",
       "joined": "2024",
-      "rating": "7.04",
-      "stats": "العمر: 27 سنة | 11 مباراة (7 أساسي) | تقييم 7.04",
+      "rating": "6.87",
+      "stats": "العمر: 27 سنة | 11 مباراة (7 أساسي) | تقييم 6.87",
       "bio": "صاحب مجهود وفير ومساهمات هجومية مؤثرة.",
       "photo": "./assets/uploads/1b0106d828657438.jpg",
       "firstEn": "Ahmed",
@@ -15622,7 +15622,7 @@
       "subsIn": 4,
       "benchUnused": 1,
       "appearances": 11,
-      "statsEn": "Age: 27 | 11 apps (7 starts) | Rating 7.04",
+      "statsEn": "Age: 27 | 11 apps (7 starts) | Rating 6.87",
       "minutes": 491,
       "statsBySeason": {
         "2026/2027": {
@@ -16619,8 +16619,8 @@
       "pos": "الهجوم",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "العمر: 22 سنة | 3 مباراة (0 أساسي) | تقييم 7.00",
+      "rating": "",
+      "stats": "العمر: 22 سنة | 3 مباراة (0 أساسي)",
       "bio": "باسم الفنيطل — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/1cb451fd4572e9b9.jpg",
       "firstEn": "Basem",
@@ -16637,7 +16637,7 @@
       "appearances": 3,
       "yellowCards": 0,
       "redCards": 0,
-      "statsEn": "Age: 22 | 3 apps (0 starts) | Rating 7.00",
+      "statsEn": "Age: 22 | 3 apps (0 starts)",
       "detailedStats": {
         "mins_played": 71.0,
         "big_chance_missed": 1.0
@@ -16677,8 +16677,8 @@
       "pos": "الهجوم",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "13 مباراة (4 أساسي) | تقييم 7.00",
+      "rating": "6.51",
+      "stats": "13 مباراة (4 أساسي) | تقييم 6.51",
       "bio": "بدر فلاتة — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/bb9ce246d67d9a54.jpg",
       "firstEn": "Badr",
@@ -16692,7 +16692,7 @@
       "appearances": 13,
       "yellowCards": 2,
       "redCards": 0,
-      "statsEn": "13 apps (4 starts) | Rating 7.00",
+      "statsEn": "13 apps (4 starts) | Rating 6.51",
       "fotmobId": 2510026,
       "detailedStats": {
         "mins_played": 249.0,
@@ -17225,8 +17225,8 @@
       "pos": "الهجوم",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "1 مباراة (0 أساسي) | تقييم 7.00",
+      "rating": "",
+      "stats": "1 مباراة (0 أساسي)",
       "bio": "فارس الحبدري — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/b58c1bae1550eeac.jpg",
       "firstEn": "Faris",
@@ -17245,7 +17245,7 @@
       "subsIn": 1,
       "benchUnused": 2,
       "appearances": 1,
-      "statsEn": "1 apps (0 starts) | Rating 7.00",
+      "statsEn": "1 apps (0 starts)",
       "detailedStats": {
         "mins_played": 1.0
       },
@@ -17270,8 +17270,8 @@
       "pos": "الهجوم",
       "nat": "ساحل العاج",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "العمر: 21 سنة | 2 مباراة (0 أساسي) | تقييم 7.00",
+      "rating": "",
+      "stats": "العمر: 21 سنة | 2 مباراة (0 أساسي)",
       "bio": "يولو جوليان — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/1ad49eb01be9c503.jpg",
       "firstEn": "",
@@ -17288,7 +17288,7 @@
       "appearances": 2,
       "yellowCards": 0,
       "redCards": 0,
-      "statsEn": "Age: 21 | 2 apps (0 starts) | Rating 7.00",
+      "statsEn": "Age: 21 | 2 apps (0 starts)",
       "detailedStats": {
         "mins_played": 29.0
       },
@@ -17316,8 +17316,8 @@
       "pos": "الهجوم",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "3 مباراة (0 أساسي) | تقييم 7.00",
+      "rating": "",
+      "stats": "3 مباراة (0 أساسي)",
       "bio": "طلال الشمري — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/470e3ce0fbef5d71.jpg",
       "firstEn": "Talal",
@@ -17333,7 +17333,7 @@
       "redCards": 0,
       "goals": 0,
       "assists": 0,
-      "statsEn": "3 apps (0 starts) | Rating 7.00"
+      "statsEn": "3 apps (0 starts)"
     },
     {
       "id": "p365-118074",
@@ -17344,8 +17344,8 @@
       "pos": "الدفاع",
       "nat": "السعودية",
       "joined": "2025",
-      "rating": "7.10",
-      "stats": "العمر: 22 سنة | 0 مباراة (0 أساسي) | تقييم 7.10",
+      "rating": "",
+      "stats": "العمر: 22 سنة | 0 مباراة (0 أساسي)",
       "bio": "مدافع واعد يقدم مستويات ثابتة في الخط الخلفي.",
       "photo": "./assets/uploads/443446a6a62abf25.jpg",
       "firstEn": "Suwailem",
@@ -17369,7 +17369,7 @@
       "subsIn": 0,
       "benchUnused": 7,
       "appearances": 0,
-      "statsEn": "Age: 22 | 0 apps (0 starts) | Rating 7.10",
+      "statsEn": "Age: 22 | 0 apps (0 starts)",
       "career": [
         {
           "club": "الزلفي (معار)",
@@ -17412,8 +17412,8 @@
       "pos": "الدفاع",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "العمر: 21 سنة | 0 مباراة (0 أساسي) | تقييم 7.00",
+      "rating": "",
+      "stats": "العمر: 21 سنة | 0 مباراة (0 أساسي)",
       "bio": "سعود التمبكتي — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/9caa36600cf72a65.jpg",
       "firstEn": "Saud",
@@ -17436,7 +17436,7 @@
       "subsIn": 0,
       "benchUnused": 15,
       "appearances": 0,
-      "statsEn": "Age: 21 | 0 apps (0 starts) | Rating 7.00"
+      "statsEn": "Age: 21 | 0 apps (0 starts)"
     },
     {
       "id": "p365-245169",
@@ -17447,15 +17447,16 @@
       "pos": "حارس مرمى",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "تقييم 7.00",
+      "rating": "",
+      "stats": "",
       "bio": "مهند الشهري — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/ext/a-245169.png",
       "firstEn": "Mohannad",
       "lastEn": "Al-Shehri",
       "groupEn": "Goalkeepers",
       "posEn": "Goalkeeper",
-      "natEn": "Saudi Arabia"
+      "natEn": "Saudi Arabia",
+      "statsEn": ""
     },
     {
       "id": "p365-245171",
@@ -17466,8 +17467,8 @@
       "pos": "الهجوم",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.00",
-      "stats": "3 مباراة (0 أساسي) | تقييم 7.00",
+      "rating": "",
+      "stats": "3 مباراة (0 أساسي)",
       "bio": "الوليد زايد — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/4bb1882f00b794f0.jpg",
       "firstEn": "Al-Waleed",
@@ -17483,7 +17484,7 @@
       "redCards": 0,
       "goals": 0,
       "assists": 0,
-      "statsEn": "3 apps (0 starts) | Rating 7.00"
+      "statsEn": "3 apps (0 starts)"
     },
     {
       "id": "p-coach",
@@ -17557,7 +17558,8 @@
       "subsIn": 0,
       "benchUnused": 0,
       "stats": "0 مباراة (0 أساسي)",
-      "statsEn": "0 apps (0 starts)"
+      "statsEn": "0 apps (0 starts)",
+      "rating": ""
     }
   ],
   "videos": [
@@ -18029,7 +18031,9 @@
     "يولو": "Yolo",
     "جوليان": "Julian",
     "عقبة": "Oqba",
-    "المشوح": "Al-Mashwah"
+    "المشوح": "Al-Mashwah",
+    "تشكيلة الجمهور": "Fans' Lineup",
+    "طلال": "Talal"
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -18142,13 +18146,15 @@
   ],
   "fanPages": [
     {
-      "title": "#تشكيلة_الجمهور",
+      "title": "تشكيلة الجمهور — طلال",
       "body": [
         "‏تعرّف على اختيارات ” طلال ” ⁦‪"
       ],
       "img": "./assets/uploads/03ac351cd40efc37.jpg",
       "images": [],
-      "id": "f-1798235980440"
+      "id": "f-1798235980440",
+      "section": "تشكيلة الجمهور",
+      "fan": "طلال"
     }
   ],
   "matchMedia": [],

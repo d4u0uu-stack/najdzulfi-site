@@ -555,6 +555,9 @@ def update_squad(data, squad, force=False):
     players = data["players"]
     by_id = {str(p["fotmobId"]): p for p in players if p.get("fotmobId")}
     names = known = None
+    # من سبق أن كان في القائمة وليس فيها الآن حذفه المشرف: لا نرجعه
+    seen = {str(i) for i in data.get("squadSeen") or []} | set(by_id)
+    data["squadSeen"] = sorted(seen | {str(m["id"]) for part in squad if SQUAD_GROUPS.get(part.get("title")) for m in part.get("members") or []})
     for part in squad:
         group = SQUAD_GROUPS.get(part.get("title"))
         for m in part.get("members") or []:
@@ -562,6 +565,8 @@ def update_squad(data, squad, force=False):
                 continue
             num = str(m.get("shirtNumber") or "")
             p = by_id.get(str(m["id"]))
+            if p is None and str(m["id"]) in seen:
+                continue
             if p is None:
                 if names is None:
                     names = json.loads((DATA_PATH.parent / "names.json").read_text(encoding="utf-8"))
@@ -587,6 +592,24 @@ def update_squad(data, squad, force=False):
             if p.get("age"):
                 p["stats"] = re.sub(r"العمر: \d+", f"العمر: {p['age']}", str(p.get("stats") or ""))
                 p["statsEn"] = re.sub(r"Age: \d+", f"Age: {p['age']}", str(p.get("statsEn") or ""))
+
+
+def true_ratings(data):
+    """التقييم من المصدر فقط. ومن لم يعطه المصدر معدلاً نحسبه من 5 مباريات مقيّمة فأكثر، وإلا يبقى فارغاً (شرطة في الموقع)."""
+    rated = {}
+    for m in data.get("results") or []:
+        side, lineups = "home" if m.get("home") == "الزلفي" else "away", m.get("matchLineups") or {}
+        for row in (lineups.get(side) or []) + (lineups.get(side + "Subs") or []):
+            if re.fullmatch(r"\d+(\.\d+)?", str(row.get("rating") or "")):
+                rated.setdefault(str(row.get("num")), []).append(float(row["rating"]))
+    for p in data["players"]:
+        if p.get("group") == "الجهاز الفني":
+            continue
+        official, mine = (p.get("detailedStats") or {}).get("rating"), rated.get(str(p.get("num")), [])
+        p["rating"] = f"{float(official):.2f}" if official else f"{sum(mine) / len(mine):.2f}" if len(mine) >= 5 else ""
+        if not p["rating"]:
+            for key in ("stats", "statsEn"):
+                p[key] = re.sub(r"(\s*\|\s*)?(تقييم|Rating) \d+(\.\d+)?", "", str(p.get(key) or "")).strip(" |")
 
 
 def refresh_player_text(players):
@@ -766,6 +789,7 @@ def main():
                 return 1
             update_player_stats(data["players"], src["categories"])
             update_appearances(data)
+        true_ratings(data)
         refresh_player_text(data["players"])
         return save(data, before)
 
@@ -780,6 +804,7 @@ def main():
     update_squad(data, src.get("squad") or [])
     update_player_stats(data["players"], src["categories"])
     update_appearances(data)
+    true_ratings(data)
     refresh_player_text(data["players"])
     fix_videos(data)
     pull_clips(data, fetch_text, cover_image)

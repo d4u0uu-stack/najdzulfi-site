@@ -2614,14 +2614,14 @@ footer{background:var(--m-bg)!important}
         { lbl: tr("كرات عالية", "High Claims"), val: clamp(g("total_high_claim") * 6) },
         { lbl: tr("التمرير", "Passing"), val: clamp(g("_accurate_pass_pct") || 62) },
         { lbl: tr("الاستعادة", "Recovery"), val: clamp(g("ball_recovery") * 3.5) },
-        { lbl: tr("التقييم", "Rating"), val: clamp((parseFloat(p.rating) || 7.0) * 11) }
+        { lbl: tr("التقييم", "Rating"), val: clamp((parseFloat(p.rating) || 0) * 11) }
       ] : [
         { lbl: tr("الأهداف", "Goals"), val: clamp((Number(p.goals || g("goals")) / 5) * 100) },
         { lbl: tr("صناعة الفرص", "Chances"), val: clamp((Number(p.assists || g("goal_assist")) * 22) + (g("chances_created") * 3)) },
         { lbl: tr("التمريرات", "Passing"), val: clamp(g("_accurate_pass_pct") || (g("accurate_pass") ? (g("accurate_pass") / 4) : 55)) },
         { lbl: tr("المبارزات", "Duels"), val: clamp(g("_duel_won_pct") || (g("duel_won") * 1.4) || 50) },
         { lbl: tr("الدفاع", "Defense"), val: clamp((g("ball_recovery") + g("won_tackle") * 2 + g("interception") * 2 + g("effective_clearance")) / 1.4 || 35) },
-        { lbl: tr("الاستمرارية", "Minutes"), val: clamp((Number(p.starts || 0) / 16) * 100 || (parseFloat(p.rating) || 6.5) * 10) }
+        { lbl: tr("الاستمرارية", "Minutes"), val: clamp((Number(p.starts || 0) / 16) * 100 || 0) }
       ];
       const cx = 130, cy = 112, R = 74;
       const pt = (idx, pct) => {
@@ -2884,7 +2884,7 @@ footer{background:var(--m-bg)!important}
           </div>
 
           <div class="lg:col-span-4 space-y-5">
-            ${!isStaff ? `
+            ${!isStaff && Object.keys(ds).length > 1 ? `
               <div class="ittihad-card p-5 rounded-2xl">
                 <h2 class="text-sm sm:text-base font-black text-white mb-1 ${isEn ? 'text-left' : 'text-right'}">${tr("صفات اللاعب", "Player Traits")}</h2>
                 <p class="text-[11px] text-[#9CA3AF] mb-3 ${isEn ? 'text-left' : 'text-right'}">${tr("تحليل بصري لأرقام اللاعب هذا الموسم", "Visual profile based on season stats")}</p>
@@ -3220,31 +3220,45 @@ footer{background:var(--m-bg)!important}
     }
 
     // ---- برامج الجمهور: صفحات يضيفها المشرف، لكل صفحة غلاف ونص وصور
+    // كل صفحة تتبع فقرة (تشكيلة الجمهور مثلاً) ولها اسم مشجع. القديمة بلا فقرة: عنوانها هو الفقرة
+    const fanSection = p => String(p.section || p.title || "").replace(/[#_]+/g, " ").replace(/\s+/g, " ").trim();
+    const fanName = p => p.fan || (p.section && p.title !== p.section ? p.title : "") || "";
+    const fanSections = () => [...new Set((APP_DATA.fanPages || []).map(fanSection).filter(Boolean))];
     function renderFanView() {
-      const pages = APP_DATA.fanPages || [];
+      const pages = APP_DATA.fanPages || [], secs = fanSections();
+      const tab = secs.includes(state.fanTab) ? state.fanTab : "";
+      const pill = (v, label) => `<button type="button" onclick="state.fanTab=${jsArg(v)}; render();" aria-pressed="${tab === v}" class="subnav-pill shrink-0 px-4 py-1.5 text-xs ${tab === v ? 'active' : ''}">${escAttr(label)}</button>`;
+      const card = p => {
+        const cover = p.img || (p.images || [])[0] || IMAGES.stadiumHero, name = fanName(p);
+        return `<article class="min-w-0"><button type="button" onclick="navigate('fan-detail', null, ${jsArg(p.id)})" class="ittihad-card overflow-hidden w-full h-full text-start flex flex-col group">
+              <span class="block w-full overflow-hidden bg-[#0B0B0B]" style="aspect-ratio:4/5"><img src="${escAttr(cover)}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /></span>
+              <span class="block w-full p-3 sm:p-4 min-w-0">
+                <span class="block text-[11px] sm:text-xs font-bold text-[#E85F12]">${escAttr(trText(fanSection(p)))}</span>
+                ${name ? `<span class="block font-black text-sm sm:text-lg mt-0.5 break-words">${escAttr(trText(name))}</span>` : ""}
+              </span>
+            </button></article>`;
+      };
       return `
         <section data-admin-sec="fanPages" class="max-w-[1320px] mx-auto px-4 py-10">
-          <h1 class="text-2xl sm:text-4xl font-black mb-6 sm:mb-8">${tr("برامج الجمهور", "FAN PROGRAMS")}</h1>
-          ${pages.length ? `<div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">${pages.map(p => {
-            const cover = p.img || (p.images || [])[0] || IMAGES.stadiumHero;
-            return `<article onclick="navigate('fan-detail', null, '${p.id}')" class="relative h-52 sm:h-72 rounded overflow-hidden cursor-pointer border border-[#262626] group">
-              <img src="${escAttr(cover)}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-              <h2 class="absolute bottom-0 right-0 left-0 p-3 sm:p-5 font-black text-sm sm:text-xl">${escAttr(trText(p.title))}</h2>
-            </article>`;
-          }).join("")}</div>` : `<div class="ittihad-card p-8 text-center text-sm text-[#9CA3AF]">${tr("قريباً", "Coming soon")}</div>`}
+          <h1 class="text-2xl sm:text-4xl font-black mb-5 sm:mb-6">${tr("برامج الجمهور", "FAN PROGRAMS")}</h1>
+          ${pages.length ? `<div class="flex flex-wrap items-center gap-2 mb-6 sm:mb-8">${pill("", tr("الكل", "All"))}${secs.map(x => pill(x, trText(x))).join("")}</div>
+          <div class="space-y-10">${secs.filter(x => !tab || x === tab).map(x => `<div>
+            ${!tab && secs.length > 1 ? `<h2 class="text-lg sm:text-2xl font-black mb-4">${escAttr(trText(x))}</h2>` : ""}
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">${pages.filter(p => fanSection(p) === x).map(card).join("")}</div>
+          </div>`).join("")}</div>` : `<div class="ittihad-card p-8 text-center text-sm text-[#9CA3AF]">${tr("قريباً", "Coming soon")}</div>`}
         </section>`;
     }
     function renderFanDetailView() {
       const p = (APP_DATA.fanPages || []).find(x => x.id === state.selectedFanId);
       if (!p) return renderFanView();
-      const images = p.images || [];
+      const images = p.images || [], name = fanName(p);
       return `
         <section data-admin-sec="fanPages" class="max-w-[1100px] mx-auto px-4 py-10 space-y-6">
           <button type="button" onclick="navigate('fan')" class="btn-nz-outline px-4 py-2 text-xs">${tr("كل برامج الجمهور", "ALL FAN PROGRAMS")}</button>
-          <h1 class="text-2xl sm:text-4xl font-black">${escAttr(trText(p.title))}</h1>
-          ${p.img ? `<img src="${escAttr(p.img)}" alt="" class="w-full max-h-[560px] object-contain rounded bg-[#0B0B0B]" />` : ""}
+          <div>${name ? `<p class="text-sm sm:text-base font-bold text-[#E85F12] mb-1">${escAttr(trText(fanSection(p)))}</p>` : ""}
+          <h1 class="text-2xl sm:text-4xl font-black">${escAttr(trText(name || fanSection(p)))}</h1></div>
           ${[].concat(p.body || []).map(t => `<p class="text-sm sm:text-base leading-relaxed text-[#D1D5DB]">${escAttr(trText(t))}</p>`).join("")}
+          ${p.img ? `<button type="button" onclick="openImage(this.firstElementChild.src)" class="block w-full"><img src="${escAttr(p.img)}" alt="" class="mx-auto max-w-full max-h-[80vh] object-contain rounded-[14px]" /></button>` : ""}
           ${images.length ? renderGallery(images) : ""}
         </section>`;
     }
@@ -3640,7 +3654,7 @@ footer{background:var(--m-bg)!important}
               pos: (matchOld && matchOld.pos) ? matchOld.pos : posText,
               nat: (matchOld && matchOld.nat) ? matchOld.nat : ((a.nationality && a.nationality.name) ? a.nationality.name : "السعودية"),
               joined: matchOld && matchOld.joined ? matchOld.joined : "2025/26",
-              rating: matchOld && matchOld.rating ? matchOld.rating : "7.00",
+              rating: matchOld && matchOld.rating ? matchOld.rating : "",
               stats: matchOld && matchOld.stats ? matchOld.stats : posText,
               bio: matchOld && matchOld.bio ? matchOld.bio : (fullName + " — لاعب الفريق الأول بنادي الزلفي في دوري الأولى."),
               photo: customPhoto || (matchOld && matchOld.photo ? matchOld.photo : (a.id ? get365AthleteUrl(a.id) : ""))
@@ -4439,7 +4453,7 @@ footer{background:var(--m-bg)!important}
       const blank = {
         news: { title: "", category: "اخبار النادي", date: formatGregAr(new Date()), excerpt: "", body: "", img: "" },
         videos: { rawUrl: "", title: "", category: (APP_DATA.videoSections || [])[0] || "", date: String(new Date().getFullYear()), thumb: "" },
-        fanPages: { title: "", body: "", img: "", images: [] },
+        fanPages: { section: fanSections()[0] || "", fan: "", title: "", body: "", img: "", images: [] },
         players: { first: "", last: "", num: "", group: "خط الوسط", pos: "وسط", nat: "السعودية", photo: "", bio: "" }
       }[kind];
       const data = src ? { ...src } : blank;
@@ -4502,7 +4516,9 @@ footer{background:var(--m-bg)!important}
         if (!d.ttl) d.expiresAt = "";
         else if (d.ttl !== String(old.ttl || "") || !old.expiresAt) d.expiresAt = new Date(Date.now() + Number(d.ttl) * 3600000).toISOString();
       } else if (kind === "fanPages") {
-        d.title = d.title.trim();
+        d.section = String(d.section || "").replace(/[#_]+/g, " ").replace(/\s+/g, " ").trim();
+        d.fan = String(d.fan || "").trim();
+        d.title = [d.section, d.fan].filter(Boolean).join(" — ");
         d.body = String(d.body || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
       } else if (kind === "videos") {
         d.rawUrl = String(d.rawUrl || d.ytId || "").trim();
@@ -4882,7 +4898,7 @@ footer{background:var(--m-bg)!important}
         out.push({ group, ar });
       });
       (APP_DATA.news || []).forEach(n => add("الأخبار", n.title, n.excerpt, ...[].concat(n.body || []), n.category));
-      (APP_DATA.fanPages || []).forEach(p => add("برامج الجمهور", p.title, ...[].concat(p.body || [])));
+      (APP_DATA.fanPages || []).forEach(p => add("برامج الجمهور", fanSection(p), fanName(p), ...[].concat(p.body || [])));
       (APP_DATA.matchMedia || []).forEach(x => add("المقاطع", x.title));
       add("المقاطع", ...(APP_DATA.videoSections || []));
       (APP_DATA.videos || []).forEach(v => add("المقاطع", v.title, v.category));
@@ -5159,14 +5175,16 @@ footer{background:var(--m-bg)!important}
       if (state.adminDraft && state.adminDraft.kind === "fanPages") {
         const images = state.adminDraft.data.images || [];
         return admDraftForm(state.adminDraft.id ? "تعديل الصفحة" : "صفحة جديدة", `
-          ${admField("عنوان الصفحة", "title", { required: true })}
+          ${admField("اسم الفقرة (يطلع فوق في الصفحة)", "section", { required: true, list: "fanSecs", hint: "مثال: تشكيلة الجمهور" })}
+          <datalist id="fanSecs">${fanSections().map(x => `<option value="${escAttr(x)}"></option>`).join("")}</datalist>
+          ${admField("اسم المشجع (يطلع تحت الصورة)", "fan", { hint: "مثال: تشكيلة طلال" })}
           ${admDraftImage("img", "صورة الغلاف", 1600)}
-          ${admField("النص", "body", { rows: 5 })}
+          ${admField("نص إضافي داخل الصفحة (اختياري)", "body", { rows: 4 })}
           <label class="adm-btn">إضافة صور (تقدر تختار أكثر من صورة)<input type="file" accept="image/*" multiple class="hidden" onchange="addDraftImages(this)" /></label>
           ${images.length ? `<div class="adm-images">${images.map((src, i) => `<div class="adm-image"><label><img src="${escAttr(src)}" alt="" /></label><button type="button" onclick="setDraft('images', state.adminDraft.data.images.filter((x, n) => n !== ${i})); render();">حذف</button></div>`).join("")}</div>` : ""}`);
       }
-      return admHead("برامج الجمهور", "كل صفحة لها عنوان وغلاف ونص وصور، مثل التشكيلات وفقرات الجمهور.", `<button type="button" onclick="openAdminDraft('fanPages')" class="adm-btn adm-primary">صفحة جديدة</button>`)
-        + ((APP_DATA.fanPages || []).length ? admList("fanPages", APP_DATA.fanPages, p => ({ img: p.img || (p.images || [])[0], title: p.title, sub: `${(p.images || []).length} صورة`, sortable: true })) : `<p class="adm-note">ما فيه صفحات للحين. اضغط «صفحة جديدة».</p>`);
+      return admHead("برامج الجمهور", "اكتب اسم الفقرة واسم المشجع وارفع الصورة. الصفحات اللي لها نفس اسم الفقرة تتجمع مع بعض.", `<button type="button" onclick="openAdminDraft('fanPages')" class="adm-btn adm-primary">صفحة جديدة</button>`)
+        + ((APP_DATA.fanPages || []).length ? admList("fanPages", APP_DATA.fanPages, p => ({ img: p.img || (p.images || [])[0], title: fanName(p) || fanSection(p), sub: fanName(p) ? fanSection(p) : "بدون اسم مشجع", sortable: true })) : `<p class="adm-note">ما فيه صفحات للحين. اضغط «صفحة جديدة».</p>`);
     }
     function addDraftImages(inputEl) {
       const draft = state.adminDraft;
