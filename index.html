@@ -6155,7 +6155,7 @@ footer{background:var(--m-bg)!important}
     function loadStudio() {
       if (!document.getElementById("studioJs")) {
         const s = document.createElement("script");
-        s.id = "studioJs"; s.src = "/assets/js/studio.js?v=3";
+        s.id = "studioJs"; s.src = "/assets/js/studio.js?v=4";
         s.onload = () => render();
         s.onerror = () => { s.remove(); showToast("تعذر فتح الاستوديو، حدّث الصفحة"); };
         document.head.appendChild(s);
