@@ -10,7 +10,14 @@
   <!--seo--><title>طواحين نجد — الموقع الرسمي</title>
   <meta id="metaDescEl" name="description" content="طواحين نجد منصة إعلامية جماهيرية مستقلة تتابع نادي الزلفي: الأخبار، المباريات، النتائج، الترتيب، والإحصائيات." /><!--/seo-->
   <meta id="metaKeysEl" name="keywords" content="طواحين نجد، نادي الزلفي، دوري الأولى، أخبار الزلفي، مباريات الزلفي" />
-  <link id="faviconLink" rel="icon" href="" />
+  <link id="faviconLink" rel="icon" href="/assets/icons/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="طواحين نجد" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -6956,6 +6963,14 @@ footer{background:var(--m-bg)!important}
       loadNames();
       loadTokenOnce();
     });
+
+    // التطبيق (PWA): يفتح بدون نت على آخر نسخة محفوظة
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+    });
+    const offlineNote = () => showToast(tr("ما فيه إنترنت، تشوف آخر نسخة محفوظة", "You're offline, showing the last saved version"));
+    window.addEventListener("offline", offlineNote);
+    window.addEventListener("load", () => { if (navigator.onLine === false) offlineNote(); });
 
     window.addEventListener("popstate", () => {
       if (dropPlayerMatch()) return;
