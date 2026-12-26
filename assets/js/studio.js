@@ -1041,6 +1041,9 @@
     return out;
   }
   function scoreAt(x, min) { const g = goalsOf(x).filter(e => m1(e) <= min), z = g.filter(e => e.side === x.side).length; return z - (g.length - z); }
+  // النتيجة بعد كل هدف بالترتيب، مع فصل أهداف الوقت بدل الضائع (90+4 قبل 90+12)
+  const minKey = e => { const q = String(e.min).match(/\d+/g) || [0]; return Number(q[0]) * 100 + Number(q[1] || 0); };
+  function running(x) { let d = 0; return goalsOf(x).slice().sort((a, b) => minKey(a) - minKey(b)).map(e => d += e.side === x.side ? 1 : -1); }
   const ptsOf = d => d > 0 ? 3 : d ? 0 : 1;
   function deepLate() {
     const L = seasonOf_(SEASON).filter(x => goalsOf(x).length === x.gf + x.ga), late = e => m1(e) >= 76, z = zGoals(L), o = oGoals(L), zl = z.filter(late), ol = o.filter(late), out = []; if (!L.length) return [["none", "ما فيه أحداث مسجلة"]];
@@ -1056,7 +1059,7 @@
     return out;
   }
   function deepMind() {
-    const L = seasonOf_(SEASON).filter(x => goalsOf(x).length === x.gf + x.ga), marks = x => [...new Set(goalsOf(x).map(m1))].map(m => scoreAt(x, m)), beh = L.filter(x => marks(x).some(d => d < 0)), ahead = L.filter(x => marks(x).some(d => d > 0)), out = []; if (!L.length) return [["none", "ما فيه أحداث مسجلة"]];
+    const L = seasonOf_(SEASON).filter(x => goalsOf(x).length === x.gf + x.ga), marks = running, beh = L.filter(x => marks(x).some(d => d < 0)), ahead = L.filter(x => marks(x).some(d => d > 0)), out = []; if (!L.length) return [["none", "ما فيه أحداث مسجلة"]];
     const rb = rec(beh), ra = rec(ahead), got = rb.w * 3 + rb.d, drop = ra.d * 2 + ra.l * 3;
     out.push(["title", "شخصية الزلفي حين يتقدم وحين يتأخر"]);
     if (ahead.length) out.push(["ahead", `تقدم في النتيجة في ${N.match(ra.n)}: ${words(ahead)}، ${drop ? `وفرّط في ${N.point(drop)}` : "ولم يفرّط في أي نقطة"}`]);
@@ -1195,7 +1198,73 @@
     }
     return out;
   }
+  // ---------- أرقام نادرة: لعام كامل أو للموسم (المباريات الرسمية فقط)
+  const yearOf = x => new Date(x.t).getFullYear();
+  function spans() { // الأعوام اللي كل مبارياتها فيها تفاصيل، وبعدها الموسم
+    const all = appearances().matches, ys = [...new Set(all.map(yearOf))].filter(y => { const l = all.filter(x => yearOf(x) === y); return l.length > 4 && l.every(x => x.hasStats && goalsOf(x).length === x.gf + x.ga); });
+    return [...ys.map(y => [String(y), `عام ${y}`]), ["season", `موسم ${SEASON}`]];
+  }
+  const span = () => { const l = spans(); return l.find(q => q[0] === S().span) || l[0]; };
+  const spanList = () => { const k = span()[0]; return k === "season" ? seasonOf_(SEASON) : appearances().matches.filter(x => String(yearOf(x)) === k); };
+  const inSpan = () => span()[0] === "season" ? "هذا الموسم" : "في " + span()[0];
+  const big = n => Number(n).toLocaleString("en-US"), li = l => l.map(q => `▪️ ${q}`).join("\n");
+  const byName = L => { const by = {}; L.forEach(x => x.team.forEach(r => r.played && (by[r.name] = by[r.name] || []).push(r))); return Object.entries(by).map(([n, rows]) => [n, sum(rows), rows]); };
+  const minutesOf = a => a.get("minutes_played"), shot = x => `${x.opp} ${x.gf}-${x.ga}`;
+  const marksOf = running;
+  const pick1 = (L, f) => L.map(x => [x, f(x)]).filter(q => q[1] != null).sort((a, b) => b[1] - a[1])[0];
+  const scorersOf = L => tally(zGoals(L).filter(e => e.note !== "own").map(e => e.name));
+  const RARE = [
+    ["harvest", "الحصاد الكامل", () => {
+      const L = spanList(), r = rec(L), po = tot(L, "الاستحواذ"), sa = scorersOf(L), sc = sa.slice(0, 3), mn = squadTop(L, minutesOf).slice(0, 2), beh = L.filter(x => marksOf(x).some(d => d < 0)), rb = rec(beh), back = rb.w * 3 + rb.d, al = squadTop(L, a => a.get("assists")), as = al[0] && al.filter(q => q[1] === al[0][1]).slice(0, 3);
+      const place = q => { const up = sa.filter(z => z[1] > q[1]).length, tie = sa.filter(z => z[1] === q[1]).length > 1; return ["هداف الفريق", "ثاني الهدافين", "ثالث الهدافين"][up] + (tie ? " بالتساوي" : ""); };
+      return `📊 الحصاد الإحصائي ل${span()[1]} 🟠⚪️\n\n${li([`${N.goal(r.gf)} في ${N.match(r.n)}`, `${N.win(r.w)} و${count(r.d, "تعادل واحد", "تعادلين", "تعادلات", "تعادلًا")}`, po && `${(po.z / po.n).toFixed(2)}% متوسط الاستحواذ على الكرة`, `${N.match(sheets(L))} بشباك نظيفة`].filter(Boolean))}\n\n⚽ أبرز الهدافين:\n${li(sc.map(q => `${q[0]}: ${N.goalG(q[1])}، ${place(q)}`))}${as ? `\n\n🎯 أكثر من صنع:\n${li(as.map(q => `${q[0]}: ${N.assist(q[1])}`))}` : ""}\n\n⏱️ أكثر اللاعبين خوضًا للدقائق:\n${li(mn.map(q => `${q[0]}: ${big(q[1])} دقيقة`))}${back ? `\n\n🔥 حصد الزلفي ${N.point(back)} بعدما كان متأخرًا في النتيجة` : ""}${END}`;
+    }, "أطول من 280 حرف، يناسب الحساب الموثق أو تنزله صورة."],
+    ["ycomp", "العام مقابل اللي قبله", () => {
+      const all = appearances().matches.filter(x => !x.cup), y = Number(span()[0]) || yearOf(all[0]), A = all.filter(x => yearOf(x) === y), B = all.filter(x => yearOf(x) === y - 1); if (A.length < 5 || B.length < 20) return "";
+      const a = rec(A), b = rec(B), pa = (a.w * 3 + a.d) / a.n, pb = (b.w * 3 + b.d) / b.n, f = q => q.toFixed(2);
+      return `📈 #الزلفي في #دوري_الأولى: ${y} مقابل ${y - 1}\n\n${li([`المباريات: ${a.n} | ${b.n}`, `النقاط في المباراة: ${f(pa)} | ${f(pb)}`, `نسبة الفوز: ${pct(a.w, a.n)}% | ${pct(b.w, b.n)}%`, `أهدافه في المباراة: ${f(a.gf / a.n)} | ${f(b.gf / b.n)}`, `أهداف عليه في المباراة: ${f(a.ga / a.n)} | ${f(b.ga / b.n)}`, `شباك نظيفة: ${sheets(A)} | ${sheets(B)}`])}${END}`;
+    }, "الدوري فقط، وبالمعدل لأن عدد المباريات يختلف بين العامين."],
+    ["ycome", "نقاط بعد التأخر", () => {
+      const L = spanList(), beh = L.filter(x => marksOf(x).some(d => d < 0)), got = beh.filter(x => x.res !== "l"), r = rec(beh), p = r.w * 3 + r.d; return p ? `🔥 حصد #الزلفي ${N.point(p)} ${inSpan()} بعدما كان متأخرًا في النتيجة\n\n${chrono(got).map(x => `${x.res === "w" ? "✅" : "🤝"} ${shot(x)}`).join("\n")}\n\nتأخر في ${N.match(r.n)}، وتجنب الخسارة في ${N.match(got.length)}${END}` : "";
+    }],
+    ["ywin", "أصحاب هدف الفوز", () => { // الهدف الذي تجاوز به الزلفي مجموع أهداف الخصم
+      const L = spanList().filter(x => x.res === "w"), t = tally(L.map(x => zGoals([x]).sort((a, b) => minKey(a) - minKey(b))[x.ga]).filter(e => e && e.note !== "own").map(e => e.name)).slice(0, 5); return t.length ? `🔑 من سجل أهداف الفوز لـ#الزلفي ${inSpan()}؟\n\n${li(t.map(q => `${q[0]}: ${N.recov(q[1])}`))}\n\nمن أصل ${N.win(L.length)}${END}` : "";
+    }, "هدف الفوز هو الهدف اللي ما قدر الخصم يعادله بعده."],
+    ["yrate", "مساهمة كل كم دقيقة", () => {
+      const l = byName(spanList()).map(([n, a]) => [n, a.get("goals") + a.get("assists"), minutesOf(a)]).filter(q => q[2] >= 450 && q[1] > 1).sort((a, b) => a[2] / a[1] - b[2] / b[1]).slice(0, 5); return l.length ? `⏱️ الأسرع مساهمة بالأهداف بقميص #الزلفي ${inSpan()}\n\n${li(l.map(q => `${q[0]}: مساهمة كل ${N.minute(Math.round(q[2] / q[1]))} (${q[1]})`))}${END}` : "";
+    }, "المساهمة هدف أو صناعة، لمن لعب 450 دقيقة فأكثر. الرقم بين القوسين مجموع مساهماته."],
+    ["ybench", "أهداف من الدكة", () => {
+      const L = spanList(), l = byName(L).map(([n, , rows]) => { const a = sum(rows.filter(r => !r.start)); return [n, a.get("goals"), a.get("assists")]; }).filter(q => q[1] + q[2]).sort((a, b) => b[1] + b[2] - a[1] - a[2] || b[1] - a[1]), g = l.reduce((s, q) => s + q[1], 0), k = l.reduce((s, q) => s + q[2], 0);
+      return l.length ? `🔄 بدلاء #الزلفي ${inSpan()}\n\n${li([g && `سجلوا ${N.goal(g)}`, k && `قدموا ${N.assist(k)}`].filter(Boolean))}\n\nالأكثر تأثيرًا من الدكة:\n${li(l.slice(0, 4).map(q => `${q[0]}: ${[q[1] && N.goalG(q[1]), q[2] && N.assist(q[2])].filter(Boolean).join(" و")}`))}${END}` : "";
+    }],
+    ["yopen", "أول من يهز الشباك", () => {
+      const L = spanList(), F = L.filter(x => (opener(x) || {}).side === x.side), t = tally(F.map(opener).filter(e => e.note !== "own").map(e => e.name)).slice(0, 4), r = rec(F); return F.length ? `🥅 #الزلفي سجل أولًا في ${N.match(F.length)} ${inSpan()}\n\n${recWords(r)}\n\nأكثر من افتتح التسجيل:\n${li(t.map(q => `${q[0]}: ${N.recov(q[1])}`))}${END}` : "";
+    }],
+    ["ylucky", "إذا سجل ما نخسر", () => {
+      const L = spanList(), l = scorersOf(L).map(([n]) => [n, rec(L.filter(x => zGoals([x]).some(e => e.note !== "own" && e.name === n)))]).filter(q => q[1].n > 1 && !q[1].l).sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w).slice(0, 5); return l.length ? `🍀 لاعبون إذا سجلوا ما يخسر #الزلفي ${inSpan()}\n\n${li(l.map(([n, r]) => `${n}: سجل في ${N.match(r.n)}، ${recWords(r, "الزلفي")}`))}${END}` : "";
+    }, "لمن سجل في مباراتين فأكثر بدون أي خسارة."],
+    ["yking", "ملوك الأرقام", () => {
+      const L = spanList(), top = (k, e, t) => { const q = squadTop(L, a => a.v.saves != null ? 0 : a.get(k))[0]; return q ? `${e} ${t}: ${q[0]} (${big(q[1])})` : ""; };
+      return `👑 ملوك الأرقام بقميص #الزلفي ${inSpan()}\n\n${[top("chances_created", "🔑", "صناعة الفرص"), top("dribbles_succeeded", "🌀", "المراوغات الناجحة"), top("recoveries", "♻️", "استعادة الكرة"), top("interceptions", "✋", "الاعتراضات"), top("tackles", "🦵", "التدخلات"), top("aerials_won", "🪂", "الكرات الهوائية"), top("passes_into_final_third", "🎯", "التمرير للثلث الأخير")].filter(Boolean).join("\n")}${END}`;
+    }],
+    ["yodd", "أرقام قياسية", () => {
+      const L = spanList(), z = zGoals(L), key = minKey, o = z.slice().sort((a, b) => key(a) - key(b)), a = o[0], b = o[o.length - 1], w = pick1(L.filter(x => x.res === "w"), x => (x.gf - x.ga) * 100 + x.gf), s = pick1(L, x => (cell(x, "إجمالي التسديدات") || [])[0]), p = pick1(L, x => (cell(x, "الاستحواذ") || [])[0]);
+      const rate = L.flatMap(x => x.team.filter(r => r.played && r.s.rating_title).map(r => [r.name, Number(r.s.rating_title), x])).sort((q, k) => k[1] - q[1])[0];
+      return a ? `📌 أرقام #الزلفي القياسية ${inSpan()}\n\n${li([`أسرع هدف: ${a.name}، الدقيقة ${a.min} أمام ${a.x.opp}`, `أكثر هدف متأخر: ${b.name}، الدقيقة ${b.min} أمام ${b.x.opp}`, w && `أكبر فوز: ${shot(w[0])}`, s && `أكثر تسديدات: ${s[1]} أمام ${s[0].opp}`, p && `أعلى استحواذ: ${p[1]}% أمام ${p[0].opp}`, rate && `أعلى تقييم: ${rate[0]} ${rate[1].toFixed(1)} أمام ${rate[2].opp}`].filter(Boolean))}${END}` : "";
+    }],
+    ["yposs", "نفوز بالكرة أو بدونها؟", () => {
+      const L = spanList().filter(x => cell(x, "الاستحواذ")), hi = L.filter(x => cell(x, "الاستحواذ")[0] > 50), lo = L.filter(x => cell(x, "الاستحواذ")[0] < 50), f = l => { const r = rec(l); return `${N.match(r.n)}، ${recWords(r)}\nنقاط في المباراة: ${ppg(l)}`; }; return hi.length > 2 && lo.length > 2 ? `🤔 #الزلفي بالكرة أو بدونها ${inSpan()}؟\n\n🟠 استحواذ أكثر من الخصم:\n${f(hi)}\n\n⚪️ استحواذ أقل من الخصم:\n${f(lo)}${END}` : "";
+    }],
+    ["ystart", "أفضل نتائج مع مين؟", () => {
+      const L = spanList(), min = Math.max(5, Math.ceil(L.length / 4)), l = byName(L).map(([n, , rows]) => [n, rows.filter(r => r.start).map(r => r.x)]).filter(q => q[1].length >= min).map(q => [q[0], q[1].length, Number(ppg(q[1]))]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, 5); return l.length ? `🧡 معدل نقاط #الزلفي لما يبدأون أساسيين ${inSpan()}\n\n${li(l.map(q => `${q[0]}: ${q[2].toFixed(2)} نقطة (${nM(q[1])})`))}${END}` : "";
+    }],
+    ["yleague", "لاعبونا بين نجوم الدوري", () => {
+      if (!LEAGUE) return ""; const seen = {}, l = LEAGUE.players.filter(p => p.c === ZULFI).flatMap(p => leagueRank(p).filter(q => q[1] <= 3).map(q => [p.n, q[0], q[1], p.g])).sort((a, b) => a[2] - b[2]).filter(q => (seen[q[0]] = (seen[q[0]] || 0) + 1) < 3).slice(0, 6), g = { GK: "بين الحراس", DEF: "بين المدافعين", MID: "بين لاعبي الوسط", FWD: "بين المهاجمين" };
+      return l.length ? `🏅 لاعبو #الزلفي بين الأفضل في #دوري_الأولى هذا الموسم\n\n${li(l.map(q => `${q[0]}: ${ord(q[2])} ${g[q[3]] || ""} في ${q[1]}`))}${END}` : "";
+    }, "للموسم الحالي فقط، ولمن لعب 450 دقيقة فأكثر."]
+  ].map(q => { q[5] = 1; return q; });
   const TW = [
+    ["أرقام نادرة وحصاد العام", RARE],
     ["الخصم القادم", [
       ["zhome", "الزلفي في ملعب المباراة", () => { const i = nextInfo(); return twVenue(ZULFI, i.home); }],
       ["ovenue", "الخصم في ملعب المباراة", () => { const i = nextInfo(); return twVenue(i.o, !i.home); }],
@@ -1238,6 +1307,7 @@
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5 min-w-0">
       <div>${lab(i.real ? `الخصم (المباراة القادمة، ${i.home ? "على أرضنا" : "خارج أرضنا"})` : "الخصم")}${sel("nzStudio.set('club', this.value)", rivals().map(c => opt(c, c, c === i.o)).join(""))}</div>
       ${TW.map(([g, l]) => `<div>${lab(g)}<div class="flex flex-wrap gap-2">${l.map(q => chip(q === t, `nzStudio.set('tw','${q[0]}')`, q[1])).join("")}</div></div>`).join("")}
+      ${t[5] ? `<div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${spans().map(q => chip(q[0] === span()[0], `nzStudio.set('span','${q[0]}')`, q[1])).join("")}</div></div>` : ""}
       ${t[4] ? `<div>${lab("اللاعب")}${playerPicker()}</div>` : ""}
       ${text || st.twText != null ? `<div>${lab("التغريدة، وتقدر تعدل عليها")}<textarea id="studioText" rows="13" oninput="nzStudio.tweeted(this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(text)}</textarea>
         <div class="flex items-center justify-between text-xs mt-1"><span id="studioLen" class="${len > 280 ? "text-[#F87171]" : "text-[#A9A9B2]"}">${len} من 280${len > 280 ? "، أطول من حد تويتر للحساب العادي" : ""}</span>${st.twText != null ? `<button type="button" onclick="nzStudio.set('twText', null)" class="font-bold text-[#FF8A45] underline">رجّع النص الأصلي</button>` : ""}</div>
@@ -1339,7 +1409,7 @@
       if (k === "player" && (st.period === "career" || (player() && player().matches && ["prev2", "sum"].includes(st.period)))) st.period = "all";
       if (["player", "period"].includes(k)) st.keys = null;
       if (k === "ca") st.pa = ""; if (k === "cb") st.pb = "";
-      if (["tw", "club", "player"].includes(k)) st.twText = null;
+      if (["tw", "club", "player", "span"].includes(k)) st.twText = null;
       if (["player", "art", "artPeriod", "artMatch", "seed", "scope", "deep", "club"].includes(k)) { st.text = null; if (k !== "seed") st.off = {}; }
       render();
     },
@@ -1375,6 +1445,6 @@
         }, "image/png");
       } catch (e) { showToast("تعذر تجهيز الصورة"); }
     },
-    _test: { DEEP, TW, tweetLen, gains, pairText, pairRows, leagueRank, league: () => LEAGUE, seasonsOf, totals, playedBy, seasonNotes, chosenKeys, metrics: METRICS, ARTS, SCOPES, CMP, rivals, cmpData, cmpText, factsOf, articleText, halfScore, clubs: () => CLUBS, appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
+    _test: { RARE, spans, DEEP, TW, tweetLen, gains, pairText, pairRows, leagueRank, league: () => LEAGUE, seasonsOf, totals, playedBy, seasonNotes, chosenKeys, metrics: METRICS, ARTS, SCOPES, CMP, rivals, cmpData, cmpText, factsOf, articleText, halfScore, clubs: () => CLUBS, appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
   };
 })();
