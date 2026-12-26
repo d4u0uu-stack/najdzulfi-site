@@ -18067,7 +18067,16 @@
     "رســميـاً": "Official",
     "ألان ليما الى الزلفي - Here we go": "Alan Lima to Al-Zulfi - Here we go",
     "عـاجـــل": "Breaking",
-    "أعلن نادي الزلفي توقيع عقد رعاية مع ميزان عبدالحكيم العضيب، لتكون أحد رعاة النادي خلال الموسم الرياضي 2026-2027.": "Al-Zulfi Club announced the signing of a sponsorship contract with Mizan Abdulhakim Al-Odaib, to be one of the club's sponsors during the 2026-2027 sports season."
+    "أعلن نادي الزلفي توقيع عقد رعاية مع ميزان عبدالحكيم العضيب، لتكون أحد رعاة النادي خلال الموسم الرياضي 2026-2027.": "Al-Zulfi Club announced the signing of a sponsorship contract with Mizan Abdulhakim Al-Odaib, to be one of the club's sponsors during the 2026-2027 sports season.",
+    "‏تعرّف على اختيارات ” عبدالله ” ⁦‪@Pnf511": "Get to know \"Abdullah's\" picks @Pnf511",
+    "‏بتواجد كل من مطير الزهراني و سلمان السعيد 🟠": "Featuring both Mutair Al-Zahrani and Salman Al-Saeed 🟠",
+    "‏تعرّف على اختيارات ” عبدالله ” ⁦‪@Pnf511‬⁩ لتشكيلة الزلفي التاريخية عبر برنامج ⁧‫#تشكيلة_الجمهور‬⁩ 👕💥": "Get to know \"Abdullah's\" @Pnf511 picks for Al-Zulfi's all-time lineup via the #Fans_Lineup program 👕💥",
+    "‏⁧‫#طواحين_نجد‬⁩": "#Najd_Zulfi",
+    "كم عدد الأهداف التي ستُسجّل في الشوط الأول؟": "How many goals will be scored in the first half?",
+    "هدف واحد": "One goal",
+    "هدفين": "Two goals",
+    "ثلاث اهداف": "Three goals",
+    "اربع اهداف واكثر": "Four goals or more"
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -18181,11 +18190,11 @@
   "fanPages": [
     {
       "section": "تشكيلة الجمهور",
-      "fan": "‏تعرّف على اختيارات \" عبدالله \" ⁦‪@Pnf511",
-      "title": "تشكيلة الجمهور — ‏تعرّف على اختيارات \" عبدالله \" ⁦‪@Pnf511",
+      "fan": "‏تعرّف على اختيارات ” عبدالله ” ⁦‪@Pnf511",
+      "title": "تشكيلة الجمهور — ‏تعرّف على اختيارات ” عبدالله ” ⁦‪@Pnf511",
       "body": [
         "‏بتواجد كل من مطير الزهراني و سلمان السعيد 🟠",
-        "‏تعرّف على اختيارات \" عبدالله \" ⁦‪@Pnf511‬⁩ لتشكيلة الزلفي التاريخية عبر برنامج ⁧‫#تشكيلة_الجمهور‬⁩ 👕💥",
+        "‏تعرّف على اختيارات ” عبدالله ” ⁦‪@Pnf511‬⁩ لتشكيلة الزلفي التاريخية عبر برنامج ⁧‫#تشكيلة_الجمهور‬⁩ 👕💥",
         "‏⁧‫#طواحين_نجد‬⁩"
       ],
       "img": "./assets/uploads/9b3215113b0d0d01.jpg",
@@ -18395,6 +18404,16 @@
         },
         "quiz": {
           "pp-6": true
+        },
+        "q": {
+          "text": "كم عدد الأهداف التي ستُسجّل في الشوط الأول؟",
+          "o1": "هدف واحد",
+          "o2": "هدفين",
+          "o3": "ثلاث اهداف",
+          "o4": "اربع اهداف واكثر"
+        },
+        "answers": {
+          "pp-6": "1"
         }
       }
     ],
@@ -68060,8 +68079,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798247585813,
-  "_adminAt": 1798247566248,
+  "_updatedAt": 1798248588238,
+  "_adminAt": 1798248588238,
   "squadSeen": [
     "1042272",
     "1197214",
