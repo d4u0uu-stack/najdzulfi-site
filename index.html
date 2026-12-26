@@ -10,9 +10,10 @@
   <!--seo--><title>طواحين نجد — الموقع الرسمي</title>
   <meta id="metaDescEl" name="description" content="طواحين نجد منصة إعلامية جماهيرية مستقلة تتابع نادي الزلفي: الأخبار، المباريات، النتائج، الترتيب، والإحصائيات." /><!--/seo-->
   <meta id="metaKeysEl" name="keywords" content="طواحين نجد، نادي الزلفي، دوري الأولى، أخبار الزلفي، مباريات الزلفي" />
-  <link id="faviconLink" rel="icon" href="/assets/icons/icon-192.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link id="faviconLink" rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/assets/icons/splash/750x1334.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/icons/splash/1125x2436.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/icons/splash/1170x2532.png" />
@@ -3947,7 +3948,7 @@ footer{background:var(--m-bg)!important}
       const mKeys = document.getElementById("metaKeysEl");
       if (mKeys && cfg.seoKeywords) mKeys.setAttribute("content", cfg.seoKeywords);
       const fav = document.getElementById("faviconLink");
-      if (fav && (cfg.favicon || cfg.customLogo)) fav.href = cfg.favicon || cfg.customLogo;
+      if (fav && cfg.favicon && cfg.favicon !== cfg.customLogo) fav.href = cfg.favicon; // الشعار نفسه أبيض وشفاف فما يبان، وأيقونته بخلفية سوداء جاهزة
       const hc = document.getElementById("headerCrest");
       if (hc) hc.innerHTML = getZulfiCrestSVG(window.innerWidth < 640 ? 34 : 40);
       const dc = document.getElementById("drawerCrest");
