@@ -1,4 +1,4 @@
-"""صور لاعبي الدوري ومن سبق له تمثيل الزلفي منهم: assets/ext/people.json وصور f-*.webp.
+"""صور لاعبي الدوري وأعمارهم وجنسياتهم ومن سبق له تمثيل الزلفي منهم: assets/ext/people.json وصور f-*.webp.
 كل لاعب يُجلب مرة واحدة، والجدد يُكمَّلون على دفعات مع التحديث كل ساعة."""
 import io
 import json
@@ -21,11 +21,14 @@ def small(raw):
     return out.getvalue()
 
 
-def zulfi_spells(pid, fetch, next_data):
+def player_facts(pid, fetch, next_data):
+    """تاريخ الميلاد، ورمز الجنسية، وفترات اللاعب مع الزلفي."""
     page = next_data(fetch(f"https://www.fotmob.com/players/{pid}", 1))["props"]["pageProps"]
     d = page.get("data") or page
+    born = ((d.get("birthDate") or {}).get("utcTime") or "")[:10]
+    nat = next((x.get("countryCode") for x in d.get("playerInformation") or [] if x.get("countryCode")), "") or ""
     items = (((d.get("careerHistory") or {}).get("careerItems") or {}).get("senior") or {}).get("teamEntries") or []
-    return [[(t.get("startDate") or "")[:4], (t.get("endDate") or "")[:4]] for t in items if t.get("team") in ZULFI_EN and t.get("startDate")]
+    return born, nat, [[(t.get("startDate") or "")[:4], (t.get("endDate") or "")[:4]] for t in items if t.get("team") in ZULFI_EN and t.get("startDate")]
 
 
 def update_people(ext, fetch, fetch_image, next_data, limit=40):
@@ -39,8 +42,8 @@ def update_people(ext, fetch, fetch_image, next_data, limit=40):
     def grab(pid):
         me = dict(people.get(pid) or {})
         try:
-            if "z" not in me:
-                me["z"] = zulfi_spells(pid, fetch, next_data)
+            if "z" not in me or "b" not in me:
+                me["b"], me["n"], me["z"] = player_facts(pid, fetch, next_data)
             if not me.get("ph"):
                 try:
                     raw, _ = fetch_image(PHOTO.format(pid))
@@ -54,7 +57,7 @@ def update_people(ext, fetch, fetch_image, next_data, limit=40):
             print(f"[WARN] لاعب {pid}: {exc!r}", file=sys.stderr)
         return pid, me
 
-    todo = [p["i"] for p in players if "z" not in people.get(p["i"], {}) or (not people[p["i"]].get("ph") and now - people[p["i"]].get("no", 0) > RETRY)][:limit]
+    todo = [p["i"] for p in players if "z" not in people.get(p["i"], {}) or "b" not in people[p["i"]] or (not people[p["i"]].get("ph") and now - people[p["i"]].get("no", 0) > RETRY)][:limit]
     if not todo:
         return
     with ThreadPoolExecutor(4) as pool:
