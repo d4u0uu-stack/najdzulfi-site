@@ -19093,7 +19093,37 @@
     "الحارس: فهد الفرهود": "Goalkeeper: Fahad Al-Farhoud",
     "نُشرت في 4 سبتمبر 2026": "Published on September 4, 2026",
     "اختيارات طلال (@Tq_19_) لتشكيلة الزلفي التاريخية عبر برنامج تشكيلة الجمهور": "Talal's (@Tq_19_) picks for Al-Zulfi's all-time lineup via the Fans' Lineup program",
-    "الهجوم: دييغو سيلفا، يوسف الطرابلسي، ميراندا": "Attack: Diego Silva, Youssef Al-Trabulsi, Miranda"
+    "الهجوم: دييغو سيلفا، يوسف الطرابلسي، ميراندا": "Attack: Diego Silva, Youssef Al-Trabulsi, Miranda",
+    "الوسط: تيكو جونيور، حمزة باري، عبدالعزيز الشريد": "Midfield: Teco Junior, Hamza Barry, Abdulaziz Al-Sharid",
+    "الدفاع: سليمان هزازي، سلمان السعيد، إسكندر بن عافية، مطير الزهراني": "Defense: Sulaiman Hazazi, Salman Al-Saeed, Iskandar Bin Afia, Mutair Al-Zahrani",
+    "الحارس: وليد الغانم": "Goalkeeper: Walid Al-Ghanem",
+    "نُشرت في 14 أغسطس 2026": "Published on 14 August 2026",
+    "رابح": "Rabeh",
+    "اختيارات رابح (@_ZU70) لتشكيلة الزلفي التاريخية عبر برنامج تشكيلة الجمهور": "Rabeh's (@_ZU70) picks for Al-Zulfi's all-time lineup via the Fans' Lineup program",
+    "الهجوم: مهند سمرين، مالانجو، ديمبا ديالو": "Attack: Muhannad Samreen, Malanjo, Demba Diallo",
+    "الوسط: ديفي بريغو، عبدالعزيز الشريد، ريكاردو رايلر": "Midfield: Davy Brego, Abdulaziz Al-Shuraid, Ricardo Railler",
+    "الدفاع: بدر فلاته، عبدالرحمن الهاجري، محمد بكر، علي دقرشاوي": "Defense: Badr Fallatah, Abdulrahman Al-Hajri, Mohammed Bakr, Ali Daqrshawi",
+    "الحارس: سعد الصالح": "Goalkeeper: Saad Al-Saleh",
+    "نُشرت في 7 أغسطس 2026": "Published on August 7, 2026",
+    "بعد منافسة امتدت من دور الـ32 وحتى النهائي": "After a competition spanning from the Round of 32 to the final",
+    "دييغو سيلفا بلغ النهائي من مسار حسان (@Hooosss_8)": "Diego Silva reached the final via Hassan's path (@Hooosss_8)",
+    "تيكو جونيور بلغ النهائي من مسار عبدالله (@Pnf51I)": "Teco Junior reached the final via Abdullah's path (@Pnf51I)",
+    "أي المسارين كان الأقوى برأيكم؟": "Which of the two paths was stronger in your opinion?",
+    "نُشرت في 31 يوليو 2026": "Published on July 31, 2026",
+    "بتواجد كل من مشاري العنزي وسليمان هزازي": "Featuring both Mishari Al-Anazi and Sulaiman Hazazi",
+    "اختيارات GOAT 11 (@goat11_0) لتشكيلة الزلفي التاريخية عبر برنامج تشكيلة الجمهور": "GOAT 11's (@goat11_0) picks for Al-Zulfi's all-time XI via the Fan XI program",
+    "الهجوم: تيكو جونيور، يوسف الطرابلسي، مشاري العنزي": "Forwards: Teco Junior, Youssef Al-Trabulsi, Mishari Al-Anazi",
+    "الوسط: ماهر المطيري، دييغو سيلفا، حمزة": "Midfield: Maher Al-Mutairi, Diego Silva, Hamza",
+    "الدفاع: سليمان هزازي، عبداللاي كاكتور، سلمان السعيد، مطير الزهراني": "Defense: Sulaiman Hazazi, Abdullai Kactor, Salman Al-Saeed, Mutair Al-Zahrani",
+    "الحارس: عبدالله الصالح": "Goalkeeper: Abdullah Al-Saleh",
+    "نُشرت في 24 يوليو 2026": "Published on July 24, 2026",
+    "عزيز": "Aziz",
+    "بتواجد كل من عبدالرحمن أبو راسين وعبدالرحمن العبيد": "Featuring both Abdulrahman Abu Rasin and Abdulrahman Al-Obaid",
+    "اختيارات عزيز (@Az74zu) لتشكيلة الزلفي التاريخية عبر برنامج تشكيلة الجمهور": "Aziz's (@Az74zu) picks for Al-Zulfi's all-time lineup via the Fan Lineup program",
+    "الهجوم: مطير الزهراني، تركي الغنام، سلطان الغنام": "Forwards: Mutair Al-Zahrani, Turki Al-Ghannam, Sultan Al-Ghannam",
+    "الوسط: يوسف الطرابلسي، دييغو سيلفا، حمزة": "Midfield: Yousef Al-Trabulsi, Diego Silva, Hamza",
+    "الدفاع: عبدالرحمن العبيد، إسكندر بن عافية، يوسف الشافعي، يزيد البكر": "Defense: Abdulrahman Al-Obaid, Iskandar bin Afia, Yousef Al-Shafei, Yazid Al-Bakr",
+    "الحارس: عبدالرحمن أبو راسين": "Goalkeeper: Abdulrahman Abu Rasin"
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -19695,7 +19725,9 @@
           "pp-3": "1-3",
           "pp-13": "1-2",
           "pp-7": "1-3",
-          "pp-11": "2-2"
+          "pp-11": "2-2",
+          "pp-2": "1-3",
+          "pp-16": "0-2"
         },
         "quiz": {
           "pp-6": true
@@ -19715,7 +19747,9 @@
           "pp-3": "3",
           "pp-13": "2",
           "pp-7": "3",
-          "pp-11": "2"
+          "pp-11": "2",
+          "pp-2": "3",
+          "pp-16": "3"
         }
       }
     ],
@@ -60559,8 +60593,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798361765615,
-  "_adminAt": 1798361765615,
+  "_updatedAt": 1798365581550,
+  "_adminAt": 1798365581550,
   "squadSeen": [
     "1042272",
     "1197214",
