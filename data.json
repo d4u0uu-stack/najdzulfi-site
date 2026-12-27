@@ -19087,7 +19087,13 @@
     "عبدالله 12: سعد الصالح، سلمان السعيد، مطير الزهراني، يوسف الطرابلسي": "Abdullah 12: Saad Al-Saleh, Salman Al-Saeed, Mutair Al-Zahrani, Youssef Al-Trabulsi",
     "نُشرت في 13 نوفمبر 2026": "Published on November 13, 2026",
     "اختيارات i501_f (@i501_f) لتشكيلة الزلفي التاريخية عبر برنامج تشكيلة الجمهور": "i501_f's (@i501_f) picks for the Al-Zulfi all-time lineup via the Fan Lineup program",
-    "الهجوم: مالانجو": "Attack: Malanjo"
+    "الهجوم: مالانجو": "Attack: Malanjo",
+    "الوسط: تيكو جونيور، حمزة باري، ميراندا، ماهر المطيري، دييغو سيلفا": "Midfield: Teco Junior, Hamza Barry, Miranda, Maher Al-Mutairi, Diego Silva",
+    "الدفاع: سلمان السعيد، عبدالرحمن الهاجري، إسكندر بن عافية، مطير الزهراني": "Defense: Salman Al-Saeed, Abdulrahman Al-Hajri, Iskander Bin Afia, Mutaer Al-Zahrani",
+    "الحارس: فهد الفرهود": "Goalkeeper: Fahad Al-Farhoud",
+    "نُشرت في 4 سبتمبر 2026": "Published on September 4, 2026",
+    "اختيارات طلال (@Tq_19_) لتشكيلة الزلفي التاريخية عبر برنامج تشكيلة الجمهور": "Talal's (@Tq_19_) picks for Al-Zulfi's all-time lineup via the Fans' Lineup program",
+    "الهجوم: دييغو سيلفا، يوسف الطرابلسي، ميراندا": "Attack: Diego Silva, Youssef Al-Trabulsi, Miranda"
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -19687,7 +19693,8 @@
           "pp-1": "1-2",
           "pp-9": "1-2",
           "pp-3": "1-3",
-          "pp-13": "1-2"
+          "pp-13": "1-2",
+          "pp-7": "1-3"
         },
         "quiz": {
           "pp-6": true
@@ -19705,7 +19712,8 @@
           "pp-1": "2",
           "pp-9": "1",
           "pp-3": "3",
-          "pp-13": "2"
+          "pp-13": "2",
+          "pp-7": "3"
         }
       }
     ],
@@ -60549,8 +60557,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798356617059,
-  "_adminAt": 1798356617059,
+  "_updatedAt": 1798361562402,
+  "_adminAt": 1798361562402,
   "squadSeen": [
     "1042272",
     "1197214",
