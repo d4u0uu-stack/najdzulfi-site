@@ -19081,7 +19081,13 @@
     "فالفيردي: وليد الغانم، إسكندر بن عافية، دييغو سيلفا، يوسف الطرابلسي": "Valverde: Waleed Al-Ghanim, Iskandar bin Afia, Diego Silva, Youssef Al-Trabulsi",
     "حسان: عبدالله الصالح، إسكندر بن عافية، مطير الزهراني، تيكو جونيور": "Hassan: Abdullah Al-Saleh, Iskandar bin Afia, Mutair Al-Zahrani, Teco Junior",
     "نُشرت في 20 نوفمبر 2026": "Published on 20 November 2026",
-    "عاصم × عبدالله 12": "Asim × Abdullah 12"
+    "عاصم × عبدالله 12": "Asim × Abdullah 12",
+    "اختيارات ضيفي فقرة رباعي الطواحين ضمن برنامج فريق الجمهور: عاصم (@o9mly) وعبدالله 12 (@Pnf51I)": "My guests' picks for the Al-Tawaheen Quartet segment on the Fan Team program: Asim (@o9mly) and Abdullah 12 (@Pnf51I)",
+    "عاصم: سعد الصالح، إسكندر بن عافية، دييغو سيلفا، يوسف الطرابلسي": "Asim: Saad Al-Saleh, Iskandar bin Afia, Diego Silva, Youssef Al-Trabulsi",
+    "عبدالله 12: سعد الصالح، سلمان السعيد، مطير الزهراني، يوسف الطرابلسي": "Abdullah 12: Saad Al-Saleh, Salman Al-Saeed, Mutair Al-Zahrani, Youssef Al-Trabulsi",
+    "نُشرت في 13 نوفمبر 2026": "Published on November 13, 2026",
+    "اختيارات i501_f (@i501_f) لتشكيلة الزلفي التاريخية عبر برنامج تشكيلة الجمهور": "i501_f's (@i501_f) picks for the Al-Zulfi all-time lineup via the Fan Lineup program",
+    "الهجوم: مالانجو": "Attack: Malanjo"
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -19677,7 +19683,8 @@
         "date": "30 ديسمبر 2026",
         "picks": {
           "pp-6": "0-1",
-          "pp-14": "1-2"
+          "pp-14": "1-2",
+          "pp-1": "1-2"
         },
         "quiz": {
           "pp-6": true
@@ -19691,7 +19698,8 @@
         },
         "answers": {
           "pp-6": "1",
-          "pp-14": "2"
+          "pp-14": "2",
+          "pp-1": "1"
         }
       }
     ],
@@ -60535,8 +60543,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798353236544,
-  "_adminAt": 1798353236544,
+  "_updatedAt": 1798353781180,
+  "_adminAt": 1798353781180,
   "squadSeen": [
     "1042272",
     "1197214",
