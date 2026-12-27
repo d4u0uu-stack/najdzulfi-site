@@ -5247,11 +5247,13 @@ footer{background:var(--m-bg)!important}
       const [hl, al, ...pics] = await Promise.all([load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
       if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=9"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
-      const W = 1080, cols = list.length > 7 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 56, gap = 18, rowH = 100, qLines = [];
+      // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
+      const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
       const cv = document.getElementById("predCard"), c = cv.getContext("2d"), fam = getComputedStyle(document.body).fontFamily, F = (s, w = 800) => c.font = `${w} ${s}px ${fam}`;
       F(32); String(q.text || "").split(" ").forEach(w => { const last = qLines[qLines.length - 1]; if (last && c.measureText(last + " " + w).width <= W - pad * 2 - 64) qLines[qLines.length - 1] = last + " " + w; else if (w) qLines.push(w); });
-      const optRows = Math.ceil(opts.length / 2), qH = q.text ? 92 + qLines.length * 44 + optRows * 52 + 24 : 0, top = 330;
-      const H = Math.max(1080, top + qH + (qH ? 28 : 0) + rows * (rowH + gap) + 96);
+      const optRows = Math.ceil(opts.length / 2), qH = q.text ? 92 + qLines.length * 44 + optRows * 52 : 0, top = 330;
+      const used = top + (qH ? qH + 24 : 0) + headH + vgap + 84, rowH = Math.max(78, Math.min(108, Math.floor((1080 - used) / rows) - vgap));
+      const H = Math.max(1080, used + rows * (rowH + vgap));
       cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "middle";
       const box = (x, y, w, h, rad, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, rad); c.fill(); };
       const text = (s, x, y, size, col, align = "right", max = 0, weight = 800) => { F(size, weight); while (max && c.measureText(s).width > max && size > 16) F(--size, weight); c.fillStyle = col; c.textAlign = align; c.fillText(s, x, y); };
@@ -5274,19 +5276,28 @@ footer{background:var(--m-bg)!important}
           const x = W - pad - 32 - (i % 2) * ((W - pad * 2 - 32) / 2), yy = y + 92 + qLines.length * 44 + Math.floor(i / 2) * 52 + 8, right = r && q.answer === n;
           box(x - 38, yy - 19, 38, 38, 19, right ? PRED_COLORS.exact : "#E85F12"); text(n, x - 19, yy + 1, 23, "#000000", "center", 0, 900); text(t, x - 52, yy, 27, right ? PRED_COLORS.exact : "#E6E6EA", "right", (W - pad * 2) / 2 - 110, 700);
         });
-        y += qH + 28;
+        y += qH + 24;
       }
       const w = (W - pad * 2 - gap * (cols - 1)) / cols;
+      // أعمدة الجدول: الاسم يمين، ثم التوقع بين شعاري الفريقين، ثم سؤال الجولة
+      const aX = 58, pX = (qH ? 112 : 24) + 82, nameR = w - 76, nameW = nameR - pX - 92;
+      const badge = (img, cx, cy, s) => { if (!img) return; const k = Math.min(s / img.width, s / img.height); c.drawImage(img, cx - img.width * k / 2, cy - img.height * k / 2, img.width * k, img.height * k); };
+      for (let k = 0; k < cols; k++) {
+        const x = W - pad - w - k * (w + gap), mid = y + headH / 2 + 1;
+        box(x, y, w, headH, 14, "#E85F12");
+        text("الاسم", x + w - 20, mid, 23, "#0B0B0E"); text("التوقع", x + pX, mid, 23, "#0B0B0E", "center"); if (qH) text("سؤال الجولة", x + aX, mid, 20, "#0B0B0E", "center", 100);
+      }
+      y += headH + vgap;
       list.forEach((p, i) => {
-        const x = W - pad - w - (i % cols) * (w + gap), yy = y + Math.floor(i / cols) * (rowH + gap), mid = yy + rowH / 2, o = predOutcome(picks[p.id], r), col = PRED_COLORS[o] || "#FF7A2E";
-        pane(x, yy, w, rowH, 18);
-        const ax = x + w - 56; c.save(); c.beginPath(); c.arc(ax, mid, 36, 0, 7); c.clip();
-        if (pics[i]) { const s = Math.min(pics[i].width, pics[i].height); c.drawImage(pics[i], (pics[i].width - s) / 2, (pics[i].height - s) / 2, s, s, ax - 36, mid - 36, 72, 72); } else { c.fillStyle = "#34343D"; c.fillRect(ax - 36, mid - 36, 72, 72); text(String(p.name).slice(0, 1), ax, mid, 32, "#A9A9B2", "center"); }
+        const x = W - pad - w - Math.floor(i / rows) * (w + gap), yy = y + (i % rows) * (rowH + vgap), mid = yy + rowH / 2, o = predOutcome(picks[p.id], r), col = PRED_COLORS[o] || "#FF7A2E";
+        pane(x, yy, w, rowH, 16);
+        const ax = x + w - 40; c.save(); c.beginPath(); c.arc(ax, mid, 27, 0, 7); c.clip();
+        if (pics[i]) { const s = Math.min(pics[i].width, pics[i].height); c.drawImage(pics[i], (pics[i].width - s) / 2, (pics[i].height - s) / 2, s, s, ax - 27, mid - 27, 54, 54); } else { c.fillStyle = "#34343D"; c.fillRect(ax - 27, mid - 27, 54, 54); text(String(p.name).slice(0, 1), ax, mid, 25, "#A9A9B2", "center"); }
         c.restore();
-        const a = ans[p.id], ok = r && q.answer && a, [ph = "", pa = ""] = String(picks[p.id] || "").split("-"), left = x + 22;
-        if (a) { box(left, mid - 25, 50, 50, 25, ok ? (a === q.answer ? PRED_COLORS.exact : PRED_COLORS.wrong) : "#34343D"); text(a, left + 25, mid + 1, 26, "#FFFFFF", "center", 0, 900); }
-        if (ph) { c.direction = "ltr"; text(`${pa} - ${ph}`, left + (qH ? 128 : 60), mid, 38, col, "center", 0, 900); c.direction = "rtl"; }
-        text(p.name, x + w - 108, mid, 32, "#FFFFFF", "right", w - 108 - (qH ? 218 : 140));
+        const a = ans[p.id], ok = r && q.answer && a, [ph = "", pa = ""] = String(picks[p.id] || "").split("-");
+        if (qH) { if (a) box(x + aX - 23, mid - 23, 46, 46, 23, ok ? (a === q.answer ? PRED_COLORS.exact : PRED_COLORS.wrong) : "#34343D"); text(a || "–", x + aX, mid + 1, 25, a ? "#FFFFFF" : "#A9A9B2", "center", 0, 900); }
+        if (ph) { badge(hl, x + pX + 64, mid, 40); badge(al, x + pX - 64, mid, 40); c.direction = "ltr"; text(`${pa} - ${ph}`, x + pX, mid, 32, col, "center", 80, 900); c.direction = "rtl"; } else text("–", x + pX, mid, 28, "#A9A9B2", "center");
+        text(p.name, x + nameR, mid, 27, "#FFFFFF", "right", nameW);
       });
       text("najdzulfi.com", W / 2, H - 46, 26, "#A9A9B2", "center", 0, 700);
       cv.classList.remove("hidden");
