@@ -5245,6 +5245,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [hl, al, ...pics] = await Promise.all([load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=8"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       const W = 1080, cols = list.length > 7 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 56, gap = 18, rowH = 100, qLines = [];
       const cv = document.getElementById("predCard"), c = cv.getContext("2d"), fam = getComputedStyle(document.body).fontFamily, F = (s, w = 800) => c.font = `${w} ${s}px ${fam}`;
@@ -5254,7 +5255,10 @@ footer{background:var(--m-bg)!important}
       cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "middle";
       const box = (x, y, w, h, rad, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, rad); c.fill(); };
       const text = (s, x, y, size, col, align = "right", max = 0, weight = 800) => { F(size, weight); while (max && c.measureText(s).width > max && size > 16) F(--size, weight); c.fillStyle = col; c.textAlign = align; c.fillText(s, x, y); };
-      c.fillStyle = "#101014"; c.fillRect(0, 0, W, H); c.fillStyle = "#E85F12"; c.fillRect(0, 0, W, 12);
+      c.fillStyle = "#0B0B0E"; c.fillRect(0, 0, W, H); c.soft = null;
+      [[1, 0, .95, .42], [.04, .62, .62, .34], [.96, .84, .5, .26], [.5, .4, .4, .14]].forEach(([a, b, rad, o]) => { const g = c.createRadialGradient(W * a, H * b, 0, W * a, H * b, W * rad); g.addColorStop(0, `rgba(232,95,18,${o})`); g.addColorStop(1, "rgba(232,95,18,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); });
+      c.fillStyle = "#E85F12"; c.fillRect(0, 0, W, 12);
+      const pane = (x, y, w, h, rad) => window.nzStudio ? nzStudio.glass(c, x, y, w, h, rad) : box(x, y, w, h, rad, "#1B1B21");
       text("توقعات الطواحين", W / 2, 76, 52, "#FFFFFF", "center", 0, 900);
       const crest = (img, x) => { if (!img) return; const k = Math.min(104 / img.width, 104 / img.height); c.drawImage(img, x - img.width * k / 2, 196 - img.height * k / 2, img.width * k, img.height * k); };
       crest(hl, W / 2 + 330); crest(al, W / 2 - 330);
@@ -5263,7 +5267,7 @@ footer{background:var(--m-bg)!important}
       text(r ? "النتيجة النهائية" : String(m.date || ""), W / 2, 284, 28, "#A9A9B2", "center", 0, 600);
       let y = top;
       if (qH) {
-        box(pad, y, W - pad * 2, qH, 22, "#1B1B21");
+        pane(pad, y, W - pad * 2, qH, 22);
         text("سؤال الجولة", W - pad - 32, y + 44, 26, "#E85F12");
         qLines.forEach((l, i) => text(l, W - pad - 32, y + 92 + i * 44, 32, "#FFFFFF"));
         opts.forEach(([n, t], i) => {
@@ -5274,8 +5278,8 @@ footer{background:var(--m-bg)!important}
       }
       const w = (W - pad * 2 - gap * (cols - 1)) / cols;
       list.forEach((p, i) => {
-        const x = W - pad - w - (i % cols) * (w + gap), yy = y + Math.floor(i / cols) * (rowH + gap), mid = yy + rowH / 2, o = predOutcome(picks[p.id], r), col = PRED_COLORS[o] || "#E85F12";
-        box(x, yy, w, rowH, 18, "#1B1B21");
+        const x = W - pad - w - (i % cols) * (w + gap), yy = y + Math.floor(i / cols) * (rowH + gap), mid = yy + rowH / 2, o = predOutcome(picks[p.id], r), col = PRED_COLORS[o] || "#FF7A2E";
+        pane(x, yy, w, rowH, 18);
         const ax = x + w - 56; c.save(); c.beginPath(); c.arc(ax, mid, 36, 0, 7); c.clip();
         if (pics[i]) { const s = Math.min(pics[i].width, pics[i].height); c.drawImage(pics[i], (pics[i].width - s) / 2, (pics[i].height - s) / 2, s, s, ax - 36, mid - 36, 72, 72); } else { c.fillStyle = "#34343D"; c.fillRect(ax - 36, mid - 36, 72, 72); text(String(p.name).slice(0, 1), ax, mid, 32, "#A9A9B2", "center"); }
         c.restore();
@@ -6148,7 +6152,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=7");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=8");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6163,6 +6167,7 @@ footer{background:var(--m-bg)!important}
 
       const tabs = [
         ["pstats", "إحصائيات اللاعبين"],
+        ["today", "تغريدات اليوم"],
         ["articles", "المقالات"],
         ["clubs", "مقارنة الأندية"],
         ["players", "ملفات اللاعبين"],
@@ -6170,7 +6175,6 @@ footer{background:var(--m-bg)!important}
         ["seasons", "إحصائيات المواسم"],
         ["compare", "مقارنة اللاعبين"],
         ["tweets", "صانع التغريدات"],
-        ["today", "تغريدات اليوم"],
         ["backup", "النسخ والإعدادات"]
       ];
       const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));

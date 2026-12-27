@@ -404,6 +404,30 @@
       ["list", (list.length > 1 ? "الخطوط الدفاعية من الأكثر استخدامًا:" : "الخط الدفاعي:") + "\n" + list.map(([k, m], i) => `${i + 1}- ${k} (${N.match(m.length)})`).join("\n")],
       ["best", (() => { const r = rec(list[0][1]); return `الخط الأكثر استخدامًا ${r.ga ? `استقبل ${N.goal(r.ga)}` : "لم يستقبل أي هدف"} في ${N.match(r.n)}، وخرج بشباك نظيفة ${list[0][1].some(x => !x.ga) ? "في " + N.match(list[0][1].filter(x => !x.ga).length) : "ولا مرة"}`.replace("وخرج بشباك نظيفة ولا مرة", "ولم يخرج بشباك نظيفة"); })()]];
   }
+  // خط الوسط والهجوم من الرسم: قدام مهاجم واحد نحسب جناحيه معه (4-1-4-1، 4-2-3-1)، والباقي وسط
+  function bandsOf(x) {
+    const f = String(x.m.matchLineups[x.side + "Formation"] || "").split("-").map(Number), S11 = x.team.filter(r => r.start); if (f.length < 3 || f.reduce((a, b) => a + b, 0) !== 10 || S11.length !== 11) return null;
+    let i = 1; const b = f.map(n => S11.slice(i, i += n)), last = b[b.length - 1], prev = b[b.length - 2]; let mid = b.slice(1, -2).flat(), att = last;
+    if (last.length === 1 && prev.length > 1) { att = [prev[0], last[0], prev[prev.length - 1]]; mid = mid.concat(prev.slice(1, -1)); } else mid = mid.concat(prev);
+    return { mid, att };
+  }
+  function artBand(kind) { // نفس الأسماء خط واحد ولو تبادلوا المراكز
+    const L = appearances().matches.filter(x => x.season === SEASON && x.m.matchLineups), map = new Map(), at = kind === "att", ch = APP_DATA.coach && APP_DATA.coach.name;
+    L.forEach(x => { const b = bandsOf(x), rows = b && b[kind]; if (!rows || !rows.length) return; const k = rows.map(r => r.name).sort().join("|"), q = map.get(k) || { name: rows.map(r => lastName(r.name)).join(" – "), xs: [], rows: [] }; q.xs.push(x); q.rows.push(...rows.filter(r => r.played)); map.set(k, q); });
+    if (!map.size) return [["none", "ما فيه تشكيلات مسجلة"]];
+    const list = [...map.values()].sort((a, b) => b.xs.length - a.xs.length), tot = list.reduce((s, q) => s + q.xs.length, 0), top = list[0], r = rec(top.xs), a = sum(top.rows), n = list.length, show = list.slice(0, 5), one = list.filter(q => q.xs.length === 1).length, w = at ? "هجوم" : "وسط", gs = l => l.reduce((s, x) => s + x.gf, 0) / l.length;
+    const out = [["title", `بدأ الزلفي ${N.match(tot)} هذا الموسم${ch ? ` مع ${ch}` : ""} ${n === 1 ? `بخط ${w} واحد` : n === 2 ? `بخطي ${w} مختلفين` : `بـ${n} ${n <= 10 ? "خطوط" : "خط"} ${w} ${n <= 10 ? "مختلفة" : "مختلف"}`}`],
+      ["list", (n > 1 ? `خطوط ال${w} من الأكثر استخدامًا:` : `خط ال${w}:`) + "\n" + show.map((q, i) => `${i + 1}- ${q.name} (${N.match(q.xs.length)})`).join("\n")]];
+    const g = a.get("goals"), s = a.get("assists"), own = [g && `سجل لاعبوه ${N.goal(g)}`, s && `${g ? "" : "لاعبوه "}قدموا ${N.assist(s)}`].filter(Boolean).join(" و");
+    out.push(["best", at ? `الخط الأكثر استخدامًا سجل معه الزلفي ${r.gf ? N.goal(r.gf) : "صفر أهداف"} في ${N.match(r.n)}${own ? `، ${own}` : ""}` : `الخط الأكثر استخدامًا بدأ ${N.match(r.n)}: ${recWords(r, "الزلفي")}${own ? `، و${own}` : ""}`]);
+    if (at) out.push(["rec", `النتائج معه: ${recWords(r, "الزلفي")}`]);
+    else { const z = [a.get("recoveries") && `استعاد لاعبوه الكرة ${N.recov(a.get("recoveries"))}`, a.get("chances_created") && `صنعوا ${N.chance(a.get("chances_created"))}`].filter(Boolean); if (z.length) out.push(["work", `في هذه المباريات ${z.join(" و")}`]); }
+    const alt = list.filter(q => q !== top && q.xs.length >= 3).sort((x, y) => at ? gs(y.xs) - gs(x.xs) : ppg(y.xs) - ppg(x.xs))[0];
+    if (alt && (at ? gs(alt.xs) > gs(top.xs) : Number(ppg(alt.xs)) > Number(ppg(top.xs)))) out.push(["alt", at ? `الأعلى تهديفًا ${alt.name}، بمعدل ${gs(alt.xs).toFixed(1)} هدف في المباراة مقابل ${gs(top.xs).toFixed(1)} للخط الأكثر استخدامًا` : `الأعلى نقاطًا ${alt.name}، بمعدل ${ppg(alt.xs)} نقطة في المباراة مقابل ${ppg(top.xs)} للخط الأكثر استخدامًا`]);
+    if (one > 1) out.push(["once", `${count(one, "خط واحد بدأ", "خطان بدآ", "خطوط بدأت", "خطًا بدأ")} مباراة واحدة فقط`, true]);
+    return out;
+  }
+  const artMidLines = () => artBand("mid"), artAttLines = () => artBand("att");
   // ---------- أرقام الفريق من إحصائيات المباراة أو الشوط
   const FIRST = "first", SECOND = "second", HALF_AR = { first: "الشوط الأول", second: "الشوط الثاني" };
   const AR = n => NAMES_AR[n] || n;
@@ -641,18 +665,18 @@
     return out;
   }
   // مقال حر: كل معلومات الأنواع الثانية في مكان واحد، والمستخدم يختار
-  const FREE = [["match", "ملخص المباراة", x => x], ["half1"], ["half2"], ["halves"], ["timing"], ["attack"], ["defence"], ["passing"], ["venue"], ["subs"], ["cards"], ["stars"], ["team"], ["years"], ["lines"], ["preview"], ["player"]];
+  const FREE = [["match", "ملخص المباراة", x => x], ["half1"], ["half2"], ["halves"], ["timing"], ["attack"], ["defence"], ["passing"], ["venue"], ["subs"], ["cards"], ["stars"], ["team"], ["years"], ["lines"], ["midlines"], ["attlines"], ["preview"], ["player"]];
   function freeGroups() {
     return FREE.map(([k]) => [k, (ARTS.find(a => a[0] === k) || [])[1], factsOf(k).filter(f => f[0] !== "none" && f[0] !== "title").map(f => [`${k}:${f[0]}`, f[1], true])]).filter(g => g[2].length);
   }
 
-  const ARTS = [["player", "مقال عن لاعب"], ["deep", "مقال تحليلي"], ["match", "ملخص مباراة"], ["half1", "أداء الشوط الأول"], ["half2", "أداء الشوط الثاني"], ["halves", "مقارنة الشوطين"], ["preview", "قبل المباراة"], ["team", "أرقام الفريق"], ["timing", "توقيت الأهداف"], ["attack", "الهجوم"], ["defence", "الدفاع"], ["passing", "الاستحواذ والتمرير"], ["stars", "الأفضل في الفريق"], ["subs", "البدلاء"], ["venue", "الأرض وخارجها"], ["cards", "البطاقات والأخطاء"], ["years", "مقارنة بالموسم الماضي"], ["lines", "الخطوط الدفاعية"], ["free", "مقال حر"]];
-  const NO_SCOPE = ["deep", "player", "match", "preview", "team", "years", "lines"];
+  const ARTS = [["player", "مقال عن لاعب"], ["deep", "مقال تحليلي"], ["match", "ملخص مباراة"], ["half1", "أداء الشوط الأول"], ["half2", "أداء الشوط الثاني"], ["halves", "مقارنة الشوطين"], ["preview", "قبل المباراة"], ["team", "أرقام الفريق"], ["timing", "توقيت الأهداف"], ["attack", "الهجوم"], ["defence", "الدفاع"], ["passing", "الاستحواذ والتمرير"], ["stars", "الأفضل في الفريق"], ["subs", "البدلاء"], ["venue", "الأرض وخارجها"], ["cards", "البطاقات والأخطاء"], ["years", "مقارنة بالموسم الماضي"], ["lines", "الخطوط الدفاعية"], ["midlines", "خطوط الوسط"], ["attlines", "الخطوط الهجومية"], ["free", "مقال حر"]];
+  const NO_SCOPE = ["deep", "player", "match", "preview", "team", "years", "lines", "midlines", "attlines"];
   function factsOf(k) {
     const st = S();
     if (k === "player") return artPlayer(player(), st.artPeriod);
     if (k === "match") { const L = appearances().matches; return artMatch(L.find(x => x.m.id === st.artMatch) || L[0]); }
-    return { deep: artDeep, preview: artPreview, team: artTeam, lines: artLines, half1: () => artHalf(FIRST), half2: () => artHalf(SECOND), halves: artHalves, timing: artTiming, attack: artAttack, defence: artDefence, passing: artPassing, venue: artVenue, subs: artSubs, cards: artCards, stars: artStars, years: artYears }[k]();
+    return { deep: artDeep, preview: artPreview, team: artTeam, lines: artLines, midlines: artMidLines, attlines: artAttLines, half1: () => artHalf(FIRST), half2: () => artHalf(SECOND), halves: artHalves, timing: artTiming, attack: artAttack, defence: artDefence, passing: artPassing, venue: artVenue, subs: artSubs, cards: artCards, stars: artStars, years: artYears }[k]();
   }
   function facts() {
     const st = S(); if (st.art !== "free") return factsOf(st.art);
@@ -741,8 +765,8 @@
     [ZULFI, o].forEach((n, i) => { const g = logos[i]; if (g) { const k = Math.min(ls / g.width, ls / g.height); c.drawImage(g, cx[i] - g.width * k / 2, ly + (ls - g.height * k) / 2, g.width * k, g.height * k); } fit(c, n, wide ? 40 : 50, 900, W * .4, 26); c.fillStyle = i ? "#fff" : "#FF7A2E"; c.fillText(n, cx[i], ly + ls + (wide ? 46 : 62)); });
     font(c, 54, 900); c.fillStyle = "#A9A9B2"; c.fillText("×", W / 2, ly + ls / 2 + 18);
     let y = ly + ls + (wide ? 66 : 92); const bh = wide ? 56 : 70, bottom = H - (story ? 240 : wide ? 92 : 108);
-    rr(c, 64, y, W - 128, bh, 22); c.fillStyle = "#E85F12"; c.fill(); fit(c, d.title, wide ? 28 : 32, 800, W - 190, 20); c.fillStyle = "#0B0B0E"; c.fillText(d.title, W / 2, y + bh * .66); y += bh + 20;
-    const box = (x, yy, w, h) => { rr(c, x, yy, w, h, 20); c.fillStyle = "rgba(33,33,39,.94)"; c.fill(); c.strokeStyle = "#34343D"; c.lineWidth = 2; c.stroke(); };
+    glass(c, 64, y, W - 128, bh, 22, "232,95,18"); fit(c, d.title, wide ? 28 : 32, 800, W - 190, 20); c.fillStyle = "#0B0B0E"; c.fillText(d.title, W / 2, y + bh * .66); y += bh + 20;
+    const box = (x, yy, w, h) => { glass(c, x, yy, w, h, 20); };
     if (d.lists) {
       const n = Math.max(1, ...d.lists.map(l => l.length)), gap = 14, h = Math.min(120, (bottom - y - gap * (n - 1)) / n), w = (W - 128 - 24) / 2;
       const faces = await Promise.all(d.lists.map((l, i) => Promise.all(l.map(p => img(faceByName(p[0], i ? o : ZULFI))))));
@@ -786,6 +810,23 @@
     if (!IMG[src]) IMG[src] = new Promise(res => { const i = new Image(); if (/^https?:/.test(src)) i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
     return IMG[src];
   }
+  // زجاج مغبش: نسخة مموهة من اللي ورا المربع، وفوقها لمعة وحبيبات وحد مضيء. التمويه بالتصغير والتكبير لأن سفاري ما يدعم filter
+  const mini = (src, w, h) => { const q = document.createElement("canvas"); q.width = Math.max(1, Math.round(w)); q.height = Math.max(1, Math.round(h)); const g = q.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, q.width, q.height); return q; };
+  let grain = null;
+  function frost() {
+    if (grain) return grain; grain = document.createElement("canvas"); grain.width = grain.height = 160; const g = grain.getContext("2d"), d = g.createImageData(160, 160); let s = 7;
+    for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = s % 20; } g.putImageData(d, 0, 0); return grain;
+  }
+  function glass(c, x, y, w, h, r, tint) {
+    const cv = c.canvas; if (!c.soft) { let q = cv; [4, 12, 30].forEach(k => { q = mini(q, cv.width / k, cv.height / k); }); [12, 4].forEach(k => { q = mini(q, cv.width / k, cv.height / k); }); c.soft = q; }
+    c.save(); c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = 22; c.shadowOffsetY = 8; rr(c, x, y, w, h, r); c.fillStyle = "#15151A"; c.fill(); c.restore();
+    c.save(); rr(c, x, y, w, h, r); c.clip(); c.drawImage(c.soft, 0, 0, cv.width, cv.height);
+    if (c.dim) { c.fillStyle = "rgba(11,11,14,.5)"; c.fillRect(x, y, w, h); } // فوق صورة: تعتيم حتى تبقى الأرقام واضحة
+    if (tint) { c.fillStyle = `rgba(${tint},.86)`; c.fillRect(x, y, w, h); }
+    const g = c.createLinearGradient(x, y, x + w * .35, y + h); g.addColorStop(0, "rgba(255,255,255,.24)"); g.addColorStop(.5, "rgba(255,255,255,.11)"); g.addColorStop(1, "rgba(255,255,255,.07)"); c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.fillStyle = c.createPattern(frost(), "repeat"); c.fillRect(x, y, w, h); c.restore();
+    const e = c.createLinearGradient(x, y, x, y + h); e.addColorStop(0, "rgba(255,255,255,.55)"); e.addColorStop(.45, "rgba(255,255,255,.14)"); e.addColorStop(1, "rgba(255,255,255,.26)"); rr(c, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1)); c.strokeStyle = e; c.lineWidth = 2; c.stroke();
+  }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
   function cover(c, i, x, y, w, h, top) {
     const k = Math.max(w / i.width, h / i.height), iw = i.width * k, ih = i.height * k;
@@ -803,10 +844,12 @@
     const pic = photo && await img(photo);
     if (pic) {
       cover(c, pic, 0, 0, W, ph, .2);
-      const g = c.createLinearGradient(0, 0, 0, ph); g.addColorStop(0, "rgba(11,11,14,.55)"); g.addColorStop(.35, "rgba(11,11,14,.1)"); g.addColorStop(1, "#0B0B0E"); c.fillStyle = g; c.fillRect(0, 0, W, ph + 2);
+      const g = c.createLinearGradient(0, 0, 0, ph); g.addColorStop(0, "rgba(11,11,14,.55)"); g.addColorStop(.35, "rgba(11,11,14,.1)"); g.addColorStop(1, "#0B0B0E"); c.fillStyle = g; c.fillRect(0, 0, W, ph + 2); c.fillStyle = "#0B0B0E"; c.fillRect(0, ph, W, H - ph); c.dim = true;
     } else {
       const g = c.createRadialGradient(W, 0, 0, W, 0, W * .95); g.addColorStop(0, "rgba(232,95,18,.42)"); g.addColorStop(1, "rgba(232,95,18,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     }
+    if (!pic && !["articles", "today"].includes(state.dbTab) && (state.dbTab !== "tweets" || tweet()[0] === "table")) // إضاءة ورا الزجاج حتى يبان
+      [[.04, .62, .62, .34], [.96, .84, .5, .26], [.5, .4, .4, .14]].forEach(([a, b, r, o]) => { const g = c.createRadialGradient(W * a, H * b, 0, W * a, H * b, W * r); g.addColorStop(0, `rgba(232,95,18,${o})`); g.addColorStop(1, "rgba(232,95,18,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); });
     const logo = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo);
     const top = size === "story" ? 150 : 56;
     if (logo) c.drawImage(logo, 60, top - 14, 128, 128);
@@ -821,9 +864,9 @@
   const seasonTotals = p => { const t = k => seasonsOf(p).reduce((a, r) => a + r[k], 0); return [N.match(t("n")), N.goalG(t("goals")), N.assist(t("assists"))]; };
   function drawSeasons(c, p, W, y, bottom, wide) {
     const bh = 76, gap = 18, list = seasonsOf(p), n = list.length, h = Math.min(230, (bottom - y - bh - 24 - gap * (n - 1)) / n), line = seasonTotals(p).join(" · ");
-    rr(c, 64, y, W - 128, bh, 24); c.fillStyle = "#E85F12"; c.fill(); fit(c, line, 32, 800, W - 190, 20); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); y += bh + 24;
+    glass(c, 64, y, W - 128, bh, 24, "232,95,18"); fit(c, line, 32, 800, W - 190, 20); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); y += bh + 24;
     list.forEach(r => {
-      rr(c, 64, y, W - 128, h, 28); c.fillStyle = "rgba(33,33,39,.94)"; c.fill(); c.strokeStyle = "#34343D"; c.lineWidth = 2; c.stroke();
+      glass(c, 64, y, W - 128, h, 28);
       const mid = y + h / 2, tw = wide ? 420 : 320, k = Math.min(1, h / 165); c.textAlign = "right"; c.direction = "rtl";
       font(c, 40 * k, 900); c.fillStyle = "#FF7A2E"; c.fillText("موسم " + r.season, W - 96, mid - 30 * k);
       fit(c, r.club, 32 * k, 800, tw, 14); c.fillStyle = "#fff"; c.fillText(r.club, W - 96, mid + 14 * k);
@@ -849,18 +892,18 @@
     fit(c, periodTitle(st.period, rows), 32, 700, room, 22); c.fillStyle = "#D3D3DA"; c.fillText(periodTitle(st.period, rows), tx, y + 140);
     y = st.photo ? y + 185 : hy + hs + 46;
     if (st.period === "match" && rows[0]) {
-      const x = rows[0].x, bh = 84; rr(c, 64, y, W - 128, bh, 24); c.fillStyle = "#E85F12"; c.fill();
+      const x = rows[0].x, bh = 84; glass(c, 64, y, W - 128, bh, 24, "232,95,18");
       const line = `${x.club ? x.club + ": " : ""}${resultWords(x)}${x.round ? ` · الجولة ${x.round}` : ""}${a.rating ? ` · التقييم ${a.rating.toFixed(1)}` : ""}`; fit(c, line, 34, 800, W - 190, 22); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 55); c.textAlign = "right"; y += bh + 24;
     } else if (threeSeasons(p)) {
       drawSeasons(c, p, W, y, H - (size === "story" ? 240 : 108), wide); foot(c, W, H, size); return;
     } else if (a.n) {
-      const line = career(p) ? "مع كل أنديته" : `${N.match(a.n)}${a.covered && a.covered < a.n ? ` · الأرقام التفصيلية من ${a.covered} منها` : a.rating ? ` · متوسط التقييم ${a.rating.toFixed(2)}` : ""}`; const bh = 76; rr(c, 64, y, W - 128, bh, 24); c.fillStyle = "#E85F12"; c.fill(); font(c, 32, 800); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); c.textAlign = "right"; y += bh + 24;
+      const line = career(p) ? "مع كل أنديته" : `${N.match(a.n)}${a.covered && a.covered < a.n ? ` · الأرقام التفصيلية من ${a.covered} منها` : a.rating ? ` · متوسط التقييم ${a.rating.toFixed(2)}` : ""}`; const bh = 76; glass(c, 64, y, W - 128, bh, 24, "232,95,18"); font(c, 32, 800); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); c.textAlign = "right"; y += bh + 24;
     }
     const keys = !a.n ? [] : career(p) || chosenKeys(p, a).map(k => [BY_KEY[k][1], BY_KEY[k][2](a)]).filter(k => k[1] !== ""), cols = wide ? Math.min(5, Math.max(3, Math.ceil(keys.length / 2))) : keys.length <= 4 ? 2 : 3, rn = Math.ceil(keys.length / cols), gap = 18;
     const bottom = H - (size === "story" ? 240 : 108), bw = (W - 128 - gap * (cols - 1)) / cols, bhh = Math.min(size === "story" ? 220 : 210, (bottom - y - gap * (rn - 1)) / Math.max(1, rn));
     keys.forEach((k, i) => {
       const cx = X - (i % cols) * (bw + gap) - bw, cy = y + Math.floor(i / cols) * (bhh + gap);
-      rr(c, cx, cy, bw, bhh, 28); c.fillStyle = "rgba(33,33,39,.94)"; c.fill(); c.strokeStyle = "#34343D"; c.lineWidth = 2; c.stroke();
+      glass(c, cx, cy, bw, bhh, 28);
       const v = k[1]; c.textAlign = "center"; c.direction = "ltr"; fit(c, v, Math.min(72, bhh * .42), 900, bw - 30, 26); c.fillStyle = i < 2 ? "#FF7A2E" : "#fff"; c.fillText(v, cx + bw / 2, cy + bhh * .54);
       c.direction = "rtl"; fit(c, k[0], 28, 700, bw - 26, 18); c.fillStyle = "#C9C9D1"; c.fillText(k[0], cx + bw / 2, cy + bhh * .82); c.textAlign = "right";
     });
@@ -1156,9 +1199,9 @@
       fit(c, p.n, wide ? 38 : 46, 900, W * .44, 22); c.fillStyle = i ? "#fff" : "#FF7A2E"; c.fillText(p.n, cx[i], hy + hs + (wide ? 44 : 60)); font(c, wide ? 22 : 27, 700); c.fillStyle = "#C9C9D1"; c.fillText(`${p.c} · ${POS_AR[p.g] || ""}`, cx[i], hy + hs + (wide ? 76 : 102));
     });
     font(c, 54, 900); c.fillStyle = "#A9A9B2"; c.fillText("×", W / 2, hy + hs / 2 + 18);
-    let y = hy + hs + (wide ? 100 : 136); const bh = wide ? 48 : 62, line = `دوري الأولى، موسم ${SEASON}`; rr(c, 64, y, W - 128, bh, 20); c.fillStyle = "#E85F12"; c.fill(); font(c, wide ? 24 : 29, 800); c.fillStyle = "#0B0B0E"; c.fillText(line, W / 2, y + bh * .67); y += bh + 16;
+    let y = hy + hs + (wide ? 100 : 136); const bh = wide ? 48 : 62, line = `دوري الأولى، موسم ${SEASON}`; glass(c, 64, y, W - 128, bh, 20, "232,95,18"); font(c, wide ? 24 : 29, 800); c.fillStyle = "#0B0B0E"; c.fillText(line, W / 2, y + bh * .67); y += bh + 16;
     const bottom = H - (story ? 240 : wide ? 88 : 104), cols = wide && rows.length > 6 ? 2 : 1, per = Math.ceil(rows.length / cols), gap = 10, h = Math.min(96, (bottom - y - gap * (per - 1)) / Math.max(1, per)), w = (W - 128 - 24 * (cols - 1)) / cols, k = Math.min(1, h / 58);
-    rows.forEach((r, i) => { const x = 64 + (cols - 1 - Math.floor(i / per)) * (w + 24), yy = y + (i % per) * (h + gap), m = yy + h / 2; rr(c, x, yy, w, h, 18); c.fillStyle = "rgba(33,33,39,.94)"; c.fill();
+    rows.forEach((r, i) => { const x = 64 + (cols - 1 - Math.floor(i / per)) * (w + 24), yy = y + (i % per) * (h + gap), m = yy + h / 2; glass(c, x, yy, w, h, 18);
       c.direction = "rtl"; fit(c, r[1], Math.round(28 * k), 700, w * .56, 12); c.fillStyle = "#C9C9D1"; c.fillText(r[1], x + w / 2, m + 9 * k);
       [[r[2], x + w * .89, r[4] > 0], [r[3], x + w * .11, r[4] < 0]].forEach(([v, px, on]) => { c.direction = "ltr"; fit(c, v, Math.round(38 * k), 900, w * .2, 13); c.fillStyle = on ? "#FF7A2E" : "#fff"; c.fillText(v, px, m + 13 * k); }); });
     c.direction = "rtl"; foot(c, W, H, size);
@@ -1333,6 +1376,7 @@
     const st = S(); if (state.dbTweet) { [st.tw] = state.dbTweet; if (state.dbTweet[1]) st.player = state.dbTweet[1]; st.twText = null; state.dbTweet = null; }
     const t = tweet(), text = tweetText(), len = tweetLen(text), i = nextInfo();
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5 min-w-0">
+      <button type="button" onclick="state.dbTab='today'; render();" class="w-full min-h-[48px] btn-nz-solid text-sm">تغريدات اليوم: 18 تغريدة جاهزة</button>
       <div>${lab(i.real ? `الخصم (المباراة القادمة، ${i.home ? "على أرضنا" : "خارج أرضنا"})` : "الخصم")}${sel("nzStudio.set('club', this.value)", rivals().map(c => opt(c, c, c === i.o)).join(""))}</div>
       ${TW.map(([g, l]) => `<div>${lab(g)}<div class="flex flex-wrap gap-2">${l.map(q => chip(q === t, `nzStudio.set('tw','${q[0]}')`, q[1])).join("")}</div></div>`).join("")}
       ${t[5] ? `<div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${spans().map(q => chip(q[0] === span()[0], `nzStudio.set('span','${q[0]}')`, q[1])).join("")}</div></div>` : ""}
@@ -1358,7 +1402,7 @@
       const T = Object.fromEntries(TW.flatMap(g => g[1]).map(q => [q[0], q])), L = A.matches, men = squad().filter(p => (A.byId[p.id] || []).some(r => r.played && r.x.season === SEASON) && minutesOf(sum(A.byId[p.id].filter(r => r.played && r.x.season === SEASON))) >= 200);
       ["season", "last5", "danger", "runs", "h2h", "scorers", "weak", "assists", "coaches", "rated", "face", "keeper", "zhome", "compare3", "ovenue", "months", "zcoach", "ocoach"].forEach(k => add("stat", k, T[k][1], T[k][2]));
       spans().forEach(s => RARE.forEach(q => add("stat", `${q[0]}-${s[0]}`, `${q[1]}، ${s[1]}`, () => borrow({ span: s[0] }, q[2]))));
-      [["team", artTeam], ["evo", null, deepEvo], ["preview", artPreview], ["mind", deepMind], ["timing", artTiming], ["curve", deepCurve], ["attack", artAttack], ["trio", deepTrio], ["defence", artDefence], ["late", deepLate], ["passing", artPassing], ["wall", deepWall], ["halves", artHalves], ["duo", deepDuo], ["subs", artSubs], ["venue", artVenue], ["years", artYears], ["lines", artLines], ["cards", artCards], ["stars", artStars], ["scout", deepScout], ["match", () => artMatch(L[0])]]
+      [["team", artTeam], ["evo", null, deepEvo], ["preview", artPreview], ["mind", deepMind], ["timing", artTiming], ["curve", deepCurve], ["attack", artAttack], ["trio", deepTrio], ["defence", artDefence], ["late", deepLate], ["passing", artPassing], ["wall", deepWall], ["halves", artHalves], ["duo", deepDuo], ["subs", artSubs], ["venue", artVenue], ["years", artYears], ["lines", artLines], ["midlines", artMidLines], ["attlines", artAttLines], ["cards", artCards], ["stars", artStars], ["scout", deepScout], ["match", () => artMatch(L[0])]]
         .forEach(([k, f]) => f && add("art", k, ((ARTS.concat(DEEP)).find(q => q[0] === k) || ["", "مقال"])[1], () => artTweet(borrow({ scope: "season" }, f))));
       men.forEach(p => { add("art", `evo-${p.id}`, `تطور ${nameOf(p)}`, () => artTweet(deepEvo(p))); add("art", `pl-${p.id}`, `مقال عن ${nameOf(p)}`, () => artTweet(borrow({ player: p.id }, () => artPlayer(p, "season")))); });
       // التاريخ: من نص صفحة النادي، ومن نتائج المواسم الماضية ومسيرة اللاعبين
@@ -1415,7 +1459,7 @@
     if (state.dbTab !== "today" && tweet()[0] === "table") {
       const L = APP_DATA.standings || [], logos = await Promise.all(L.map(r => img(r.logo))), y0 = top + (wide ? 60 : 50), h = Math.min(84, (bottom - y0 - 44) / L.length), o = rival(), cx = wide ? [70, 180, 290, 390, 490, 590, 690, 800] : [92, 196, 292, 374, 456, 538, 620, 708];
       font(c, wide ? 38 : 46, 900); c.fillStyle = "#fff"; c.fillText("ترتيب دوري الأولى", wide ? X : X - 0, top); font(c, 22, 700); c.fillStyle = "#A9A9B2"; c.textAlign = "center"; ["نقاط", "فارق", "عليه", "له", "خ", "ت", "ف", "لعب"].forEach((t, i) => c.fillText(t, cx[i], y0 + 14));
-      L.forEach((r, i) => { const y = y0 + 32 + i * h, m = y + h / 2, hot = r.club === ZULFI, k = Math.min(1, h / 56); if (hot || r.club === o) { rr(c, 40, y + 2, W - 80, h - 4, 14); c.fillStyle = hot ? "#E85F12" : "#34343D"; c.fill(); } c.fillStyle = hot ? "#0B0B0E" : "#fff"; c.textAlign = "center"; font(c, 28 * k, 900); c.fillText(String(r.pos), X - 6, m + 10 * k); const g = logos[i], s = h * .72; if (g) { const q = Math.min(s / g.width, s / g.height); c.drawImage(g, X - 70 - g.width * q / 2, m - g.height * q / 2, g.width * q, g.height * q); } c.textAlign = "right"; fit(c, r.club, Math.round(28 * k), 800, X - 110 - cx[7] - 34, 14); c.fillText(r.club, X - 110, m + 10 * k); c.textAlign = "center"; c.direction = "ltr"; [r.pts, r.gd, r.ga, r.gf, r.l, r.d, r.w, r.p].forEach((v, j) => { font(c, 26 * k, j ? 600 : 900); c.fillText(String(v), cx[j], m + 9 * k); }); c.direction = "rtl"; });
+      L.forEach((r, i) => { const y = y0 + 32 + i * h, m = y + h / 2, hot = r.club === ZULFI, k = Math.min(1, h / 56); if (hot || r.club === o) { glass(c, 40, y + 2, W - 80, h - 4, 14, hot ? "232,95,18" : ""); } c.fillStyle = hot ? "#0B0B0E" : "#fff"; c.textAlign = "center"; font(c, 28 * k, 900); c.fillText(String(r.pos), X - 6, m + 10 * k); const g = logos[i], s = h * .72; if (g) { const q = Math.min(s / g.width, s / g.height); c.drawImage(g, X - 70 - g.width * q / 2, m - g.height * q / 2, g.width * q, g.height * q); } c.textAlign = "right"; fit(c, r.club, Math.round(28 * k), 800, X - 110 - cx[7] - 34, 14); c.fillText(r.club, X - 110, m + 10 * k); c.textAlign = "center"; c.direction = "ltr"; [r.pts, r.gd, r.ga, r.gf, r.l, r.d, r.w, r.p].forEach((v, j) => { font(c, 26 * k, j ? 600 : 900); c.fillText(String(v), cx[j], m + 9 * k); }); c.direction = "rtl"; });
       c.textAlign = "right"; foot(c, W, H, size); return;
     }
     const parts = imageText().replace(/\u200f/g, "").replace(/#طواحين_نجد/g, "").replace(/#/g, "").replace(/_/g, " ").trim().split("\n"); let px = 60, L, y = top; const lh = 1.62, tot_ = () => { L = []; parts.forEach((p, i) => { font(c, i ? px : px * 1.12, i ? 700 : 900); if (!p.trim()) L.push(["", 0]); else wrap(c, p, W - 140).forEach(q => L.push([q, i === 0])); }); return L.reduce((s, q) => s + px * (q[0] ? lh : .55), 0); };
@@ -1483,6 +1527,7 @@
 
   let typing = 0;
   window.nzStudio = {
+    glass,
     view(tab) {
       if (!ready) {
         if (!loading) {
