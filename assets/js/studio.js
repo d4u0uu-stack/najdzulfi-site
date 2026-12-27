@@ -1434,8 +1434,56 @@
     const d = new Date((dayNo(plus)) * DAY), x = appearances().matches.find(q => { const t = new Date(q.t + 3 * 36e5); return t.getUTCDate() === d.getUTCDate() && t.getUTCMonth() === d.getUTCMonth() && t.getUTCFullYear() < d.getUTCFullYear(); });
     return x && { key: "same", kind: "past", label: "في مثل هذا اليوم", text: `📜 في مثل هذا اليوم، ${x.m.date}\n\n${res0(x)}\n${x.cup ? "كأس الملك" : `دوري الأولى، موسم ${x.season}`}${END}` };
   }
-  let dayMemo = null;
-  function dayTweets(plus) {
+  // الوضع الحالي: آخر مباراة ووضعنا بالجدول، والمباراة القادمة، ومقالات الموسم، ولاعبو آخر 5 مباريات
+  const NOW_MIX = [["now", 6, "وضع الفريق"], ["next", 4, "المباراة القادمة"], ["art", 5, "مقال"], ["man", 3, "لاعب"]];
+  const dayOf = t => Math.floor((t + 3 * 36e5) / DAY);
+  function around(plus) { // كم يوم من آخر مباراة وكم باقي على اللي بعدها
+    const d = dayNo(plus), past = appearances().matches.map(x => dayOf(x.t)), next = (APP_DATA.fixtures || []).filter(f => [f.home, f.away].includes(ZULFI)).map(f => dayOf(parseArDateMs(f.date))).filter(x => x > 0);
+    const all = [...past, ...next], before = Math.max(...all.filter(x => x < d)), after = Math.min(...all.filter(x => x >= d)); return { d, since: d - before, to: after - d, next: Math.min(...next.filter(x => x >= dayNo(0))) };
+  }
+  // فترة التوقف في يناير: 12 يوم أو أكثر بين مباراتين، ما عدا أول 3 أيام بعد المباراة وآخر 3 قبل اللي بعدها
+  function isBreak(plus) { const a = around(plus); return new Date(a.d * DAY).getUTCMonth() === 0 && a.since + a.to >= 12 && a.since > 3 && a.to > 3; }
+  const dayMode = plus => S().dayMode || (isBreak(plus) ? "mix" : "now");
+  function nowPool() {
+    const st = S(), A = appearances(), L = A.matches, cur = seasonOf_(SEASON), lg = cur.filter(x => !x.cup), L5 = cur.slice(0, 5), x = L[0], n0 = APP_DATA.nextMatch || {}, nx = n0.home === ZULFI ? n0.away : n0.home, club = rivals().includes(nx) ? nx : st.club, out = { now: [], next: [], art: [], man: [] };
+    const add = (g, key, label, f) => { let s = ""; try { s = f(); } catch (e) { s = ""; } if (s && tweetLen(s) <= 280) out[g].push({ key, label, text: s, kind: g }); };
+    borrow({ club, twText: null, span: "season" }, () => {
+      const T = Object.fromEntries(TW.flatMap(g => g[1]).map(q => [q[0], q])), t = (g, k) => add(g, k, T[k][1], T[k][2]), vs = x && (x.home ? `الزلفي ${x.gf} - ${x.ga} ${x.opp}` : `${x.opp} ${x.ga} - ${x.gf} الزلفي`), num = l => l.map((q, i) => `${i + 1}. ${q[0]}: ${q[1]}`).join("\n");
+      // أهم ما في الوضع الحالي أول
+      t("now", "result");
+      add("now", "place", "وضعنا في الجدول", () => { const S0 = APP_DATA.standings || [], z = tableRow(ZULFI), i = S0.indexOf(z), up = S0[i - 1], dn = S0[i + 1], a = S0[0], p = r => Number(r.pts), gap = (r, k) => p(r) === k ? "نفس النقاط" : N.point(Math.abs(p(r) - k)); return `📊 وضع #الزلفي في #دوري_الأولى\n\n${li([`المركز ${ord(z.pos)} برصيد ${N.point(p(z))} من ${N.match(Number(z.p))}`, i > 0 && a !== up && `الفارق عن المتصدر ${a.club}: ${gap(a, p(z))}`, up && `الفارق عن ${up.club} قبله: ${gap(up, p(z))}`, dn && `الفارق عن ${dn.club} بعده: ${gap(dn, p(z))}`].filter(Boolean))}${END}`; });
+      add("now", "match", "ملخص آخر مباراة", () => artTweet(artMatch(x)));
+      add("now", "form5", "آخر 5 مباريات", () => { const r = rec(L5); return `📈 #الزلفي في آخر 5 مباريات\n\n${L5.map(q => `${q.res === "w" ? "✅" : q.res === "d" ? "🤝" : "❌"} ${shot(q)}${q.cup ? " (الكأس)" : ""}`).join("\n")}\n\n${recWords(r)}، وسجل ${N.goal(r.gf)} واستقبل ${N.goal(r.ga)}${END}`; });
+      t("now", "runs");
+      add("now", "best1", "الأفضل في آخر مباراة", () => { const l = x.team.filter(r => r.played && r.s.rating_title).sort((a, b) => b.s.rating_title - a.s.rating_title).slice(0, 3); return l.length ? `⭐️ أعلى تقييم في #الزلفي بآخر مباراة\n${vs}\n\n${num(l.map(r => [r.name, Number(r.s.rating_title).toFixed(1)]))}${END}` : ""; });
+      add("now", "rate5", "الأعلى تقييمًا آخر 5 مباريات", () => { const l = squadTop(L5, a => a.rating, 3).slice(0, 5); return l.length ? `⭐️ الأعلى تقييمًا في #الزلفي بآخر 5 مباريات (3 مشاركات فأكثر)\n\n${num(l.map(q => [q[0], q[1].toFixed(2)]))}${END}` : ""; });
+      t("now", "season"); t("now", "months"); t("now", "compare3"); t("now", "scorers");
+      add("now", "goal5", "المساهمات آخر 5 مباريات", () => { const l = byName(L5).map(([n, a]) => [n, a.get("goals"), a.get("assists")]).filter(q => q[1] + q[2]).sort((a, b) => b[1] + b[2] - a[1] - a[2] || b[1] - a[1]).slice(0, 5); return l.length ? `🔥 الأكثر مساهمة بأهداف #الزلفي في آخر 5 مباريات\n\n${li(l.map(q => `${q[0]}: ${[q[1] && N.goalG(q[1]), q[2] && N.assist(q[2])].filter(Boolean).join(" و")}`))}${END}` : ""; });
+      add("now", "defn", "الدفاع الآن", () => { const r = rec(lg), S0 = APP_DATA.standings || [], z = tableRow(ZULFI), k = (f, up) => 1 + S0.filter(q => up ? Number(q[f]) > Number(z[f]) : Number(q[f]) < Number(z[f])).length; return `🧮 #الزلفي بين فرق #دوري_الأولى\n\n${li([`الهجوم: ${z.gf} هدف، المركز ${ord(k("gf", 1))}`, `الدفاع: ${z.ga} عليه، المركز ${ord(k("ga"))}`, `فارق الأهداف: ${z.gd}، المركز ${ord(k("gd", 1))}`, `الشباك النظيفة: ${sheets(lg)} من ${r.n}`])}${END}`; });
+      ["keeper", "assists", "rated", "zhome", "zcoach"].forEach(k => t("now", k));
+      RARE.forEach(q => q[0] !== "harvest" && add("now", q[0], `${q[1]}، الموسم الحالي`, q[2]));
+      if (nx === club) { // الأقرب للمباراة أول
+        ["when", "table", "ask", "gains", "face", "danger", "h2h", "last5", "weak", "zex"].forEach(k => t("next", k)); add("next", "preview", "قبل المباراة", () => artTweet(artPreview())); ["coaches", "ovenue", "exclub", "former", "ocoach"].forEach(k => t("next", k)); add("next", "scout", "تحليل الخصم القادم", () => artTweet(deepScout()));
+      }
+      const name = k => (ARTS.concat(DEEP).find(q => q[0] === k) || ["", "مقال"])[1], whole = [["team", artTeam], ["attack", artAttack], ["mind", deepMind], ["attlines", artAttLines], ["defence", artDefence], ["curve", deepCurve], ["timing", artTiming], ["midlines", artMidLines], ["trio", deepTrio], ["passing", artPassing], ["lines", artLines], ["wall", deepWall], ["halves", artHalves], ["years", artYears], ["late", deepLate], ["venue", artVenue], ["subs", artSubs], ["stars", artStars], ["duo", deepDuo], ["cards", artCards]];
+      whole.forEach(([k, f]) => add("art", k, name(k), () => artTweet(borrow({ scope: "season" }, f))));
+      whole.filter(q => !NO_SCOPE.includes(q[0]) && ARTS.some(a => a[0] === q[0])).forEach(([k, f]) => add("art", k + "-5", `${name(k)}، آخر 5 مباريات`, () => artTweet(borrow({ scope: "last5" }, f))));
+      const men = squad().map(p => [p, sum((A.byId[p.id] || []).filter(r => r.played && L5.includes(r.x)))]).filter(q => q[1].n >= 2 && minutesOf(q[1]) >= 90).sort((a, b) => (b[1].rating || 0) - (a[1].rating || 0)).map(q => q[0]);
+      men.forEach(p => add("man", `now-${p.id}`, `${nameOf(p)} في آخر 5 مباريات`, () => artTweet(borrow({ player: p.id }, () => artPlayer(p, "last5"))))); men.forEach(p => add("man", `card-${p.id}`, `بطاقة ${nameOf(p)}`, () => twCard(p)));
+    });
+    return out;
+  }
+  let dayMemo = null, nowMemo = null;
+  function nowTweets(plus) {
+    const a = appearances(); if (!nowMemo || nowMemo.a !== a || nowMemo.d !== dayNo(0)) nowMemo = { a, d: dayNo(0), p: nowPool() };
+    const r = around(plus), P = nowMemo.p, seen = new Set(), out = [], take = (k, n, from) => { const l = P[k].filter(e => r.since <= 3 || !["result", "match", "best1"].includes(e.key)), q = []; // تغريدات آخر مباراة لثلاثة أيام بعدها فقط
+      for (let i = 0; i < l.length && q.length < n; i++) { const e = l[(from + i) % l.length]; if (!seen.has(e.text)) { seen.add(e.text); q.push(e); } } return q.sort((x, y) => l.indexOf(x) - l.indexOf(y)); };
+    const left = r.next - r.d, near = left >= 0, played = appearances().matches.length; // يوم ما بعد المباراة القادمة خصمه يتغير، فنعوضه بالوضع والمقالات
+    const by = [take("now", near ? 6 : 8, (r.since - 1) * 6), near ? take("next", 4, left * 4) : [], take("art", near ? 5 : 7, played * 7 + r.since * 5), take("man", 3, (r.since - 1) * 3)];
+    for (let i = 0; i < 8; i++) by.forEach(l => l[i] && out.push(l[i])); return out.slice(0, 18);
+  }
+  const dayTweets = plus => dayMode(plus) === "now" ? nowTweets(plus) : mixTweets(plus);
+  function mixTweets(plus) {
     const a = appearances(); if (!dayMemo || dayMemo.a !== a) { const p = dayPool(); dayMemo = { a, p: Object.fromEntries(Object.entries(p).map(([k, l]) => [k, scatter(l)])) }; }
     const day = dayNo(plus), by = DAY_MIX.map(([k, n]) => { const l = dayMemo.p[k]; return Array.from({ length: Math.min(n, l.length) }, (_, i) => l[(day * n + i) % l.length]); }), same = onThisDay(plus), out = [];
     if (same) { by[2].pop(); by[2].unshift(same); }
@@ -1446,8 +1494,10 @@
     const st = S(), plus = st.day || 0, l = dayTweets(plus), date = p => new Date(dayNo(p) * DAY).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); st.dayPick = Math.min(st.dayPick || 0, l.length - 1);
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="space-y-3 min-w-0">
       <div class="ittihad-card p-4 sm:p-5 space-y-3"><div class="flex flex-wrap gap-2">${DAY_NAMES.map((n, i) => chip(plus === i, `nzStudio.day(${i})`, n)).join("")}</div>
-        <p class="text-sm font-bold text-white">${date(plus)}، ${l.length} تغريدة</p><p class="text-xs text-[#A9A9B2] leading-relaxed">إحصائيات ومقالات قصيرة وتاريخ ولاعبين. القائمة تتبدل كل يوم لحالها، والأرقام من آخر تحديث، فلو جات مباراة بينهم تتغير الأرقام معها.</p></div>
-      ${l.map((q, i) => { const text = dayText(q, i), n = tweetLen(text); return `<div class="ittihad-card p-4 space-y-3 min-w-0"><div class="flex items-center gap-2 text-xs"><span class="font-black text-[#FF8A45]">${i + 1}. ${DAY_MIX.find(m => m[0] === q.kind)[2]}</span><span class="text-[#A9A9B2] min-w-0 flex-1 truncate">${esc(q.label)}</span><span id="dayLen${i}" class="text-[#A9A9B2] shrink-0">${n} من 280</span></div>
+        <p class="text-sm font-bold text-white">${date(plus)}، ${l.length} تغريدة</p>
+        <div class="flex flex-wrap gap-2">${chip(dayMode(plus) === "now", "nzStudio.dayKind('now')", "وضع الفريق الحالي")}${chip(dayMode(plus) === "mix", "nzStudio.dayKind('mix')", "منوعات فترة التوقف")}</div>
+        <p class="text-xs text-[#A9A9B2] leading-relaxed">${dayMode(plus) === "now" ? "عن آخر مباراة ووضعنا بالجدول والمباراة القادمة، مع مقالات وإحصائيات الموسم. بعد كل مباراة تتجدد القائمة، والمنوعات تشتغل لحالها في توقف يناير." : "تاريخ ومسيرة لاعبين ومواجهات سابقة. تناسب فترة التوقف الشتوية."}</p></div>
+      ${l.map((q, i) => { const text = dayText(q, i), n = tweetLen(text); return `<div class="ittihad-card p-4 space-y-3 min-w-0"><div class="flex items-center gap-2 text-xs"><span class="font-black text-[#FF8A45]">${i + 1}. ${(dayMode(plus) === "now" ? NOW_MIX : DAY_MIX).find(m => m[0] === q.kind)[2]}</span><span class="text-[#A9A9B2] min-w-0 flex-1 truncate">${esc(q.label)}</span><span id="dayLen${i}" class="text-[#A9A9B2] shrink-0">${n} من 280</span></div>
         <textarea id="dayText${i}" aria-label="نص التغريدة ${i + 1}" rows="${Math.min(12, text.split("\n").length + Math.floor(text.length / 60) + 1)}" oninput="nzStudio.dayTyped(${i}, this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(text)}</textarea>
         <div class="grid grid-cols-3 gap-2"><button type="button" onclick="nzStudio.copy('dayText${i}')" class="min-h-[44px] btn-nz-solid text-xs">نسخ</button><button type="button" onclick="nzStudio.post('dayText${i}')" class="min-h-[44px] btn-nz-outline text-xs">في تويتر</button><button type="button" onclick="nzStudio.dayImage(${i})" class="min-h-[44px] btn-nz-outline text-xs">صورة</button></div></div>`; }).join("")}</div>
       <div id="dayPreview" class="lg:sticky lg:top-24 space-y-2 min-w-0"><p id="dayPicked" class="text-xs font-bold text-[#A9A9B2]">صورة التغريدة ${st.dayPick + 1}</p>${preview()}</div></div>`;
@@ -1565,6 +1615,7 @@
     typed(v) { S().text = v; const l = document.getElementById("studioLen"); if (l) l.textContent = v.length + " حرف"; clearTimeout(typing); typing = setTimeout(draw, 400); },
     tweeted(v) { S().twText = v; const l = document.getElementById("studioLen"), n = tweetLen(v); if (l) l.textContent = n + " من 280"; clearTimeout(typing); typing = setTimeout(draw, 400); },
     day(i) { const st = S(); st.day = i; st.dayPick = 0; render(); },
+    dayKind(k) { const st = S(); st.dayMode = k; st.dayPick = 0; render(); },
     dayTyped(i, v) { const st = S(), q = dayTweets(st.day || 0)[i]; (st.dayEdit = st.dayEdit || {})[`${dayNo(st.day || 0)}:${q.key}`] = v; const l = document.getElementById("dayLen" + i); if (l) { l.textContent = tweetLen(v) + " من 280"; l.style.color = tweetLen(v) > 280 ? "#F87171" : ""; } if (st.dayPick === i) { clearTimeout(typing); typing = setTimeout(draw, 400); } },
     dayImage(i) { S().dayPick = i; const l = document.getElementById("dayPicked"); if (l) l.textContent = `صورة التغريدة ${i + 1}`; draw(); const b = document.getElementById("dayPreview"); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); },
     post(id) { const el = document.getElementById(id || "studioText"); if (el) window.open("https://x.com/intent/post?text=" + encodeURIComponent(el.value), "_blank", "noopener"); },
@@ -1589,6 +1640,6 @@
         }, "image/png");
       } catch (e) { showToast("تعذر تجهيز الصورة"); }
     },
-    _test: { dayTweets, dayPool, twCard, exZulfi, faceByName, RARE, spans, DEEP, TW, tweetLen, gains, pairText, pairRows, leagueRank, league: () => LEAGUE, seasonsOf, totals, playedBy, seasonNotes, chosenKeys, metrics: METRICS, ARTS, SCOPES, CMP, rivals, cmpData, cmpText, factsOf, articleText, halfScore, clubs: () => CLUBS, appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
+    _test: { nowPool, isBreak, around, dayTweets, dayPool, twCard, exZulfi, faceByName, RARE, spans, DEEP, TW, tweetLen, gains, pairText, pairRows, leagueRank, league: () => LEAGUE, seasonsOf, totals, playedBy, seasonNotes, chosenKeys, metrics: METRICS, ARTS, SCOPES, CMP, rivals, cmpData, cmpText, factsOf, articleText, halfScore, clubs: () => CLUBS, appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
   };
 })();
