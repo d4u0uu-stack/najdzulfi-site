@@ -27,7 +27,7 @@
     "footerBroadcasterLabel": "البث التلفزيوني الحصري",
     "footerCopyright": "جميع الحقوق محفوظة لطواحين نجد © 2027",
     "favicon": "./assets/uploads/6e1135f6d584d7ba.png",
-    "seoTitle": "نادي الزلفي | أخبار ومباريات ونتائج وترتيب — طواحين نجد",
+    "seoTitle": "طواحين نجد",
     "seoDescription": "هنا تبدأ الحكاية.. وهنا يجتمع عشاق الزلفي.\n\nطواحين نجد منصة إعلامية جماهيرية مستقلة، تُعنى بمتابعة نادي الزلفي وتغطية أخباره ومبارياته، ورصد نتائجه وإحصائياته، وتسليط الضوء على لاعبيه وإنجازاته، إلى جانب تقديم محتوى رياضي وتفاعلي يواكب شغف جماهير الطواحين ويوثق رحلتهم",
     "seoKeywords": "نادي الزلفي، طواحين نجد، دوري الأولى، أخبار الزلفي",
     "sponsorsTitleColor": "#ffffff",
@@ -14926,21 +14926,6 @@
       "id": "n-1798247072165"
     },
     {
-      "title": "عـاجـــل",
-      "category": "اخبار النادي",
-      "date": "26 ديسمبر 2026",
-      "excerpt": "أعلن نادي الزلفي توقيع عقد رعاية مع ميزان عبدالحكيم العضيب، لتكون أحد رعاة النادي خلال الموسم الرياضي 2026-2027.",
-      "body": [
-        "أعلن نادي الزلفي توقيع عقد رعاية مع ميزان عبدالحكيم العضيب، لتكون أحد رعاة النادي خلال الموسم الرياضي 2026-2027."
-      ],
-      "img": "./assets/uploads/c71a326d79e14813.jpg",
-      "tweetId": "2136527796071551219",
-      "tweetUser": "najdzulfi",
-      "ttl": "24",
-      "expiresAt": "2026-12-27T01:05:16.076Z",
-      "id": "n-1798247116081"
-    },
-    {
       "id": "n1",
       "category": "انتصار الفريق",
       "date": "ديسمبر 2026",
@@ -19084,7 +19069,19 @@
     "ماذا يقدم الصقر هذا الموسم؟": "How is Al-Saqr performing this season?",
     "فريق الجمهور": "Fans Team",
     "برنامج الجمهور": "Fans Show",
-    "من الأفضل؟": "Who is the best?"
+    "من الأفضل؟": "Who is the best?",
+    "رايس × أبو أسامة": "Rice × Abu Osama",
+    "من وجهة نظرهما، من يستحق التواجد في «رباعي الطواحين»؟": "In their view, who deserves to be in the 'Al-Tawaheen Quartet'?",
+    "اختيارات ضيفي فقرة رباعي الطواحين ضمن برنامج فريق الجمهور: رايس (@l_ioo10) وأبو أسامة (@M0yfn)": "The choices of my two guests for the Al-Tawaheen Quartet segment on the Fan Team program: Rice (@l_ioo10) and Abu Osama (@M0yfn)",
+    "رايس: وليد الغانم، إسكندر بن عافية، مطير الزهراني، يوسف الطرابلسي": "Rice: Waleed Al-Ghanim, Iskandar Bin Afia, Mutair Al-Zahrani, Youssef Al-Trabulsi",
+    "أبو أسامة: سعد الصالح، إسكندر بن عافية، حمزة باري، فرانسيسكو سيلفا": "Abu Osama: Saad Al-Saleh, Iskandar Bin Afia, Hamza Barry, Francisco Silva",
+    "نُشرت في 27 نوفمبر 2026": "Published on November 27, 2026",
+    "فالفيردي × حسان": "Valverde × Hassan",
+    "اختيارات ضيفي فقرة رباعي الطواحين ضمن برنامج فريق الجمهور: فالفيردي (@xu_valv8) وحسان (@Hooosss_8)": "My guests' picks for the Al-Tawaheen Quartet segment on the Fan Team program: Valverde (@xu_valv8) and Hassan (@Hooosss_8)",
+    "فالفيردي: وليد الغانم، إسكندر بن عافية، دييغو سيلفا، يوسف الطرابلسي": "Valverde: Waleed Al-Ghanim, Iskandar bin Afia, Diego Silva, Youssef Al-Trabulsi",
+    "حسان: عبدالله الصالح، إسكندر بن عافية، مطير الزهراني، تيكو جونيور": "Hassan: Abdullah Al-Saleh, Iskandar bin Afia, Mutair Al-Zahrani, Teco Junior",
+    "نُشرت في 20 نوفمبر 2026": "Published on 20 November 2026",
+    "عاصم × عبدالله 12": "Asim × Abdullah 12"
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -19679,7 +19676,8 @@
         "away": "الزلفي",
         "date": "30 ديسمبر 2026",
         "picks": {
-          "pp-6": "0-1"
+          "pp-6": "0-1",
+          "pp-14": "1-2"
         },
         "quiz": {
           "pp-6": true
@@ -19692,7 +19690,8 @@
           "o4": "اربع اهداف واكثر"
         },
         "answers": {
-          "pp-6": "1"
+          "pp-6": "1",
+          "pp-14": "2"
         }
       }
     ],
@@ -60536,8 +60535,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798290529178,
-  "_adminAt": 1798290190568,
+  "_updatedAt": 1798353236544,
+  "_adminAt": 1798353236544,
   "squadSeen": [
     "1042272",
     "1197214",
