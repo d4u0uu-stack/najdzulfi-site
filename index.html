@@ -3207,26 +3207,23 @@ footer{background:var(--m-bg)!important}
         : `<span class="rounded-full bg-[#262626] text-[#9CA3AF] grid place-items-center font-black shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px">${escAttr(String(p.name || "؟").slice(0, 1))}</span>`;
     }
     function renderPredRound(round) {
-      const r = predResult(round), pl = predLeague();
-      const list = pl.players.filter(p => /^\d+-\d+$/.test((round.picks || {})[p.id] || ""));
-      const q = round.q || {}, options = quizOptions(round);
-      if (!list.length && !q.text) return "";
+      const r = predResult(round), pl = predLeague(), picks = round.picks || {}, answers = round.answers || {};
+      const list = pl.players.filter(p => /^\d+-\d+$/.test(picks[p.id] || "") || answers[p.id]);
+      const q = round.q || {}, options = Object.fromEntries(quizOptions(round));
+      if (!list.length) return "";
+      const crest = (c, size) => { const src = ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || ((APP_DATA.fixtures || []).concat(APP_DATA.results || []).find(x => samePair(x, round)) || {})[c === round.home ? "homeLogo" : "awayLogo"]; return src ? `<img src="${escAttr(src)}" alt="${escAttr(trClub(c))}" loading="lazy" class="object-contain shrink-0" style="width:${size}px;height:${size}px" />` : `<span class="text-[11px] font-bold">${escAttr(trClub(c))}</span>`; };
+      const score = (h, a, size, color) => `<span class="flex items-center gap-2 shrink-0">${crest(round.home, size)}<b class="font-black text-base sm:text-lg tabular-nums" style="color:${color}">${escAttr(h)}</b><span class="text-[#6B7280] font-black">-</span><b class="font-black text-base sm:text-lg tabular-nums" style="color:${color}">${escAttr(a)}</b>${crest(round.away, size)}</span>`;
       return `
         <div class="ittihad-card p-4 sm:p-6 mt-8">
           <h2 class="text-base sm:text-xl font-black mb-1">${tr("توقعات", "Predictions:")} ${escAttr(trClub(round.home))} × ${escAttr(trClub(round.away))}</h2>
-          ${q.text ? `<div class="my-4 rounded-xl border border-[#262626] bg-[#121212] p-4">
-            <div class="text-xs font-bold text-[#E85F12] mb-1">${tr("سؤال الجولة", "Round question")}</div>
-            <div class="font-black text-sm sm:text-base">${escAttr(trText(q.text))}</div>
-            ${options.length ? `<div class="grid sm:grid-cols-2 gap-2 mt-3">${options.map(([n, t]) => {
-              const right = r && q.answer === n;
-              return `<div class="flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs sm:text-sm" style="border-color:${right ? PRED_COLORS.exact : "#262626"}"><b class="grid place-items-center w-6 h-6 rounded-full shrink-0 text-black" style="background:${right ? PRED_COLORS.exact : "#E85F12"}">${n}</b><span class="font-bold">${escAttr(trText(t))}</span>${right ? `<span class="ms-auto font-black" style="color:${PRED_COLORS.exact}">${tr("الإجابة", "Answer")}</span>` : ""}</div>`;
-            }).join("")}</div>` : ""}
-          </div>` : ""}
-          <p class="text-xs text-[#9CA3AF] mb-4">${r ? `${tr("النتيجة", "Result")}: ${escAttr(trClub(round.home))} ${escAttr(r.hs)} - ${escAttr(r.as)} ${escAttr(trClub(round.away))}` : tr("النقاط تنحسب بعد نهاية المباراة", "Points are added after the match")}</p>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          ${r ? `<div class="flex items-center gap-3 text-xs text-[#9CA3AF] my-3"><span>${tr("النتيجة", "Result")}</span>${score(r.hs, r.as, 26, "#FFFFFF")}</div>` : `<p class="text-xs text-[#9CA3AF] mb-3">${tr("النقاط تنحسب بعد نهاية المباراة", "Points are added after the match")}</p>`}
+          ${q.text ? `<p class="text-xs sm:text-sm leading-relaxed mb-4"><b class="text-[#E85F12]">${tr("سؤال الجولة", "Round question")}:</b> <span class="font-bold">${escAttr(trText(q.text))}</span>${r && options[q.answer] ? ` <b style="color:${PRED_COLORS.exact}">${escAttr(trText(options[q.answer]))}</b>` : ""}</p>` : ""}
+          <div class="grid sm:grid-cols-2 gap-2.5">
             ${list.map(p => {
-              const [h, a] = round.picks[p.id].split("-"), o = predOutcome(round.picks[p.id], r);
-              return `<div class="flex items-center gap-2 bg-[#121212] border border-[#222] rounded px-2.5 py-2 text-xs">${predAvatar(p, 24)}<span class="font-bold truncate flex-1">${escAttr(p.name)}</span><span class="font-black text-sm shrink-0" style="color:${PRED_COLORS[o] || "#E85F12"}">${h} - ${a}</span></div>`;
+              const has = /^\d+-\d+$/.test(picks[p.id] || ""), [h, a] = has ? picks[p.id].split("-") : [], o = predOutcome(picks[p.id], r), ans = answers[p.id], right = r && q.answer ? (ans === q.answer ? PRED_COLORS.exact : PRED_COLORS.wrong) : "#FFFFFF";
+              return `<div class="bg-[#121212] border border-[#262626] rounded-xl px-3.5 py-3">
+                <div class="flex items-center gap-3">${predAvatar(p, 40)}<span class="font-extrabold text-sm min-w-0 flex-1 break-words">${escAttr(p.name)}</span>${has ? score(h, a, 28, PRED_COLORS[o] || "#E85F12") : ""}</div>
+                ${ans ? `<div class="flex items-start gap-2 mt-2.5 pt-2.5 border-t border-[#262626] text-xs"><span class="text-[#9CA3AF] shrink-0">${tr("سؤال الجولة", "Round question")}:</span><b style="color:${right}">${escAttr(options[ans] ? trText(options[ans]) : ans)}</b></div>` : ""}</div>`;
             }).join("")}
           </div>
         </div>`;
@@ -6151,7 +6148,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=6");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=7");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6173,13 +6170,14 @@ footer{background:var(--m-bg)!important}
         ["seasons", "إحصائيات المواسم"],
         ["compare", "مقارنة اللاعبين"],
         ["tweets", "صانع التغريدات"],
+        ["today", "تغريدات اليوم"],
         ["backup", "النسخ والإعدادات"]
       ];
       const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs", "compare", "tweets"].includes(state.dbTab)) {
+      if (["pstats", "articles", "clubs", "compare", "tweets", "today"].includes(state.dbTab)) {
         body = window.nzStudio ? nzStudio.view(state.dbTab) : loadStudio();
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];

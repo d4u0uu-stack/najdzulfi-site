@@ -33,6 +33,7 @@ from tiktok_clips import pull_clips  # noqa: E402
 from names_ar import known_words, transliterate, update_names  # noqa: E402
 from league_clubs import update_clubs
 from league_extra import update_coach_seasons, update_league  # noqa: E402
+from league_people import update_people  # noqa: E402
 from player_career import fill_careers  # noqa: E402
 from match_details import (  # noqa: E402
     extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data,
@@ -541,6 +542,10 @@ def refresh_clubs(data, src, payloads, force=False):
             update_league(data, ext / "league.json", payloads, {r["clubEn"]: r["id"] for r in src["standings"]}, fetch_text, extract_next_data)
     except Exception as exc:
         print(f"[WARN] تعذرت أرقام لاعبي الدوري: {exc!r}", file=sys.stderr)
+    try:
+        update_people(ext, fetch_text, fetch_image, extract_next_data)
+    except Exception as exc:
+        print(f"[WARN] صور لاعبي الدوري: {exc!r}", file=sys.stderr)
     try:
         fill_careers(data, fetch_text, extract_next_data)  # لاعب جديد بلا مسيرة: تُجلب مرة واحدة
     except Exception as exc:
