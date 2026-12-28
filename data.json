@@ -14445,14 +14445,14 @@
       "club": "العلا",
       "logo": "./assets/ext/c-89752.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 15,
-      "d": 1,
+      "d": 2,
       "l": 0,
       "gf": 45,
       "ga": 7,
       "gd": 38,
-      "pts": 46,
+      "pts": 47,
       "form": [
         "W",
         "W",
@@ -14462,8 +14462,8 @@
       ],
       "clubEn": "Al-Ula FC",
       "next": {
-        "club": "الجندل",
-        "logo": "./assets/ext/c-55796.png"
+        "club": "الجبلين",
+        "logo": "./assets/ext/c-28905.png"
       }
     },
     {
@@ -14702,6 +14702,32 @@
     },
     {
       "pos": 11,
+      "club": "الطائي",
+      "logo": "./assets/ext/c-14904.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 5,
+      "d": 3,
+      "l": 9,
+      "gf": 20,
+      "ga": 33,
+      "gd": -13,
+      "pts": 18,
+      "form": [
+        "L",
+        "L",
+        "L",
+        "W",
+        "L"
+      ],
+      "clubEn": "Al Taee",
+      "next": {
+        "club": "الأخدود",
+        "logo": "./assets/ext/c-55794.png"
+      }
+    },
+    {
+      "pos": 12,
       "club": "الصقر",
       "logo": "./assets/ext/c-55669.png",
       "isZulfi": false,
@@ -14727,44 +14753,18 @@
       }
     },
     {
-      "pos": 12,
-      "club": "الطائي",
-      "logo": "./assets/ext/c-14904.png",
-      "isZulfi": false,
-      "p": 16,
-      "w": 5,
-      "d": 2,
-      "l": 9,
-      "gf": 20,
-      "ga": 33,
-      "gd": -13,
-      "pts": 17,
-      "form": [
-        "L",
-        "L",
-        "L",
-        "W",
-        "L"
-      ],
-      "clubEn": "Al Taee",
-      "next": {
-        "club": "الجيل",
-        "logo": "./assets/ext/c-13433.png"
-      }
-    },
-    {
       "pos": 13,
       "club": "الجيل",
       "logo": "./assets/ext/c-13433.png",
       "isZulfi": false,
-      "p": 15,
+      "p": 16,
       "w": 4,
-      "d": 3,
+      "d": 4,
       "l": 8,
       "gf": 12,
       "ga": 25,
       "gd": -13,
-      "pts": 15,
+      "pts": 16,
       "form": [
         "D",
         "L",
@@ -14774,8 +14774,8 @@
       ],
       "clubEn": "Al Jeel",
       "next": {
-        "club": "الطائي",
-        "logo": "./assets/ext/c-14904.png"
+        "club": "الزلفي",
+        "logo": "./assets/ext/c-19111.png"
       }
     },
     {
@@ -14835,14 +14835,14 @@
       "club": "الجندل",
       "logo": "./assets/ext/c-55796.png",
       "isZulfi": false,
-      "p": 15,
+      "p": 16,
       "w": 2,
-      "d": 5,
+      "d": 6,
       "l": 8,
       "gf": 14,
       "ga": 21,
       "gd": -7,
-      "pts": 11,
+      "pts": 12,
       "form": [
         "L",
         "D",
@@ -14852,8 +14852,8 @@
       ],
       "clubEn": "Al-Jandal",
       "next": {
-        "club": "العلا",
-        "logo": "./assets/ext/c-89752.png"
+        "club": "النجمة",
+        "logo": "./assets/ext/c-24240.png"
       }
     },
     {
@@ -15081,12 +15081,12 @@
           "yellow_card": 37
         },
         "2026/2027": {
-          "rating": 88,
+          "rating": 94,
           "mins_played": 84,
           "accurate_pass": 18,
-          "won_contest": 6,
-          "defensive_contributions": 74,
-          "effective_clearance": 76,
+          "won_contest": 5,
+          "defensive_contributions": 68,
+          "effective_clearance": 71,
           "ball_recovery": 94,
           "clean_sheet": 100,
           "_save_percentage": 94,
@@ -15276,22 +15276,22 @@
       },
       "ranksBySeason": {
         "2026/2027": {
-          "rating": 61,
+          "rating": 63,
           "mins_played": 70,
           "ontarget_scoring_att": 19,
           "total_scoring_att": 32,
           "touches_in_opp_box": 22,
-          "accurate_pass": 68,
+          "accurate_pass": 66,
           "big_chance_created": 18,
           "total_att_assist": 55,
           "accurate_long_balls": 94,
           "won_contest": 4,
           "defensive_contributions": 93,
-          "total_tackle": 89,
+          "total_tackle": 88,
           "interception": 81,
           "effective_clearance": 86,
           "outfielder_block": 96,
-          "ball_recovery": 69,
+          "ball_recovery": 68,
           "error_lead_to_shot": 59,
           "poss_won_att_3rd": 4,
           "fouls": 37,
@@ -15513,17 +15513,17 @@
           "ontarget_scoring_att": 33,
           "total_scoring_att": 50,
           "touches_in_opp_box": 40,
-          "accurate_pass": 84,
+          "accurate_pass": 83,
           "big_chance_created": 89,
           "total_att_assist": 88,
           "accurate_long_balls": 70,
           "won_contest": 14,
-          "defensive_contributions": 48,
+          "defensive_contributions": 47,
           "total_tackle": 59,
           "interception": 50,
           "effective_clearance": 11,
           "outfielder_block": 52,
-          "ball_recovery": 66,
+          "ball_recovery": 65,
           "penalty_conceded": 61,
           "poss_won_att_3rd": 4,
           "fouls": 22
@@ -15995,7 +15995,7 @@
           "mins_played": 17,
           "goals_per_90": 38,
           "ontarget_scoring_att": 44,
-          "total_scoring_att": 56,
+          "total_scoring_att": 55,
           "touches_in_opp_box": 64,
           "accurate_pass": 69,
           "accurate_long_balls": 78,
@@ -16003,9 +16003,9 @@
           "defensive_contributions": 40,
           "total_tackle": 33,
           "interception": 64,
-          "effective_clearance": 35,
+          "effective_clearance": 34,
           "ball_recovery": 88,
-          "poss_won_att_3rd": 47,
+          "poss_won_att_3rd": 45,
           "fouls": 29,
           "yellow_card": 48
         }
@@ -16171,13 +16171,13 @@
           "ontarget_scoring_att": 96,
           "total_scoring_att": 94,
           "touches_in_opp_box": 100,
-          "accurate_pass": 37,
+          "accurate_pass": 35,
           "big_chance_created": 83,
           "total_att_assist": 37,
           "big_chance_missed": 53,
           "defensive_contributions": 71,
           "total_tackle": 44,
-          "interception": 27,
+          "interception": 25,
           "effective_clearance": 94,
           "outfielder_block": 77,
           "ball_recovery": 12,
@@ -16398,7 +16398,7 @@
           "goals": 67,
           "goal_assist": 89,
           "_goals_and_goal_assist": 86,
-          "rating": 94,
+          "rating": 95,
           "mins_played": 92,
           "goals_per_90": 44,
           "ontarget_scoring_att": 33,
@@ -16416,7 +16416,7 @@
           "effective_clearance": 67,
           "outfielder_block": 81,
           "ball_recovery": 94,
-          "poss_won_att_3rd": 75,
+          "poss_won_att_3rd": 74,
           "fouls": 50,
           "yellow_card": 84
         }
@@ -16581,11 +16581,11 @@
           "ontarget_scoring_att": 21,
           "total_scoring_att": 22,
           "touches_in_opp_box": 27,
-          "accurate_pass": 32,
+          "accurate_pass": 31,
           "total_att_assist": 6,
           "accurate_long_balls": 72,
           "won_contest": 9,
-          "defensive_contributions": 58,
+          "defensive_contributions": 57,
           "total_tackle": 45,
           "interception": 2,
           "effective_clearance": 74,
@@ -16738,8 +16738,8 @@
           "outfielder_block": 37,
           "ball_recovery": 1,
           "poss_won_att_3rd": 68,
-          "fouls": 22,
-          "yellow_card": 84,
+          "fouls": 23,
+          "yellow_card": 85,
           "red_card": 54
         }
       },
@@ -16893,12 +16893,12 @@
           "defensive_contributions": 13,
           "total_tackle": 33,
           "interception": 2,
-          "effective_clearance": 22,
+          "effective_clearance": 21,
           "outfielder_block": 19,
           "ball_recovery": 8,
           "error_lead_to_shot": 59,
-          "poss_won_att_3rd": 47,
-          "fouls": 95
+          "poss_won_att_3rd": 45,
+          "fouls": 96
         }
       },
       "career": [
@@ -17059,8 +17059,8 @@
           "total_tackle": 33,
           "interception": 88,
           "effective_clearance": 52,
-          "ball_recovery": 46,
-          "poss_won_att_3rd": 47,
+          "ball_recovery": 44,
+          "poss_won_att_3rd": 45,
           "fouls": 29
         }
       },
@@ -17214,7 +17214,7 @@
           "ball_recovery": 21,
           "poss_won_att_3rd": 68,
           "fouls": 73,
-          "yellow_card": 53
+          "yellow_card": 54
         }
       },
       "career": [
@@ -17514,7 +17514,7 @@
           "goals": 88,
           "goal_assist": 89,
           "_goals_and_goal_assist": 93,
-          "rating": 77,
+          "rating": 78,
           "mins_played": 71,
           "goals_per_90": 74,
           "ontarget_scoring_att": 90,
@@ -17523,14 +17523,14 @@
           "accurate_pass": 6,
           "big_chance_created": 89,
           "total_att_assist": 84,
-          "accurate_long_balls": 15,
+          "accurate_long_balls": 14,
           "won_contest": 73,
           "big_chance_missed": 38,
           "penalty_won": 50,
           "defensive_contributions": 1,
-          "total_tackle": 8,
+          "total_tackle": 7,
           "interception": 7,
-          "ball_recovery": 18,
+          "ball_recovery": 17,
           "poss_won_att_3rd": 27,
           "fouls": 86
         }
@@ -17671,7 +17671,7 @@
           "ontarget_scoring_att": 56,
           "total_scoring_att": 68,
           "touches_in_opp_box": 91,
-          "accurate_pass": 57,
+          "accurate_pass": 56,
           "big_chance_created": 47,
           "total_att_assist": 51,
           "accurate_long_balls": 44,
@@ -17679,7 +17679,7 @@
           "big_chance_missed": 82,
           "defensive_contributions": 82,
           "total_tackle": 90,
-          "interception": 67,
+          "interception": 65,
           "effective_clearance": 47,
           "ball_recovery": 94,
           "poss_won_att_3rd": 81,
@@ -17816,7 +17816,7 @@
           "won_contest": 9,
           "big_chance_missed": 19,
           "penalty_won": 47,
-          "defensive_contributions": 60,
+          "defensive_contributions": 59,
           "total_tackle": 94,
           "interception": 53,
           "effective_clearance": 43,
@@ -17932,7 +17932,7 @@
           "accurate_long_balls": 87,
           "won_contest": 56,
           "big_chance_missed": 65,
-          "defensive_contributions": 49,
+          "defensive_contributions": 48,
           "total_tackle": 36,
           "interception": 29,
           "effective_clearance": 58,
@@ -17942,7 +17942,7 @@
           "error_lead_to_shot": 62,
           "poss_won_att_3rd": 26,
           "fouls": 53,
-          "yellow_card": 53
+          "yellow_card": 54
         }
       },
       "age": 23,
@@ -19793,14 +19793,14 @@
         "club": "العلا",
         "logo": "./assets/ext/c-89752.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 15,
-        "d": 1,
+        "d": 2,
         "l": 0,
         "gf": 45,
         "ga": 7,
         "gd": 38,
-        "pts": 46,
+        "pts": 47,
         "form": [
           "W",
           "W",
@@ -19810,8 +19810,8 @@
         ],
         "clubEn": "Al-Ula FC",
         "next": {
-          "club": "الجندل",
-          "logo": "./assets/ext/c-55796.png"
+          "club": "الجبلين",
+          "logo": "./assets/ext/c-28905.png"
         }
       },
       {
@@ -20050,6 +20050,32 @@
       },
       {
         "pos": 11,
+        "club": "الطائي",
+        "logo": "./assets/ext/c-14904.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 5,
+        "d": 3,
+        "l": 9,
+        "gf": 20,
+        "ga": 33,
+        "gd": -13,
+        "pts": 18,
+        "form": [
+          "L",
+          "L",
+          "L",
+          "W",
+          "L"
+        ],
+        "clubEn": "Al Taee",
+        "next": {
+          "club": "الأخدود",
+          "logo": "./assets/ext/c-55794.png"
+        }
+      },
+      {
+        "pos": 12,
         "club": "الصقر",
         "logo": "./assets/ext/c-55669.png",
         "isZulfi": false,
@@ -20075,44 +20101,18 @@
         }
       },
       {
-        "pos": 12,
-        "club": "الطائي",
-        "logo": "./assets/ext/c-14904.png",
-        "isZulfi": false,
-        "p": 16,
-        "w": 5,
-        "d": 2,
-        "l": 9,
-        "gf": 20,
-        "ga": 33,
-        "gd": -13,
-        "pts": 17,
-        "form": [
-          "L",
-          "L",
-          "L",
-          "W",
-          "L"
-        ],
-        "clubEn": "Al Taee",
-        "next": {
-          "club": "الجيل",
-          "logo": "./assets/ext/c-13433.png"
-        }
-      },
-      {
         "pos": 13,
         "club": "الجيل",
         "logo": "./assets/ext/c-13433.png",
         "isZulfi": false,
-        "p": 15,
+        "p": 16,
         "w": 4,
-        "d": 3,
+        "d": 4,
         "l": 8,
         "gf": 12,
         "ga": 25,
         "gd": -13,
-        "pts": 15,
+        "pts": 16,
         "form": [
           "D",
           "L",
@@ -20122,8 +20122,8 @@
         ],
         "clubEn": "Al Jeel",
         "next": {
-          "club": "الطائي",
-          "logo": "./assets/ext/c-14904.png"
+          "club": "الزلفي",
+          "logo": "./assets/ext/c-19111.png"
         }
       },
       {
@@ -20183,14 +20183,14 @@
         "club": "الجندل",
         "logo": "./assets/ext/c-55796.png",
         "isZulfi": false,
-        "p": 15,
+        "p": 16,
         "w": 2,
-        "d": 5,
+        "d": 6,
         "l": 8,
         "gf": 14,
         "ga": 21,
         "gd": -7,
-        "pts": 11,
+        "pts": 12,
         "form": [
           "L",
           "D",
@@ -20200,8 +20200,8 @@
         ],
         "clubEn": "Al-Jandal",
         "next": {
-          "club": "العلا",
-          "logo": "./assets/ext/c-89752.png"
+          "club": "النجمة",
+          "logo": "./assets/ext/c-24240.png"
         }
       },
       {
@@ -60617,7 +60617,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798454879573,
+  "_updatedAt": 1798462110739,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
