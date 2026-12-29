@@ -14532,11 +14532,11 @@
       "gd": 13,
       "pts": 30,
       "form": [
-        "W",
         "D",
         "D",
         "L",
-        "D"
+        "D",
+        "W"
       ],
       "clubEn": "Al-Wehda",
       "next": {
@@ -14818,11 +14818,11 @@
       "gd": -13,
       "pts": 14,
       "form": [
-        "L",
         "D",
         "L",
         "L",
-        "W"
+        "W",
+        "L"
       ],
       "clubEn": "Jeddah",
       "next": {
@@ -15282,7 +15282,7 @@
           "total_scoring_att": 31,
           "touches_in_opp_box": 22,
           "accurate_pass": 65,
-          "big_chance_created": 18,
+          "big_chance_created": 17,
           "total_att_assist": 52,
           "accurate_long_balls": 94,
           "won_contest": 4,
@@ -15514,14 +15514,14 @@
           "total_scoring_att": 50,
           "touches_in_opp_box": 39,
           "accurate_pass": 83,
-          "big_chance_created": 89,
+          "big_chance_created": 90,
           "total_att_assist": 88,
           "accurate_long_balls": 69,
           "won_contest": 14,
           "defensive_contributions": 46,
           "total_tackle": 59,
           "interception": 51,
-          "effective_clearance": 12,
+          "effective_clearance": 13,
           "outfielder_block": 58,
           "ball_recovery": 64,
           "penalty_conceded": 61,
@@ -16002,7 +16002,7 @@
           "won_contest": 34,
           "defensive_contributions": 40,
           "total_tackle": 31,
-          "interception": 65,
+          "interception": 66,
           "effective_clearance": 32,
           "ball_recovery": 88,
           "poss_won_att_3rd": 46,
@@ -16588,10 +16588,10 @@
           "defensive_contributions": 58,
           "total_tackle": 44,
           "interception": 2,
-          "effective_clearance": 75,
+          "effective_clearance": 74,
           "outfielder_block": 78,
           "ball_recovery": 45,
-          "poss_won_att_3rd": 26,
+          "poss_won_att_3rd": 25,
           "fouls": 76,
           "yellow_card": 30
         }
@@ -16737,7 +16737,7 @@
           "effective_clearance": 94,
           "outfielder_block": 37,
           "ball_recovery": 1,
-          "poss_won_att_3rd": 67,
+          "poss_won_att_3rd": 66,
           "fouls": 23,
           "yellow_card": 85,
           "red_card": 54
@@ -16878,7 +16878,7 @@
           "goals": 87,
           "goal_assist": 25,
           "_goals_and_goal_assist": 80,
-          "rating": 81,
+          "rating": 82,
           "mins_played": 53,
           "goals_per_90": 84,
           "ontarget_scoring_att": 90,
@@ -17054,7 +17054,7 @@
           "accurate_pass": 29,
           "total_att_assist": 20,
           "accurate_long_balls": 64,
-          "won_contest": 35,
+          "won_contest": 34,
           "defensive_contributions": 57,
           "total_tackle": 31,
           "interception": 89,
@@ -17204,15 +17204,15 @@
           "touches_in_opp_box": 9,
           "accurate_pass": 25,
           "total_att_assist": 89,
-          "accurate_long_balls": 20,
+          "accurate_long_balls": 21,
           "won_contest": 45,
           "defensive_contributions": 44,
           "total_tackle": 76,
           "interception": 62,
-          "effective_clearance": 37,
+          "effective_clearance": 36,
           "outfielder_block": 37,
           "ball_recovery": 20,
-          "poss_won_att_3rd": 67,
+          "poss_won_att_3rd": 66,
           "fouls": 76,
           "yellow_card": 55
         }
@@ -17304,7 +17304,7 @@
         },
         "2026/2027": {
           "mins_played": 0,
-          "big_chance_missed": 77
+          "big_chance_missed": 76
         }
       },
       "career": [
@@ -17397,7 +17397,7 @@
           "touches_in_opp_box": 53,
           "accurate_pass": 10,
           "total_att_assist": 2,
-          "won_contest": 35,
+          "won_contest": 34,
           "defensive_contributions": 100,
           "total_tackle": 100,
           "interception": 99,
@@ -17521,9 +17521,9 @@
           "total_scoring_att": 79,
           "touches_in_opp_box": 97,
           "accurate_pass": 7,
-          "big_chance_created": 89,
+          "big_chance_created": 90,
           "total_att_assist": 84,
-          "accurate_long_balls": 15,
+          "accurate_long_balls": 14,
           "won_contest": 73,
           "big_chance_missed": 43,
           "penalty_won": 50,
@@ -17680,7 +17680,7 @@
           "defensive_contributions": 88,
           "total_tackle": 91,
           "interception": 67,
-          "effective_clearance": 47,
+          "effective_clearance": 46,
           "ball_recovery": 93,
           "poss_won_att_3rd": 81,
           "fouls": 6,
@@ -17812,7 +17812,7 @@
           "accurate_pass": 2,
           "big_chance_created": 25,
           "total_att_assist": 60,
-          "accurate_long_balls": 20,
+          "accurate_long_balls": 21,
           "won_contest": 11,
           "big_chance_missed": 19,
           "penalty_won": 48,
@@ -17822,7 +17822,7 @@
           "effective_clearance": 41,
           "outfielder_block": 16,
           "ball_recovery": 28,
-          "poss_won_att_3rd": 26,
+          "poss_won_att_3rd": 25,
           "fouls": 5,
           "yellow_card": 12
         }
@@ -17932,15 +17932,15 @@
           "accurate_long_balls": 87,
           "won_contest": 54,
           "big_chance_missed": 65,
-          "defensive_contributions": 49,
+          "defensive_contributions": 48,
           "total_tackle": 36,
-          "interception": 31,
+          "interception": 30,
           "effective_clearance": 58,
           "outfielder_block": 68,
           "ball_recovery": 20,
           "penalty_conceded": 54,
           "error_lead_to_shot": 61,
-          "poss_won_att_3rd": 26,
+          "poss_won_att_3rd": 25,
           "fouls": 53,
           "yellow_card": 55
         }
@@ -19917,11 +19917,11 @@
         "gd": 13,
         "pts": 30,
         "form": [
-          "W",
           "D",
           "D",
           "L",
-          "D"
+          "D",
+          "W"
         ],
         "clubEn": "Al-Wehda",
         "next": {
@@ -20203,11 +20203,11 @@
         "gd": -13,
         "pts": 14,
         "form": [
-          "L",
           "D",
           "L",
           "L",
-          "W"
+          "W",
+          "L"
         ],
         "clubEn": "Jeddah",
         "next": {
@@ -60654,7 +60654,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798565944355,
+  "_updatedAt": 1798573468035,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
