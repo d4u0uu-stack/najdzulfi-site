@@ -2,9 +2,9 @@
 (function () {
   // [الجولة، الخصم، التاريخ، أهداف الزلفي، أهداف الخصم، إجابة السؤال الصحيحة، السؤال، توقعات المشاركين 1 إلى 16 «الزلفي-الخصم/إجابة السؤال»]
   const HIST = [
-    [3, "هجر", "8 سبتمبر 2026", 0, 0, "", "", "2-0,2-0,3-0,3-0,2-0,3-0,3-1,1-0,2-0,1-0,2-0,2-1,1-1,2-0,2-1,3-1"],
-    [4, "الطائي", "13 سبتمبر 2026", 0, 0, "", "", "1-1,1-1,2-2,1-0,1-1,1-2,1-2,2-1,3-2,0-0,1-2,1-1,1-1,2-0,0-1,1-0"],
-    [5, "الرائد", "19 سبتمبر 2026", 4, 0, "", "", "3-2,2-1,2-1,3-1,1-1,2-1,3-1,1-1,2-1,0-0,2-1,1-0,1-1,2-1,2-1,1-1"],
+    [4, "هجر", "8 سبتمبر 2026", 0, 0, "", "", "2-0,2-0,3-0,3-0,2-0,3-0,3-1,1-0,2-0,1-0,2-0,2-1,1-1,2-0,2-1,3-1"],
+    [5, "الطائي", "13 سبتمبر 2026", 0, 0, "", "", "1-1,1-1,2-2,1-0,1-1,1-2,1-2,2-1,3-2,0-0,1-2,1-1,1-1,2-0,0-1,1-0"],
+    [6, "الرائد", "19 سبتمبر 2026", 4, 0, "", "", "3-2,2-1,2-1,3-1,1-1,2-1,3-1,1-1,2-1,0-0,2-1,1-0,1-1,2-1,2-1,1-1"],
     [7, "البكيرية", "13 أكتوبر 2026", 2, 0, "", "", "4-1,3-0,3-1,2-0,3-1,2-1,3-1,2-1,3-0,2-0,1-1,2-1,3-1,2-0,3-1,2-1"],
     [8, "العلا", "19 أكتوبر 2026", 1, 1, "", "", "1-0,1-2,2-1,1-0,1-1,1-2,2-2,1-1,1-2,0-0,2-0,3-2,2-1,2-1,2-1,1-0"],
     [9, "النجمة", "28 أكتوبر 2026", 0, 2, "", "", "4-3,2-0,2-0,1-0,1-1,2-1,2-1,1-0,2-1,1-1,3-2,3-1,1-1,2-1,2-0,3-1"],
@@ -18,9 +18,9 @@
   ];
   // الجدول المنشور بعد كل جولة: رقم المشارك، دقيق، جزئي، سؤال الجولة، خاطئ، النقاط
   const TABLES = {
-    3: "5,0,0,0,1,0 11,0,0,0,1,0 13,0,0,0,1,0 4,0,0,0,1,0 16,0,0,0,1,0 9,0,0,0,1,0 15,0,0,0,1,0 6,0,0,0,1,0 2,0,0,0,1,0 14,0,0,0,1,0 8,0,0,0,1,0 3,0,0,0,1,0 1,0,0,0,1,0 12,0,0,0,1,0 10,0,0,0,1,0 7,0,0,0,1,0",
-    4: "10,1,0,0,1,2 2,0,1,0,1,1 5,0,1,0,1,1 13,0,1,0,1,1 1,0,1,0,1,1 3,0,1,0,1,1 12,0,1,0,1,1 16,0,0,0,2,0 7,0,0,0,2,0 11,0,0,0,2,0 8,0,0,0,2,0 15,0,0,0,2,0 4,0,0,0,2,0 9,0,0,0,2,0 14,0,0,0,2,0 6,0,0,0,2,0",
-    5: "10,1,0,0,2,2 1,0,2,0,1,2 3,0,2,0,1,2 2,0,2,0,1,2 12,0,2,0,1,2 5,0,1,0,2,1 6,0,1,0,2,1 4,0,1,0,2,1 7,0,1,0,2,1 11,0,1,0,2,1 14,0,1,0,2,1 15,0,1,0,2,1 13,0,1,0,2,1 9,0,1,0,2,1 16,0,0,0,3,0 8,0,0,0,3,0",
+    4: "5,0,0,0,1,0 11,0,0,0,1,0 13,0,0,0,1,0 4,0,0,0,1,0 16,0,0,0,1,0 9,0,0,0,1,0 15,0,0,0,1,0 6,0,0,0,1,0 2,0,0,0,1,0 14,0,0,0,1,0 8,0,0,0,1,0 3,0,0,0,1,0 1,0,0,0,1,0 12,0,0,0,1,0 10,0,0,0,1,0 7,0,0,0,1,0",
+    5: "10,1,0,0,1,2 2,0,1,0,1,1 5,0,1,0,1,1 13,0,1,0,1,1 1,0,1,0,1,1 3,0,1,0,1,1 12,0,1,0,1,1 16,0,0,0,2,0 7,0,0,0,2,0 11,0,0,0,2,0 8,0,0,0,2,0 15,0,0,0,2,0 4,0,0,0,2,0 9,0,0,0,2,0 14,0,0,0,2,0 6,0,0,0,2,0",
+    6: "10,1,0,0,2,2 1,0,2,0,1,2 3,0,2,0,1,2 2,0,2,0,1,2 12,0,2,0,1,2 5,0,1,0,2,1 6,0,1,0,2,1 4,0,1,0,2,1 7,0,1,0,2,1 11,0,1,0,2,1 14,0,1,0,2,1 15,0,1,0,2,1 13,0,1,0,2,1 9,0,1,0,2,1 16,0,0,0,3,0 8,0,0,0,3,0",
     7: "10,2,0,0,2,4 1,0,3,0,1,3 3,0,3,0,1,3 2,0,3,0,1,3 12,0,3,0,1,3 4,1,1,0,2,3 14,1,1,0,2,3 6,0,2,0,2,2 5,0,2,0,2,2 7,0,2,0,2,2 9,0,2,0,2,2 15,0,2,0,2,2 13,0,2,0,2,2 11,0,1,0,3,1 16,0,1,0,3,1 8,0,1,0,3,1",
     8: "5,1,2,2,2,6 10,2,1,0,2,5 8,1,1,2,3,5 14,1,1,2,3,5 4,1,1,2,3,5 7,0,3,2,2,5 1,0,3,2,2,5 3,0,3,2,2,5 2,0,3,2,2,5 12,0,3,2,2,5 6,0,2,2,3,5 9,0,2,2,3,4 15,0,2,2,3,4 13,0,2,2,3,4 11,0,1,2,4,3 16,0,1,0,4,1",
     10: "5,1,3,3,3,8 7,0,4,3,3,7 4,1,2,2,4,6 10,2,2,0,3,6 8,1,2,2,4,6 1,0,4,2,3,6 14,1,1,2,5,6 3,0,4,2,3,6 2,0,4,2,3,6 12,0,4,2,3,6 6,0,3,3,4,6 9,0,3,2,4,5 15,0,3,2,4,5 13,0,3,2,5,5 11,0,2,2,5,4 16,0,2,0,5,2",
@@ -41,7 +41,7 @@
   function outcome(r, id) {
     const g = num(r.picks[id]); if (!g || r.z == null) return "";
     if (g[0] === r.z && g[1] === r.o) return "exact";
-    return sg(g[0] - g[1]) === sg(r.z - r.o) && r.n !== 3 ? "partial" : "wrong"; // الجولة 3 كانت قبل اعتماد نقطة التوقع الجزئي
+    return sg(g[0] - g[1]) === sg(r.z - r.o) && r.n !== 4 ? "partial" : "wrong"; // الجولة 4 كانت قبل اعتماد نقطة التوقع الجزئي
   }
   function data() {
     const P = players(), rounds = HIST.map(([n, opp, date, z, o, a, q, s]) => {
@@ -76,7 +76,7 @@
     const out = []; D.P.forEach((a, i) => D.P.slice(i + 1).forEach(b => { const both = D.rounds.filter(r => r.picks[a.id] && r.picks[b.id]), hit = both.filter(r => r.picks[a.id] === r.picks[b.id]); out.push({ a, b, hit, both, side: both.filter(r => { const x = num(r.picks[a.id]), y = num(r.picks[b.id]); return sg(x[0] - x[1]) === sg(y[0] - y[1]); }) }); }));
     return desc(out, x => x.hit.length * 100 + x.side.length);
   }
-  function reigns(D) { // المتصدر بعد كل جولة. الجولة 3 كل المشاركين فيها بدون نقاط، فما لها متصدر
+  function reigns(D) { // المتصدر بعد كل جولة. الجولة 4 كل المشاركين فيها بدون نقاط، فما لها متصدر
     const l = D.played.filter(r => r.table[0].pts > 0).map((r, i, a) => ({ r, id: r.table[0].id, days: Math.max(0, Math.floor(((a[i + 1] ? a[i + 1].t : Math.max(r.t, Date.now())) - r.t) / 864e5 + .05)) })), by = {};
     l.forEach((x, i) => { const b = by[x.id] = by[x.id] || { id: x.id, n: 0, days: 0, run: 0, cur: 0 }; b.n++; b.days += x.days; b.cur = i && l[i - 1].id === x.id ? b.cur + 1 : 1; b.run = Math.max(b.run, b.cur); });
     return { log: l, by: Object.values(by).sort((a, b) => b.n - a.n || b.days - a.days) };
@@ -113,12 +113,23 @@
         return { h: `🔥 | الأكثر جمعًا للنقاط في آخر ${rds(k)}`, rows: l.slice(0, 8).map(x => [[x.p.id], x.p.name, ptsW(x.s)]), p: [`الأقل: ${list(l.filter(x => x.s === l[l.length - 1].s).map(x => x.p.name))} (${ptsW(l[l.length - 1].s)}).`] };
       }]
     ]],
-    ["نفس التوقع", [
-      ["twins", "الأكثر تطابقًا", D => { const l = pairs(D), n = D.rounds.length; return { h: "👥 | الأكثر اتفاقًا على نفس النتيجة", s: `من ${rds(n)}`, rows: top(l, 8, x => x.hit.length).map(x => [[x.a.id, x.b.id], `${x.a.name} و${x.b.name}`, rds(x.hit.length)]) }; }],
-      ["pair", "قارن بين اثنين", D => {
+    ["مقارنة بين شخصين", [
+      ["vs", "شخص ضد شخص", D => {
+        const a = pickP(D, "prA", 0), b = pickP(D, "prB", 1), both = D.rounds.filter(r => r.picks[a] && r.picks[b]), done = both.filter(r => r.z != null), L = D.played[D.played.length - 1], T = i => L.table.find(t => t.id === i) || { pts: 0 }, two = (k, f) => [[], k, `${f(a)} | ${f(b)}`];
+        const ok = (r, i) => outcome(r, i) !== "wrong", side = (r, i) => { const g = num(r.picks[i]); return sg(g[0] - g[1]); }, n = f => done.filter(f).length, lead = i => D.played.filter(r => r.table[0].pts > 0 && r.table[0].id === i).length, same = both.filter(r => r.picks[a] === r.picks[b]), best = i => { let w = 0; D.played.forEach((r, k) => { if (r.picks[a] && r.picks[b] && gained(D, k, i) > gained(D, k, i === a ? b : a)) w++; }); return w; };
+        const quiz = D.played.filter(r => r.a && +r.ans[a] && +r.ans[b]), nq = quiz.length;
+        return { h: `⚔️ | ${D.nm[a]} × ${D.nm[b]}`, s: "مقارنة في دوري التوقعات", duo: [a, b], blocks: [
+          ["المواجهة", [two("النقاط", i => T(i).pts), two("المركز الحالي", i => rankAt(L, i)), two("توقعات صحيحة", i => n(r => ok(r, i))), two("نتائج دقيقة", i => n(r => outcome(r, i) === "exact")), two("إجابات سؤال الجولة", i => hits(D, i).length), two("جولات جمع فيها نقاط أكثر", best), two("جولات في الصدارة", lead), two("أطول سلسلة صحيحة", i => runs(D, i, o => o !== "wrong").best.length)]],
+          ["أوجه الشبه في توقعاتهم", [[[a, b], "توقعوا نفس النتيجة", `${same.length} من ${both.length}`], [[a, b], "اتفقوا على الفائز أو التعادل", `${both.filter(r => side(r, a) === side(r, b)).length} من ${both.length}`], [[a, b], "أصابوا مع بعض", `${n(r => ok(r, a) && ok(r, b))} من ${done.length}`], [[a, b], "أخطؤوا مع بعض", `${n(r => !ok(r, a) && !ok(r, b))} من ${done.length}`], [[a], `أصاب ${D.nm[a]} وحده`, `${n(r => ok(r, a) && !ok(r, b))} من ${done.length}`], [[b], `أصاب ${D.nm[b]} وحده`, `${n(r => !ok(r, a) && ok(r, b))} من ${done.length}`], ...(nq ? [[[a, b], "نفس الإجابة في سؤال الجولة", `${quiz.filter(r => r.ans[a] === r.ans[b]).length} من ${nq}`]] : [])]]
+        ], p: [same.length ? `توقعوا نفس النتيجة أمام ${list(same.map(r => r.opp))}.` : "ما توقعوا نفس النتيجة في أي جولة."] };
+      }, "", 2],
+      ["pair", "جولات اتفقوا فيها", D => {
         const a = pickP(D, "prA", 0), b = pickP(D, "prB", 1), x = pairs(D).find(q => [q.a.id, q.b.id].includes(a) && [q.a.id, q.b.id].includes(b)); if (!x) return { h: "👥 | اختر شخصين مختلفين", rows: [] };
         return { h: `👥 | الجولات اللي اتفق فيها ${D.nm[a]} و${D.nm[b]}`, rows: x.hit.map(r => [[a, b], vs(r), said(r.picks[a])]), p: [x.hit.length ? `توقعوا نفس النتيجة في ${rds(x.hit.length)} من أصل ${x.both.length}.` : "ما اتفقوا على نفس النتيجة في أي جولة.", `اتفقوا على الفوز أو التعادل أو الخسارة في ${rds(x.side.length)}.`] };
-      }, "", 2],
+      }, "", 2]
+    ]],
+    ["نفس التوقع", [
+      ["twins", "الأكثر تطابقًا", D => { const l = pairs(D), n = D.rounds.length; return { h: "👥 | الأكثر اتفاقًا على نفس النتيجة", s: `من ${rds(n)}`, rows: top(l, 8, x => x.hit.length).map(x => [[x.a.id, x.b.id], `${x.a.name} و${x.b.name}`, rds(x.hit.length)]) }; }],
       ["mate", "شبيه كل مشارك", D => { const l = pairs(D); return { h: "🧲 | أقرب مشارك لتوقعات كل واحد", rows: D.P.map(p => { const m = l.filter(x => x.a === p || x.b === p), n = m[0].hit.length, w = m.filter(x => x.hit.length === n).map(x => x.a === p ? x.b : x.a); return [[p.id], `${p.name} مع ${w.length > 2 ? `${w[0].name} و${w.length - 1} غيره` : list(w.map(q => q.name))}`, rds(n)]; }) }; }],
       ["same", "من توقع نفس النتيجة في جولة", D => {
         const r = pickR(D, D.rounds), g = groupsOf(r), many = g.filter(x => x[1].length > 1), one = g.filter(x => x[1].length === 1);
@@ -179,18 +190,21 @@
     U = u; const { chip, lab, sel, opt, esc } = u, st = u.S(), D = data(), t = cur(), x = t[2](D), txt = text(), who = Object.fromEntries(D.P.map(p => [p.id, p.p]));
     if (!D.P.length) return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">ما فيه مشاركين في دوري التوقعات.</div>`;
     const people = (k, i) => sel(`nzPreds.set('${k}', this.value)`, D.P.map(p => opt(p.id, p.name, p.id === pickP(D, k, i))).join("")), rs = t[3] === "played" ? D.played : D.rounds;
-    const row = ([ids, k, v]) => `<div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#212127] border border-[#34343D]">${ids.length ? `<span class="flex shrink-0 ${ids.length > 1 ? "-space-x-2 space-x-reverse" : ""}">${ids.slice(0, 4).map(i => who[i] ? predAvatar(who[i], 32) : "").join("")}</span>` : ""}<span class="min-w-0 flex-1 text-[13px] font-bold leading-relaxed break-words">${esc(k)}</span>${v ? `<b class="shrink-0 text-sm text-[#FF7A2E]">${esc(v)}</b>` : ""}</div>`;
+    const row = ([ids, k, v]) => / \| /.test(v) ? `<div class="grid grid-cols-[52px_1fr_52px] items-center gap-2 p-2.5 rounded-xl bg-[#212127] border border-[#34343D] text-center"><b class="text-base text-[#FF7A2E]">${esc(v.split(" | ")[0])}</b><span class="text-[13px] font-bold leading-relaxed">${esc(k)}</span><b class="text-base text-[#FF7A2E]">${esc(v.split(" | ")[1])}</b></div>` : `<div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#212127] border border-[#34343D]">${ids.length ? `<span class="flex shrink-0 ${ids.length > 1 ? "-space-x-2 space-x-reverse" : ""}">${ids.slice(0, 4).map(i => who[i] ? predAvatar(who[i], 32) : "").join("")}</span>` : ""}<span class="min-w-0 flex-1 text-[13px] font-bold leading-relaxed break-words">${esc(k)}</span>${v ? `<b class="shrink-0 text-sm text-[#FF7A2E]">${esc(v)}</b>` : ""}</div>`;
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5 min-w-0">
       ${TOPICS.map(([g, l]) => `<div>${lab(g)}<div class="flex flex-wrap gap-2">${l.map(q => chip(q === t, `nzPreds.set('pr','${q[0]}')`, q[1])).join("")}</div></div>`).join("")}
       ${t[4] === 2 ? `<div class="grid grid-cols-2 gap-3"><div>${lab("الأول")}${people("prA", 0)}</div><div>${lab("الثاني")}${people("prB", 1)}</div></div>` : t[4] === 1 ? `<div>${lab("المشارك")}${people("prA", 0)}</div>` : ""}
       ${t[3] ? `<div>${lab("الجولة")}${sel("nzPreds.set('prRound', this.value)", rs.slice().reverse().map(r => opt(r.n, vs(r) + (r.z == null ? " (القادمة)" : ""), r === pickR(D, rs))).join(""))}</div>` : ""}
-      <div><h3 class="text-base font-black mb-1">${esc(x.h.replace(/^\S+ \| /, ""))}</h3>${x.s ? `<p class="text-xs text-[#A9A9B2] mb-2">${esc(x.s)}</p>` : ""}
+      <div><h3 class="text-base font-black mb-1">${esc(x.h.replace(/^\S+ \| /, ""))}</h3>${x.s ? `<p class="text-xs text-[#A9A9B2] mb-2">${esc(x.s)}</p>` : ""}${x.duo ? `<div class="flex items-center justify-between gap-3 mt-3">${x.duo.map(i => `<span class="flex flex-col items-center gap-1.5 min-w-[72px]">${predAvatar(who[i], 56)}<b class="text-sm">${esc(D.nm[i])}</b></span>`).join(`<span class="text-lg font-black text-[#FF7A2E]">×</span>`)}</div>` : ""}
         ${blocksOf(x).map(([h, r]) => `${h ? `<p class="text-xs font-bold text-[#FF8A45] mt-4 mb-2">${esc(h)}</p>` : ""}<div class="space-y-2 mt-2">${r.map(row).join("")}</div>`).join("")}
         ${(x.p || []).map(q => `<p class="text-sm text-[#D1D5DB] leading-relaxed mt-3">${esc(q)}</p>`).join("")}</div>
       <div>${lab("التغريدة، وتقدر تعدل عليها")}<textarea id="studioText" rows="12" oninput="nzPreds.typed(this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(txt)}</textarea>
         <div class="flex items-center justify-between text-xs text-[#A9A9B2] mt-1"><span id="prLen">${txt.length} حرف</span>${st.prText != null ? `<button type="button" onclick="nzPreds.set('prText', null)" class="font-bold text-[#FF8A45] underline">رجّع النص الأصلي</button>` : ""}</div>
         <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="nzStudio.copy()" class="min-h-[46px] btn-nz-solid text-sm">نسخ التغريدة</button><button type="button" onclick="nzStudio.post()" class="min-h-[46px] btn-nz-outline text-sm">فتحها في تويتر</button></div></div>
-      <p class="text-xs text-[#A9A9B2] leading-relaxed">التوقعات والجداول من الجولة 3 إلى 16 منقولة من صور حساب طواحين نجد، والجولة 6 ما كان لها توقعات. الجولات الجديدة تنضاف لحالها من لوحة التوقعات. وإذا تساوت النقاط، فالمتصدر هو الأول في الجدول المنشور.</p></div>${u.preview()}</div>`;
+      <p class="text-xs text-[#A9A9B2] leading-relaxed">التوقعات والجداول من الجولة 4 إلى 16 منقولة من صور حساب طواحين نجد، وأول توقعات كانت لمباراة هجر. الجولات الجديدة تنضاف لحالها من لوحة التوقعات. وإذا تساوت النقاط، فالمتصدر هو الأول في الجدول المنشور.</p></div>${u.preview()}</div>`;
   }
-  window.nzPreds = { view, text, set, typed, _test: { data, TOPICS, build, pairs, reigns, outcome, use: u => { U = u; } } };
+  // لصور الأرقام: صورة كل مشارك، وطرفا المقارنة، وصاحب الملف
+  const people = () => data().P.map(p => ({ id: p.id, n: p.name, face: p.p.photo || "" }));
+  function cast() { const D = data(), t = cur(), k = t[0], P = people(), of = i => P.find(p => p.id === i); return { P, duo: k === "vs" ? [of(pickP(D, "prA", 0)), of(pickP(D, "prB", 1))] : null, one: t[4] === 1 ? of(pickP(D, "prA", 0)) : null }; }
+  window.nzPreds = { cast, view, text, set, typed, _test: { data, TOPICS, build, pairs, reigns, outcome, use: u => { U = u; } } };
 })();
