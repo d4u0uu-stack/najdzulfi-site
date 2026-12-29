@@ -5246,8 +5246,8 @@ footer{background:var(--m-bg)!important}
       if (!list.length) { showToast("اكتب توقعات المشاركين أول"); return; }
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
-      const [hl, al, ...pics] = await Promise.all([load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=13"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=14"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -5264,6 +5264,8 @@ footer{background:var(--m-bg)!important}
       c.fillStyle = "#E85F12"; c.fillRect(0, 0, W, 12);
       const pane = (x, y, w, h, rad) => window.nzStudio ? nzStudio.glass(c, x, y, w, h, rad) : box(x, y, w, h, rad, "#1B1B21");
       text("توقعات الطواحين", W / 2, 76, 52, "#FFFFFF", "center", 0, 900);
+      const brand = (cx, cy, s) => { if (!mark) return; const k = s / Math.max(mark.width, mark.height); c.drawImage(mark, cx - mark.width * k / 2, cy - mark.height * k / 2, mark.width * k, mark.height * k); };
+      brand(pad + 74, 86, 148);
       const crest = (img, x) => { if (!img) return; const k = Math.min(104 / img.width, 104 / img.height); c.drawImage(img, x - img.width * k / 2, 196 - img.height * k / 2, img.width * k, img.height * k); };
       crest(hl, W / 2 + 330); crest(al, W / 2 - 330);
       text(m.home, W / 2 + 175, 196, 42, "#FFFFFF", "center", 190); text(m.away, W / 2 - 175, 196, 42, "#FFFFFF", "center", 190);
@@ -5302,6 +5304,10 @@ footer{background:var(--m-bg)!important}
         text(p.name, x + nameR, mid, 27, "#FFFFFF", "right", nameW);
       });
       text("najdzulfi.com", W / 2, H - 46, 26, "#A9A9B2", "center", 0, 700);
+      // شعار شفاف فوق الصورة: مكانه عشوائي مع كل «جهّز الصورة»، والتنزيل ياخذ نفس المعاينة
+      if (!save || !state.predMark) state.predMark = [Math.random(), Math.random(), Math.random() - .5];
+      const [mx, my, tilt] = state.predMark, ms = 460;
+      c.save(); c.globalAlpha = .09; c.translate(ms / 2 + mx * (W - ms), top + ms / 2 + my * Math.max(0, H - top - ms - 60)); c.rotate(tilt * .5); brand(0, 0, ms); c.restore();
       cv.classList.remove("hidden");
       if (save) cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `tawaheen-predictions-${Date.now()}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
     }
@@ -6179,7 +6185,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=13");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=14");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6199,6 +6205,7 @@ footer{background:var(--m-bg)!important}
         ["articles", "المقالات"],
         ["clubs", "مقارنة الأندية"],
         ["compare", "مقارنة اللاعبين"],
+        ["preds", "تحليل التوقعات"],
         ["players", "ملفات اللاعبين"],
         ["matches", "أرشيف المباريات"],
         ["seasons", "إحصائيات المواسم"],
@@ -6208,8 +6215,8 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs", "compare", "tweets", "today"].includes(state.dbTab)) {
-        body = window.nzStudio ? nzStudio.view(state.dbTab) : loadStudio();
+      if (["pstats", "articles", "clubs", "compare", "tweets", "today", "preds"].includes(state.dbTab)) {
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
