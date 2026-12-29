@@ -14549,14 +14549,14 @@
       "club": "الوحدة",
       "logo": "./assets/ext/c-9976.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 6,
-      "d": 9,
+      "d": 10,
       "l": 1,
       "gf": 31,
       "ga": 20,
       "gd": 11,
-      "pts": 27,
+      "pts": 28,
       "form": [
         "W",
         "D",
@@ -14602,19 +14602,19 @@
       "logo": "./assets/ext/c-24240.png",
       "isZulfi": false,
       "p": 17,
-      "w": 6,
+      "w": 7,
       "d": 6,
-      "l": 5,
-      "gf": 22,
+      "l": 4,
+      "gf": 25,
       "ga": 23,
-      "gd": -1,
-      "pts": 24,
+      "gd": 2,
+      "pts": 27,
       "form": [
-        "D",
         "D",
         "W",
         "L",
-        "L"
+        "L",
+        "W"
       ],
       "clubEn": "Al Najma",
       "next": {
@@ -14631,16 +14631,16 @@
       "w": 5,
       "d": 8,
       "l": 4,
-      "gf": 16,
+      "gf": 18,
       "ga": 16,
-      "gd": 0,
+      "gd": 2,
       "pts": 23,
       "form": [
         "W",
         "W",
-        "W",
         "L",
-        "D"
+        "D",
+        "W"
       ],
       "clubEn": "Al-Orobah FC",
       "next": {
@@ -14780,43 +14780,17 @@
     },
     {
       "pos": 14,
-      "club": "الأخدود",
-      "logo": "./assets/ext/c-55794.png",
-      "isZulfi": false,
-      "p": 17,
-      "w": 3,
-      "d": 5,
-      "l": 9,
-      "gf": 23,
-      "ga": 32,
-      "gd": -9,
-      "pts": 14,
-      "form": [
-        "W",
-        "W",
-        "L",
-        "L",
-        "L"
-      ],
-      "clubEn": "Al Akhdoud",
-      "next": {
-        "club": "الطائي",
-        "logo": "./assets/ext/c-14904.png"
-      }
-    },
-    {
-      "pos": 15,
       "club": "جدة",
       "logo": "./assets/ext/c-49228.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 3,
-      "d": 5,
+      "d": 6,
       "l": 8,
       "gf": 11,
       "ga": 22,
       "gd": -11,
-      "pts": 14,
+      "pts": 15,
       "form": [
         "L",
         "D",
@@ -14831,33 +14805,33 @@
       }
     },
     {
-      "pos": 16,
-      "club": "البكيرية",
-      "logo": "./assets/ext/c-55798.png",
+      "pos": 15,
+      "club": "الأخدود",
+      "logo": "./assets/ext/c-55794.png",
       "isZulfi": false,
       "p": 17,
       "w": 3,
-      "d": 3,
-      "l": 11,
-      "gf": 18,
-      "ga": 32,
-      "gd": -14,
-      "pts": 12,
+      "d": 5,
+      "l": 9,
+      "gf": 23,
+      "ga": 34,
+      "gd": -11,
+      "pts": 14,
       "form": [
-        "L",
-        "L",
-        "L",
         "W",
+        "L",
+        "L",
+        "L",
         "L"
       ],
-      "clubEn": "Al Bukayriyah",
+      "clubEn": "Al Akhdoud",
       "next": {
-        "club": "الأنوار",
-        "logo": "./assets/ext/c-57363.png"
+        "club": "الطائي",
+        "logo": "./assets/ext/c-14904.png"
       }
     },
     {
-      "pos": 17,
+      "pos": 16,
       "club": "الجندل",
       "logo": "./assets/ext/c-55796.png",
       "isZulfi": false,
@@ -14883,7 +14857,7 @@
       }
     },
     {
-      "pos": 18,
+      "pos": 17,
       "club": "هجر",
       "logo": "./assets/ext/c-8944.png",
       "isZulfi": false,
@@ -14906,6 +14880,32 @@
       "next": {
         "club": "الصقر",
         "logo": "./assets/ext/c-55669.png"
+      }
+    },
+    {
+      "pos": 18,
+      "club": "البكيرية",
+      "logo": "./assets/ext/c-55798.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 2,
+      "d": 3,
+      "l": 12,
+      "gf": 18,
+      "ga": 35,
+      "gd": -17,
+      "pts": 9,
+      "form": [
+        "L",
+        "L",
+        "W",
+        "L",
+        "L"
+      ],
+      "clubEn": "Al Bukayriyah",
+      "next": {
+        "club": "الأنوار",
+        "logo": "./assets/ext/c-57363.png"
       }
     }
   ],
@@ -15284,11 +15284,11 @@
           "accurate_pass": 64,
           "big_chance_created": 18,
           "total_att_assist": 53,
-          "accurate_long_balls": 94,
+          "accurate_long_balls": 93,
           "won_contest": 4,
           "defensive_contributions": 94,
-          "total_tackle": 90,
-          "interception": 81,
+          "total_tackle": 89,
+          "interception": 80,
           "effective_clearance": 88,
           "outfielder_block": 95,
           "ball_recovery": 66,
@@ -15507,7 +15507,7 @@
           "goals": 18,
           "goal_assist": 88,
           "_goals_and_goal_assist": 72,
-          "rating": 84,
+          "rating": 85,
           "mins_played": 78,
           "goals_per_90": 7,
           "ontarget_scoring_att": 31,
@@ -16881,7 +16881,7 @@
           "rating": 81,
           "mins_played": 55,
           "goals_per_90": 84,
-          "ontarget_scoring_att": 91,
+          "ontarget_scoring_att": 90,
           "total_scoring_att": 98,
           "touches_in_opp_box": 80,
           "accurate_pass": 25,
@@ -17209,7 +17209,7 @@
           "defensive_contributions": 42,
           "total_tackle": 75,
           "interception": 62,
-          "effective_clearance": 36,
+          "effective_clearance": 35,
           "outfielder_block": 37,
           "ball_recovery": 20,
           "poss_won_att_3rd": 67,
@@ -17517,7 +17517,7 @@
           "rating": 80,
           "mins_played": 70,
           "goals_per_90": 75,
-          "ontarget_scoring_att": 91,
+          "ontarget_scoring_att": 90,
           "total_scoring_att": 79,
           "touches_in_opp_box": 97,
           "accurate_pass": 7,
@@ -17665,7 +17665,7 @@
         "2026/2027": {
           "goals": 38,
           "_goals_and_goal_assist": 34,
-          "rating": 39,
+          "rating": 42,
           "mins_played": 26,
           "goals_per_90": 71,
           "ontarget_scoring_att": 57,
@@ -17682,7 +17682,7 @@
           "interception": 67,
           "effective_clearance": 47,
           "ball_recovery": 93,
-          "poss_won_att_3rd": 81,
+          "poss_won_att_3rd": 79,
           "fouls": 6,
           "yellow_card": 15
         }
@@ -17921,7 +17921,7 @@
       },
       "ranksBySeason": {
         "2026/2027": {
-          "rating": 76,
+          "rating": 77,
           "mins_played": 90,
           "ontarget_scoring_att": 59,
           "total_scoring_att": 76,
@@ -17938,7 +17938,7 @@
           "effective_clearance": 58,
           "outfielder_block": 69,
           "ball_recovery": 20,
-          "penalty_conceded": 55,
+          "penalty_conceded": 54,
           "error_lead_to_shot": 61,
           "poss_won_att_3rd": 26,
           "fouls": 53,
@@ -19934,14 +19934,14 @@
         "club": "الوحدة",
         "logo": "./assets/ext/c-9976.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 6,
-        "d": 9,
+        "d": 10,
         "l": 1,
         "gf": 31,
         "ga": 20,
         "gd": 11,
-        "pts": 27,
+        "pts": 28,
         "form": [
           "W",
           "D",
@@ -19987,19 +19987,19 @@
         "logo": "./assets/ext/c-24240.png",
         "isZulfi": false,
         "p": 17,
-        "w": 6,
+        "w": 7,
         "d": 6,
-        "l": 5,
-        "gf": 22,
+        "l": 4,
+        "gf": 25,
         "ga": 23,
-        "gd": -1,
-        "pts": 24,
+        "gd": 2,
+        "pts": 27,
         "form": [
-          "D",
           "D",
           "W",
           "L",
-          "L"
+          "L",
+          "W"
         ],
         "clubEn": "Al Najma",
         "next": {
@@ -20016,16 +20016,16 @@
         "w": 5,
         "d": 8,
         "l": 4,
-        "gf": 16,
+        "gf": 18,
         "ga": 16,
-        "gd": 0,
+        "gd": 2,
         "pts": 23,
         "form": [
           "W",
           "W",
-          "W",
           "L",
-          "D"
+          "D",
+          "W"
         ],
         "clubEn": "Al-Orobah FC",
         "next": {
@@ -20165,43 +20165,17 @@
       },
       {
         "pos": 14,
-        "club": "الأخدود",
-        "logo": "./assets/ext/c-55794.png",
-        "isZulfi": false,
-        "p": 17,
-        "w": 3,
-        "d": 5,
-        "l": 9,
-        "gf": 23,
-        "ga": 32,
-        "gd": -9,
-        "pts": 14,
-        "form": [
-          "W",
-          "W",
-          "L",
-          "L",
-          "L"
-        ],
-        "clubEn": "Al Akhdoud",
-        "next": {
-          "club": "الطائي",
-          "logo": "./assets/ext/c-14904.png"
-        }
-      },
-      {
-        "pos": 15,
         "club": "جدة",
         "logo": "./assets/ext/c-49228.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 3,
-        "d": 5,
+        "d": 6,
         "l": 8,
         "gf": 11,
         "ga": 22,
         "gd": -11,
-        "pts": 14,
+        "pts": 15,
         "form": [
           "L",
           "D",
@@ -20216,33 +20190,33 @@
         }
       },
       {
-        "pos": 16,
-        "club": "البكيرية",
-        "logo": "./assets/ext/c-55798.png",
+        "pos": 15,
+        "club": "الأخدود",
+        "logo": "./assets/ext/c-55794.png",
         "isZulfi": false,
         "p": 17,
         "w": 3,
-        "d": 3,
-        "l": 11,
-        "gf": 18,
-        "ga": 32,
-        "gd": -14,
-        "pts": 12,
+        "d": 5,
+        "l": 9,
+        "gf": 23,
+        "ga": 34,
+        "gd": -11,
+        "pts": 14,
         "form": [
-          "L",
-          "L",
-          "L",
           "W",
+          "L",
+          "L",
+          "L",
           "L"
         ],
-        "clubEn": "Al Bukayriyah",
+        "clubEn": "Al Akhdoud",
         "next": {
-          "club": "الأنوار",
-          "logo": "./assets/ext/c-57363.png"
+          "club": "الطائي",
+          "logo": "./assets/ext/c-14904.png"
         }
       },
       {
-        "pos": 17,
+        "pos": 16,
         "club": "الجندل",
         "logo": "./assets/ext/c-55796.png",
         "isZulfi": false,
@@ -20268,7 +20242,7 @@
         }
       },
       {
-        "pos": 18,
+        "pos": 17,
         "club": "هجر",
         "logo": "./assets/ext/c-8944.png",
         "isZulfi": false,
@@ -20291,6 +20265,32 @@
         "next": {
           "club": "الصقر",
           "logo": "./assets/ext/c-55669.png"
+        }
+      },
+      {
+        "pos": 18,
+        "club": "البكيرية",
+        "logo": "./assets/ext/c-55798.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 2,
+        "d": 3,
+        "l": 12,
+        "gf": 18,
+        "ga": 35,
+        "gd": -17,
+        "pts": 9,
+        "form": [
+          "L",
+          "L",
+          "W",
+          "L",
+          "L"
+        ],
+        "clubEn": "Al Bukayriyah",
+        "next": {
+          "club": "الأنوار",
+          "logo": "./assets/ext/c-57363.png"
         }
       }
     ],
@@ -60654,7 +60654,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798555406188,
+  "_updatedAt": 1798558946768,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
