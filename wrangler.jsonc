@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-17",
   // صفحات محركات البحث تُبنى مع كل رفع
   "build": { "command": "node scripts/build-seo.mjs" },
+  // كل دقيقة: التقاط أرقام المباراة وقت اللعب، وخارج وقتها يخرج فورًا
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true },
   "assets": { "directory": ".", "binding": "ASSETS" },
   // ترجمة نصوص اللوحة إلى الإنجليزية

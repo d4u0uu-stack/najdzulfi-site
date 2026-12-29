@@ -5258,7 +5258,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=16"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=17"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -6196,7 +6196,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=16");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=17");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6211,6 +6211,7 @@ footer{background:var(--m-bg)!important}
 
       const tabs = [
         ["pstats", "إحصائيات اللاعبين"],
+        ["cover", "تغطية المباراة"],
         ["today", "تغريدات اليوم"],
         ["tweets", "صانع التغريدات"],
         ["articles", "المقالات"],
@@ -6226,8 +6227,8 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs", "compare", "tweets", "today", "preds"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : nzStudio.view(state.dbTab);
+      if (["pstats", "articles", "clubs", "compare", "tweets", "today", "preds", "cover"].includes(state.dbTab)) {
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();

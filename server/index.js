@@ -1,6 +1,7 @@
 // خادم الموقع: رسائل "تواصل معنا" ودخول لوحة التحكم.
 // الملفات الثابتة تقدمها Cloudflare مباشرة، ولا يصل هنا إلا ما لا يطابق ملفاً.
 import { DurableObject } from "cloudflare:workers";
+import { everyMin, marksFor, readMatch, snapshot } from "./live.js";
 
 const REPO_API = "https://api.github.com/repos/d4u0uu-stack/najdzulfi-site";
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -195,6 +196,7 @@ export class SiteStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS stat (day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind, key)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS visit (day TEXT NOT NULL, id TEXT NOT NULL, last INTEGER NOT NULL, visits INTEGER NOT NULL, views INTEGER NOT NULL, secs INTEGER NOT NULL, PRIMARY KEY (day, id)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS live (match TEXT NOT NULL, mark TEXT NOT NULL, at INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (match, mark)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS visitor (id TEXT PRIMARY KEY, first TEXT NOT NULL) WITHOUT ROWID;
     `);
   }
@@ -252,6 +254,56 @@ export class SiteStore extends DurableObject {
 
   setConfig(key, value) {
     this.sql.exec("INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value);
+  }
+
+  // ---- أرقام المباراة أثناء اللعب: يشتغل كل دقيقة، ولا يقرأ من المصدر إلا وقت المباراة
+  saveConfig(key, obj) { this.setConfig(key, JSON.stringify(obj)); }
+  readConfig(key) { try { return JSON.parse(this.config(key) || "null"); } catch { return null; } }
+
+  async livePlan(now) {
+    const old = this.readConfig("live_plan"), busy = old && !old.done && now > old.ko - 5 * MINUTE && now < old.ko + 5.5 * HOUR;
+    if (busy || (old && now - old.seen < 20 * MINUTE)) return old;
+    const res = await this.env.ASSETS.fetch(new Request("https://site/data.json"));
+    const n = res.ok ? (await res.json()).nextMatch || {} : {}, ko = Date.parse(n.targetIso), id = String(n.fotmobId || "");
+    // نفس المباراة بنفس الموعد: نكمل عليها، ولو تأجلت نبدأ من جديد
+    const plan = !/^\d+$/.test(id) || isNaN(ko) ? { ...(old || { id: "", ko: 0, done: true }), seen: now }
+      : old && old.id === id && old.ko === ko ? { ...old, seen: now } : { id, ko, home: n.home, away: n.away, seen: now };
+    this.saveConfig("live_plan", plan);
+    return plan;
+  }
+
+  async liveTick() {
+    const now = Date.now(), plan = await this.livePlan(now);
+    if (!plan.id) return;
+    const st = this.readConfig("live_state") || {}, gap = everyMin(plan, now);
+    // خارج وقت المباراة: قراءة تجربة كل 12 ساعة حتى نعرف قبل المباراة أن المصدر يفتح
+    if (!gap && (plan.done || now - (st.tried || 0) < 12 * HOUR)) return;
+    if (gap && now - (st.tried || 0) < gap * MINUTE - 20_000) return;
+    if (now < (st.wait || 0)) return;
+    this.saveConfig("live_state", { ...st, tried: now });
+    try {
+      const snap = snapshot(await readMatch(plan.id), now), saved = {};
+      for (const r of this.sql.exec("SELECT mark, data FROM live WHERE match = ?", plan.id)) saved[r.mark] = JSON.parse(r.data);
+      const put = (mark, d) => this.sql.exec("INSERT INTO live (match, mark, at, data) VALUES (?, ?, ?, ?) ON CONFLICT (match, mark) DO UPDATE SET at = excluded.at, data = excluded.data", plan.id, mark, now, JSON.stringify(d));
+      for (const mark of marksFor(snap, saved)) put(mark, mark === "HT" && snap.phase !== "HT" ? { ...snap, late: 1 } : snap);
+      if (gap) put("now", snap);
+      if (snap.phase === "FT" && !plan.ended) this.saveConfig("live_plan", { ...plan, ended: now });
+      if (snap.phase === "off") this.saveConfig("live_plan", { ...plan, done: true });
+      this.saveConfig("live_state", { tried: now, ok: now, match: plan.id, phase: snap.phase, min: snap.min, hs: snap.hs, as: snap.as, stats: snap.stats.length, players: Object.keys(snap.players).length });
+    } catch (err) {
+      // المصدر رفض: نحترم الرفض وننتظر، وبعد 3 مرات نوقف لهذه المباراة
+      const no = [401, 403, 429].includes(err.status) ? (st.no || 0) + 1 : st.no || 0;
+      this.saveConfig("live_state", { ...st, tried: now, error: String(err.message).slice(0, 80), errorAt: now, no, wait: err.status === 429 || err.status === 403 ? now + 15 * MINUTE : 0 });
+      if (no >= 3) this.saveConfig("live_plan", { ...plan, done: true });
+    }
+  }
+
+  liveReport(match, full) {
+    const plan = this.readConfig("live_plan") || {}, id = match || plan.id || "", out = { plan, state: this.readConfig("live_state") || {}, match: id };
+    const rows = this.sql.exec("SELECT mark, at, data FROM live WHERE match = ? ORDER BY at", id).toArray();
+    out.marks = rows.map(r => r.mark);
+    if (full) out.snaps = Object.fromEntries(rows.map(r => [r.mark, JSON.parse(r.data)]));
+    return out;
   }
 
   // مفتاح تشفير الكوكي، يُنشأ مرة واحدة ويبقى هنا
@@ -384,6 +436,13 @@ async function handleApi(request, env, url) {
     return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   }
 
+  // حالة الالتقاط للكل (وقته وأسماء اللقطات)، والأرقام نفسها لمن دخل الصفحة الخاصة
+  if (route === "GET /api/live") {
+    const id = url.searchParams.get("m") || "";
+    if (id && !/^\d{1,15}$/.test(id)) return json({ error: "invalid" }, 400);
+    return json(await store.liveReport(id, await store.validSession(bearer(request))));
+  }
+
   if (route === "GET /api/login") return json({ ready: await store.hasPasscode() });
 
   if (route === "POST /api/login") {
@@ -468,6 +527,9 @@ async function handleApi(request, env, url) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(env.STORE.get(env.STORE.idFromName("site")).liveTick());
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) {

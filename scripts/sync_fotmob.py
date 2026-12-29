@@ -230,7 +230,10 @@ def use_federation_dates(matches, federation):
     done = {(m["home"], m["away"]) for m in matches if m["finished"]}
     fed = [m for m in federation if (m["home"], m["away"]) not in done]
     pairs = {(m["home"], m["away"]) for m in fed}
-    return [m for m in matches if m["finished"] or (m["home"], m["away"]) not in pairs] + fed
+    # رقم المباراة في المصدر يبقى معها، ويحتاجه التقاط الأرقام وقت اللعب
+    ids = {(m["home"], m["away"]): m["id"] for m in matches if not m["finished"]}
+    return ([m for m in matches if m["finished"] or (m["home"], m["away"]) not in pairs]
+            + [{**m, "fm": ids.get((m["home"], m["away"]))} for m in fed])
 
 
 def load_source():
@@ -388,7 +391,10 @@ def merge_fixtures(data, matches, logos):
         "dateText": f"{ar_date(m['ko'])} | {ar_time(m['ko'])}",
         "dateTextEn": m["ko"].strftime("%b ") + str(m["ko"].day) + m["ko"].strftime(" | %I:%M %p KSA"),
         "targetIso": m["ko"].astimezone(timezone.utc).isoformat(),
+        "fotmobId": m.get("fm") or (m["id"] if str(m["id"]).isdigit() else None),
     })
+    if not nxt["fotmobId"]:
+        del nxt["fotmobId"]
     data["nextMatch"] = nxt
 
 
