@@ -5247,7 +5247,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [hl, al, ...pics] = await Promise.all([load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=12"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=13"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -6179,7 +6179,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=12");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=13");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6195,13 +6195,13 @@ footer{background:var(--m-bg)!important}
       const tabs = [
         ["pstats", "إحصائيات اللاعبين"],
         ["today", "تغريدات اليوم"],
+        ["tweets", "صانع التغريدات"],
         ["articles", "المقالات"],
         ["clubs", "مقارنة الأندية"],
+        ["compare", "مقارنة اللاعبين"],
         ["players", "ملفات اللاعبين"],
         ["matches", "أرشيف المباريات"],
         ["seasons", "إحصائيات المواسم"],
-        ["compare", "مقارنة اللاعبين"],
-        ["tweets", "صانع التغريدات"],
         ["backup", "النسخ والإعدادات"]
       ];
       const squad = (APP_DATA.players || []).filter(p => !isCoachRecord(p));

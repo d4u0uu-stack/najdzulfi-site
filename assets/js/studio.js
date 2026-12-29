@@ -627,17 +627,17 @@
     return out;
   }
   function artSubs() {
-    const list = scoped(), out = [["title", `بدلاء الزلفي ${scopeWords(list)}`]], ev = list.flatMap(x => evs(x).filter(e => e.type === "sub" && e.side === x.side).map(e => ({ ...e, x })));
+    const list = scoped(), out = [["title", `🔄 | بدلاء الزلفي ${scopeWords(list)}`]], ev = list.flatMap(x => evs(x).filter(e => e.type === "sub" && e.side === x.side).map(e => ({ ...e, x })));
     if (!ev.length) return [["none", "ما فيه تبديلات مسجلة لهذه الفترة"]];
     const wit = new Set(ev.map(e => e.x.m.id)).size, rows = list.flatMap(x => x.team.filter(r => !r.start && r.played)), g = rows.filter(r => r.s.goals).map(r => [r.name, r.s.goals]), a = rows.filter(r => r.s.assists).map(r => [r.name, r.s.assists]);
     const add = l => { const o = {}; l.forEach(([n, v]) => { o[n] = (o[n] || 0) + v; }); return Object.entries(o).sort((p, q) => q[1] - p[1]); }, G = add(g), A = add(a), t = l => l.reduce((s, q) => s + q[1], 0);
     if (list.length === 1) out.push(["list", `التبديلات: ${ev.map(e => `${e.name} بدل ${e.out} (${e.min})`).join("، ")}`]);
     else { out.push(["n", `أجرى الزلفي ${count(ev.length, "تبديلًا واحدًا", "تبديلين", "تبديلات", "تبديلًا")} في ${N.match(wit)}، بمعدل ${oneDp(ev.length / wit)} في المباراة`]);
       const first = list.map(x => ev.filter(e => e.x === x).map(e => parseInt(e.min, 10)).sort((p, q) => p - q)[0]).filter(Boolean); out.push(["first", `متوسط أول تبديل عند الدقيقة ${Math.round(first.reduce((s, m) => s + m, 0) / first.length)}`]); }
-    out.push(["goals", G.length ? `سجل البدلاء ${N.goal(t(G))}: ${names(G, 5)}${G.length > 5 ? " وغيرهم" : ""}` : "لم يسجل البدلاء أي هدف"]);
-    if (A.length) out.push(["assists", `صنع البدلاء ${N.goal(t(A))}: ${names(A, 5)}${A.length > 5 ? " وغيرهم" : ""}`]);
-    if (list.length > 1) { out.push(["most", `أكثر من دخل بديلًا: ${names(tally(ev.map(e => e.name)), 3)}`], ["off", `أكثر من خرج مستبدلًا: ${names(tally(ev.map(e => e.out)), 3)}`]); }
-    const best = rows.filter(r => r.s.rating_title && r.s.minutes_played >= 10).sort((p, q) => q.s.rating_title - p.s.rating_title)[0]; if (best) out.push(["best", `أعلى تقييم لبديل: ${best.name} بـ${Number(best.s.rating_title).toFixed(1)} أمام ${best.x.opp}`]);
+    const both = [...new Set([...G, ...A].map(q => q[0]))].map(n => [n, (G.find(q => q[0] === n) || [0, 0])[1], (A.find(q => q[0] === n) || [0, 0])[1]]).sort((p, q) => q[1] + q[2] - p[1] - p[2] || q[1] - p[1]), rows_ = (head, l) => `${head}\n${l.map(q => `${q[0]}: ${q[1]}`).join("\n")}`;
+    out.push(["goals", both.length ? rows_("⚽ مساهمات البدلاء:", both.slice(0, 5).map(q => [q[0], [q[1] && nmG(q[1]), q[2] && nA(q[2])].filter(Boolean).join(" و")])) : "لم يسجل البدلاء أي هدف", false, `مساهمات البدلاء (${t(G)} تسجيل، ${t(A)} صناعة)`]);
+    if (list.length > 1) out.push(["most", rows_("🔄 الأكثر دخولًا كبدلاء:", tally(ev.map(e => e.name)).slice(0, 3).map(q => [q[0], nmT(q[1])]))], ["off", rows_("↩️ الأكثر استبدالًا:", tally(ev.map(e => e.out)).slice(0, 3).map(q => [q[0], nmT(q[1])]))]);
+    const best = rows.filter(r => r.s.rating_title && r.s.minutes_played >= 10).sort((p, q) => q.s.rating_title - p.s.rating_title)[0]; if (best) out.push(["best", `⭐ أعلى تقييم لبديل: ${best.name} (${Number(best.s.rating_title).toFixed(1)}) أمام ${best.x.opp}`]);
     return out;
   }
   function artCards() {
@@ -753,17 +753,17 @@
     }
     const rows = cmpRows(kind); return { title: { all: `مقارنة شاملة، موسم ${SEASON}`, results: `النتائج في الدوري، موسم ${SEASON}`, stats: `إحصائيات الفريقين، موسم ${SEASON}` }[kind], all: rows, rows: rows.filter(r => { const k = kind + ":" + r[0]; return st.cmpOn[k] === undefined ? r[5] : st.cmpOn[k]; }) };
   }
+  const DUELS = n => count(n, "رقم واحد", "رقمين", "أرقام", "رقمًا");
   function cmpText() {
-    const o = rival(), d = cmpData(), z = d.rows || [], up = z.filter(r => r[4] > 0).length, dn = z.filter(r => r[4] < 0).length, L = [`الزلفي × ${o} | ${d.title}`];
-    if (d.lists) [ZULFI, o].forEach((c, i) => L.push(`${c}:\n` + (d.lists[i].map((p, n) => `${n + 1}- ${p[0]}: ${p[1]}`).join("\n") || "لا توجد أرقام")));
-    else if (d.games) {
-      if (!d.games.length) L.push(`لا توجد مواجهات مسجلة بين الفريقين منذ موسم ${PREV}`);
-      else L.push(`التقى الفريقان ${N.recov(d.games.length)}، ${recWords(rec(d.games), "الزلفي")}`, d.games.map(x => `• ${x.m.date}: الزلفي ${x.gf}-${x.ga} ${o}${x.cup ? " (الكأس)" : ""}`).join("\n"));
-    } else {
-      L.push(z.map(r => `• ${r[1]}: الزلفي ${r[2]} | ${o} ${r[3]}`).join("\n"));
-      if (up + dn > 2) L.push(up === dn ? `الفريقان متساويان في عدد الأرقام المتفوق فيها (${up} لكل فريق)` : `${up > dn ? "الزلفي" : o} يتفوق في ${count(Math.max(up, dn), "رقم واحد", "رقمين", "أرقام", "رقمًا")} من أصل ${z.length} في هذه المقارنة`);
+    const o = rival(), d = cmpData(), z = d.rows || [], up = z.filter(r => r[4] > 0).length, dn = z.filter(r => r[4] < 0).length, L = [], end = b => `${b}\n\n${matchEnd(b)}`;
+    if (d.lists) {
+      const [e, say] = { goals: ["⚽", nmG], goal_assist: ["🎯", nA], rating: ["⭐", String], _goals_and_goal_assist: ["🔥", v => count(Number(v), "مساهمة واحدة", "مساهمتان", "مساهمات", "مساهمة")], total_att_assist: ["🔑", v => count(Number(v), "فرصة واحدة", "فرصتان", "فرص", "فرصة")] }[S().cmp];
+      return end([`${e} | ${d.title} في دوري الأولى`, ...[ZULFI, o].map((c, i) => `${c}:\n` + (d.lists[i].map((p, n) => `${n + 1}- ${p[0]}: ${say(S().cmp === "rating" ? p[1] : Number(p[1]))}`).join("\n") || "لا توجد أرقام"))].join("\n\n"));
     }
-    return L.join("\n\n") + "\n\n#الزلفي #طواحين_نجد";
+    if (d.games) return end(d.games.length ? h2hBody(d.games, o) : `📊 | الزلفي × ${o}\n\nلا توجد مواجهات مسجلة بين الفريقين منذ موسم ${PREV2}.`);
+    L.push(`📊 | الزلفي × ${o}\n${d.title}`, z.map(r => `• ${r[1]}: ${r[2]} | ${r[3]}`).join("\n"));
+    if (up + dn > 2) L.push(up === dn ? `الفريقان متساويان، وكل منهما يتفوق في ${DUELS(up)} من أصل ${z.length}.` : `يتفوق ${up > dn ? "الزلفي" : o} في ${DUELS(Math.max(up, dn))} من أصل ${z.length}.`);
+    return end(L.join("\n\n"));
   }
   async function drawClubs(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", o = rival(), d = cmpData();
@@ -920,7 +920,7 @@
   }
   async function drawArticle(cv) {
     const st = S(), size = st.size, wide = size === "wide", ph = wide ? 900 : size === "story" ? 800 : 480;
-    const parts = articleText().replace(/▪️/g, "•").replace(/#\S+/g, "").trim().split(/\n\s*\n/).map(s => s.trim()).filter(Boolean), title = (parts.shift() || "").replace(/^\S+ \| /, ""); // الرمز في النص فقط
+    const parts = plainText(articleText()).replace(/▪️/g, "•").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean), title = (parts.shift() || "").replace(/^\S+ \| /, ""); // الرمز في النص فقط
     const { c, W, H } = await base(cv, size, st.photo, ph);
     if (wide && st.photo) { c.fillStyle = "rgba(11,11,14,.78)"; c.fillRect(0, 0, W, H); }
     const X = W - 64, bottom = H - (size === "story" ? 250 : 120); let y0 = st.photo && !wide ? ph - 90 : size === "story" ? 360 : wide ? 110 : 150;
@@ -934,22 +934,135 @@
     lines.forEach(l => { c.fillStyle = "#E85F12"; rr(c, X - 6, y + 4, 6, l.length * px * 1.6 - 8, 3); c.fill(); font(c, px, 600); c.fillStyle = "#EDEDF1"; l.forEach(t => { c.fillText(t, X - 30, y + px * 1.12); y += px * 1.6; }); y += gap(); });
     foot(c, W, H, size);
   }
+  // ---------- أشكال الصور مثل تصاميم الحساب: «بطاقة الأرقام» البيج، و«ماقبل المواجهة» على صورة، و«زجاجي»
+  const LOOKS = [["card", "بطاقة الأرقام"], ["photo", "على صورة"], ["glass", "زجاجي"]], LOOK_OF = { articles: "photo", clubs: "glass", compare: "glass" };
+  const look = () => (S().looks || {})[state.dbTab] || LOOK_OF[state.dbTab] || "card";
+  const INK = "#17130F", BEIGE = "#EEE4D9", CREAM = "#F8F1E7", GREEN = "#1E8A4E", ORANGE = "#F28C28", isTags = l => /^[\s|\u200f]*(#\S+[\s|]*)+$/.test(l);
+  const plainText = t => { const l = t.replace(/\u200f/g, "").trim().split("\n"); while (l.length > 1 && (!l[l.length - 1].trim() || isTags(l[l.length - 1]))) l.pop(); return l.join("\n").replace(/#/g, "").replace(/(\p{L})_(?=\p{L})/gu, "$1 "); };
+  const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : ["tweets", "today"].includes(state.dbTab) ? imageText() : statsText();
+  const EMO = /^\p{Extended_Pictographic}\ufe0f?(?:\p{Extended_Pictographic}\ufe0f?)* ?/u, BUL = /^(?:▪️|•) ?/;
+  // النص إلى عنوان وفقرات وأسطر: السطر «الوصف: الرقم»، أو «الوصف: رقم | رقم»، أو جملة
+  function parse(t) {
+    const parts = plainText(t).split(/\n\s*\n/).map(b => b.split("\n").map(l => l.trim()).filter(Boolean)).filter(b => b.length), head = parts.shift() || [""], title = head[0].replace(EMO, "").replace(/^\| /, "").replace(/:$/, "");
+    const row = l => {
+      const x = l.replace(BUL, "").replace(/\.$/, ""), two = /^(.+?): (\S+(?: \S+)?) \| (\S+(?: \S+)?)$/.exec(x); if (two && !/:/.test(two[2] + two[3])) return [{ k: two[1], a: two[2], b: two[3] }];
+      if (/ \| /.test(x) && x.split(" | ").every(q => /^[^:]+: \S+$/.test(q))) return x.split(" | ").map(q => ({ k: q.split(": ")[0], v: q.split(": ")[1] }));
+      const one = /^(.+?): (.+)$/.exec(x), dash = /^(\S+) — (.+)$/.exec(x), num = /^(\p{Extended_Pictographic}\ufe0f? ?)?(\d[\d.,%]*) (.+)$/u.exec(x); const who = one && /^(\D+) \(([\d.,%]+)\)$/.exec(one[2]); return [who ? { k: `${one[1]}: ${who[1]}`, v: who[2] } : one ? { k: one[1], v: one[2] } : dash ? { k: dash[1], v: dash[2] } : num && num[3].length < 46 && !/ \d{4}$/.test(num[3]) ? { k: (num[1] || "") + num[3].replace(/^(\S+?)ًا(?= |$)/, "$1"), v: num[2] } : { t: x }];
+    };
+    const listy = l => BUL.test(l) || EMO.test(l) || /^\d+- /.test(l) || (/^[^:]{2,28}: \S/.test(l) && l.length < 60) || /^\S+ — /.test(l) || / \| /.test(l);
+    const blocks = [], push = b => {
+      if (b.length === 1 && !BUL.test(b[0]) && !(EMO.test(b[0]) && /: \S/.test(b[0]))) return blocks.push({ p: b[0] });
+      let h = ""; const ends = /:(?: ?\p{Extended_Pictographic}\ufe0f?)?$/u; if (b.length > 1 && (ends.test(b[0]) || (!BUL.test(b[0]) && !listy(b[0]))) && b.slice(1).every(listy)) h = b.shift().replace(BUL, "").replace(ends, "");
+      if (!h && !b.every(listy)) return b.forEach(l => blocks.push({ p: l })); blocks.push({ h, rows: b.flatMap(row) });
+    }; parts.forEach(push);
+    return { title, sub: head.slice(1).join(" "), blocks };
+  }
+  const inked = {}; async function inkLogo(color) { // شعار الطواحين بلون غامق على الخلفية الفاتحة
+    if (inked[color]) return inked[color]; const g = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo); if (!g) return null;
+    const q = document.createElement("canvas"); q.width = g.width; q.height = g.height; const x = q.getContext("2d"); x.drawImage(g, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, q.width, q.height); return inked[color] = q;
+  }
+  const crestOf = c => img((tableRow(c) || {}).logo), clubIn = t => / × /.test(t) ? undefined : [ZULFI, ...leagueClubsAll()].find(c => t === c || t.startsWith(c + "،") || t.startsWith(c + " ")), leagueClubsAll = () => (APP_DATA.standings || []).map(r => r.club);
+  const inside = (c, g, cx, cy, s) => { if (!g) return; const k = Math.min(s / g.width, s / g.height); c.drawImage(g, cx - g.width * k / 2, cy - g.height * k / 2, g.width * k, g.height * k); };
+  const personIn = t => squad().find(p => t.includes(nameOf(p)));
+  function sides(P) { // اسما الطرفين لأسطر «رقم | رقم»
+    const x = P.title.replace(/^بين (?=.+ × )/, "").split(" × "), s = / (\d+)-(\d+) /.exec(P.title), y = /(\d{4}) مقابل (\d{4})/.exec(P.title);
+    if (state.dbTab === "compare") return pairOf().map(p => ({ n: p.n, club: p.c, face: facePhoto(p) })); const a = x.length === 2 ? x : s ? P.title.split(s[0]) : y ? [y[1], y[2]] : null; return a && a.map(n => ({ n, club: clubIn(n) }));
+  }
+  function paintLight(c, W, H) { c.fillStyle = BEIGE; c.fillRect(0, 0, W, H); const g = c.createRadialGradient(W, 0, 0, W, 0, W); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  function lightFoot(c, W, H, size, note) {
+    const y = H - (size === "story" ? 170 : 50), n = APP_DATA.nextMatch || {}, z = tableRow(ZULFI), pill = z ? `الجولة ${z.p}` : SEASON; c.direction = "rtl"; c.textAlign = "right"; fit(c, note, 25, 700, W * .55, 14); c.fillStyle = INK; c.fillText(note, W - 64, y);
+    font(c, 24, 800); const w = c.measureText(pill).width + 44; rr(c, 64, y - 34, w, 48, 24); c.fillStyle = INK; c.fill(); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(pill, 64 + w / 2, y); c.direction = "ltr"; c.textAlign = "left"; font(c, 24, 700); c.fillStyle = "#6B5F53"; c.fillText("@najdzulfi", 64 + w + 18, y); c.direction = "rtl"; c.textAlign = "right";
+  }
+  async function drawCard(cv) {
+    const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic"; paintLight(c, W, H);
+    const P = parse(lookText()), who = state.dbTab === "articles" || !["tweets", "today", "clubs", "compare"].includes(state.dbTab) ? (state.dbTab === "articles" && st.art !== "player" ? personIn(P.title) : player()) : personIn(P.title), top = story ? 150 : 48, X = W - 64, pair = sides(P);
+    const pic = st.photo ? await img(st.photo) : who && who.photo && !pair ? await img(who.photo) : null, logo = await inkLogo(INK); let y = top, room = W - 64 - 64 - 150, headH = 150;
+    if (pic) { // صورة اللاعب أو المدرب في الجهة اليسار واسمه تحتها
+      const ph = wide ? 220 : story ? 340 : 280, pw = ph; c.save(); rr(c, 64, top, pw, ph, 40); c.clip(); c.fillStyle = "#D9CBB8"; c.fillRect(64, top, pw, ph); cover(c, pic, 64, top, pw, ph, 0); c.restore(); rr(c, 64, top, pw, ph, 40); c.lineWidth = 6; c.strokeStyle = GREEN; c.stroke();
+      room = W - 64 - 64 - pw - 40; headH = ph + 24; inside(c, logo, X - 52, y + 44, 116); y += 112;
+      if (who && !st.photo) { headH += 14; const n = nameOf(who); fit(c, n, 28, 800, pw - 40, 14); const w = Math.max(150, c.measureText(n).width + 44); rr(c, 64 + pw / 2 - w / 2, top + ph - 30, w, 52, 26); c.fillStyle = ORANGE; c.fill(); c.textAlign = "center"; c.fillStyle = INK; c.fillText(n, 64 + pw / 2, top + ph + 6); c.textAlign = "right"; }
+    } else inside(c, logo, 64 + 62, top + 52, 128);
+    let tp = wide ? 46 : 54, tl; do { font(c, tp, 900); tl = wrap(c, P.title, room); } while (tl.length > (pic ? 3 : 2) && (tp -= 2) > 26); c.fillStyle = INK; tl.forEach(l => { c.fillText(l, X, y + tp); y += tp * 1.34; });
+    if (P.sub) { fit(c, P.sub, 30, 800, room, 18); c.fillStyle = "#D9640F"; c.fillText(P.sub, X, y + 32); y += 48; }
+    y = Math.max(y + 14, top + headH); const bottom = H - (story ? 250 : 104), B = P.blocks, clubs = B.filter(b => b.rows && b.h && clubIn(b.h)), split = clubs.length === 2;
+    if (split) clubs.forEach(b => b.rows.forEach(r => { if (r.v) r.v = r.v.replace(/^(\d+) أهداف$|^(\d+) هدفًا$/, "$1$2").replace(/^هدفان$/, "2").replace(/^هدف واحد$/, "1"); }));
+    // أعمدة: بطاقتا الفريقين جنب بعض، والعريض يوزع البطاقات على عمودين
+    const cards = B.filter(b => b.rows), paras = i => B.map((b, j) => [b, j]).filter(q => q[0].p); let L; // ترتيب الرسم: صفوف، كل صف فيه بطاقة أو بطاقتين
+    if (split) { const first = B.indexOf(clubs[0]), i2 = B.indexOf(clubs[1]); L = B.map((b, j) => j === i2 ? null : j === first ? [clubs[0], clubs[1]] : [b]).filter(Boolean); }
+    else if (wide && cards.length > 1) { L = []; B.forEach(b => { const l = L[L.length - 1]; if (b.rows && l && l.length === 1 && l[0].rows) l.push(b); else L.push([b]); }); }
+    else if (wide && cards.length === 1 && cards[0].rows.length > 5) { L = B.map(b => b.rows ? (n => [{ h: b.h, rows: b.rows.slice(0, n), twin: 1 }, { h: "", rows: b.rows.slice(n), twin: 1 }])(Math.ceil(b.rows.length / 2)) : [b]); }
+    else L = B.map(b => [b]);
+    const gap = 16, dual = b => b.rows.some(r => r.a != null), hh = b => b.h || (dual(b) && pair), long = (r, w, px) => { if (r.t == null && !(r.v && r.v.length > 16)) return 1; font(c, px, 700); return Math.min(3, wrap(c, r.t != null ? r.t : `${r.k}: ${r.v}`, w - 76).length); };
+    const colW = r => (W - 128 - (r.length - 1) * gap) / r.length, rowsH = (b, w, k) => b.rows.reduce((a, r) => { const n = long(r, w, 30 * k); return a + (n > 1 ? n * 42 * k + 24 * k : 66 * k) + 9 * k; }, 0), blockH = (b, w, k) => { if (b.p) { font(c, 33 * k, 700); return wrap(c, b.p, w - 24).length * 50 * k; } return 32 * k + (hh(b) ? (dual(b) && pair ? 108 : 74) * k : 0) + rowsH(b, w, k); };
+    const total = k => L.reduce((a, r) => a + Math.max(...r.map(b => blockH(b, colW(r), k))), 0) + gap * (L.length - 1); let k = cards.length ? 1.8 : 1.5; while (total(k) > bottom - y && k > .4) k -= .02;
+    const free = bottom - y - total(k); y += Math.max(0, free / 2 - 10) * (story ? .8 : .7);
+    const faces = {}; for (const b of cards) { const n = b.h && clubIn(b.h); if (n) faces[b.h] = await crestOf(n); } const pics = pair ? await Promise.all(pair.map(async p => (p.face && await img(p.face)) || (p.club && await crestOf(p.club)))) : [];
+    const hot = v => /^(الأول|1)$/.test(v);
+    for (const r of L) {
+      const w = colW(r), rh = Math.max(...r.map(b => blockH(b, w, k)));
+      r.forEach((b, ci) => {
+        const x = W - 64 - w - ci * (w + gap); let yy = y;
+        if (b.p) { font(c, 33 * k, 700); c.fillStyle = INK; c.textAlign = "right"; wrap(c, b.p, w - 24).forEach(l => { c.fillText(l, x + w, yy + 36 * k); yy += 50 * k; }); return; }
+        c.save(); c.shadowColor = "rgba(60,40,20,.22)"; c.shadowBlur = 18; c.shadowOffsetY = 6; rr(c, x, y, w, rh, 30); c.fillStyle = GREEN; c.fill(); c.restore(); yy += 16 * k;
+        if (hh(b) && dual(b) && pair) { // رأس المواجهة: طرف على كل جهة
+          pair.forEach((p, i) => { const s = 88 * k, cx = i ? x + 24 + s / 2 : x + w - 24 - s / 2, cy = yy + 50 * k; c.beginPath(); c.arc(cx, cy, s / 2, 0, 7); c.fillStyle = "#fff"; if (pics[i]) { c.fill(); if (p.face) { c.save(); c.clip(); cover(c, pics[i], cx - s / 2, cy - s / 2, s, s, 0); c.restore(); } else inside(c, pics[i], cx, cy, s * .68); } const off = pics[i] ? s + 16 : 0; c.textAlign = i ? "left" : "right"; fit(c, p.n, Math.round(34 * k), 900, w / 2 - off - 50, 14); c.fillStyle = "#fff"; c.fillText(p.n, i ? x + 24 + off : x + w - 24 - off, cy + 12 * k); }); c.textAlign = "center"; font(c, 34 * k, 900); c.fillStyle = "#fff"; c.fillText("×", x + w / 2, yy + 62 * k); c.textAlign = "right"; yy += 108 * k;
+        } else if (b.h) { const g = faces[b.h], s = 56 * k; let hx = x + w - 26; if (g) { c.beginPath(); c.arc(hx - s / 2, yy + 32 * k, s / 2, 0, 7); c.fillStyle = "#fff"; c.fill(); inside(c, g, hx - s / 2, yy + 32 * k, s * .7); hx -= s + 14; } c.textAlign = "right"; const t = b.h.replace(EMO, ""); fit(c, t, Math.round(34 * k), 900, hx - x - 24, 14); c.fillStyle = "#fff"; c.fillText(t, hx, yy + 44 * k); yy += 74 * k; }
+        const vals = b.rows.filter(q => q.v && q.v.length <= 16).map(q => { font(c, 32 * k, 900); return c.measureText(q.v).width; }), bw = Math.min(w * .46, Math.max(96 * k, Math.max(0, ...vals) + 40 * k)), extra = (rh - blockH(b, w, k)) / b.rows.length;
+        b.rows.forEach(q => {
+          const n = long(q, w, 30 * k), h = (n > 1 ? n * 42 * k + 24 * k : 66 * k) + (n > 1 || b.rows.length < 2 ? 0 : Math.max(0, Math.min(extra, 40 * k))), bx = x + 16, w0 = w - 32, m = yy + h / 2; rr(c, bx, yy, w0, h, 16 * k); c.fillStyle = CREAM; c.fill();
+          const box = (px, pw, v, on) => { rr(c, px, yy, pw, h, 16 * k); c.fillStyle = on ? ORANGE : "#E6D8C6"; c.fill(); const ar = /\p{L}/u.test(v); c.direction = ar ? "rtl" : "ltr"; c.textAlign = "center"; const f = fit(c, v, Math.round((ar ? 30 : 36) * k), 900, pw - 18, 12); c.fillStyle = INK; c.fillText(v, px + pw / 2, m + f * .35); c.direction = "rtl"; };
+          if (q.a != null) { const pw = Math.min(w0 * .26, 190 * k), num = v => parseFloat(v), low = /المركز|الخسارة|الخسائر|خسر|استقبل|عليه|الأخطاء|بطاقات/.test(q.k), A = num(q.a), D = num(q.b), win = isNaN(A) || isNaN(D) || A === D || /التعادل|تعادل|^المباريات/.test(q.k) ? 0 : (A > D) !== low ? 1 : -1; box(bx + w0 - pw, pw, q.a, win > 0); box(bx, pw, q.b, win < 0); c.textAlign = "center"; const f = fit(c, q.k, Math.round(30 * k), 800, w0 - pw * 2 - 20, 12); c.fillStyle = INK; c.fillText(q.k, bx + w0 / 2, m + f * .35); }
+          else if (q.v && q.v.length <= 16) { box(bx, bw, q.v, true); c.textAlign = "right"; const f = fit(c, q.k, Math.round(31 * k), 800, w0 - bw - 40, 12); c.fillStyle = INK; c.fillText(q.k, bx + w0 - 20, m + f * .35); }
+          else { font(c, 30 * k, 700); const t = q.t != null ? q.t : `${q.k}: ${q.v}`, l = wrap(c, t, w0 - 44).slice(0, 4); c.textAlign = "right"; c.fillStyle = INK; const f = 30 * k; if (l.length === 1) c.fillText(l[0], bx + w0 - 20, m + f * .35); else l.forEach((z, i) => c.fillText(z, bx + w0 - 20, yy + 12 * k + (i + .74) * 42 * k)); }
+          yy += h + 9 * k;
+        }); c.textAlign = "right";
+      }); y += rh + gap;
+    }
+    const n_ = (tableRow(ZULFI) || {}).p; lightFoot(c, W, H, size, pair && pair.every(p => p.club) && n_ && state.dbTab !== "compare" && !/إحصائيات|مواجهات/.test(P.sub) ? `أرقام دوري الأولى، موسم ${SEASON}` : "طواحين نجد");
+    const tip = document.getElementById("studioTip"); if (tip) tip.hidden = k > .62;
+  }
+  // لون الخصم من شعاره: أكثر لون مشبع فيه، ونفتحه حتى يبان على الغامق
+  const tones = {}; async function toneOf(club) {
+    if (tones[club]) return tones[club]; const g = await crestOf(club); let out = "#F3E3CF"; if (g) try { const q = document.createElement("canvas"); q.width = q.height = 32; const x = q.getContext("2d"); x.drawImage(g, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data, bin = {}; for (let i = 0; i < d.length; i += 4) { const [r, e, b, a] = d.slice(i, i + 4), hi = Math.max(r, e, b), lo = Math.min(r, e, b); if (a < 200 || hi - lo < 50) continue; const h = Math.floor((hi === r ? ((e - b) / (hi - lo) + 6) % 6 : hi === e ? (b - r) / (hi - lo) + 2 : (r - e) / (hi - lo) + 4) * 4); (bin[h] = bin[h] || []).push(h * 15 + 7); }
+      const t = Object.values(bin).sort((p, z) => z.length - p.length)[0]; if (t && t.length > 25) out = `hsl(${t[0]},75%,68%)`; } catch (e) {} return tones[club] = out;
+  }
+  async function drawPhoto(cv) {
+    const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "alphabetic"; c.fillStyle = "#0B0B0E"; c.fillRect(0, 0, W, H);
+    const P = parse(lookText()), bg = await img(st.photo || "./assets/zulfi_stadium_pitch.jpg"); if (bg) cover(c, bg, 0, 0, W, H, st.photo ? .2 : .5);
+    const g = c.createLinearGradient(0, 0, 0, H); [[0, .78], [.3, .5], [.55, .66], [1, .93]].forEach(([p, a]) => g.addColorStop(p, `rgba(8,8,11,${a})`)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const top = story ? 150 : 48, bottom = H - (story ? 170 : 52), logo = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo); inside(c, logo, 64 + 58, top + 46, 124);
+    const n = nextInfo(), txt = P.title + " " + P.sub, all = plainText(lookText()), art = state.dbTab === "articles" ? st.art === "deep" ? st.deep || "evo" : st.art : "", key = state.dbTab === "tweets" ? tweet()[0] : state.dbTab === "today" ? (dayTweets(st.day || 0)[st.dayPick || 0] || {}).key : "", before = n.real && (NEXT_KEYS.concat(TAG_ONLY, ["preview", "scout"]).includes(art || key) || (state.dbTab === "clubs")), after = art === "match" || ["result", "mstats", "mhalf", "best1", "match"].includes(key), last = appearances().matches[0];
+    const pill = before ? "#ماقبل_المواجهة" : after ? "#مابعد_المواجهة" : "#الطواحين_بالأرقام"; font(c, 26, 800); c.direction = "rtl"; const pw = c.measureText(pill).width + 48; rr(c, W - 64 - pw, top + 8, pw, 54, 27); c.fillStyle = CREAM; c.fill(); c.textAlign = "center"; c.fillStyle = INK; c.fillText(pill, W - 64 - pw / 2, top + 44);
+    const opp = leagueClubsAll().find(o => o !== ZULFI && txt.includes(o)), names_ = [[ZULFI, "#FF7A2E"], ["الطواحين", "#FF7A2E"]].concat(opp ? [[opp, await toneOf(opp)]] : []);
+    const colored = (l, cx, y) => { const marks = new Array(l.length).fill(""); names_.forEach(([t, z]) => { let i = -1; while ((i = l.indexOf(t, i + 1)) >= 0) for (let j = i; j < i + t.length; j++) marks[j] = z; }); let x = cx + c.measureText(l).width / 2, p = 0; c.textAlign = "right"; l.split(" ").forEach(w => { const m = marks[p + Math.min(1, w.length - 1)]; c.fillStyle = m || "#fff"; c.fillText(w, x, y); x -= c.measureText(w + " ").width; p += w.length + 1; }); };
+    const say = r => r.t != null ? r.t : r.a != null ? `${r.k}: ${r.a} | ${r.b}` : `${r.k}: ${r.v}`, area = W - (wide ? 260 : 150), y0 = top + (wide ? 100 : 150), end = bottom - 110, lines = B => B.blocks.flatMap((b, i) => [...(i ? [null] : []), ...(b.p ? [[b.p]] : [...(b.h ? [[b.h.replace(EMO, "") + ":", 1]] : []), ...(wide && b.rows.length > 2 && B.blocks.length > 2 ? [[b.rows.map(say).join("، ")]] : b.rows.map(r => [say(r)]))])]);
+    let tp = wide ? 58 : story ? 78 : 70, tl; do { font(c, tp, 900); tl = wrap(c, P.title, area); } while (tl.length > (wide ? 2 : 3) && (tp -= 2) > 30);
+    const list = lines(P); let px = wide ? 34 : 40, out; const lh = 1.58, tot_ = () => { out = []; list.forEach(q => { if (!q) return out.push(null); font(c, px, q[1] ? 900 : 700); wrap(c, q[0], area).forEach(t => out.push([t, q[1]])); }); return out.reduce((a, q) => a + px * (q ? lh : .6), 0); }, headH = () => tl.length * tp * 1.3 + (P.sub ? 58 : 0) + 24;
+    while (headH() + tot_() > end - y0 && px > 15) px--; let y = y0 + Math.max(0, (end - y0 - headH() - tot_()) * (st.photo ? .9 : .5)); const cx = W / 2; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 12;
+    font(c, tp, 900); tl.forEach(l => { colored(l, cx, y + tp); y += tp * 1.3; }); if (P.sub) { c.textAlign = "center"; fit(c, P.sub, 32, 800, area, 18); c.fillStyle = CREAM; c.fillText(P.sub, cx, y + 38); y += 58; } y += 24;
+    out.forEach(q => { if (!q) { y += px * .6; return; } font(c, px, q[1] ? 900 : 700); c.textAlign = "center"; c.fillStyle = q[1] ? "#FF7A2E" : "#F4F4F6"; c.fillText(q[0], cx, y + px); y += px * lh; }); c.shadowColor = "transparent"; c.shadowBlur = 0;
+    const tip = document.getElementById("studioTip"); if (tip) tip.hidden = px >= 22;
+    // الوسم يسار، وشعار الفريقين يمين
+    const pairC = before ? (n.home ? [ZULFI, n.o] : [n.o, ZULFI]) : after ? (last.home ? [ZULFI, last.opp] : [last.opp, ZULFI]) : [ZULFI], cs = await Promise.all(pairC.map(crestOf)), s = 74; cs.forEach((q, i) => { const x = W - 64 - s - i * (s + 12), yy = bottom - s + 14; rr(c, x, yy, s, s, 16); c.fillStyle = CREAM; c.fill(); inside(c, q, x + s / 2, yy + s / 2, s * .74); });
+    const tagText = before ? nextTag() : after ? glue(last.home ? ZULFI : last.opp, last.home ? last.opp : ZULFI) : "#طواحين_نجد"; c.textAlign = "left"; fit(c, tagText, 32, 800, W - 330, 18); c.fillStyle = "#fff"; c.fillText(tagText, 64, bottom - 10); c.textAlign = "right";
+  }
   let drawNo = 0;
   async function draw() {
     const cv = document.getElementById("studioCanvas"); if (!cv || !ready) return;
     const no = ++drawNo, off = document.createElement("canvas");
     try { await Promise.all([600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين نجد 123"))); } catch (e) {}
-    await (state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "today"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
+    const lk = look(), chart = state.dbTab === "today" ? (dayTweets(S().day || 0)[S().dayPick || 0] || {}).chart : state.dbTab === "tweets" && tweet()[0] === "table";
+    await (lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "today"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
     if (no !== drawNo || !cv.isConnected) return;
     cv.width = off.width; cv.height = off.height; cv.getContext("2d").drawImage(off, 0, 0);
   }
 
   function statsText() {
-    const st = S(), p = player(), rows = rowsFor(p, st.period, st.match), a = totals(p, st.period, rows);
-    if (career(p)) return `${nameOf(p)} | مسيرته كاملة\n\n` + p.career.map(r => `• ${r[0]}: ${r[1]}`).join("\n") + "\n\n#الزلفي #طواحين_نجد";
-    if (threeSeasons(p)) return `${nameOf(p)} | آخر 3 مواسم\n\n` + seasonsOf(p).map(r => `• ${r.season} مع ${r.club} (${r.comp}): ${[N.match(r.n), r.goals && N.goalG(r.goals), r.assists && N.assist(r.assists)].filter(Boolean).join("، ")}${r.rating === "-" ? "" : `، التقييم ${r.rating}`}`).join("\n") + `\n\nالمجموع: ${seasonTotals(p).join("، ")}` + "\n\n#الزلفي #طواحين_نجد";
-    if (!a.n) return `${nameOf(p)} | ${periodTitle(st.period, rows)}\n\nما فيه مباريات مسجلة له في هذه الفترة`;
-    return `${nameOf(p)} | ${periodTitle(st.period, rows)}\n\n` + chosenKeys(p, a).filter(k => BY_KEY[k][2](a) !== "").map(k => `• ${BY_KEY[k][1]}: ${BY_KEY[k][2](a)}`).join("\n") + (a.covered < a.n ? (a.covered ? `\n\nالأرقام التفصيلية من ${a.covered} مباراة من أصل ${a.n}` : "") : a.rating ? `\n• ${a.n > 1 ? "متوسط التقييم" : "التقييم"}: ${a.rating.toFixed(a.n > 1 ? 2 : 1)}` : "") + "\n\n#الزلفي #طواحين_نجد";
+    const st = S(), p = player(), rows = rowsFor(p, st.period, st.match), a = totals(p, st.period, rows), top = `📊 | ${nameOf(p)} `, end = "\n\n#طواحين_نجد", per = { all: "في آخر 3 مواسم", sum: "في مجموع آخر 3 مواسم", career: "في مسيرته كاملة" }[st.period], t = periodTitle(st.period, rows), when = per || (/^أمام|^مع|^مجموع/.test(t) ? t : `في ${t}`);
+    if (career(p)) return `${top}في مسيرته كاملة\n\n` + p.career.map(r => `▪️ ${r[0]}: ${r[1]}`).join("\n") + end;
+    if (threeSeasons(p)) return `${top}في آخر 3 مواسم\n\n` + seasonsOf(p).map(r => `▪️ ${r.season} مع ${r.club} (${r.comp}): ${[N.match(r.n), r.goals && N.goalG(r.goals), r.assists && N.assist(r.assists)].filter(Boolean).join("، ")}${r.rating === "-" ? "" : `، التقييم ${r.rating}`}`).join("\n") + `\n\nالمجموع: ${seasonTotals(p).join("، ")}.` + end;
+    if (!a.n) return `${top}${when}\n\nما فيه مباريات مسجلة له في هذه الفترة`;
+    return `${top}${when}\n\n` + (a.n > 1 ? `▪️ المباريات: ${a.n}\n` : "") + chosenKeys(p, a).filter(k => BY_KEY[k][2](a) !== "" && BY_KEY[k][1] !== "المباريات").map(k => `▪️ ${BY_KEY[k][1]}: ${BY_KEY[k][2](a)}`).join("\n") + (a.covered < a.n ? (a.covered ? `\n\nالأرقام التفصيلية من ${a.covered} مباراة من أصل ${a.n}` : "") : a.rating ? `\n▪️ ${a.n > 1 ? "متوسط التقييم" : "التقييم"}: ${a.rating.toFixed(a.n > 1 ? 2 : 1)}` : "") + end;
   }
 
   // ---------- المقال التحليلي: قراءة أعمق من أرقام المباريات
@@ -1058,20 +1171,20 @@
     const name = nameOf(p), last_ = p.last || name, L = chrono(seasonOf_(SEASON).filter(x => x.hasStats)), out = []; if (!L.some(x => rowOf(x, name))) return [["none", `${name} لم يشارك هذا الموسم`]];
     let run = 0; for (const x of L.slice().reverse()) { if (!rowOf(x, name)) break; run++; }
     const upto = L.slice(0, L.length - run), gone = run ? (() => { let n = 0; for (const x of upto.slice().reverse()) { if (rowOf(x, name)) break; n++; } return n; })() : 0, last = L.slice(-run || L.length), out_ = run ? 0 : streak(L.slice().reverse(), x => !rowOf(x, name));
-    const wins = r => r.w === r.n ? `حقق الزلفي ${r.w === 1 ? "فوزًا واحدًا" : N.win(r.w)}` : recWords(r, "الزلفي"), rate = l => { const v = Number(ppg(l)); return `بمعدل ${Number.isInteger(v) && v ? N.point(v) : `${v || "صفر"} نقطة`} في المباراة`; };
+    const wins = r => r.w === r.n ? `حقق الزلفي ${nWw(r.w)}` : recWords(r, "الزلفي"), rate = l => { const v = Number(ppg(l)); return `بمعدل ${Number.isInteger(v) && v ? N.point(v) : `${v || "صفر"} نقطة`} في المباراة`; };
     if (!run) {
       out.push(["title", `📉 | ${name} خارج الحسابات مؤقتًا`], ["away", `غاب ${name} عن آخر ${out_ === 1 ? "مباراة" : N.match(out_)} للزلفي${p.injury ? `، والسبب ${p.injury.reason || p.injury}` : ""}.`]); const r = rec(L.slice(-out_)), a = sum(L.map(x => rowOf(x, name)).filter(Boolean));
       out.push(["bef", `قبل غيابه شارك في ${N.match(a.n)} هذا الموسم، وجمع خلالها ${N.minute(a.get("minutes_played"))}${a.rating ? `، بمتوسط تقييم ${a.rating.toFixed(2)}` : ""}.`], ["res", `وخلال غيابه، ${wins(r)}، ${rate(L.slice(-out_))}.`]); return out;
     }
     const now = sum(last.map(x => rowOf(x, name))), before = sum(upto.map(x => rowOf(x, name)).filter(Boolean)), whole = gone < 2;
-    out.push(["title", `📈 | ${whole ? `${name}، حضور لا ينقطع` : `${name} يستعيد مكانه`}`]);
-    if (!whole) out.push(["gap", `غاب ${name} عن ${N.match(gone)}، قبل أن يعود للمشاركة أمام ${last[0].opp} في ${last[0].m.date}.`]);
+    out.push(["title", `📈 | ${whole ? `${name}، حضور لا ينقطع` : `${name} يستعيد مكانه${rowOf(last[last.length - 1], name).start ? " في التشكيلة الأساسية" : ""}`}`]);
+    if (!whole) out.push(["gap", `غاب ${name} عن ${N.match(gone)}، قبل أن يعود للمشاركة أمام ${last[0].opp} في ${last[0].m.date.replace(/ \d{4}$/, "")}.`]);
     const how = run === 1 ? (now.starts ? "، وبدأها أساسيًا" : "، ودخلها بديلًا") : now.starts === run ? "، جميعها أساسيًا" : now.starts ? `، منها ${now.starts} أساسيًا` : "، جميعها بديلًا";
     out.push(["run", `${whole ? `${name} شارك` : "منذ عودته، شارك"} في ${N.match(run)}${run > 2 ? " متتالية" : run === 2 ? " متتاليتين" : ""}${how}، وجمع خلالها ${N.minute(now.get("minutes_played"))}.`]);
     const f = last.slice(-5); out.push(["mins", `${run > 5 ? "دقائقه في آخر 5 مباريات:\n" : ""}${f.map(x => `▪️ أمام ${x.opp}: ${N.minute(mins(rowOf(x, name)))}.`).join("\n")}`, false, `دقائقه في كل مباراة (${f.length})`]);
     const ga = now.get("goals") + now.get("assists"); if (ga) { const x = last.slice().reverse().find(q => rowOf(q, name).s.goals || rowOf(q, name).s.assists); out.push(["ga", `ساهم ${last_} ${by(N.goalG(ga))} خلال هذه السلسلة، ${ga === 1 ? "وكان ذلك" : ga === 2 ? "كان آخرهما" : "كان آخرها"} أمام ${x.opp}.`]); }
     if (!whole && before.n && before.rating && now.rating) { const a = before.rating.toFixed(2), b = now.rating.toFixed(2); out.push(["cmp", `وعلى مستوى التقييم، ${a === b ? `حافظ على متوسطه قبل الغياب وبعد العودة (${a})` : `${Number(b) > Number(a) ? "ارتفع" : "تراجع"} متوسطه من ${a} قبل الغياب إلى ${b} بعد العودة`}.`]); }
-    out.push(["team", `وخلال ${run < 3 ? THESE[run] : THESE[run] ? `هذه المباريات ${THESE[run]}` : `هذه المباريات الـ${run}`}، ${wins(rec(last))}، ${rate(last)}.`]);
+    out.push(["team", `وخلال ${run < 3 ? THESE[run] : THESE[run] ? `هذه المباريات ${THESE[run]}` : `هذه المباريات الـ${run}`}، ${wins(rec(last))}.`]);
     return out;
   }
   function deepGone(p) {
@@ -1089,8 +1202,8 @@
   function deepWall() {
     const L = seasonOf_(SEASON), o = chrono(L), r = rec(L), cs = L.filter(x => !x.ga).length, l10 = L.slice(0, 10), cs10 = l10.filter(x => !x.ga).length, run = streak(L, x => x.ga > 0), cr = streak(L, x => !x.ga), best = longestRun(o, x => !x.ga), worst = longestRun(o, x => x.ga > 0), out = [], g = oGoals(L);
     if (!L.length) return [["none", "ما فيه مباريات"]];
-    out.push(["title", run > 1 ? "هدف في كل مباراة" : cr > 1 ? "شباك مغلقة" : "شباك الزلفي تحت المجهر"]);
-    out.push(["cs", `حافظ الزلفي على نظافة شباكه ${N.recov(cs)} في ${N.match(r.n)} هذا الموسم، و${cs10 ? N.recov(cs10) : "ولا مرة"} خلال آخر ${N.match(l10.length)}`.replace("وولا", "ولا")]);
+    out.push(["title", "شباك الزلفي تحت المجهر"]);
+    out.push(["cs", `حافظ الزلفي على نظافة شباكه في ${N.match(cs)} من أصل ${r.n} هذا الموسم، ${cs10 ? `منها ${N.match(cs10)}` : "ولا واحدة منها"} خلال آخر ${l10.length} مواجهات`]);
     if (run > 1) out.push(["run", `وصل إلى ${N.match(run)} متتالية يستقبل خلالها هدفًا واحدًا على الأقل`]); else if (cr > 1) out.push(["run", `آخر ${N.match(cr)} له انتهت بشباك نظيفة`]);
     out.push(["long", `أطول سلسلة بشباك نظيفة هذا الموسم ${N.match(best.length)}، وأطول سلسلة استقبل في كل مبارياتها ${N.match(worst.length)}`]);
     out.push(["split", `استقبل ${N.goal(rec(L.filter(x => x.home)).ga)} على أرضه و${N.goal(rec(L.filter(x => !x.home)).ga)} خارجها`]);
@@ -1196,8 +1309,8 @@
     const st = S(); return { all, rows: all.filter(r => { const k = "lg:" + r[0]; return st.cmpOn[k] === undefined ? Boolean(r[5]) : st.cmpOn[k]; }) };
   }
   function pairText() {
-    const [a, b] = pairOf(), { rows } = pairRows(), up = rows.filter(r => r[4] > 0).length, dn = rows.filter(r => r[4] < 0).length;
-    return `${a.n} (${a.c}) × ${b.n} (${b.c})\nدوري الأولى، موسم ${SEASON}\n\n${rows.map(r => `• ${r[1]}: ${r[2]} | ${r[3]}`).join("\n")}\n\n${up === dn ? "التعادل سيد الموقف بين اللاعبين" : `${up > dn ? a.n : b.n} يتفوق في ${Math.max(up, dn)} من أصل ${rows.length}`}\n\n#الزلفي #دوري_الأولى #طواحين_نجد`;
+    const [a, b] = pairOf(), { rows } = pairRows(), up = rows.filter(r => r[4] > 0).length, dn = rows.filter(r => r[4] < 0).length, n = APP_DATA.nextMatch || {}, ours = [n.home, n.away].every(c => [a.c, b.c].includes(c));
+    return `📊 | بين ${a.n} × ${b.n}\nدوري الأولى – موسم ${SEASON}\n\n${rows.map(r => `• ${r[1]}: ${r[2]} | ${r[3]}`).join("\n")}\n\n${up === dn ? "التعادل سيد الموقف بين اللاعبين." : `يتفوق ${up > dn ? a.n : b.n} في ${DUELS(Math.max(up, dn))} من أصل ${rows.length}.`}\n\n${ours ? `${glue(n.home, n.away)} | #دوري_الأولى\n#طواحين_نجد` : "#دوري_الأولى | #طواحين_نجد"}`;
   }
   // لاعب الزلفي بصورته في الموقع، وغيره بصورته من مصدر الأرقام
   const facePhoto = p => { if (!p) return ""; const q = squad().find(x => String(x.fotmobId) === p.i); return (q && q.photo) || ((PEOPLE[p.i] || {}).ph ? `./assets/ext/f-${p.i}.webp` : ""); };
@@ -1236,8 +1349,16 @@
 
   // ---------- صانع التغريدات: كل قالب ينحسب من الخصم المختار، والافتراضي خصم المباراة القادمة
   const tag = c => "#" + c.replace(/\s+/g, "_"), END = "\n\n#طواحين_نجد", RIGHT = "\u200f";
-  const nG = n => n === 1 ? "هدف واحد" : n === 2 ? "هدفين" : `${n} ${n >= 3 && n <= 10 ? "أهداف" : "هدف"}`, nM = n => n === 1 ? "مباراة واحدة" : `${n} ${n >= 2 && n <= 10 ? "مباريات" : "مباراة"}`, sheets = l => l.filter(x => !x.ga).length;
-  const nW = n => `${n} ${n === 1 || n > 10 ? "انتصار" : "انتصارات"}`, nD = n => `${n} ${n >= 3 && n <= 10 ? "تعادلات" : "تعادل"}`, nL = n => `${n} ${n >= 3 && n <= 10 ? "هزائم" : "هزيمة"}`;
+  const nG = n => count(n, "هدف واحد", "هدفان", "أهداف", "هدفًا"), nM = n => count(n, "مباراة واحدة", "مباراتان", "مباريات", "مباراة"), sheets = l => l.filter(x => !x.ga).length;
+  const nW = n => count(n, "انتصار واحد", "انتصاران", "انتصارات", "انتصارًا"), nD = n => count(n, "تعادل واحد", "تعادلان", "تعادلات", "تعادلًا"), nL = n => count(n, "خسارة واحدة", "خسارتان", "خسائر", "خسارة"), nWw = n => count(n, "انتصارًا واحدًا", "انتصارين", "انتصارات", "انتصارًا"), nDw = n => count(n, "تعادل واحد", "تعادلين", "تعادلات", "تعادلًا"), nLw = n => count(n, "خسارة واحدة", "خسارتين", "خسائر", "خسارة"), nA = n => count(n, "أسيست واحد", "أسيستان", "أسيست", "أسيست");
+  // وسم المباراة القادمة: صاحب الأرض ثم الضيف، مثل «#العدالة_الزلفي | #دوري_الأولى»
+  const glue = (h, a) => "#" + [h, a].map(c => c.replace(/\s+/g, "_")).join("_"), nextTag = () => { const i = nextInfo(); return i.real ? glue(i.home ? ZULFI : i.o, i.home ? i.o : ZULFI) : ""; }, isCup = () => /كأس/.test((APP_DATA.nextMatch || {}).stadium || "");
+  const matchEnd = body => { const t = nextTag(); return !t ? "#طواحين_نجد" : /#دوري_الأولى/.test(body) || isCup() ? `${t} | #طواحين_نجد` : `${t} | #دوري_الأولى\n#طواحين_نجد`; };
+  // «حقق الزلفي 4 انتصارات مقابل خسارة واحدة»
+  const versus = (r, who = "الزلفي", verb = "حقق") => { const rest = join([r.d && nDw(r.d), r.l && nLw(r.l)].filter(Boolean)); return r.w ? `${verb} ${who} ${nWw(r.w)}${rest ? ` مقابل ${rest}` : " دون أي تعادل أو خسارة"}` : `لم يحقق ${who} أي انتصار، مقابل ${rest}`; };
+  const h2hLines = l => l.map(x => `▪️ ${x.m.date}: الزلفي ${x.gf}-${x.ga} ${x.opp}${x.cup ? " (الكأس)" : ""}`).join("\n");
+  const h2hBody = (l, o) => { const r = rec(l); return `📊 | الزلفي × ${o}\nمواجهات الفريقين منذ موسم ${l[l.length - 1].season}\n\nالتقى الفريقان في ${count(r.n, "مناسبة واحدة", "مناسبتين", "مناسبات", "مناسبة")}، ${versus(r, "الزلفي", "حقق خلالها")}.\n\n${h2hLines(l)}`; };
+  const topList = (c, kind, say, n = 5) => (((CLUBS[c] || { players: {} }).players[kind]) || []).slice(0, n).map((p, i) => `${i + 1}- ${p[0]}: ${say(p[1])}`).join("\n") || "لا توجد أرقام";
   function nextInfo() { const n = APP_DATA.nextMatch || {}, o = rival(), real = n.home === o || n.away === o; return { o, real, home: real ? n.home === ZULFI : true, n }; }
   function twVenue(c, home) {
     const l = cres(c).filter(x => x.home === home), r = rec(l), z = c === ZULFI; if (!l.length) return "";
@@ -1309,7 +1430,7 @@
     }, "لمن سجل في مباراتين فأكثر بدون أي خسارة."],
     ["yking", "ملوك الأرقام", () => {
       const L = spanList(), top = (k, e, t) => { const q = squadTop(L, a => a.v.saves != null ? 0 : a.get(k))[0]; return q ? `${e} ${t}: ${q[0]} (${big(q[1])})` : ""; };
-      return `👑 ملوك الأرقام بقميص #الزلفي ${inSpan()}\n\n${[top("chances_created", "🔑", "صناعة الفرص"), top("dribbles_succeeded", "🌀", "المراوغات الناجحة"), top("recoveries", "♻️", "استعادة الكرة"), top("interceptions", "✋", "الاعتراضات"), top("tackles", "🦵", "التدخلات"), top("aerials_won", "🪂", "الكرات الهوائية"), top("passes_into_final_third", "🎯", "التمرير للثلث الأخير")].filter(Boolean).join("\n")}${END}`;
+      return `👑 | أعلى الأرقام بقميص #الزلفي ${inSpan()}:\n\n${[top("chances_created", "🔑", "صناعة الفرص"), top("dribbles_succeeded", "🌀", "المراوغات الناجحة"), top("recoveries", "♻️", "استعادة الكرة"), top("interceptions", "✋", "الاعتراضات"), top("tackles", "🦵", "التدخلات"), top("aerials_won", "🪂", "الكرات الهوائية"), top("passes_into_final_third", "🎯", "التمريرات إلى الثلث الأخير")].filter(Boolean).join("\n")}${END}`;
     }],
     ["yodd", "أرقام قياسية", () => {
       const L = spanList(), z = zGoals(L), key = minKey, o = z.slice().sort((a, b) => key(a) - key(b)), a = o[0], b = o[o.length - 1], w = pick1(L.filter(x => x.res === "w"), x => (x.gf - x.ga) * 100 + x.gf), s = pick1(L, x => (cell(x, "إجمالي التسديدات") || [])[0]), p = pick1(L, x => (cell(x, "الاستحواذ") || [])[0]);
@@ -1348,41 +1469,66 @@
   const spell = z => z.map(([a, b]) => !b || a === b ? a : `${a} - ${b}`).join("، ");
   const exZulfi = c => LEAGUE.players.filter(p => p.c !== ZULFI && (!c || p.c === c) && past_(p).length);
 
+  // ---------- القوالب بترتيب حساب الطواحين: قبل المباراة، ثم بعدها، ثم بين المباريات
+  const NTHM = ["", "", "ثاني", "ثالث", "رابع", "خامس", "سادس", "سابع", "ثامن", "تاسع", "عاشر"];
+  const score_ = x => x.home ? `الزلفي ${x.gf}-${x.ga} ${x.opp}` : `${x.opp} ${x.ga}-${x.gf} الزلفي`, xTag = x => `${glue(x.home ? ZULFI : x.opp, x.home ? x.opp : ZULFI)} | #طواحين_نجد`, versus1 = x => `${x.res === "w" ? "فوز" : x.res === "d" ? "تعادل" : "خسارة"} ${x.home ? "على أرضه" : "خارج أرضه"}`;
+  function matchStats(h) { // الأرقام بترتيب العنوان: صاحب الأرض ثم الضيف
+    const x = appearances().matches[0], ht = h && halfScore(x, h), l = [["الاستحواذ", "الاستحواذ", "%"], ["إجمالي التسديدات", "التسديدات"], ["التسديدات على المرمى", "على المرمى"], ["فرص محققة", "الفرص المحققة"], ["التمريرات الصحيحة", "التمريرات الصحيحة"], ["الركنيات", "الركنيات"], ["الأخطاء", "الأخطاء"], ["تصديات الحارس", "التصديات"]].map(([k, n, u = ""]) => { const v = cell(x, k, h); return v && `• ${n}: ${x.home ? v[0] : v[1]}${u} | ${x.home ? v[1] : v[0]}${u}`; }).filter(Boolean);
+    return l.length > 3 && (!h || ht) ? `📊 | ${h ? score_({ ...x, gf: ht[0], ga: ht[1] }) : score_(x)}\nإحصائيات ${h ? "الشوط الأول" : "اللقاء"}\n\n${l.join("\n")}\n\n${xTag(x)}` : "";
+  }
+  function roundText(short) { // «نادي الزلفي بعد نهاية الجولة»، والمختصرة لتغريدات اليوم (280 حرف)
+    const l = cres(ZULFI), z = tableRow(ZULFI), r = rec(l), lg = seasonOf_(SEASON).filter(x => !x.cup), lead = (k, say) => { const t = squadTop(lg, a => a.get(k)), q = t.filter(e => e[1] === t[0][1]).slice(0, 3); return t.length ? `${q.map(e => e[0]).join("، ")} (${say(t[0][1])})` : ""; }, g = lead("goals", nmG), a = lead("assists", nA); if (!z || !l.length) return "";
+    return `📊 نادي #الزلفي بعد نهاية الجولة ${z.p} من #دوري_الأولى\n\n• المركز: ${ord(z.pos)} 🏆\n• النقاط: ${z.pts} 🎯\n\n• المباريات: ${r.n} 🏟️\n• فوز: ${r.w} ✅\n• تعادل: ${r.d} 🤝\n• خسارة: ${r.l} ❌\n\n• سجّل: ${r.gf} ⚽️\n• استقبل: ${r.ga} 🥅\n• شباك نظيفة: ${sheets(l)} 🧤${short ? "" : `${g || a ? "\n" : ""}${g ? `\n• هداف الفريق: ${g} 🔝` : ""}${a ? `\n• الأكثر صناعة: ${a} 🅰️` : ""}\n\n• آخر 5 مباريات: 📈\n${l.slice(0, 5).reverse().map(x => ({ w: "فوز", d: "تعادل", l: "خسارة" })[x.res]).join(" | ")}`}${END}`;
+  }
   const TW = [
-    ["أرقام نادرة وحصاد العام", RARE],
-    ["الخصم القادم", [
+    ["قبل المباراة", [
+      ["coaches", "أرقام المدربين", () => { const a = coachOf(ZULFI), b = coachOf(rival()), f = (c, k) => `${c}، ${k.name}:\n▪️ المباريات: ${k.n}\n▪️ الفوز: ${k.w}\n▪️ التعادل: ${k.d}\n▪️ الخسارة: ${k.l}\n▪️ النقاط في المباراة: ${k.ppg}`; return a && b && b.n ? `👥 | أرقام مدربي الفريقين هذا الموسم\n\n${f(ZULFI, a)}\n\n${f(rival(), b)}${END}` : ""; }],
+      ["face", "أرقام الفريقين", () => { const o = rival(), a = tableRow(ZULFI), b = tableRow(o), s = k => c => ((CLUBS[c] || { stats: {} }).stats[k] || ["-"])[0]; return `📊 | الزلفي × ${o}\nأرقام الفريقين في #دوري_الأولى\n\n• المركز: ${a.pos} | ${b.pos}\n• النقاط: ${a.pts} | ${b.pts}\n• الانتصارات: ${a.w} | ${b.w}\n• التعادلات: ${a.d} | ${b.d}\n• الخسائر: ${a.l} | ${b.l}\n• الأهداف: ${a.gf} | ${b.gf}\n• استقبل: ${a.ga} | ${b.ga}\n• شباك نظيفة: ${sheets(cres(ZULFI))} | ${sheets(cres(o))}${END}`; }],
+      ["last5", "آخر 5 مباريات للفريقين", () => { const o = rival(); return `${RIGHT}📊 آخر 5 مباريات للزلفي و${o} في #دوري_الأولى\n\n${block(cres(ZULFI).slice(0, 5), "#الزلفي")}\n\n${block(cres(o).slice(0, 5), RIGHT + tag(o))}${END}`; }],
       ["zhome", "الزلفي في ملعب المباراة", () => { const i = nextInfo(); return twVenue(ZULFI, i.home); }],
       ["ovenue", "الخصم في ملعب المباراة", () => { const i = nextInfo(); return twVenue(i.o, !i.home); }],
-      ["last5", "آخر 5 مباريات للفريقين", () => { const o = rival(); return `${RIGHT}📊 آخر 5 مباريات للزلفي و${o} في #دوري_الأولى\n\n${block(cres(ZULFI).slice(0, 5), "#الزلفي")}\n\n${block(cres(o).slice(0, 5), RIGHT + tag(o))}${END}`; }],
-      ["h2h", "تاريخ المواجهات", () => { const o = rival(), l = leagueH2h(o), r = rec(l); return l.length ? `${RIGHT}📊 #الزلفي × ${tag(o)} في #دوري_الأولى\n${RIGHT}🏟️ ${nM(r.n)}\n${RIGHT}✅ فوز: ${r.w}\n${RIGHT}🤝 تعادل: ${r.d}\n${RIGHT}❌ خسارة: ${r.l}\n${RIGHT}⚽️ سجّل: ${r.gf}\n${RIGHT}🥅 استقبل: ${r.ga}${END}` : `${RIGHT}📊 #الزلفي × ${tag(o)}\n\nأول مواجهة بين الفريقين في #دوري_الأولى منذ موسم ${PREV2}${END}`; }, "المواجهات المسجلة عندنا من موسم 2024/25. لو عندك مباريات أقدم أضفها على الأرقام."],
-      ["gains", "مكاسب الفوز", () => `${RIGHT}🟠 المكاسب التي سوف يحصل عليها الزلفي في حال فاز على ${rival()}:\n\n${gains().map(g => `${RIGHT}• ${g}`).join("\n")}${END}`, "المقارنة بالتاريخ محسوبة من موسم 2024/25 لأن المواسم الأقدم ما هي متوفرة في المصادر."],
-      ["former", "لاعبينا اللي واجهوا الخصم", () => { const o = rival(), l = squad().filter(p => (appearances().byId[p.id] || []).some(r => r.played && r.x.opp === o)); return l.length ? `لاعبين سبق وان لعبوا مع الزلفي امام ${o}\n\n${l.map(nameOf).join("\n")}${END}` : ""; }, "محسوبة من مباريات موسمي 2025/26 و2026/27، لأن تشكيلات 2024/25 ما هي متوفرة."],
-      ["exclub", "لاعبونا السابقون في الخصم", () => { const o = rival(), l = squad().map(p => [p, (p.career || []).filter(c => c.club === o)]).filter(q => q[1].length); return l.length ? `🔁 لاعبون في الزلفي سبق لهم تمثيل ${tag(o)}\n\n${l.map(([p, c]) => `▪️ ${nameOf(p)} (${c.map(x => x.period).join("، ")})`).join("\n")}${END}` : ""; }],
-      ["zex", "لاعبون بالخصم مثلوا الزلفي", () => { const o = rival(), l = exZulfi(o); return l.length ? `🔁 لاعبون في ${tag(o)} سبق لهم تمثيل #الزلفي\n\n${l.map(p => `▪️ ${p.n} (${spell(past_(p))})`).join("\n")}${END}` : ""; }, "من سجل انتقالات اللاعبين في المصدر، ويشمل من لعب في الدوري هذا الموسم."],
-      ["table", "الترتيب قبل اللقاء", () => { const i = nextInfo(), L = APP_DATA.standings || [], a = L.filter(r => [ZULFI, i.o].includes(r.club)); return `${RIGHT}📊 ترتيب دوري الأولى قبل لقاء ${i.home ? `الزلفي x ${i.o}` : `${i.o} x الزلفي`}\n\n🟠⚪️\n\n${a.map(r => `▪️ ${r.club}: المركز ${ord(r.pos)}، ${r.pts} نقطة من ${N.match(Number(r.p))}`).join("\n")}${END}`; }, "الصورة اللي تحت فيها جدول الترتيب كامل."],
-      ["danger", "أخطر لاعبي الخصم", () => { const o = rival(), P = (CLUBS[o] || { players: {} }).players, f = (k, t, d = 0) => (P[k] || []).length ? `${t}: ${P[k][0][0]} (${Number(P[k][0][1]).toFixed(d)})` : ""; return `⚠️ أخطر لاعبي ${tag(o)} هذا الموسم\n\n${[f("goals", "⚽️ الهداف"), f("goal_assist", "🎯 الأكثر صناعة"), f("total_att_assist", "🔑 صناعة الفرص"), f("rating", "⭐️ الأعلى تقييمًا", 2)].filter(Boolean).join("\n")}${END}`; }],
-      ["weak", "قوة الخصم وضعفه", () => { const o = rival(), g = deepScout().filter(f => ["good", "bad"].includes(f[0])).map(f => f[1].split(": ").slice(1).join(": ").split("، المركز").join(" المركز").split("، ").map(x => `▪️ ${x.replace(" المركز", "، المركز")}`).join("\n")); return g.length ? `🔎 ${tag(o)} بالأرقام\n\nأقوى أرقامه:\n${g[0]}${g[1] ? `\n\nأضعفها:\n${g[1]}` : ""}${END}` : ""; }],
-      ["face", "مواجهة الأرقام", () => { const o = rival(), a = tableRow(ZULFI), b = tableRow(o), s = k => c => ((CLUBS[c] || { stats: {} }).stats[k] || ["-"])[0]; return `🆚 #الزلفي × ${tag(o)}\n\nالمركز: ${a.pos} | ${b.pos}\nالنقاط: ${a.pts} | ${b.pts}\nسجل: ${a.gf} | ${b.gf}\nاستقبل: ${a.ga} | ${b.ga}\nشباك نظيفة: ${sheets(cres(ZULFI))} | ${sheets(cres(o))}\nالاستحواذ: ${s("possession_percentage_team")(ZULFI)}% | ${s("possession_percentage_team")(o)}%${END}`; }],
-      ["when", "موعد المباراة", () => { const i = nextInfo(); return i.real ? `🗓️ المباراة القادمة\n\n${tag(i.n.home)} × ${tag(i.n.away)}\n🏆 ${String(i.n.stadium || "").replace(/\s*—\s*/g, "، ")}\n⏰ ${String(i.n.dateText || "").replace(/\s*\|\s*/g, "\n📍 ")}${END}`.replace("📍 الساعة", "🕘 الساعة") : (f => f ? `🗓️ موعد المباراة\n\n${tag(f.home)} × ${tag(f.away)}\n⏰ ${f.date}${END}` : "")((APP_DATA.fixtures || []).find(f => (f.home === ZULFI && f.away === i.o) || (f.away === ZULFI && f.home === i.o))); }],
-      ["ask", "سؤال للجمهور", () => { const i = nextInfo(); return `كم تتوقعون نتيجة ${i.home ? `#الزلفي × ${tag(i.o)}` : `${tag(i.o)} × #الزلفي`}؟ 🟠\n\nأقرب توقع نذكره بعد المباراة 👇${END}`; }]]],
-    ["المدربين", [
       ["zcoach", "مدرب الزلفي", () => twCoach(ZULFI)],
       ["ocoach", "مدرب الخصم", () => twCoach(rival())],
-      ["coaches", "مواجهة المدربين", () => { const a = coachOf(ZULFI), b = coachOf(rival()); return a && b && b.n ? `👥 مواجهة المدربين\n\n🟠 ${a.name}: ${nM(a.n)}، ${nW(a.w)}، ${a.ppg} نقطة في المباراة\n⚪️ ${b.name}: ${nM(b.n)}، ${nW(b.w)}، ${b.ppg} نقطة في المباراة${END}` : ""; }]]],
-    ["الزلفي", [
-      ["result", "آخر نتيجة", () => { const x = appearances().matches[0], g = zGoals([x]).filter(e => e.note !== "own"), best = x.team.filter(r => r.played && r.s.rating_title).sort((a, b) => b.s.rating_title - a.s.rating_title)[0]; return `${x.res === "w" ? "✅ فوز" : x.res === "d" ? "🤝 تعادل" : "❌ خسارة"}\n\n${x.home ? `#الزلفي ${x.gf} - ${x.ga} ${tag(x.opp)}` : `${tag(x.opp)} ${x.ga} - ${x.gf} #الزلفي`}${g.length ? `\n\n⚽️ ${g.map(e => `${e.name} (${e.min})`).join("\n⚽️ ")}` : ""}${best ? `\n\n⭐️ الأعلى تقييمًا: ${best.name} (${Number(best.s.rating_title).toFixed(1)})` : ""}${END}`; }],
-      ["season", "موسم الزلفي", () => { const l = cres(ZULFI), z = tableRow(ZULFI) || {}; return `📊 | الزلفي هذا الموسم في #دوري_الأولى 🟠\n\n▪️ المركز: ${ord(z.pos)}\n▪️ النقاط: ${z.pts}\n▪️ لعب: ${nM(l.length)}\n▪️ فاز: ${rec(l).w}\n▪️ تعادل: ${rec(l).d}\n▪️ خسر: ${rec(l).l}\n▪️ سجل: ${nG(rec(l).gf)}\n▪️ استقبل: ${nG(rec(l).ga)}\n▪️ ${nM(sheets(l))} بشباك نظيفة 🧤🧡${END}`; }],
-      ["runs", "السلاسل الحالية", () => { const l = cres(ZULFI), a = [["بلا خسارة", x => x.res !== "l"], ["بالفوز", x => x.res === "w"], ["بشباك نظيفة", x => !x.ga], ["سجل فيها كلها", x => x.gf]].map(([t, f]) => [t, streak(l, f)]).filter(q => q[1] > 1); return a.length ? `🔥 سلاسل #الزلفي الحالية في #دوري_الأولى\n\n${a.map(q => `▪️ ${nM(q[1])} متتالية ${q[0]}`).join("\n")}${END}` : ""; }],
-      ["scorers", "هدافو الزلفي", () => { const m = ["🥇", "🥈", "🥉"]; return `⚽️ هدافو #الزلفي هذا الموسم\n\n${squadTop(seasonOf_(SEASON), a => a.get("goals")).slice(0, 5).map((q, i) => `${m[i] || "▪️"} ${q[0]}: ${q[1]}`).join("\n")}${END}`; }],
-      ["assists", "صناع اللعب", () => { const m = ["🥇", "🥈", "🥉"]; return `🎯 الأكثر صناعة في #الزلفي هذا الموسم\n\n${squadTop(seasonOf_(SEASON), a => a.get("assists")).slice(0, 5).map((q, i) => `${m[i] || "▪️"} ${q[0]}: ${q[1]}`).join("\n")}${END}`; }],
-      ["rated", "الأعلى تقييمًا", () => `⭐️ الأعلى تقييمًا في #الزلفي هذا الموسم (5 مباريات فأكثر)\n\n${squadTop(seasonOf_(SEASON), a => a.rating, 5).slice(0, 5).map((q, i) => `${i + 1}. ${q[0]}: ${q[1].toFixed(2)}`).join("\n")}${END}`],
+      ["h2h", "تاريخ المواجهات", () => { const o = rival(), l = leagueH2h(o); return l.length ? h2hBody(l, o) + END : `📊 | الزلفي × ${o}\n\nأول مواجهة بين الفريقين في دوري الأولى منذ موسم ${PREV2}.${END}`; }, "المواجهات المسجلة عندنا من موسم 2024/25. لو عندك مباريات أقدم أضفها."],
+      ["scorers2", "هدافو الفريقين", () => { const o = rival(); return `⚽ | هدافو الفريقين هذا الموسم في دوري الأولى\n\nالزلفي:\n${topList(ZULFI, "goals", nmG, 3)}\n\n${o}:\n${topList(o, "goals", nmG, 3)}${END}`; }],
+      ["sheets2", "شباك الفريقين النظيفة", () => { const o = rival(), a = cres(ZULFI), b = cres(o); return a.length && b.length ? `📊 | الشباك النظيفة خلال هذا الموسم:\n\n🟠 الزلفي: ${sheets(a)} كلين شيت 🧤\n⚪️ ${o}: ${sheets(b)} كلين شيت 🧤${END}` : ""; }],
+      ["danger", "أخطر لاعبي الخصم", () => { const o = rival(), P = (CLUBS[o] || { players: {} }).players, f = (k, t, d = 0) => (P[k] || []).length ? `${t}: ${P[k][0][0]} (${Number(P[k][0][1]).toFixed(d)})` : ""; return `⚠️ أخطر لاعبي ${tag(o)} هذا الموسم\n\n${[f("goals", "⚽️ الهداف"), f("goal_assist", "🎯 الأكثر صناعة"), f("total_att_assist", "🔑 صناعة الفرص"), f("rating", "⭐️ الأعلى تقييمًا", 2)].filter(Boolean).join("\n")}${END}`; }],
+      ["weak", "قوة الخصم وضعفه", () => { const o = rival(), g = deepScout().filter(f => ["good", "bad"].includes(f[0])).map(f => f[1].split(": ").slice(1).join(": ").split("، المركز").join(" المركز").split("، ").map(x => `▪️ ${x.replace(" المركز", "، المركز")}`).join("\n")); return g.length ? `🔎 ${tag(o)} بالأرقام\n\nأقوى أرقامه:\n${g[0]}${g[1] ? `\n\nأضعفها:\n${g[1]}` : ""}${END}` : ""; }],
+      ["former", "لاعبينا اللي واجهوا الخصم", () => { const o = rival(), l = squad().filter(p => (appearances().byId[p.id] || []).some(r => r.played && r.x.opp === o)); return l.length ? `🟠 | لاعبون سبق أن واجهوا ${tag(o)} بقميص الزلفي\n\n${l.map(p => `▪️ ${nameOf(p)}`).join("\n")}${END}` : ""; }, "محسوبة من مباريات موسمي 2025/26 و2026/27، لأن تشكيلات 2024/25 ما هي متوفرة."],
+      ["exclub", "لاعبونا السابقون في الخصم", () => { const o = rival(), l = squad().map(p => [p, (p.career || []).filter(c => c.club === o)]).filter(q => q[1].length); return l.length ? `🔁 لاعبون في الزلفي سبق لهم تمثيل ${tag(o)}\n\n${l.map(([p, c]) => `▪️ ${nameOf(p)} (${c.map(x => x.period).join("، ")})`).join("\n")}${END}` : ""; }],
+      ["zex", "لاعبون بالخصم مثلوا الزلفي", () => { const o = rival(), l = exZulfi(o); return l.length ? `🔁 لاعبون في ${tag(o)} سبق لهم تمثيل #الزلفي\n\n${l.map(p => `▪️ ${p.n} (${spell(past_(p))})`).join("\n")}${END}` : ""; }, "من سجل انتقالات اللاعبين في المصدر، ويشمل من لعب في الدوري هذا الموسم."],
+      ["table", "الترتيب قبل اللقاء", () => { const i = nextInfo(), L = APP_DATA.standings || [], a = L.filter(r => [ZULFI, i.o].includes(r.club)); return `${RIGHT}📊 ترتيب دوري الأولى قبل لقاء ${i.home ? `الزلفي x ${i.o}` : `${i.o} x الزلفي`}\n\n${a.map(r => `▪️ ${r.club}: المركز ${ord(r.pos)}، ${r.pts} نقطة من ${N.match(Number(r.p))}`).join("\n")}${END}`; }, "الصورة اللي تحت فيها جدول الترتيب كامل."],
+      ["when", "موعد المباراة", () => { const i = nextInfo(); return i.real ? `🗓️ المباراة القادمة\n\n${tag(i.n.home)} × ${tag(i.n.away)}\n🏆 ${String(i.n.stadium || "").replace(/\s*—\s*/g, "، ")}\n⏰ ${String(i.n.dateText || "").replace(/\s*\|\s*/g, "\n📍 ")}${END}`.replace("📍 الساعة", "🕘 الساعة") : (f => f ? `🗓️ موعد المباراة\n\n${tag(f.home)} × ${tag(f.away)}\n⏰ ${f.date}${END}` : "")((APP_DATA.fixtures || []).find(f => (f.home === ZULFI && f.away === i.o) || (f.away === ZULFI && f.home === i.o))); }],
+      ["gains", "مكاسب الفوز", () => `${RIGHT}🟠 المكاسب التي سوف يحصل عليها الزلفي في حال فاز على ${rival()}:\n\n${gains().map(g => `${RIGHT}• ${g}`).join("\n")}${END}`, "المقارنة بالتاريخ محسوبة من موسم 2024/25 لأن المواسم الأقدم ما هي متوفرة في المصادر."],
+      ["ask", "سؤال للجمهور", () => { const i = nextInfo(); return `كم تتوقعون نتيجة ${i.home ? `#الزلفي × ${tag(i.o)}` : `${tag(i.o)} × #الزلفي`}؟ 🟠\n\nأقرب توقع نذكره بعد المباراة 👇${END}`; }]]],
+    ["بعد المباراة", [
+      ["result", "نتيجة آخر مباراة", () => { const x = appearances().matches[0], g = zGoals([x]).filter(e => e.note !== "own"), best = x.team.filter(r => r.played && r.s.rating_title).sort((a, b) => b.s.rating_title - a.s.rating_title)[0]; return `📊 | ${score_(x)}\n${versus1(x)}${g.length ? `\n\n⚽️ أهداف الزلفي:\n${g.map(e => `▪️ ${e.name}: الدقيقة ${e.min}`).join("\n")}` : ""}${best ? `\n\n⭐️ الأعلى تقييمًا: ${best.name} (${Number(best.s.rating_title).toFixed(1)})` : ""}\n\n${xTag(x)}`; }],
+      ["mstats", "إحصائيات اللقاء", () => matchStats()],
+      ["mhalf", "إحصائيات الشوط الأول", () => matchStats(FIRST)],
+      ["season", "بعد نهاية الجولة", () => roundText()]]],
+    ["بين المباريات", [
+      ["form5", "آخر 5 مباريات", () => { const l = cres(ZULFI).slice(0, 5), r = rec(l); return l.length < 5 ? "" : `📈 | #الزلفي في آخر 5 مباريات من دوري الأولى\n\n${l.map(q => `${q.res === "w" ? "✅" : q.res === "d" ? "🤝" : "❌"} ${shot(q)}`).join("\n")}\n\n${versus(r)}، ${r.gf ? `وسجل ${N.goal(r.gf)}` : "ولم يسجل"}، ${r.ga ? `فيما استقبلت شباكه ${N.goal(r.ga)}` : "دون أن تهتز شباكه"}.${END}`; }],
+      ["runs", "السلاسل الحالية", () => { const l = cres(ZULFI), a = [["بلا خسارة", x => x.res !== "l"], ["بالفوز", x => x.res === "w"], ["بشباك نظيفة", x => !x.ga], ["سجل فيها", x => x.gf]].map(([t, f]) => [t, streak(l, f)]).filter(q => q[1] > 1); return a.length ? `🔥 | سلاسل #الزلفي الحالية في #دوري_الأولى\n\n${a.map(q => `▪️ ${q[1] === 2 ? "مباراتان متتاليتان" : `${nM(q[1])} متتالية`} ${q[0]}`).join("\n")}${END}` : ""; }],
+      ["ranks", "الزلفي بين فرق الدوري", () => { const S0 = APP_DATA.standings || [], z = tableRow(ZULFI), at = (f, up) => 1 + S0.filter(q => up ? Number(q[f]) > Number(z[f]) : Number(q[f]) < Number(z[f])).length, most = (n, w) => n === 1 ? w : NTHM[n] ? `${NTHM[n]} ${w}` : ""; const a = at("gf", 1), d = at("ga"), g = at("gd", 1), cs = sheets(cres(ZULFI)), gf = Number(z.gf), ga = Number(z.ga); return `📊 | الزلفي في #دوري_الأولى:\n\n${li([most(a, "أقوى هجوم") ? `${most(a, "أقوى هجوم")} برصيد ${N.goalG(gf)}.` : `المركز ${ord(a)} هجومًا برصيد ${N.goalG(gf)}.`, most(d, "أقوى خط دفاع") ? `${most(d, "أقوى خط دفاع")} باستقبال ${N.goalG(ga)}${d < 4 ? " فقط" : ""}.` : `المركز ${ord(d)} دفاعًا باستقبال ${N.goalG(ga)}.`, most(g, "أفضل فارق أهداف") ? `${most(g, "أفضل فارق أهداف")} (${RIGHT}${z.gd}).` : "", `${nM(cs)} بشباك نظيفة.`].filter(Boolean))}${END}`; }],
+      ["scorers", "هدافو الزلفي", () => `⚽ | هدافو #الزلفي هذا الموسم\n\n${squadTop(seasonOf_(SEASON), a => a.get("goals")).slice(0, 5).map((q, i) => `${i + 1}- ${q[0]}: ${nmG(q[1])}`).join("\n")}${END}`],
+      ["assists", "صناع اللعب", () => `🎯 | الأكثر صناعة في #الزلفي هذا الموسم\n\n${squadTop(seasonOf_(SEASON), a => a.get("assists")).slice(0, 5).map((q, i) => `${i + 1}- ${q[0]}: ${nA(q[1])}`).join("\n")}${END}`],
+      ["rated", "الأعلى تقييمًا", () => `⭐️ | الأعلى تقييمًا في #الزلفي هذا الموسم\n(5 مباريات فأكثر)\n\n${squadTop(seasonOf_(SEASON), a => a.rating, 5).slice(0, 5).map((q, i) => `${i + 1}- ${q[0]}: ${q[1].toFixed(2)}`).join("\n")}${END}`],
       ["keeper", "أرقام الحارس", () => { const g = LEAGUE.players.filter(p => p.g === "GK" && p.s.saves != null), z = g.filter(p => p.c === ZULFI).sort((a, b) => b.min - a.min)[0]; if (!z) return ""; const at = k => 1 + g.filter(p => (p.s[k] || 0) > (z.s[k] || 0)).length; return `🧤 ${z.n} في #دوري_الأولى\n\n▪️ ${nM(z.m)}\n▪️ ${nM(z.s.clean_sheet || 0)} بشباك نظيفة (المركز ${ord(at("clean_sheet"))} في الدوري)\n▪️ ${z.s._save_percentage}% نسبة تصديات (المركز ${ord(at("_save_percentage"))})\n▪️ ${z.s.goals_conceded} هدف عليه في المباراة${END}`; }],
-      ["months", "هذا الشهر", () => { const L = seasonOf_(SEASON), d = L[0] && new Date(L[0].t), l = L.filter(x => { const q = new Date(x.t); return q.getMonth() === d.getMonth() && q.getFullYear() === d.getFullYear(); }), r = rec(l); return l.length ? `🗓️ #الزلفي في ${String(l[0].m.date).split(" ")[1]}\n\n▪️ ${nM(r.n)}\n▪️ فاز: ${r.w}\n▪️ تعادل: ${r.d}\n▪️ خسر: ${r.l}\n▪️ سجل: ${nG(r.gf)}\n▪️ استقبل: ${nG(r.ga)}${END}` : ""; }],
-      ["compare3", "مقارنة المواسم", () => { const cur = seasonOf_(SEASON).filter(x => !x.cup).length; return `📈 #الزلفي بعد ${nM(cur)} في الدوري\n\n${[SEASON, PREV, PREV2].map(s => { const l = chrono(seasonOf_(s).filter(x => !x.cup)).slice(0, cur), r = rec(l); return l.length ? `▪️ ${s}: ${r.w * 3 + r.d} نقطة (${r.w} فوز، ${r.d} تعادل، ${r.l} خسارة)` : ""; }).filter(Boolean).join("\n")}${END}`; }]]],
+      ["months", "حصيلة الشهر", () => { const L = seasonOf_(SEASON), d = L[0] && new Date(L[0].t), l = L.filter(x => { const q = new Date(x.t); return q.getMonth() === d.getMonth() && q.getFullYear() === d.getFullYear(); }), r = rec(l); return l.length ? `📊 | الزلفي خلال شهر ${String(l[0].m.date).split(" ")[1]}:\n\nالمباريات: ${r.n}\nالفوز: ${r.w}\nالتعادل: ${r.d}\nالخسارة: ${r.l}\nالأهداف المسجلة: ${r.gf}\nالأهداف المستقبلة: ${r.ga}\nالشباك النظيفة: ${sheets(l)} 🧤${END}` : ""; }],
+      ["compare3", "حصاد نفس الجولات", () => { const cur = seasonOf_(SEASON).filter(x => !x.cup).length, l = [PREV2, PREV, SEASON].map(s => [s.replace(/^20/, ""), chrono(seasonOf_(s).filter(x => !x.cup)).slice(0, cur)]).filter(q => q[1].length === cur).map(q => { const r = rec(q[1]); return [q[0], r.w * 3 + r.d]; }), top = Math.max(...l.map(q => q[1])); return l.length > 1 ? `📊 | حصاد الزلفي في أول ${count(cur, "جولة", "جولتين", "جولات", "جولة")} من كل موسم في دوري الأولى:\n\n${l.map(q => `${q[0]} — ${nmP(q[1])}${q[1] === top ? " 🔝" : ""}`).join("\n")}${END}` : ""; }]]],
     ["لاعب", [
       ["pcard", "بطاقة لاعب", () => twCard(player()), "الأرقام تتغير حسب مركز اللاعب: حارس، مدافع، وسط، مهاجم.", 1],
-      ["pvs", "سجل لاعب ضد الخصم", () => { const p = player(), o = rival(), a = sum(((appearances().all || {})[p.id] || []).filter(r => r.played && r.x.opp === o)); return a.n ? `👤 | ${nameOf(p)} أمام ${tag(o)}\n\n▪️ ${nM(a.n)}\n${cardLines(p, a, 5)}${a.rating ? `\n▪️ متوسط التقييم: ${a.rating.toFixed(2)}` : ""}${END}` : ""; }, "تشمل مبارياته مع أنديته السابقة في آخر 3 مواسم.", 1]]]
+      ["pvs", "سجل لاعب ضد الخصم", () => { const p = player(), o = rival(), a = sum(((appearances().all || {})[p.id] || []).filter(r => r.played && r.x.opp === o)); return a.n ? `👤 | ${nameOf(p)} أمام ${tag(o)}\n\n▪️ ${nM(a.n)}\n${cardLines(p, a, 5)}${a.rating ? `\n▪️ متوسط التقييم: ${a.rating.toFixed(2)}` : ""}${END}` : ""; }, "تشمل مبارياته مع أنديته السابقة في آخر 3 مواسم.", 1]]],
+    ["أرقام نادرة وحصاد العام", RARE]
   ];
+  // شكل العنوان الموحد «رمز | عنوان»، ووسم المباراة لتغريدات ما قبل المباراة، ووسم المباراة وحده للأرض والمدرب
+  const PLAIN_HEAD = ["last5", "gains", "season"], NEXT_KEYS = ["when", "coaches", "face", "h2h", "scorers2", "sheets2", "danger", "weak", "table", "gains", "former", "exclub", "zex", "ask"], TAG_ONLY = ["zhome", "ovenue", "zcoach", "ocoach"];
+  const headed = t => t && t.replace(/^(\u200f?)(\p{Extended_Pictographic}\ufe0f?) (?!\| )/u, "$1$2 | ");
+  const ended = t => { if (!t || !t.endsWith(END)) return t; const b = t.slice(0, -END.length), full = `${b}\n\n${matchEnd(b)}`, mid = nextTag() && `${b}\n\n${nextTag()} | #طواحين_نجد`; return tweetLen(full) <= 280 || tweetLen(t) > 280 ? full : mid && tweetLen(mid) <= 280 ? mid : t; };
+  // القوائم الطويلة نقصرها من آخرها حتى تكفي 280 حرف، والوسوم تبقى
+  const TRIM = ["yking", "gains", "ylucky", "yleague", "yodd"], short = t => { if (tweetLen(t) <= 280) return t; const i = t.lastIndexOf("\n\n#"), tail = t.slice(i), l = t.slice(0, i).split("\n"); while (l.length > 4 && tweetLen(l.join("\n") + tail) > 280) l.pop(); return l.join("\n") + tail; };
+  const h2hShort = () => { const o = rival(), l = leagueH2h(o); if (!l.length) return ""; const b = h2hBody(l, o).split("\n\n").slice(0, 2).join("\n\n"); return ended(`${b}\n\n▪️ آخر مواجهة، ${h2hLines(l.slice(0, 1)).slice(3)}${END}`); };
+  TW.forEach(g => g[1].forEach(q => { const f = q[2]; q[2] = () => { let t = f(); if (!t) return ""; if (!PLAIN_HEAD.includes(q[0])) t = headed(t); return NEXT_KEYS.includes(q[0]) ? ended(t) : TAG_ONLY.includes(q[0]) ? `${t}\n\n${nextTag() || "#طواحين_نجد"}` : t; }; }));
   function tweet() { const st = S(), all = TW.flatMap(g => g[1]); return all.find(t => t[0] === st.tw) || all[0]; }
   const tweetText = () => S().twText != null ? S().twText : tweet()[2]();
   const tweetLen = t => [...t.normalize("NFC")].reduce((n, ch) => n + (/[\u0000-\u10ff\u2000-\u200d\u2010-\u201f\u2032-\u2037]/.test(ch) ? 1 : ch === "\ufe0f" ? 0 : 2), 0);
@@ -1391,7 +1537,7 @@
     const st = S(); if (state.dbTweet) { [st.tw] = state.dbTweet; if (state.dbTweet[1]) st.player = state.dbTweet[1]; st.twText = null; state.dbTweet = null; }
     const t = tweet(), text = tweetText(), len = tweetLen(text), i = nextInfo();
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5 min-w-0">
-      <button type="button" onclick="state.dbTab='today'; render();" class="w-full min-h-[48px] btn-nz-solid text-sm">تغريدات اليوم: 18 تغريدة جاهزة</button>
+      <button type="button" onclick="state.dbTab='today'; render();" class="w-full min-h-[48px] btn-nz-solid text-sm">تغريدات اليوم: ${dayTweets(0).length} تغريدة جاهزة</button>
       <div>${lab(i.real ? `الخصم (المباراة القادمة، ${i.home ? "على أرضنا" : "خارج أرضنا"})` : "الخصم")}${sel("nzStudio.set('club', this.value)", rivals().map(c => opt(c, c, c === i.o)).join(""))}</div>
       ${TW.map(([g, l]) => `<div>${lab(g)}<div class="flex flex-wrap gap-2">${l.map(q => chip(q === t, `nzStudio.set('tw','${q[0]}')`, q[1])).join("")}</div></div>`).join("")}
       ${t[5] ? `<div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${spans().map(q => chip(q[0] === span()[0], `nzStudio.set('span','${q[0]}')`, q[1])).join("")}</div></div>` : ""}
@@ -1534,10 +1680,10 @@
   };
   function dayPool() {
     const st = S(), A = appearances(), next = (APP_DATA.nextMatch || {}), nx = next.home === ZULFI ? next.away : next.home, club = rivals().includes(nx) ? nx : st.club, out = { stat: [], art: [], past: [], man: [] };
-    const add = (g, key, label, f) => { let x = ""; try { x = f(); } catch (e) { x = ""; } if (x && tweetLen(x) <= 280) out[g].push({ key, label, text: x, kind: g }); };
+    const add = (g, key, label, f) => { let x = ""; try { x = PLAIN_HEAD.includes(key) ? f() : headed(f()); } catch (e) { x = ""; } if (x && tweetLen(x) <= 280) out[g].push({ key, label, text: x, kind: g }); };
     borrow({ club, twText: null }, () => {
       const T = Object.fromEntries(TW.flatMap(g => g[1]).map(q => [q[0], q])), L = A.matches, men = squad().filter(p => (A.byId[p.id] || []).some(r => r.played && r.x.season === SEASON) && minutesOf(sum(A.byId[p.id].filter(r => r.played && r.x.season === SEASON))) >= 200);
-      ["season", "last5", "danger", "runs", "h2h", "scorers", "weak", "assists", "coaches", "rated", "face", "keeper", "zhome", "compare3", "ovenue", "months", "zcoach", "ocoach"].forEach(k => add("stat", k, T[k][1], T[k][2]));
+      ["last5", "danger", "runs", "h2h", "scorers", "weak", "assists", "coaches", "rated", "face", "keeper", "zhome", "compare3", "ovenue", "months", "zcoach", "ocoach"].forEach(k => add("stat", k, T[k][1], T[k][2])); add("stat", "season", T.season[1], () => roundText(1));
       spans().forEach(s => RARE.forEach(q => add("stat", `${q[0]}-${s[0]}`, `${q[1]}، ${s[1]}`, () => borrow({ span: s[0] }, q[2]))));
       [["team", artTeam], ["evo", null, deepEvo], ["preview", artPreview], ["mind", deepMind], ["timing", artTiming], ["curve", deepCurve], ["attack", artAttack], ["trio", deepTrio], ["defence", artDefence], ["late", deepLate], ["passing", artPassing], ["wall", deepWall], ["halves", artHalves], ["duo", deepDuo], ["subs", artSubs], ["venue", artVenue], ["years", artYears], ["lines", artLines], ["midlines", artMidLines], ["attlines", artAttLines], ["cards", artCards], ["stars", artStars], ["scout", deepScout], ["match", () => artMatch(L[0])]]
         .forEach(([k, f]) => f && add("art", k, ((ARTS.concat(DEEP)).find(q => q[0] === k) || ["", "مقال"])[1], () => borrow({ scope: "season" }, () => k === "match" ? BRIEF.match(L[0]) : BRIEF[k] ? BRIEF[k]() : briefOf(f()))));
@@ -1583,26 +1729,26 @@
   const dayMode = plus => S().dayMode || (isBreak(plus) ? "mix" : "now");
   function nowPool() {
     const st = S(), A = appearances(), L = A.matches, cur = seasonOf_(SEASON), lg = cur.filter(x => !x.cup), L5 = cur.slice(0, 5), x = L[0], n0 = APP_DATA.nextMatch || {}, nx = n0.home === ZULFI ? n0.away : n0.home, club = rivals().includes(nx) ? nx : st.club, out = { now: [], next: [], art: [], man: [] };
-    const add = (g, key, label, f) => { let s = ""; try { s = f(); } catch (e) { s = ""; } if (s && tweetLen(s) <= 280) out[g].push({ key, label, text: s, kind: g }); };
+    const add = (g, key, label, f) => { let s = ""; try { s = PLAIN_HEAD.includes(key) ? f() : headed(f()); } catch (e) { s = ""; } if (s && tweetLen(s) <= 280) out[g].push({ key, label, text: s, kind: g }); };
     borrow({ club, twText: null, span: "season" }, () => {
-      const T = Object.fromEntries(TW.flatMap(g => g[1]).map(q => [q[0], q])), t = (g, k) => add(g, k, T[k][1], T[k][2]), vs = x && (x.home ? `الزلفي ${x.gf} - ${x.ga} ${x.opp}` : `${x.opp} ${x.ga} - ${x.gf} الزلفي`), num = l => l.map((q, i) => `${i + 1}. ${q[0]}: ${q[1]}`).join("\n");
+      const T = Object.fromEntries(TW.flatMap(g => g[1]).map(q => [q[0], q])), t = (g, k) => add(g, k, T[k][1], k === "h2h" ? h2hShort : TRIM.includes(k) ? () => short(T[k][2]()) : T[k][2]), vs = x && (x.home ? `الزلفي ${x.gf} - ${x.ga} ${x.opp}` : `${x.opp} ${x.ga} - ${x.gf} الزلفي`), num = l => l.map((q, i) => `${i + 1}. ${q[0]}: ${q[1]}`).join("\n");
       // أهم ما في الوضع الحالي أول
-      t("now", "result");
-      add("now", "place", "وضعنا في الجدول", () => { const S0 = APP_DATA.standings || [], z = tableRow(ZULFI), i = S0.indexOf(z), up = S0[i - 1], dn = S0[i + 1], a = S0[0], p = r => Number(r.pts), gap = (r, k) => p(r) === k ? "نفس النقاط" : N.point(Math.abs(p(r) - k)); return `📊 وضع #الزلفي في #دوري_الأولى\n\n${li([`المركز ${ord(z.pos)} برصيد ${N.point(p(z))} من ${N.match(Number(z.p))}`, i > 0 && a !== up && `الفارق عن المتصدر ${a.club}: ${gap(a, p(z))}`, up && `الفارق عن ${up.club} قبله: ${gap(up, p(z))}`, dn && `الفارق عن ${dn.club} بعده: ${gap(dn, p(z))}`].filter(Boolean))}${END}`; });
-      add("now", "race", NOWX.race[0], NOWX.race[1]);
-      add("now", "match", "ملخص آخر مباراة", () => BRIEF.match(x));
-      add("now", "form5", "آخر 5 مباريات", () => { const r = rec(L5); return `📈 #الزلفي في آخر 5 مباريات\n\n${L5.map(q => `${q.res === "w" ? "✅" : q.res === "d" ? "🤝" : "❌"} ${shot(q)}${q.cup ? " (الكأس)" : ""}`).join("\n")}\n\n${recWords(r)}، وسجل ${N.goal(r.gf)} واستقبل ${N.goal(r.ga)}${END}`; });
-      add("now", "shift", NOWX.shift[0], NOWX.shift[1]); t("now", "runs"); add("now", "road", NOWX.road[0], NOWX.road[1]);
+      // بعد المباراة: النتيجة والإحصائيات والتقييم، ثم ملخص الجولة، وبعدها السلاسل والأرقام
+      t("now", "result"); t("now", "mstats");
       add("now", "best1", "الأفضل في آخر مباراة", () => { const l = x.team.filter(r => r.played && r.s.rating_title).sort((a, b) => b.s.rating_title - a.s.rating_title).slice(0, 3); return l.length ? `⭐️ أعلى تقييم في #الزلفي بآخر مباراة\n${vs}\n\n${num(l.map(r => [r.name, Number(r.s.rating_title).toFixed(1)]))}${END}` : ""; });
+      add("now", "match", "ملخص آخر مباراة", () => BRIEF.match(x)); t("now", "mhalf");
+      add("now", "season", T.season[1], () => roundText(1)); t("now", "form5"); t("now", "runs");
+      add("now", "place", "وضعنا في الجدول", () => { const S0 = APP_DATA.standings || [], z = tableRow(ZULFI), i = S0.indexOf(z), up = S0[i - 1], dn = S0[i + 1], a = S0[0], p = r => Number(r.pts), gap = (r, k) => p(r) === k ? "نفس النقاط" : N.point(Math.abs(p(r) - k)); return `📊 وضع #الزلفي في #دوري_الأولى\n\n${li([`المركز ${ord(z.pos)} برصيد ${N.point(p(z))} من ${N.match(Number(z.p))}`, i > 0 && a !== up && `الفارق عن المتصدر ${a.club}: ${gap(a, p(z))}`, up && `الفارق عن ${up.club} قبله: ${gap(up, p(z))}`, dn && `الفارق عن ${dn.club} بعده: ${gap(dn, p(z))}`].filter(Boolean))}${END}`; });
+      t("now", "ranks"); t("now", "yking"); t("now", "ybench"); t("now", "compare3"); t("now", "months");
+      add("now", "race", NOWX.race[0], NOWX.race[1]); add("now", "shift", NOWX.shift[0], NOWX.shift[1]); add("now", "road", NOWX.road[0], NOWX.road[1]);
       add("now", "rate5", "الأعلى تقييمًا آخر 5 مباريات", () => { const l = squadTop(L5, a => a.rating, 3).slice(0, 5); return l.length ? `⭐️ الأعلى تقييمًا في #الزلفي بآخر 5 مباريات (3 مشاركات فأكثر)\n\n${num(l.map(q => [q[0], q[1].toFixed(2)]))}${END}` : ""; });
-      add("now", "level", NOWX.level[0], NOWX.level[1]); t("now", "season"); add("now", "left", NOWX.left[0], NOWX.left[1]); t("now", "months"); t("now", "compare3"); t("now", "scorers");
+      add("now", "level", NOWX.level[0], NOWX.level[1]); add("now", "left", NOWX.left[0], NOWX.left[1]); t("now", "scorers");
       add("now", "goal5", "المساهمات آخر 5 مباريات", () => { const l = byName(L5).map(([n, a]) => [n, a.get("goals"), a.get("assists")]).filter(q => q[1] + q[2]).sort((a, b) => b[1] + b[2] - a[1] - a[2] || b[1] - a[1]).slice(0, 5); return l.length ? `🔥 الأكثر مساهمة بأهداف #الزلفي في آخر 5 مباريات\n\n${li(l.map(q => `${q[0]}: ${[q[1] && N.goalG(q[1]), q[2] && N.assist(q[2])].filter(Boolean).join(" و")}`))}${END}` : ""; });
-      add("now", "defn", "الدفاع الآن", () => { const r = rec(lg), S0 = APP_DATA.standings || [], z = tableRow(ZULFI), k = (f, up) => 1 + S0.filter(q => up ? Number(q[f]) > Number(z[f]) : Number(q[f]) < Number(z[f])).length; return `🧮 #الزلفي بين فرق #دوري_الأولى\n\n${li([`الهجوم: ${z.gf} هدف، المركز ${ord(k("gf", 1))}`, `الدفاع: ${z.ga} عليه، المركز ${ord(k("ga"))}`, `فارق الأهداف: ${z.gd}، المركز ${ord(k("gd", 1))}`, `الشباك النظيفة: ${sheets(lg)} من ${r.n}`])}${END}`; });
       add("now", "busy", NOWX.busy[0], NOWX.busy[1]); add("now", "share", NOWX.share[0], NOWX.share[1]);
-      ["keeper", "assists", "rated", "zhome", "zcoach"].forEach(k => t("now", k));
-      RARE.forEach(q => q[0] !== "harvest" && add("now", q[0], `${q[1]}، الموسم الحالي`, q[2]));
-      if (nx === club) { // الأقرب للمباراة أول
-        ["when", "table", "ask", "gains", "face", "danger", "h2h", "last5", "weak", "zex"].forEach(k => t("next", k)); add("next", "preview", "قبل المباراة", () => BRIEF.preview()); ["coaches", "ovenue", "exclub", "former", "ocoach"].forEach(k => t("next", k)); add("next", "scout", "تحليل الخصم القادم", () => BRIEF.scout());
+      ["assists", "rated", "keeper"].forEach(k => t("now", k));
+      RARE.forEach(q => !["harvest", "yking", "ybench"].includes(q[0]) && add("now", q[0], `${q[1]}، الموسم الحالي`, () => short(q[2]())));
+      if (nx === club) { // كل أربعة ليوم: يوم المباراة أول، ثم اليوم اللي قبله، وهكذا
+        ["when", "table", "gains", "ask", "h2h", "scorers2", "danger", "sheets2", "zhome", "ovenue", "zcoach", "ocoach", "coaches", "face", "last5", "weak"].forEach(k => t("next", k)); add("next", "preview", "قبل المباراة", () => BRIEF.preview()); ["exclub", "former", "zex"].forEach(k => t("next", k)); add("next", "scout", "تحليل الخصم القادم", () => BRIEF.scout());
       }
       const name = k => (ARTS.concat(DEEP).find(q => q[0] === k) || ["", "مقال"])[1], whole = [["team", artTeam], ["attack", artAttack], ["mind", deepMind], ["attlines", artAttLines], ["defence", artDefence], ["curve", deepCurve], ["timing", artTiming], ["midlines", artMidLines], ["trio", deepTrio], ["passing", artPassing], ["lines", artLines], ["wall", deepWall], ["halves", artHalves], ["years", artYears], ["late", deepLate], ["venue", artVenue], ["subs", artSubs], ["stars", artStars], ["duo", deepDuo], ["cards", artCards]];
       whole.forEach(([k, f]) => add("art", k, name(k), () => borrow({ scope: "season" }, () => BRIEF[k]())));
@@ -1714,7 +1860,7 @@
   const weave = (l, r) => { const o = l.slice(); r.forEach((q, i) => o.splice(Math.min(o.length, 2 + i * 5), 0, q)); return o; }; // نوزعها بين التغريدات
   function nowTweets(plus) {
     const a = appearances(); if (!nowMemo || nowMemo.a !== a || nowMemo.d !== dayNo(0)) nowMemo = { a, d: dayNo(0), p: nowPool() };
-    const r = around(plus), P = nowMemo.p, seen = new Set(), out = [], take = (k, n, from) => { const l = P[k].filter(e => r.since <= 3 || !["result", "match", "best1"].includes(e.key)), q = []; // تغريدات آخر مباراة لثلاثة أيام بعدها فقط
+    const r = around(plus), P = nowMemo.p, seen = new Set(), out = [], take = (k, n, from) => { const l = P[k].filter(e => r.since <= 3 || !["result", "match", "best1", "mstats", "mhalf"].includes(e.key)), q = []; // تغريدات آخر مباراة لثلاثة أيام بعدها فقط
       for (let i = 0; i < l.length && q.length < n; i++) { const e = l[(from + i) % l.length]; if (!seen.has(e.text)) { seen.add(e.text); q.push(e); } } return q.sort((x, y) => l.indexOf(x) - l.indexOf(y)); };
     const left = r.next - r.d, near = left >= 0, played = appearances().matches.length; // يوم ما بعد المباراة القادمة خصمه يتغير، فنعوضه بالوضع والمقالات
     const by = [take("now", near ? 6 : 8, (r.since - 1) * 6), near ? take("next", 4, left * 4) : [], take("art", near ? 5 : 7, played * 7 + r.since * 5), take("man", 3, (r.since - 1) * 3)];
@@ -1751,7 +1897,7 @@
       c.textAlign = "right"; foot(c, W, H, size); return;
     }
     const pick = state.dbTab === "today" && dayTweets(st.day || 0)[st.dayPick || 0]; if (pick && pick.chart) return drawBars(c, W, H, size, top, bottom, X, pick.chart);
-    const parts = imageText().replace(/▪️/g, "•").replace(/\u200f/g, "").replace(/#طواحين_نجد/g, "").replace(/#/g, "").replace(/_/g, " ").trim().split("\n"); let px = 60, L, y = top; const lh = 1.62, tot_ = () => { L = []; parts.forEach((p, i) => { font(c, i ? px : px * 1.12, i ? 700 : 900); if (!p.trim()) L.push(["", 0]); else wrap(c, p, W - 140).forEach(q => L.push([q, i === 0])); }); return L.reduce((s, q) => s + px * (q[0] ? lh : .55), 0); };
+    const parts = plainText(imageText()).replace(/▪️/g, "•").replace(/^(\S+) \| /, "$1 ").split("\n"); let px = 60, L, y = top; const lh = 1.62, tot_ = () => { L = []; parts.forEach((p, i) => { font(c, i ? px : px * 1.12, i ? 700 : 900); if (!p.trim()) L.push(["", 0]); else wrap(c, p, W - 140).forEach(q => L.push([q, i === 0])); }); return L.reduce((s, q) => s + px * (q[0] ? lh : .55), 0); };
     while (tot_() > bottom - y && px > 18) px--; y += Math.max(0, (bottom - y - tot_()) / 2 - 20);
     L.forEach(([t, head]) => { if (!t) { y += px * .55; return; } font(c, head ? px * 1.12 : px, head ? 900 : 700); c.fillStyle = head ? "#FF7A2E" : "#EDEDF1"; c.fillText(t, X, y + px); y += px * lh; }); foot(c, W, H, size);
   }
@@ -1769,6 +1915,7 @@
   function preview() {
     const st = S();
     return `<div class="ittihad-card p-4 sm:p-5 space-y-4">
+      <div>${lab("شكل الصورة")}<div class="flex flex-wrap gap-2">${LOOKS.map(([k, t]) => chip(look() === k, `nzStudio.look('${k}')`, t)).join("")}</div></div>
       <div class="flex flex-wrap gap-2">${Object.entries(SIZES).map(([k, v]) => chip(st.size === k, `nzStudio.set('size','${k}')`, v[2])).join("")}
         <label class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold border border-[#34343D] bg-[#212127] text-[#D1D5DB] flex items-center cursor-pointer">${st.photo ? "تغيير صورة الخلفية" : "صورة خلفية من جهازك"}<input type="file" accept="image/*" class="hidden" onchange="nzStudio.photo(this)" /></label>
         ${st.photo ? chip(false, "nzStudio.set('photo','')", "حذف الصورة") : ""}</div>
@@ -1843,6 +1990,7 @@
       if (["player", "art", "artPeriod", "artMatch", "seed", "scope", "deep", "club"].includes(k)) { st.text = null; if (k !== "seed") st.off = {}; }
       render();
     },
+    look(k) { const st = S(); st.looks = { ...(st.looks || {}), [state.dbTab]: k }; render(); },
     key(k) {
       const st = S(), p = player(), cur = chosenKeys(p, totals(p, st.period, rowsFor(p, st.period, st.match))).slice();
       if (cur.includes(k)) cur.splice(cur.indexOf(k), 1); else if (cur.length >= 9) { showToast("الصورة تكفي 9 أرقام، شيل واحد أول"); return; } else cur.push(k);
@@ -1879,6 +2027,6 @@
         }, "image/png");
       } catch (e) { showToast("تعذر تجهيز الصورة"); }
     },
-    _test: { recPool, recs, nowPool, isBreak, around, dayTweets, dayPool, twCard, exZulfi, faceByName, RARE, spans, DEEP, TW, tweetLen, gains, pairText, pairRows, leagueRank, league: () => LEAGUE, seasonsOf, totals, playedBy, seasonNotes, chosenKeys, metrics: METRICS, ARTS, SCOPES, CMP, rivals, cmpData, cmpText, factsOf, articleText, halfScore, clubs: () => CLUBS, appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
+    _test: { parse, look, lookText, plainText, recPool, recs, nowPool, isBreak, around, dayTweets, dayPool, twCard, exZulfi, faceByName, RARE, spans, DEEP, TW, tweetLen, gains, pairText, pairRows, leagueRank, league: () => LEAGUE, seasonsOf, totals, playedBy, seasonNotes, chosenKeys, metrics: METRICS, ARTS, SCOPES, CMP, rivals, cmpData, cmpText, factsOf, articleText, halfScore, clubs: () => CLUBS, appearances, rowsFor, sum, squad, facts, artPlayer, artMatch, S, nameOf, statsText, draw }
   };
 })();
