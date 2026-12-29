@@ -14601,13 +14601,13 @@
       "club": "النجمة",
       "logo": "./assets/ext/c-24240.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 6,
       "d": 6,
-      "l": 4,
+      "l": 5,
       "gf": 22,
-      "ga": 21,
-      "gd": 1,
+      "ga": 23,
+      "gd": -1,
       "pts": 24,
       "form": [
         "D",
@@ -14618,12 +14618,38 @@
       ],
       "clubEn": "Al Najma",
       "next": {
-        "club": "البكيرية",
-        "logo": "./assets/ext/c-55798.png"
+        "club": "الجندل",
+        "logo": "./assets/ext/c-55796.png"
       }
     },
     {
       "pos": 8,
+      "club": "العروبة",
+      "logo": "./assets/ext/c-13344.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 5,
+      "d": 8,
+      "l": 4,
+      "gf": 16,
+      "ga": 16,
+      "gd": 0,
+      "pts": 23,
+      "form": [
+        "W",
+        "W",
+        "W",
+        "L",
+        "D"
+      ],
+      "clubEn": "Al-Orobah FC",
+      "next": {
+        "club": "الرائد",
+        "logo": "./assets/ext/c-8228.png"
+      }
+    },
+    {
+      "pos": 9,
       "club": "الرائد",
       "logo": "./assets/ext/c-8228.png",
       "isZulfi": false,
@@ -14646,32 +14672,6 @@
       "next": {
         "club": "العروبة",
         "logo": "./assets/ext/c-13344.png"
-      }
-    },
-    {
-      "pos": 9,
-      "club": "العروبة",
-      "logo": "./assets/ext/c-13344.png",
-      "isZulfi": false,
-      "p": 16,
-      "w": 4,
-      "d": 8,
-      "l": 4,
-      "gf": 15,
-      "ga": 16,
-      "gd": -1,
-      "pts": 20,
-      "form": [
-        "W",
-        "W",
-        "W",
-        "L",
-        "D"
-      ],
-      "clubEn": "Al-Orobah FC",
-      "next": {
-        "club": "الأخدود",
-        "logo": "./assets/ext/c-55794.png"
       }
     },
     {
@@ -14783,13 +14783,13 @@
       "club": "الأخدود",
       "logo": "./assets/ext/c-55794.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 3,
       "d": 5,
-      "l": 8,
+      "l": 9,
       "gf": 23,
-      "ga": 31,
-      "gd": -8,
+      "ga": 32,
+      "gd": -9,
       "pts": 14,
       "form": [
         "W",
@@ -14800,8 +14800,8 @@
       ],
       "clubEn": "Al Akhdoud",
       "next": {
-        "club": "العروبة",
-        "logo": "./assets/ext/c-13344.png"
+        "club": "الطائي",
+        "logo": "./assets/ext/c-14904.png"
       }
     },
     {
@@ -14832,6 +14832,32 @@
     },
     {
       "pos": 16,
+      "club": "البكيرية",
+      "logo": "./assets/ext/c-55798.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 3,
+      "d": 3,
+      "l": 11,
+      "gf": 18,
+      "ga": 32,
+      "gd": -14,
+      "pts": 12,
+      "form": [
+        "L",
+        "L",
+        "L",
+        "W",
+        "L"
+      ],
+      "clubEn": "Al Bukayriyah",
+      "next": {
+        "club": "الأنوار",
+        "logo": "./assets/ext/c-57363.png"
+      }
+    },
+    {
+      "pos": 17,
       "club": "الجندل",
       "logo": "./assets/ext/c-55796.png",
       "isZulfi": false,
@@ -14857,7 +14883,7 @@
       }
     },
     {
-      "pos": 17,
+      "pos": 18,
       "club": "هجر",
       "logo": "./assets/ext/c-8944.png",
       "isZulfi": false,
@@ -14880,32 +14906,6 @@
       "next": {
         "club": "الصقر",
         "logo": "./assets/ext/c-55669.png"
-      }
-    },
-    {
-      "pos": 18,
-      "club": "البكيرية",
-      "logo": "./assets/ext/c-55798.png",
-      "isZulfi": false,
-      "p": 16,
-      "w": 2,
-      "d": 3,
-      "l": 11,
-      "gf": 16,
-      "ga": 32,
-      "gd": -16,
-      "pts": 9,
-      "form": [
-        "L",
-        "L",
-        "L",
-        "W",
-        "L"
-      ],
-      "clubEn": "Al Bukayriyah",
-      "next": {
-        "club": "النجمة",
-        "logo": "./assets/ext/c-24240.png"
       }
     }
   ],
@@ -15083,7 +15083,7 @@
         "2026/2027": {
           "rating": 89,
           "mins_played": 77,
-          "accurate_pass": 17,
+          "accurate_pass": 11,
           "won_contest": 6,
           "defensive_contributions": 67,
           "effective_clearance": 69,
@@ -15281,20 +15281,20 @@
           "ontarget_scoring_att": 19,
           "total_scoring_att": 31,
           "touches_in_opp_box": 23,
-          "accurate_pass": 64,
+          "accurate_pass": 62,
           "big_chance_created": 18,
           "total_att_assist": 53,
           "accurate_long_balls": 93,
           "won_contest": 4,
           "defensive_contributions": 94,
-          "total_tackle": 90,
-          "interception": 82,
+          "total_tackle": 89,
+          "interception": 80,
           "effective_clearance": 88,
           "outfielder_block": 95,
-          "ball_recovery": 66,
+          "ball_recovery": 65,
           "error_lead_to_shot": 59,
           "poss_won_att_3rd": 4,
-          "fouls": 35,
+          "fouls": 36,
           "yellow_card": 48
         }
       },
@@ -15511,22 +15511,22 @@
           "mins_played": 79,
           "goals_per_90": 7,
           "ontarget_scoring_att": 31,
-          "total_scoring_att": 50,
+          "total_scoring_att": 49,
           "touches_in_opp_box": 40,
-          "accurate_pass": 82,
+          "accurate_pass": 81,
           "big_chance_created": 89,
           "total_att_assist": 88,
           "accurate_long_balls": 69,
           "won_contest": 14,
-          "defensive_contributions": 48,
-          "total_tackle": 59,
-          "interception": 52,
+          "defensive_contributions": 46,
+          "total_tackle": 58,
+          "interception": 50,
           "effective_clearance": 11,
           "outfielder_block": 58,
-          "ball_recovery": 64,
+          "ball_recovery": 63,
           "penalty_conceded": 61,
           "poss_won_att_3rd": 4,
-          "fouls": 21
+          "fouls": 22
         }
       },
       "career": [
@@ -15669,16 +15669,16 @@
           "mins_played": 0,
           "ontarget_scoring_att": 66,
           "total_scoring_att": 29,
-          "touches_in_opp_box": 40,
+          "touches_in_opp_box": 34,
           "accurate_pass": 6,
           "total_att_assist": 6,
-          "won_contest": 9,
+          "won_contest": 6,
           "big_chance_missed": 67,
           "defensive_contributions": 89,
-          "total_tackle": 79,
+          "total_tackle": 77,
           "effective_clearance": 97,
-          "ball_recovery": 4,
-          "poss_won_att_3rd": 27,
+          "ball_recovery": 3,
+          "poss_won_att_3rd": 25,
           "fouls": 17
         }
       },
@@ -15997,16 +15997,16 @@
           "ontarget_scoring_att": 42,
           "total_scoring_att": 55,
           "touches_in_opp_box": 63,
-          "accurate_pass": 69,
-          "accurate_long_balls": 77,
-          "won_contest": 35,
-          "defensive_contributions": 41,
+          "accurate_pass": 68,
+          "accurate_long_balls": 75,
+          "won_contest": 34,
+          "defensive_contributions": 40,
           "total_tackle": 32,
-          "interception": 66,
-          "effective_clearance": 34,
-          "ball_recovery": 88,
+          "interception": 65,
+          "effective_clearance": 33,
+          "ball_recovery": 86,
           "poss_won_att_3rd": 45,
-          "fouls": 27,
+          "fouls": 29,
           "yellow_card": 48
         }
       },
@@ -16162,16 +16162,16 @@
           "red_card": 61
         },
         "2026/2027": {
-          "goals": 62,
+          "goals": 60,
           "goal_assist": 55,
-          "_goals_and_goal_assist": 67,
+          "_goals_and_goal_assist": 66,
           "rating": 85,
           "mins_played": 20,
           "goals_per_90": 89,
           "ontarget_scoring_att": 96,
           "total_scoring_att": 94,
           "touches_in_opp_box": 100,
-          "accurate_pass": 37,
+          "accurate_pass": 35,
           "big_chance_created": 83,
           "total_att_assist": 37,
           "big_chance_missed": 52,
@@ -16180,8 +16180,8 @@
           "interception": 27,
           "effective_clearance": 94,
           "outfielder_block": 80,
-          "ball_recovery": 13,
-          "poss_won_att_3rd": 26,
+          "ball_recovery": 12,
+          "poss_won_att_3rd": 24,
           "fouls": 9,
           "yellow_card": 82
         }
@@ -16395,28 +16395,28 @@
           "red_card": 55
         },
         "2026/2027": {
-          "goals": 66,
+          "goals": 65,
           "goal_assist": 89,
           "_goals_and_goal_assist": 85,
           "rating": 94,
           "mins_played": 89,
           "goals_per_90": 46,
           "ontarget_scoring_att": 31,
-          "total_scoring_att": 36,
+          "total_scoring_att": 35,
           "touches_in_opp_box": 47,
-          "accurate_pass": 59,
+          "accurate_pass": 58,
           "big_chance_created": 71,
-          "total_att_assist": 95,
+          "total_att_assist": 94,
           "accurate_long_balls": 79,
-          "won_contest": 85,
+          "won_contest": 84,
           "big_chance_missed": 77,
-          "defensive_contributions": 66,
+          "defensive_contributions": 64,
           "total_tackle": 72,
-          "interception": 32,
+          "interception": 31,
           "effective_clearance": 70,
           "outfielder_block": 82,
-          "ball_recovery": 94,
-          "poss_won_att_3rd": 75,
+          "ball_recovery": 93,
+          "poss_won_att_3rd": 74,
           "fouls": 48,
           "yellow_card": 83
         }
@@ -16586,13 +16586,13 @@
           "accurate_long_balls": 73,
           "won_contest": 11,
           "defensive_contributions": 58,
-          "total_tackle": 45,
+          "total_tackle": 44,
           "interception": 2,
-          "effective_clearance": 74,
-          "outfielder_block": 78,
-          "ball_recovery": 45,
+          "effective_clearance": 73,
+          "outfielder_block": 77,
+          "ball_recovery": 44,
           "poss_won_att_3rd": 26,
-          "fouls": 74,
+          "fouls": 75,
           "yellow_card": 29
         }
       },
@@ -16731,13 +16731,13 @@
           "accurate_pass": 28,
           "accurate_long_balls": 39,
           "won_contest": 28,
-          "defensive_contributions": 70,
+          "defensive_contributions": 69,
           "total_tackle": 13,
           "interception": 2,
           "effective_clearance": 94,
           "outfielder_block": 37,
           "ball_recovery": 1,
-          "poss_won_att_3rd": 68,
+          "poss_won_att_3rd": 67,
           "fouls": 23,
           "yellow_card": 85,
           "red_card": 54
@@ -16876,7 +16876,7 @@
       "ranksBySeason": {
         "2026/2027": {
           "goals": 87,
-          "goal_assist": 26,
+          "goal_assist": 25,
           "_goals_and_goal_assist": 80,
           "rating": 81,
           "mins_played": 57,
@@ -16888,17 +16888,17 @@
           "big_chance_created": 60,
           "total_att_assist": 84,
           "accurate_long_balls": 37,
-          "won_contest": 35,
-          "big_chance_missed": 20,
+          "won_contest": 34,
+          "big_chance_missed": 21,
           "defensive_contributions": 12,
           "total_tackle": 32,
           "interception": 1,
-          "effective_clearance": 22,
+          "effective_clearance": 21,
           "outfielder_block": 22,
           "ball_recovery": 8,
           "error_lead_to_shot": 59,
           "poss_won_att_3rd": 45,
-          "fouls": 94
+          "fouls": 95
         }
       },
       "career": [
@@ -17053,15 +17053,15 @@
           "touches_in_opp_box": 99,
           "accurate_pass": 29,
           "total_att_assist": 20,
-          "accurate_long_balls": 64,
-          "won_contest": 35,
-          "defensive_contributions": 57,
+          "accurate_long_balls": 63,
+          "won_contest": 34,
+          "defensive_contributions": 56,
           "total_tackle": 32,
           "interception": 88,
           "effective_clearance": 51,
-          "ball_recovery": 46,
+          "ball_recovery": 45,
           "poss_won_att_3rd": 45,
-          "fouls": 27
+          "fouls": 29
         }
       },
       "career": [
@@ -17202,18 +17202,18 @@
           "ontarget_scoring_att": 21,
           "total_scoring_att": 22,
           "touches_in_opp_box": 10,
-          "accurate_pass": 25,
+          "accurate_pass": 24,
           "total_att_assist": 89,
           "accurate_long_balls": 20,
           "won_contest": 46,
-          "defensive_contributions": 42,
-          "total_tackle": 75,
-          "interception": 62,
+          "defensive_contributions": 41,
+          "total_tackle": 73,
+          "interception": 61,
           "effective_clearance": 36,
           "outfielder_block": 37,
-          "ball_recovery": 20,
-          "poss_won_att_3rd": 68,
-          "fouls": 74,
+          "ball_recovery": 19,
+          "poss_won_att_3rd": 67,
+          "fouls": 75,
           "yellow_card": 54
         }
       },
@@ -17397,7 +17397,7 @@
           "touches_in_opp_box": 53,
           "accurate_pass": 9,
           "total_att_assist": 2,
-          "won_contest": 35,
+          "won_contest": 34,
           "defensive_contributions": 100,
           "total_tackle": 100,
           "interception": 99,
@@ -17525,12 +17525,12 @@
           "total_att_assist": 84,
           "accurate_long_balls": 15,
           "won_contest": 73,
-          "big_chance_missed": 41,
+          "big_chance_missed": 42,
           "penalty_won": 50,
           "defensive_contributions": 1,
           "total_tackle": 8,
           "interception": 7,
-          "ball_recovery": 17,
+          "ball_recovery": 16,
           "poss_won_att_3rd": 26,
           "fouls": 86
         }
@@ -17669,11 +17669,11 @@
           "mins_played": 26,
           "goals_per_90": 71,
           "ontarget_scoring_att": 54,
-          "total_scoring_att": 68,
+          "total_scoring_att": 63,
           "touches_in_opp_box": 91,
           "accurate_pass": 56,
-          "big_chance_created": 47,
-          "total_att_assist": 50,
+          "big_chance_created": 48,
+          "total_att_assist": 47,
           "accurate_long_balls": 42,
           "won_contest": 82,
           "big_chance_missed": 80,
@@ -17802,10 +17802,10 @@
         "2026/2027": {
           "goals": 37,
           "goal_assist": 79,
-          "_goals_and_goal_assist": 85,
-          "rating": 83,
+          "_goals_and_goal_assist": 84,
+          "rating": 84,
           "mins_played": 75,
-          "goals_per_90": 34,
+          "goals_per_90": 35,
           "ontarget_scoring_att": 21,
           "total_scoring_att": 51,
           "touches_in_opp_box": 91,
@@ -17815,16 +17815,16 @@
           "accurate_long_balls": 20,
           "won_contest": 11,
           "big_chance_missed": 20,
-          "penalty_won": 47,
+          "penalty_won": 48,
           "defensive_contributions": 59,
           "total_tackle": 92,
-          "interception": 51,
+          "interception": 50,
           "effective_clearance": 42,
           "outfielder_block": 16,
-          "ball_recovery": 27,
+          "ball_recovery": 26,
           "poss_won_att_3rd": 26,
           "fouls": 6,
-          "yellow_card": 11
+          "yellow_card": 12
         }
       },
       "bioEn": "",
@@ -17924,20 +17924,20 @@
           "rating": 76,
           "mins_played": 91,
           "ontarget_scoring_att": 59,
-          "total_scoring_att": 76,
+          "total_scoring_att": 75,
           "touches_in_opp_box": 19,
-          "accurate_pass": 52,
+          "accurate_pass": 51,
           "big_chance_created": 24,
           "total_att_assist": 60,
           "accurate_long_balls": 87,
-          "won_contest": 56,
+          "won_contest": 54,
           "big_chance_missed": 65,
-          "defensive_contributions": 49,
+          "defensive_contributions": 48,
           "total_tackle": 35,
           "interception": 29,
           "effective_clearance": 58,
-          "outfielder_block": 69,
-          "ball_recovery": 20,
+          "outfielder_block": 68,
+          "ball_recovery": 19,
           "penalty_conceded": 55,
           "error_lead_to_shot": 61,
           "poss_won_att_3rd": 26,
@@ -19986,13 +19986,13 @@
         "club": "النجمة",
         "logo": "./assets/ext/c-24240.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 6,
         "d": 6,
-        "l": 4,
+        "l": 5,
         "gf": 22,
-        "ga": 21,
-        "gd": 1,
+        "ga": 23,
+        "gd": -1,
         "pts": 24,
         "form": [
           "D",
@@ -20003,12 +20003,38 @@
         ],
         "clubEn": "Al Najma",
         "next": {
-          "club": "البكيرية",
-          "logo": "./assets/ext/c-55798.png"
+          "club": "الجندل",
+          "logo": "./assets/ext/c-55796.png"
         }
       },
       {
         "pos": 8,
+        "club": "العروبة",
+        "logo": "./assets/ext/c-13344.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 5,
+        "d": 8,
+        "l": 4,
+        "gf": 16,
+        "ga": 16,
+        "gd": 0,
+        "pts": 23,
+        "form": [
+          "W",
+          "W",
+          "W",
+          "L",
+          "D"
+        ],
+        "clubEn": "Al-Orobah FC",
+        "next": {
+          "club": "الرائد",
+          "logo": "./assets/ext/c-8228.png"
+        }
+      },
+      {
+        "pos": 9,
         "club": "الرائد",
         "logo": "./assets/ext/c-8228.png",
         "isZulfi": false,
@@ -20031,32 +20057,6 @@
         "next": {
           "club": "العروبة",
           "logo": "./assets/ext/c-13344.png"
-        }
-      },
-      {
-        "pos": 9,
-        "club": "العروبة",
-        "logo": "./assets/ext/c-13344.png",
-        "isZulfi": false,
-        "p": 16,
-        "w": 4,
-        "d": 8,
-        "l": 4,
-        "gf": 15,
-        "ga": 16,
-        "gd": -1,
-        "pts": 20,
-        "form": [
-          "W",
-          "W",
-          "W",
-          "L",
-          "D"
-        ],
-        "clubEn": "Al-Orobah FC",
-        "next": {
-          "club": "الأخدود",
-          "logo": "./assets/ext/c-55794.png"
         }
       },
       {
@@ -20168,13 +20168,13 @@
         "club": "الأخدود",
         "logo": "./assets/ext/c-55794.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 3,
         "d": 5,
-        "l": 8,
+        "l": 9,
         "gf": 23,
-        "ga": 31,
-        "gd": -8,
+        "ga": 32,
+        "gd": -9,
         "pts": 14,
         "form": [
           "W",
@@ -20185,8 +20185,8 @@
         ],
         "clubEn": "Al Akhdoud",
         "next": {
-          "club": "العروبة",
-          "logo": "./assets/ext/c-13344.png"
+          "club": "الطائي",
+          "logo": "./assets/ext/c-14904.png"
         }
       },
       {
@@ -20217,6 +20217,32 @@
       },
       {
         "pos": 16,
+        "club": "البكيرية",
+        "logo": "./assets/ext/c-55798.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 3,
+        "d": 3,
+        "l": 11,
+        "gf": 18,
+        "ga": 32,
+        "gd": -14,
+        "pts": 12,
+        "form": [
+          "L",
+          "L",
+          "L",
+          "W",
+          "L"
+        ],
+        "clubEn": "Al Bukayriyah",
+        "next": {
+          "club": "الأنوار",
+          "logo": "./assets/ext/c-57363.png"
+        }
+      },
+      {
+        "pos": 17,
         "club": "الجندل",
         "logo": "./assets/ext/c-55796.png",
         "isZulfi": false,
@@ -20242,7 +20268,7 @@
         }
       },
       {
-        "pos": 17,
+        "pos": 18,
         "club": "هجر",
         "logo": "./assets/ext/c-8944.png",
         "isZulfi": false,
@@ -20265,32 +20291,6 @@
         "next": {
           "club": "الصقر",
           "logo": "./assets/ext/c-55669.png"
-        }
-      },
-      {
-        "pos": 18,
-        "club": "البكيرية",
-        "logo": "./assets/ext/c-55798.png",
-        "isZulfi": false,
-        "p": 16,
-        "w": 2,
-        "d": 3,
-        "l": 11,
-        "gf": 16,
-        "ga": 32,
-        "gd": -16,
-        "pts": 9,
-        "form": [
-          "L",
-          "L",
-          "L",
-          "W",
-          "L"
-        ],
-        "clubEn": "Al Bukayriyah",
-        "next": {
-          "club": "النجمة",
-          "logo": "./assets/ext/c-24240.png"
         }
       }
     ],
@@ -60654,7 +60654,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798548429274,
+  "_updatedAt": 1798552448376,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
