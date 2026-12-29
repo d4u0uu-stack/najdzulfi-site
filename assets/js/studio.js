@@ -770,24 +770,24 @@
     const { c, W, H } = await base(cv, size, st.photo, H0(size)); if (st.photo) { c.fillStyle = "rgba(11,11,14,.78)"; c.fillRect(0, 0, W, H); }
     const logos = await Promise.all([ZULFI, o].map(n => img((tableRow(n) || {}).logo))), ls = wide ? 120 : 170, ly = story ? 320 : wide ? 48 : 170, cx = [W * .75, W * .25];
     c.textAlign = "center";
-    [ZULFI, o].forEach((n, i) => { const g = logos[i]; if (g) { const k = Math.min(ls / g.width, ls / g.height); c.drawImage(g, cx[i] - g.width * k / 2, ly + (ls - g.height * k) / 2, g.width * k, g.height * k); } fit(c, n, wide ? 40 : 50, 900, W * .4, 26); c.fillStyle = i ? "#fff" : "#FF7A2E"; c.fillText(n, cx[i], ly + ls + (wide ? 46 : 62)); });
-    font(c, 54, 900); c.fillStyle = "#A9A9B2"; c.fillText("×", W / 2, ly + ls / 2 + 18);
+    [ZULFI, o].forEach((n, i) => { const g = logos[i]; if (g) { const k = Math.min(ls / g.width, ls / g.height); c.drawImage(g, cx[i] - g.width * k / 2, ly + (ls - g.height * k) / 2, g.width * k, g.height * k); } fit(c, n, wide ? 40 : 50, 900, W * .4, 26); c.fillStyle = i ? c.K.ink : c.K.hot; c.fillText(n, cx[i], ly + ls + (wide ? 46 : 62)); });
+    font(c, 54, 900); c.fillStyle = c.K.soft; c.fillText("×", W / 2, ly + ls / 2 + 18);
     let y = ly + ls + (wide ? 66 : 92); const bh = wide ? 56 : 70, bottom = H - (story ? 240 : wide ? 92 : 108);
-    glass(c, 64, y, W - 128, bh, 22, "232,95,18"); fit(c, d.title, wide ? 28 : 32, 800, W - 190, 20); c.fillStyle = "#0B0B0E"; c.fillText(d.title, W / 2, y + bh * .66); y += bh + 20;
+    glass(c, 64, y, W - 128, bh, 22, "232,95,18"); fit(c, d.title, wide ? 28 : 32, 800, W - 190, 20); c.fillStyle = c.K.on; c.fillText(d.title, W / 2, y + bh * .66); y += bh + 20;
     const box = (x, yy, w, h) => { glass(c, x, yy, w, h, 20); };
     if (d.lists) {
       const n = Math.max(1, ...d.lists.map(l => l.length)), gap = 14, h = Math.min(120, (bottom - y - gap * (n - 1)) / n), w = (W - 128 - 24) / 2;
       const faces = await Promise.all(d.lists.map((l, i) => Promise.all(l.map(p => img(faceByName(p[0], i ? o : ZULFI))))));
       d.lists.forEach((l, i) => l.forEach((p, q) => { const x = i ? 64 : 64 + w + 24, yy = y + q * (h + gap), m = yy + h / 2, k = Math.min(1, h / 90), fs = h - 16, fx = x + w - 8 - fs, pic = faces[i][q]; box(x, yy, w, h);
-        c.save(); rr(c, fx, yy + 8, fs, fs, 14); c.clip(); c.fillStyle = pic ? "#D9DADF" : "#17171C"; c.fillRect(fx, yy + 8, fs, fs); if (pic && !i) cover(c, pic, fx - fs * .3, yy + 8, fs * 1.6, fs * 1.6, 0); else if (pic) cover(c, pic, fx, yy + 8, fs, fs, 0); else if (logos[i]) { const z = Math.min(fs * .66 / logos[i].width, fs * .66 / logos[i].height); c.drawImage(logos[i], fx + fs / 2 - logos[i].width * z / 2, yy + 8 + fs / 2 - logos[i].height * z / 2, logos[i].width * z, logos[i].height * z); } c.restore(); c.textAlign = "left"; c.direction = "ltr"; font(c, 44 * k, 900); c.fillStyle = q ? "#fff" : "#FF7A2E"; const vw = c.measureText(p[1]).width; c.fillText(p[1], x + 22, m + 15 * k); c.direction = "rtl"; c.textAlign = "right"; fit(c, p[0], Math.round(34 * k), 800, w - vw - fs - 62, 14); c.fillStyle = "#fff"; c.fillText(p[0], fx - 14, m + 12 * k); }));
+        c.save(); rr(c, fx, yy + 8, fs, fs, 14); c.clip(); c.fillStyle = pic ? c.K.face : c.K.none; c.fillRect(fx, yy + 8, fs, fs); if (pic && !i) cover(c, pic, fx - fs * .3, yy + 8, fs * 1.6, fs * 1.6, 0); else if (pic) cover(c, pic, fx, yy + 8, fs, fs, 0); else if (logos[i]) { const z = Math.min(fs * .66 / logos[i].width, fs * .66 / logos[i].height); c.drawImage(logos[i], fx + fs / 2 - logos[i].width * z / 2, yy + 8 + fs / 2 - logos[i].height * z / 2, logos[i].width * z, logos[i].height * z); } c.restore(); c.textAlign = "left"; c.direction = "ltr"; font(c, 44 * k, 900); c.fillStyle = q ? c.K.ink : c.K.hot; const vw = c.measureText(p[1]).width; c.fillText(p[1], x + 22, m + 15 * k); c.direction = "rtl"; c.textAlign = "right"; fit(c, p[0], Math.round(34 * k), 800, w - vw - fs - 62, 14); c.fillStyle = c.K.ink; c.fillText(p[0], fx - 14, m + 12 * k); }));
     } else {
       const games = (d.games || []).slice(0, wide ? 4 : 7), rows = d.rows || [], n = rows.length + games.length, cols = wide && n > 6 ? 2 : 1, per = Math.ceil(n / cols), gap = 12, h = Math.min(104, (bottom - y - gap * (per - 1)) / Math.max(1, per)), w = (W - 128 - 24 * (cols - 1)) / cols, k = Math.min(1, h / 60);
       const at = i => [64 + (cols - 1 - Math.floor(i / per)) * (w + 24), y + (i % per) * (h + gap)];
       rows.forEach((r, i) => { const [x, yy] = at(i), m = yy + h / 2, long = r[2].length > 9 || r[3].length > 9, side = long ? .34 : .24; box(x, yy, w, h); c.textAlign = "center";
-        c.direction = "rtl"; fit(c, r[1], Math.round(30 * k), 700, w * (1 - 2 * side) - 16, 13); c.fillStyle = "#C9C9D1"; c.fillText(r[1], x + w / 2, m + 10 * k);
-        [[r[2], x + w * (1 - side / 2), r[4] > 0], [r[3], x + w * side / 2, r[4] < 0]].forEach(([v, px, on]) => { c.direction = long ? "rtl" : "ltr"; fit(c, v, Math.round((long ? 28 : 42) * k), 900, w * side - 24, 13); c.fillStyle = on ? "#FF7A2E" : "#fff"; c.fillText(v, px, m + (long ? 10 : 15) * k); }); });
-      games.forEach((g, j) => { const [x, yy] = at(rows.length + j), m = yy + h / 2; box(x, yy, w, h); c.textAlign = "center"; c.direction = "rtl"; font(c, Math.round(27 * k), 700); c.fillStyle = "#C9C9D1"; c.fillText(g.m.date + (g.cup ? "، الكأس" : ""), x + w * .5, m + 9 * k); font(c, Math.round(44 * k), 900); c.fillStyle = g.res === "w" ? "#FF7A2E" : "#fff"; c.fillText(String(g.gf), x + w * .88, m + 15 * k); c.fillStyle = g.res === "l" ? "#FF7A2E" : "#fff"; c.fillText(String(g.ga), x + w * .12, m + 15 * k); });
-      if (!n) { font(c, 36, 700); c.fillStyle = "#C9C9D1"; c.fillText("لا توجد أرقام لهذه المقارنة", W / 2, y + 120); }
+        c.direction = "rtl"; fit(c, r[1], Math.round(30 * k), 700, w * (1 - 2 * side) - 16, 13); c.fillStyle = c.K.soft; c.fillText(r[1], x + w / 2, m + 10 * k);
+        [[r[2], x + w * (1 - side / 2), r[4] > 0], [r[3], x + w * side / 2, r[4] < 0]].forEach(([v, px, on]) => { c.direction = long ? "rtl" : "ltr"; fit(c, v, Math.round((long ? 28 : 42) * k), 900, w * side - 24, 13); c.fillStyle = on ? c.K.hot : c.K.ink; c.fillText(v, px, m + (long ? 10 : 15) * k); }); });
+      games.forEach((g, j) => { const [x, yy] = at(rows.length + j), m = yy + h / 2; box(x, yy, w, h); c.textAlign = "center"; c.direction = "rtl"; font(c, Math.round(27 * k), 700); c.fillStyle = c.K.soft; c.fillText(g.m.date + (g.cup ? "، الكأس" : ""), x + w * .5, m + 9 * k); font(c, Math.round(44 * k), 900); c.fillStyle = g.res === "w" ? c.K.hot : c.K.ink; c.fillText(String(g.gf), x + w * .88, m + 15 * k); c.fillStyle = g.res === "l" ? c.K.hot : c.K.ink; c.fillText(String(g.ga), x + w * .12, m + 15 * k); });
+      if (!n) { font(c, 36, 700); c.fillStyle = c.K.soft; c.fillText("لا توجد أرقام لهذه المقارنة", W / 2, y + 120); }
     }
     foot(c, W, H, size);
   }
@@ -825,7 +825,16 @@
     if (grain) return grain; grain = document.createElement("canvas"); grain.width = grain.height = 160; const g = grain.getContext("2d"), d = g.createImageData(160, 160); let s = 7;
     for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = s % 20; } g.putImageData(d, 0, 0); return grain;
   }
+  // ألوان الصور: الفاتح هو الأساس، والغامق فقط إذا انحطت صورة خلفية
+  const DARK = { ink: "#fff", soft: "#C9C9D1", hot: "#FF7A2E", bar: "#E85F12", dim: "#6B6B78", on: "#0B0B0E", face: "#D9DADF", none: "#212127" };
+  const LIGHT = { ink: "#17130F", soft: "#5F5347", hot: "#B84A05", bar: "#F28C28", dim: "#C9B79F", on: "#fff", face: "#D9CBB8", none: "#fff" };
   function glass(c, x, y, w, h, r, tint) {
+    if (c.K === LIGHT) {
+      const cv = c.canvas; if (!c.soft) { let q = cv; [4, 12, 30].forEach(k => { q = mini(q, cv.width / k, cv.height / k); }); [12, 4].forEach(k => { q = mini(q, cv.width / k, cv.height / k); }); c.soft = q; }
+      c.save(); c.shadowColor = "rgba(60,40,20,.2)"; c.shadowBlur = 18; c.shadowOffsetY = 6; rr(c, x, y, w, h, r); c.fillStyle = tint ? GREEN : CREAM; c.fill(); c.restore(); if (tint) return;
+      c.save(); rr(c, x, y, w, h, r); c.clip(); c.drawImage(c.soft, 0, 0, cv.width, cv.height); const g = c.createLinearGradient(x, y, x + w * .35, y + h); g.addColorStop(0, "rgba(255,255,255,.72)"); g.addColorStop(1, "rgba(255,255,255,.42)"); c.fillStyle = g; c.fillRect(x, y, w, h); c.restore();
+      rr(c, x + 1.5, y + 1.5, w - 3, h - 3, Math.max(1, r - 1)); c.strokeStyle = "rgba(30,138,78,.6)"; c.lineWidth = 3; c.stroke(); return;
+    }
     const cv = c.canvas; if (!c.soft) { let q = cv; [4, 12, 30].forEach(k => { q = mini(q, cv.width / k, cv.height / k); }); [12, 4].forEach(k => { q = mini(q, cv.width / k, cv.height / k); }); c.soft = q; }
     c.save(); c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = 22; c.shadowOffsetY = 8; rr(c, x, y, w, h, r); c.fillStyle = "#15151A"; c.fill(); c.restore();
     c.save(); rr(c, x, y, w, h, r); c.clip(); c.drawImage(c.soft, 0, 0, cv.width, cv.height);
@@ -848,23 +857,23 @@
   async function base(cv, size, photo, ph) {
     const [W, H] = SIZES[size]; cv.width = W; cv.height = H;
     const c = cv.getContext("2d"); c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic";
-    c.fillStyle = "#0B0B0E"; c.fillRect(0, 0, W, H);
-    const pic = photo && await img(photo);
-    if (pic) {
+    const pic = photo && await img(photo); c.K = pic ? DARK : LIGHT;
+    if (!pic) { // نفس ألوان بطاقة التوقعات: بيج وأخضر وبرتقالي، ووراها إضاءة خفيفة حتى يبان الزجاج
+      paintLight(c, W, H);
+      [[.04, .62, .62, "242,140,40", .34], [.96, .84, .5, "30,138,78", .26], [.5, .4, .4, "242,140,40", .16]].forEach(([a, b, r, t, o]) => { const g = c.createRadialGradient(W * a, H * b, 0, W * a, H * b, W * r); g.addColorStop(0, `rgba(${t},${o})`); g.addColorStop(1, `rgba(${t},0)`); c.fillStyle = g; c.fillRect(0, 0, W, H); });
+    } else {
+      c.fillStyle = "#0B0B0E"; c.fillRect(0, 0, W, H);
       cover(c, pic, 0, 0, W, ph, .2);
       const g = c.createLinearGradient(0, 0, 0, ph); g.addColorStop(0, "rgba(11,11,14,.55)"); g.addColorStop(.35, "rgba(11,11,14,.1)"); g.addColorStop(1, "#0B0B0E"); c.fillStyle = g; c.fillRect(0, 0, W, ph + 2); c.fillStyle = "#0B0B0E"; c.fillRect(0, ph, W, H - ph); c.dim = true;
-    } else {
-      const g = c.createRadialGradient(W, 0, 0, W, 0, W * .95); g.addColorStop(0, "rgba(232,95,18,.42)"); g.addColorStop(1, "rgba(232,95,18,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     }
-    if (!pic && !["articles", "today"].includes(state.dbTab) && (state.dbTab !== "tweets" || tweet()[0] === "table")) // إضاءة ورا الزجاج حتى يبان
-      [[.04, .62, .62, .34], [.96, .84, .5, .26], [.5, .4, .4, .14]].forEach(([a, b, r, o]) => { const g = c.createRadialGradient(W * a, H * b, 0, W * a, H * b, W * r); g.addColorStop(0, `rgba(232,95,18,${o})`); g.addColorStop(1, "rgba(232,95,18,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); });
-    const logo = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo);
+    const logo = pic ? await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo) : await inkLogo(INK);
     const top = size === "story" ? 150 : 56;
     if (logo) c.drawImage(logo, 60, top - 14, 128, 128);
     return { c, W, H, pic, top };
   }
   function foot(c, W, H, size) {
-    const y = H - (size === "story" ? 170 : 52); font(c, 26, 700); c.fillStyle = "#A9A9B2"; c.textAlign = "right"; c.fillText("طواحين نجد", W - 64, y);
+    if (c.K === LIGHT) return lightFoot(c, W, H, size, "طواحين نجد");
+    const y = H - (size === "story" ? 170 : 52); font(c, 26, 700); c.fillStyle = c.K.soft; c.textAlign = "right"; c.fillText("طواحين نجد", W - 64, y);
     c.textAlign = "left"; c.direction = "ltr"; c.fillText("@najdzulfi", 64, y); c.direction = "rtl"; c.textAlign = "right";
   }
   const threeSeasons = p => S().period === "all" && seasonsOf(p).length > 0;
@@ -872,16 +881,16 @@
   const seasonTotals = p => { const t = k => seasonsOf(p).reduce((a, r) => a + r[k], 0); return [N.match(t("n")), N.goalG(t("goals")), N.assist(t("assists"))]; };
   function drawSeasons(c, p, W, y, bottom, wide) {
     const bh = 76, gap = 18, list = seasonsOf(p), n = list.length, h = Math.min(230, (bottom - y - bh - 24 - gap * (n - 1)) / n), line = seasonTotals(p).join(" · ");
-    glass(c, 64, y, W - 128, bh, 24, "232,95,18"); fit(c, line, 32, 800, W - 190, 20); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); y += bh + 24;
+    glass(c, 64, y, W - 128, bh, 24, "232,95,18"); fit(c, line, 32, 800, W - 190, 20); c.fillStyle = c.K.on; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); y += bh + 24;
     list.forEach(r => {
       glass(c, 64, y, W - 128, h, 28);
       const mid = y + h / 2, tw = wide ? 420 : 320, k = Math.min(1, h / 165); c.textAlign = "right"; c.direction = "rtl";
-      font(c, 40 * k, 900); c.fillStyle = "#FF7A2E"; c.fillText("موسم " + r.season, W - 96, mid - 30 * k);
-      fit(c, r.club, 32 * k, 800, tw, 14); c.fillStyle = "#fff"; c.fillText(r.club, W - 96, mid + 14 * k);
-      fit(c, r.comp, 24 * k, 700, tw, 14); c.fillStyle = "#C9C9D1"; c.fillText(r.comp, W - 96, mid + 52 * k);
+      font(c, 40 * k, 900); c.fillStyle = c.K.hot; c.fillText("موسم " + r.season, W - 96, mid - 30 * k);
+      fit(c, r.club, 32 * k, 800, tw, 14); c.fillStyle = c.K.ink; c.fillText(r.club, W - 96, mid + 14 * k);
+      fit(c, r.comp, 24 * k, 700, tw, 14); c.fillStyle = c.K.soft; c.fillText(r.comp, W - 96, mid + 52 * k);
       const cells = [["المباريات", r.n], ["الأهداف", r.goals], ["صناعة", r.assists], ["التقييم", r.rating]], area = W - 128 - tw - 70, cw = area / 4;
       c.textAlign = "center";
-      cells.forEach(([l, v], q) => { const cx = 84 + area - cw * (q + .5); c.direction = "ltr"; font(c, 48 * k, 900); c.fillStyle = "#fff"; c.fillText(String(v), cx, mid + 6 * k); c.direction = "rtl"; font(c, 24 * k, 700); c.fillStyle = "#C9C9D1"; c.fillText(l, cx, mid + 48 * k); });
+      cells.forEach(([l, v], q) => { const cx = 84 + area - cw * (q + .5); c.direction = "ltr"; font(c, 48 * k, 900); c.fillStyle = c.K.ink; c.fillText(String(v), cx, mid + 6 * k); c.direction = "rtl"; font(c, 24 * k, 700); c.fillStyle = c.K.soft; c.fillText(l, cx, mid + 48 * k); });
       y += h + gap;
     });
     c.textAlign = "right";
@@ -892,30 +901,30 @@
     if (wide && st.photo) { c.fillStyle = "rgba(11,11,14,.72)"; c.fillRect(0, 0, W, H); }
     const X = W - 64; let y;
     const head = !st.photo && await img(p.photo), hs = wide ? 230 : 250, hy = wide ? 60 : size === "story" ? 330 : 190;
-    if (head) { c.save(); rr(c, X - hs, hy, hs, hs, 40); c.clip(); c.fillStyle = "#D9DADF"; c.fillRect(X - hs, hy, hs, hs); cover(c, head, X - hs, hy, hs, hs, 0); c.restore(); }
+    if (head) { c.save(); rr(c, X - hs, hy, hs, hs, 40); c.clip(); c.fillStyle = c.K.face; c.fillRect(X - hs, hy, hs, hs); cover(c, head, X - hs, hy, hs, hs, 0); c.restore(); }
     const tx = head ? X - hs - 36 : X, room = tx - (wide ? 230 : 64);
     y = st.photo ? (wide ? 150 : size === "story" ? 850 : 520) : hy + 62;
-    font(c, 30, 700); c.fillStyle = "#FF8A45"; c.fillText([p.pos, /^\d+$/.test(p.num || "") && "رقم " + p.num, p.matches && p.nat, p.matches && p.age + " سنة"].filter(Boolean).join(" · "), tx, y);
-    fit(c, nameOf(p), 78, 900, room, 40); c.fillStyle = "#fff"; c.fillText(nameOf(p), tx, y + 84);
-    fit(c, periodTitle(st.period, rows), 32, 700, room, 22); c.fillStyle = "#D3D3DA"; c.fillText(periodTitle(st.period, rows), tx, y + 140);
+    font(c, 30, 700); c.fillStyle = c.K.hot; c.fillText([p.pos, /^\d+$/.test(p.num || "") && "رقم " + p.num, p.matches && p.nat, p.matches && p.age + " سنة"].filter(Boolean).join(" · "), tx, y);
+    fit(c, nameOf(p), 78, 900, room, 40); c.fillStyle = c.K.ink; c.fillText(nameOf(p), tx, y + 84);
+    fit(c, periodTitle(st.period, rows), 32, 700, room, 22); c.fillStyle = c.K.soft; c.fillText(periodTitle(st.period, rows), tx, y + 140);
     y = st.photo ? y + 185 : hy + hs + 46;
     if (st.period === "match" && rows[0]) {
       const x = rows[0].x, bh = 84; glass(c, 64, y, W - 128, bh, 24, "232,95,18");
-      const line = `${x.club ? x.club + ": " : ""}${resultWords(x)}${x.round ? ` · الجولة ${x.round}` : ""}${a.rating ? ` · التقييم ${a.rating.toFixed(1)}` : ""}`; fit(c, line, 34, 800, W - 190, 22); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 55); c.textAlign = "right"; y += bh + 24;
+      const line = `${x.club ? x.club + ": " : ""}${resultWords(x)}${x.round ? ` · الجولة ${x.round}` : ""}${a.rating ? ` · التقييم ${a.rating.toFixed(1)}` : ""}`; fit(c, line, 34, 800, W - 190, 22); c.fillStyle = c.K.on; c.textAlign = "center"; c.fillText(line, W / 2, y + 55); c.textAlign = "right"; y += bh + 24;
     } else if (threeSeasons(p)) {
       drawSeasons(c, p, W, y, H - (size === "story" ? 240 : 108), wide); foot(c, W, H, size); return;
     } else if (a.n) {
-      const line = career(p) ? "مع كل أنديته" : `${N.match(a.n)}${a.covered && a.covered < a.n ? ` · الأرقام التفصيلية من ${a.covered} منها` : a.rating ? ` · متوسط التقييم ${a.rating.toFixed(2)}` : ""}`; const bh = 76; glass(c, 64, y, W - 128, bh, 24, "232,95,18"); font(c, 32, 800); c.fillStyle = "#0B0B0E"; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); c.textAlign = "right"; y += bh + 24;
+      const line = career(p) ? "مع كل أنديته" : `${N.match(a.n)}${a.covered && a.covered < a.n ? ` · الأرقام التفصيلية من ${a.covered} منها` : a.rating ? ` · متوسط التقييم ${a.rating.toFixed(2)}` : ""}`; const bh = 76; glass(c, 64, y, W - 128, bh, 24, "232,95,18"); font(c, 32, 800); c.fillStyle = c.K.on; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); c.textAlign = "right"; y += bh + 24;
     }
     const keys = !a.n ? [] : career(p) || chosenKeys(p, a).map(k => [BY_KEY[k][1], BY_KEY[k][2](a)]).filter(k => k[1] !== ""), cols = wide ? Math.min(5, Math.max(3, Math.ceil(keys.length / 2))) : keys.length <= 4 ? 2 : 3, rn = Math.ceil(keys.length / cols), gap = 18;
     const bottom = H - (size === "story" ? 240 : 108), bw = (W - 128 - gap * (cols - 1)) / cols, bhh = Math.min(size === "story" ? 220 : 210, (bottom - y - gap * (rn - 1)) / Math.max(1, rn));
     keys.forEach((k, i) => {
       const cx = X - (i % cols) * (bw + gap) - bw, cy = y + Math.floor(i / cols) * (bhh + gap);
       glass(c, cx, cy, bw, bhh, 28);
-      const v = k[1]; c.textAlign = "center"; c.direction = "ltr"; fit(c, v, Math.min(72, bhh * .42), 900, bw - 30, 26); c.fillStyle = i < 2 ? "#FF7A2E" : "#fff"; c.fillText(v, cx + bw / 2, cy + bhh * .54);
-      c.direction = "rtl"; fit(c, k[0], 28, 700, bw - 26, 18); c.fillStyle = "#C9C9D1"; c.fillText(k[0], cx + bw / 2, cy + bhh * .82); c.textAlign = "right";
+      const v = k[1]; c.textAlign = "center"; c.direction = "ltr"; fit(c, v, Math.min(72, bhh * .42), 900, bw - 30, 26); c.fillStyle = i < 2 ? c.K.hot : c.K.ink; c.fillText(v, cx + bw / 2, cy + bhh * .54);
+      c.direction = "rtl"; fit(c, k[0], 28, 700, bw - 26, 18); c.fillStyle = c.K.soft; c.fillText(k[0], cx + bw / 2, cy + bhh * .82); c.textAlign = "right";
     });
-    if (!a.n) { font(c, 38, 700); c.fillStyle = "#C9C9D1"; c.textAlign = "center"; c.fillText("ما فيه أرقام مسجلة في هذه الفترة", W / 2, y + 120); }
+    if (!a.n) { font(c, 38, 700); c.fillStyle = c.K.soft; c.textAlign = "center"; c.fillText("ما فيه أرقام مسجلة في هذه الفترة", W / 2, y + 120); }
     foot(c, W, H, size);
   }
   async function drawArticle(cv) {
@@ -925,18 +934,18 @@
     if (wide && st.photo) { c.fillStyle = "rgba(11,11,14,.78)"; c.fillRect(0, 0, W, H); }
     const X = W - 64, bottom = H - (size === "story" ? 250 : 120); let y0 = st.photo && !wide ? ph - 90 : size === "story" ? 360 : wide ? 110 : 150;
     const head = st.art === "player" && !st.photo && await img(player().photo); let tr = X;
-    if (head) { const hs = wide ? 150 : 190; c.save(); rr(c, X - hs, y0 - 70, hs, hs, 34); c.clip(); c.fillStyle = "#D9DADF"; c.fillRect(X - hs, y0 - 70, hs, hs); cover(c, head, X - hs, y0 - 70, hs, hs, 0); c.restore(); tr = X - hs - 32; }
-    font(c, wide ? 46 : 52, 900); c.fillStyle = "#fff"; const tl = wrap(c, title, tr - (st.photo && !wide ? 64 : 215)); let y = y0; tl.forEach(l => { c.fillText(l, tr, y); y += wide ? 62 : 70; });
+    if (head) { const hs = wide ? 150 : 190; c.save(); rr(c, X - hs, y0 - 70, hs, hs, 34); c.clip(); c.fillStyle = c.K.face; c.fillRect(X - hs, y0 - 70, hs, hs); cover(c, head, X - hs, y0 - 70, hs, hs, 0); c.restore(); tr = X - hs - 32; }
+    font(c, wide ? 46 : 52, 900); c.fillStyle = c.K.ink; const tl = wrap(c, title, tr - (st.photo && !wide ? 64 : 215)); let y = y0; tl.forEach(l => { c.fillText(l, tr, y); y += wide ? 62 : 70; });
     y = Math.max(y, head ? y0 + (wide ? 100 : 140) : 0) + 30;
     let px = 40, lines; const gap = () => px * .85, total = () => { font(c, px, 600); lines = parts.map(p => wrap(c, p, W - 170)); return lines.reduce((s, l) => s + l.length * px * 1.6, 0) + gap() * (lines.length - 1); };
     while (total() > bottom - y && px > 16) px--;
     const tip = document.getElementById("studioTip"); if (tip) tip.hidden = px >= 22;
-    lines.forEach(l => { c.fillStyle = "#E85F12"; rr(c, X - 6, y + 4, 6, l.length * px * 1.6 - 8, 3); c.fill(); font(c, px, 600); c.fillStyle = "#EDEDF1"; l.forEach(t => { c.fillText(t, X - 30, y + px * 1.12); y += px * 1.6; }); y += gap(); });
+    lines.forEach(l => { c.fillStyle = c.K.bar; rr(c, X - 6, y + 4, 6, l.length * px * 1.6 - 8, 3); c.fill(); font(c, px, 600); c.fillStyle = c.K.ink; l.forEach(t => { c.fillText(t, X - 30, y + px * 1.12); y += px * 1.6; }); y += gap(); });
     foot(c, W, H, size);
   }
   // ---------- أشكال الصور مثل تصاميم الحساب: «بطاقة الأرقام» البيج، و«ماقبل المواجهة» على صورة، و«زجاجي»
-  const LOOKS = [["card", "بطاقة الأرقام"], ["photo", "على صورة"], ["glass", "زجاجي"]], LOOK_OF = { articles: "photo", clubs: "glass", compare: "glass" };
-  const look = () => (S().looks || {})[state.dbTab] || LOOK_OF[state.dbTab] || "card";
+  const LOOKS = [["card", "بطاقة الأرقام"], ["photo", "على صورة"], ["glass", "زجاجي"]];
+  const look = () => (S().looks || {})[state.dbTab] || "card";
   const INK = "#17130F", BEIGE = "#EEE4D9", CREAM = "#F8F1E7", GREEN = "#1E8A4E", ORANGE = "#F28C28", isTags = l => /^[\s|\u200f]*(#\S+[\s|]*)+$/.test(l);
   const plainText = t => { const l = t.replace(/\u200f/g, "").trim().split("\n"); while (l.length > 1 && (!l[l.length - 1].trim() || isTags(l[l.length - 1]))) l.pop(); return l.join("\n").replace(/#/g, "").replace(/(\p{L})_(?=\p{L})/gu, "$1 "); };
   const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : state.dbTab === "preds" ? nzPreds.text() : ["tweets", "today"].includes(state.dbTab) ? imageText() : statsText();
@@ -993,13 +1002,14 @@
     } else inside(c, logo, 64 + 62, top + 52, 128);
     let tp = wide ? 46 : 54, tl; do { font(c, tp, 900); tl = wrap(c, P.title, room); } while (tl.length > (pic ? 3 : 2) && (tp -= 2) > 26); c.fillStyle = INK; tl.forEach(l => { c.fillText(l, X, y + tp); y += tp * 1.34; });
     if (P.sub) { fit(c, P.sub, 30, 800, room, 18); c.fillStyle = "#D9640F"; c.fillText(P.sub, X, y + 32); y += 48; }
-    y = Math.max(y + 14, top + headH); const bottom = H - (story ? 250 : 104), B = P.blocks, clubs = B.filter(b => b.rows && b.h && clubIn(b.h)), split = clubs.length === 2;
+    const B = P.blocks, framed = B.length > 0 && B.every(b => b.p); y = Math.max(y + 14, top + headH) + (framed ? 34 : 0); const bottom = H - (story ? 250 : 104) - (framed ? 34 : 0), clubs = B.filter(b => b.rows && b.h && clubIn(b.h)), split = clubs.length === 2;
     if (split) clubs.forEach(b => b.rows.forEach(r => { if (r.v) r.v = r.v.replace(/^(\d+) أهداف$|^(\d+) هدفًا$/, "$1$2").replace(/^هدفان$/, "2").replace(/^هدف واحد$/, "1"); }));
     // أعمدة: بطاقتا الفريقين جنب بعض، والعريض يوزع البطاقات على عمودين
     const cards = B.filter(b => b.rows), paras = i => B.map((b, j) => [b, j]).filter(q => q[0].p); let L; // ترتيب الرسم: صفوف، كل صف فيه بطاقة أو بطاقتين
     if (split) { const first = B.indexOf(clubs[0]), i2 = B.indexOf(clubs[1]); L = B.map((b, j) => j === i2 ? null : j === first ? [clubs[0], clubs[1]] : [b]).filter(Boolean); }
     else if (wide && cards.length > 1) { L = []; B.forEach(b => { const l = L[L.length - 1]; if (b.rows && l && l.length === 1 && l[0].rows) l.push(b); else L.push([b]); }); }
     else if (wide && cards.length === 1 && cards[0].rows.length > 5) { L = B.map(b => b.rows ? (n => [{ h: b.h, rows: b.rows.slice(0, n), twin: 1 }, { h: "", rows: b.rows.slice(n), twin: 1 }])(Math.ceil(b.rows.length / 2)) : [b]); }
+    else if (wide && framed && B.length > 4) { const n = Math.ceil(B.length / 2); L = B.slice(0, n).map((b, i) => B[i + n] ? [b, B[i + n]] : [b, { p: " " }]); } // المقال الطويل في العريض: عمودين
     else L = B.map(b => [b]);
     const gap = 16, dual = b => b.rows.some(r => r.a != null), hh = b => b.h || (dual(b) && pair), long = (r, w, px) => { if (r.t == null && !(r.v && r.v.length > 16)) return 1; font(c, px, 700); return Math.min(CAST ? 4 : 3, wrap(c, F2(r.t != null ? r.t : `${r.k}: ${r.v}`), w - 76).length); };
     const colW = r => (W - 128 - (r.length - 1) * gap) / r.length, rowsH = (b, w, k) => b.rows.reduce((a, r) => { const n = long(r, w, 30 * k); return a + (n > 1 ? n * 42 * k + 24 * k : 66 * k) + 9 * k; }, 0), blockH = (b, w, k) => { if (b.p) { font(c, 33 * k, 700); return wrap(c, F2(b.p), w - 24).length * 50 * k; } return 32 * k + (hh(b) ? (dual(b) && pair ? 108 : 74) * k : 0) + rowsH(b, w, k); };
@@ -1007,11 +1017,12 @@
     const free = bottom - y - total(k); y += Math.max(0, free / 2 - 10) * (story ? .8 : .7);
     const faces = {}; for (const b of cards) { const n = b.h && clubIn(b.h); if (n) faces[b.h] = await crestOf(n); } const pics = pair ? await Promise.all(pair.map(async p => (p.face && await img(p.face)) || (p.club && await crestOf(p.club)))) : [];
     const hot = v => /^(الأول|1)$/.test(v);
+    if (framed) { const t = total(k); c.save(); c.shadowColor = "rgba(60,40,20,.22)"; c.shadowBlur = 18; c.shadowOffsetY = 6; rr(c, 40, y - 34, W - 80, t + 68, 30); c.fillStyle = GREEN; c.fill(); c.restore(); rr(c, 54, y - 20, W - 108, t + 40, 20); c.fillStyle = CREAM; c.fill(); } // نص بدون جدول: نفس الإطار الأخضر
     for (const r of L) {
       const w = colW(r), rh = Math.max(...r.map(b => blockH(b, w, k)));
       r.forEach((b, ci) => {
         const x = W - 64 - w - ci * (w + gap); let yy = y;
-        if (b.p) { font(c, 33 * k, 700); c.fillStyle = INK; c.textAlign = "right"; wrap(c, F2(b.p), w - 24).forEach(l => { l = dirFix(l); c.fillText(l, x + w, yy + 36 * k); portraits(c, l, x + w, yy + 36 * k, 33 * k); yy += 50 * k; }); return; }
+        if (b.p) { font(c, 33 * k, 700); c.fillStyle = INK; c.textAlign = "right"; wrap(c, F2(b.p), w - 24).forEach(l => { l = dirFix(l); c.fillText(l, x + w - (framed ? 12 : 0), yy + 36 * k); portraits(c, l, x + w - (framed ? 12 : 0), yy + 36 * k, 33 * k); yy += 50 * k; }); return; }
         c.save(); c.shadowColor = "rgba(60,40,20,.22)"; c.shadowBlur = 18; c.shadowOffsetY = 6; rr(c, x, y, w, rh, 30); c.fillStyle = GREEN; c.fill(); c.restore(); yy += 16 * k;
         if (hh(b) && dual(b) && pair) { // رأس المواجهة: طرف على كل جهة
           pair.forEach((p, i) => { const s = 88 * k, cx = i ? x + 24 + s / 2 : x + w - 24 - s / 2, cy = yy + 50 * k; c.beginPath(); c.arc(cx, cy, s / 2, 0, 7); c.fillStyle = "#fff"; if (pics[i]) { c.fill(); if (p.face) { c.save(); c.clip(); cover(c, pics[i], cx - s / 2, cy - s / 2, s, s, 0); c.restore(); } else inside(c, pics[i], cx, cy, s * .68); } const off = pics[i] ? s + 16 : 0; c.textAlign = i ? "left" : "right"; fit(c, p.n, Math.round(34 * k), 900, w / 2 - off - 50, 14); c.fillStyle = "#fff"; c.fillText(p.n, i ? x + 24 + off : x + w - 24 - off, cy + 12 * k); }); c.textAlign = "center"; font(c, 34 * k, 900); c.fillStyle = "#fff"; c.fillText("×", x + w / 2, yy + 62 * k); c.textAlign = "right"; yy += 108 * k;
@@ -1330,17 +1341,17 @@
     const pics = await Promise.all(P.map(p => img(facePhoto(p) || (tableRow(p.c) || {}).logo))), logos = await Promise.all(P.map(p => img((tableRow(p.c) || {}).logo))), hs = wide ? 150 : story ? 260 : 220, hy = story ? 300 : wide ? 44 : 150, cx = [W * .75, W * .25];
     c.textAlign = "center";
     P.forEach((p, i) => {
-      const x = cx[i] - hs / 2; c.save(); rr(c, x, hy, hs, hs, 44); c.clip(); c.fillStyle = facePhoto(p) ? "#D9DADF" : "#212127"; c.fillRect(x, hy, hs, hs);
+      const x = cx[i] - hs / 2; c.save(); rr(c, x, hy, hs, hs, 44); c.clip(); c.fillStyle = facePhoto(p) ? c.K.face : c.K.none; c.fillRect(x, hy, hs, hs);
       if (pics[i]) { if (facePhoto(p)) cover(c, pics[i], x, hy, hs, hs, 0); else { const k = Math.min(hs * .66 / pics[i].width, hs * .66 / pics[i].height); c.drawImage(pics[i], cx[i] - pics[i].width * k / 2, hy + hs / 2 - pics[i].height * k / 2, pics[i].width * k, pics[i].height * k); } } c.restore();
       if (facePhoto(p) && logos[i]) { const k = Math.min(64 / logos[i].width, 64 / logos[i].height); c.drawImage(logos[i], x - 18, hy + hs - 52, logos[i].width * k, logos[i].height * k); }
-      fit(c, p.n, wide ? 38 : 46, 900, W * .44, 22); c.fillStyle = i ? "#fff" : "#FF7A2E"; c.fillText(p.n, cx[i], hy + hs + (wide ? 44 : 60)); font(c, wide ? 22 : 27, 700); c.fillStyle = "#C9C9D1"; c.fillText(`${p.c} · ${POS_AR[p.g] || ""}`, cx[i], hy + hs + (wide ? 76 : 102));
+      fit(c, p.n, wide ? 38 : 46, 900, W * .44, 22); c.fillStyle = i ? c.K.ink : c.K.hot; c.fillText(p.n, cx[i], hy + hs + (wide ? 44 : 60)); font(c, wide ? 22 : 27, 700); c.fillStyle = c.K.soft; c.fillText(`${p.c} · ${POS_AR[p.g] || ""}`, cx[i], hy + hs + (wide ? 76 : 102));
     });
-    font(c, 54, 900); c.fillStyle = "#A9A9B2"; c.fillText("×", W / 2, hy + hs / 2 + 18);
-    let y = hy + hs + (wide ? 100 : 136); const bh = wide ? 48 : 62, line = `دوري الأولى، موسم ${SEASON}`; glass(c, 64, y, W - 128, bh, 20, "232,95,18"); font(c, wide ? 24 : 29, 800); c.fillStyle = "#0B0B0E"; c.fillText(line, W / 2, y + bh * .67); y += bh + 16;
+    font(c, 54, 900); c.fillStyle = c.K.soft; c.fillText("×", W / 2, hy + hs / 2 + 18);
+    let y = hy + hs + (wide ? 100 : 136); const bh = wide ? 48 : 62, line = `دوري الأولى، موسم ${SEASON}`; glass(c, 64, y, W - 128, bh, 20, "232,95,18"); font(c, wide ? 24 : 29, 800); c.fillStyle = c.K.on; c.fillText(line, W / 2, y + bh * .67); y += bh + 16;
     const bottom = H - (story ? 240 : wide ? 88 : 104), cols = wide && rows.length > 6 ? 2 : 1, per = Math.ceil(rows.length / cols), gap = 10, h = Math.min(96, (bottom - y - gap * (per - 1)) / Math.max(1, per)), w = (W - 128 - 24 * (cols - 1)) / cols, k = Math.min(1, h / 58);
     rows.forEach((r, i) => { const x = 64 + (cols - 1 - Math.floor(i / per)) * (w + 24), yy = y + (i % per) * (h + gap), m = yy + h / 2; glass(c, x, yy, w, h, 18);
-      c.direction = "rtl"; fit(c, r[1], Math.round(28 * k), 700, w * .56, 12); c.fillStyle = "#C9C9D1"; c.fillText(r[1], x + w / 2, m + 9 * k);
-      [[r[2], x + w * .89, r[4] > 0], [r[3], x + w * .11, r[4] < 0]].forEach(([v, px, on]) => { c.direction = "ltr"; fit(c, v, Math.round(38 * k), 900, w * .2, 13); c.fillStyle = on ? "#FF7A2E" : "#fff"; c.fillText(v, px, m + 13 * k); }); });
+      c.direction = "rtl"; fit(c, r[1], Math.round(28 * k), 700, w * .56, 12); c.fillStyle = c.K.soft; c.fillText(r[1], x + w / 2, m + 9 * k);
+      [[r[2], x + w * .89, r[4] > 0], [r[3], x + w * .11, r[4] < 0]].forEach(([v, px, on]) => { c.direction = "ltr"; fit(c, v, Math.round(38 * k), 900, w * .2, 13); c.fillStyle = on ? c.K.hot : c.K.ink; c.fillText(v, px, m + 13 * k); }); });
     c.direction = "rtl"; foot(c, W, H, size);
   }
   function viewPair() {
@@ -1849,18 +1860,18 @@
   }
   async function drawBars(c, W, H, size, top, bottom, X, g) { // أعمدة أفقية: الزلفي برتقالي والبقية رمادي، والرقم بجانب كل عمود
     const wide = size === "wide", rows = g.rows, logos = await Promise.all(rows.map(r => { const t = tableRow(r[0]); return t && img(t.logo); })), anyLogo = logos.some(Boolean);
-    c.textAlign = "right"; fit(c, g.title, wide ? 42 : 50, 900, W - 128, 24); c.fillStyle = "#fff"; c.fillText(g.title, X, top); font(c, 24, 700); c.fillStyle = "#A9A9B2"; c.fillText(g.sub, X, top + 42);
+    c.textAlign = "right"; fit(c, g.title, wide ? 42 : 50, 900, W - 128, 24); c.fillStyle = c.K.ink; c.fillText(g.title, X, top); font(c, 24, 700); c.fillStyle = c.K.soft; c.fillText(g.sub, X, top + 42);
     const y0 = top + 76, end = bottom - (g.note ? 62 : 0), h = Math.min(rows.length < 6 ? 150 : 84, (end - y0) / rows.length), px = Math.min(34, Math.max(17, h * .5)), max = Math.max(...rows.map(r => r[1])) || 1;
     font(c, px, 800); const nameW = Math.min(W * .34, Math.max(...rows.map(r => c.measureText(r[0]).width))), numW = Math.max(...rows.map(r => c.measureText(r[2]).width)), base_ = X - (anyLogo ? px * 1.7 : 0) - nameW - 22, len = base_ - 64 - numW - 16;
     const y1 = y0 + Math.max(0, (end - y0 - h * rows.length) / 2) * (rows.length < 6 ? .4 : 0);
     rows.forEach((r, i) => {
       const m = y1 + i * h + h / 2, hot = g.hot ? r[0] === g.hot : r[0] === ZULFI || !anyLogo, bh = Math.min(44, h * .62), w = Math.max(6, len * r[1] / max), l = logos[i], s = px * 1.35;
       if (l) { const q = Math.min(s / l.width, s / l.height); c.drawImage(l, X - s / 2 - l.width * q / 2, m - l.height * q / 2, l.width * q, l.height * q); }
-      c.textAlign = "right"; c.fillStyle = hot ? "#fff" : "#D1D5DB"; fit(c, r[0], Math.round(px), hot ? 900 : 700, nameW, 14); c.fillText(r[0], X - (anyLogo ? px * 1.7 : 0), m + px * .36);
-      c.fillStyle = hot ? "#E85F12" : "#6B6B78"; c.beginPath(); c.roundRect(base_ - w, m - bh / 2, w, bh, [6, 0, 0, 6]); c.fill();
-      font(c, px, hot ? 900 : 700); c.fillStyle = hot ? "#fff" : "#D1D5DB"; c.textAlign = "right"; c.direction = "ltr"; c.fillText(r[2], base_ - w - 14, m + px * .36); c.direction = "rtl";
+      c.textAlign = "right"; c.fillStyle = hot ? c.K.ink : c.K.soft; fit(c, r[0], Math.round(px), hot ? 900 : 700, nameW, 14); c.fillText(r[0], X - (anyLogo ? px * 1.7 : 0), m + px * .36);
+      c.fillStyle = hot ? c.K.bar : c.K.dim; c.beginPath(); c.roundRect(base_ - w, m - bh / 2, w, bh, [6, 0, 0, 6]); c.fill();
+      font(c, px, hot ? 900 : 700); c.fillStyle = hot ? c.K.ink : c.K.soft; c.textAlign = "right"; c.direction = "ltr"; c.fillText(r[2], base_ - w - 14, m + px * .36); c.direction = "rtl";
     });
-    if (g.note) { c.textAlign = "right"; c.fillStyle = "#FF7A2E"; fit(c, g.note, 30, 900, W - 128, 18); c.fillText(g.note, X, bottom - 14); }
+    if (g.note) { c.textAlign = "right"; c.fillStyle = c.K.hot; fit(c, g.note, 30, 900, W - 128, 18); c.fillText(g.note, X, bottom - 14); }
     c.textAlign = "right"; foot(c, W, H, size);
   }
   let dayMemo = null, nowMemo = null, recMemo = null;
@@ -1901,14 +1912,14 @@
     const X = W - 64, top = story ? 340 : wide ? 60 : 210, bottom = H - (story ? 240 : 104);
     if (state.dbTab === "tweets" && tweet()[0] === "table") {
       const L = APP_DATA.standings || [], logos = await Promise.all(L.map(r => img(r.logo))), y0 = top + (wide ? 60 : 50), h = Math.min(84, (bottom - y0 - 44) / L.length), o = rival(), cx = wide ? [70, 180, 290, 390, 490, 590, 690, 800] : [92, 196, 292, 374, 456, 538, 620, 708];
-      font(c, wide ? 38 : 46, 900); c.fillStyle = "#fff"; c.fillText("ترتيب دوري الأولى", wide ? X : X - 0, top); font(c, 22, 700); c.fillStyle = "#A9A9B2"; c.textAlign = "center"; ["نقاط", "فارق", "عليه", "له", "خ", "ت", "ف", "لعب"].forEach((t, i) => c.fillText(t, cx[i], y0 + 14));
-      L.forEach((r, i) => { const y = y0 + 32 + i * h, m = y + h / 2, hot = r.club === ZULFI, k = Math.min(1, h / 56); if (hot || r.club === o) { glass(c, 40, y + 2, W - 80, h - 4, 14, hot ? "232,95,18" : ""); } c.fillStyle = hot ? "#0B0B0E" : "#fff"; c.textAlign = "center"; font(c, 28 * k, 900); c.fillText(String(r.pos), X - 6, m + 10 * k); const g = logos[i], s = h * .72; if (g) { const q = Math.min(s / g.width, s / g.height); c.drawImage(g, X - 70 - g.width * q / 2, m - g.height * q / 2, g.width * q, g.height * q); } c.textAlign = "right"; fit(c, r.club, Math.round(28 * k), 800, X - 110 - cx[7] - 34, 14); c.fillText(r.club, X - 110, m + 10 * k); c.textAlign = "center"; c.direction = "ltr"; [r.pts, r.gd, r.ga, r.gf, r.l, r.d, r.w, r.p].forEach((v, j) => { font(c, 26 * k, j ? 600 : 900); c.fillText(String(v), cx[j], m + 9 * k); }); c.direction = "rtl"; });
+      font(c, wide ? 38 : 46, 900); c.fillStyle = c.K.ink; c.fillText("ترتيب دوري الأولى", wide ? X : X - 0, top); font(c, 22, 700); c.fillStyle = c.K.soft; c.textAlign = "center"; ["نقاط", "فارق", "عليه", "له", "خ", "ت", "ف", "لعب"].forEach((t, i) => c.fillText(t, cx[i], y0 + 14));
+      L.forEach((r, i) => { const y = y0 + 32 + i * h, m = y + h / 2, hot = r.club === ZULFI, k = Math.min(1, h / 56); if (hot || r.club === o) { glass(c, 40, y + 2, W - 80, h - 4, 14, hot ? "232,95,18" : ""); } c.fillStyle = hot ? c.K.on : c.K.ink; c.textAlign = "center"; font(c, 28 * k, 900); c.fillText(String(r.pos), X - 6, m + 10 * k); const g = logos[i], s = h * .72; if (g) { const q = Math.min(s / g.width, s / g.height); c.drawImage(g, X - 70 - g.width * q / 2, m - g.height * q / 2, g.width * q, g.height * q); } c.textAlign = "right"; fit(c, r.club, Math.round(28 * k), 800, X - 110 - cx[7] - 34, 14); c.fillText(r.club, X - 110, m + 10 * k); c.textAlign = "center"; c.direction = "ltr"; [r.pts, r.gd, r.ga, r.gf, r.l, r.d, r.w, r.p].forEach((v, j) => { font(c, 26 * k, j ? 600 : 900); c.fillText(String(v), cx[j], m + 9 * k); }); c.direction = "rtl"; });
       c.textAlign = "right"; foot(c, W, H, size); return;
     }
     const pick = state.dbTab === "today" && dayTweets(st.day || 0)[st.dayPick || 0]; if (pick && pick.chart) return drawBars(c, W, H, size, top, bottom, X, pick.chart);
     const parts = plainText(lookText()).replace(/▪️/g, "•").replace(/^(\S+) \| /, "$1 ").split("\n"); let px = 60, L, y = top; const lh = 1.62, tot_ = () => { L = []; parts.forEach((p, i) => { font(c, i ? px : px * 1.12, i ? 700 : 900); if (!p.trim()) L.push(["", 0]); else wrap(c, spot(c, p, 1.5), W - 140).forEach(q => L.push([q, i === 0])); }); return L.reduce((s, q) => s + px * (q[0] ? lh : .55), 0); };
     while (tot_() > bottom - y && px > 18) px--; y += Math.max(0, (bottom - y - tot_()) / 2 - 20);
-    L.forEach(([t, head]) => { if (!t) { y += px * .55; return; } font(c, head ? px * 1.12 : px, head ? 900 : 700); c.fillStyle = head ? "#FF7A2E" : "#EDEDF1"; t = dirFix(t); c.fillText(t, X, y + px); portraits(c, t, X, y + px, head ? px * 1.12 : px); y += px * lh; }); foot(c, W, H, size);
+    L.forEach(([t, head]) => { if (!t) { y += px * .55; return; } font(c, head ? px * 1.12 : px, head ? 900 : 700); c.fillStyle = head ? c.K.hot : c.K.ink; t = dirFix(t); c.fillText(t, X, y + px); portraits(c, t, X, y + px, head ? px * 1.12 : px); y += px * lh; }); foot(c, W, H, size);
   }
 
   // ---------- الواجهة
@@ -2014,14 +2025,14 @@
     dayKind(k) { const st = S(); st.dayMode = k; st.dayPick = 0; render(); },
     dayTyped(i, v) { const st = S(), q = dayTweets(st.day || 0)[i]; (st.dayEdit = st.dayEdit || {})[`${dayNo(st.day || 0)}:${q.key}`] = v; const l = document.getElementById("dayLen" + i); if (l) { l.textContent = tweetLen(v) + " من 280"; l.style.color = tweetLen(v) > 280 ? "#F87171" : ""; } if (st.dayPick === i) { clearTimeout(typing); typing = setTimeout(draw, 400); } },
     dayImage(i) { S().dayPick = i; const l = document.getElementById("dayPicked"); if (l) l.textContent = `صورة التغريدة ${i + 1}`; draw(); const b = document.getElementById("dayPreview"); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); },
-    post(id) { const el = document.getElementById(id || "studioText"); if (el) window.open("https://x.com/intent/post?text=" + encodeURIComponent(el.value), "_blank", "noopener"); },
+    post(id) { const el = document.getElementById(id || "studioText"); if (el) window.open("https://x.com/intent/post?text=" + encodeURIComponent(el.value.replace(/\u200c/g, "")), "_blank", "noopener"); },
     photo(input) {
       const f = input.files && input.files[0]; if (!f) return;
       const r = new FileReader(); r.onload = () => { S().photo = r.result; render(); }; r.readAsDataURL(f);
     },
     async copy(id) {
       const el = document.getElementById(id || "studioText"); if (!el) return;
-      try { await navigator.clipboard.writeText(el.value); } catch (e) { el.select(); try { document.execCommand("copy"); } catch (x) {} }
+      try { await navigator.clipboard.writeText(el.value.replace(/\u200c/g, "")); } catch (e) { el.select(); try { document.execCommand("copy"); } catch (x) {} }
       showToast("انتسخ النص");
     },
     async download() {
