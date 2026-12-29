@@ -109,16 +109,18 @@ function build() {
   <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`;
   };
 
-  const files = {};
+  const files = {}, tag = createHash("sha256").update(raw).update(readFileSync(join(ROOT, "assets/js/seo.js"))).digest("hex").slice(0, 16);
+  if (!raw.includes('let pageTag = "",')) throw new Error("علامة رقم النسخة ناقصة");
   for (const path of Object.keys(BODY)) {
     files[path === "/" ? "index.html" : decodeURIComponent(path).slice(1) + ".html"] = raw
+      .replace('let pageTag = "",', () => `let pageTag = "${tag}",`) // كل صفحة تعرف رقم نسختها
       .replace("<!--seo--><!--/seo-->", () => `<!--seo-->${head(path)}<!--/seo-->`)
       .replace('<main id="appRoot" class="flex-1 w-full"></main>', () => `<main id="appRoot" class="flex-1 w-full"><div class="nz-pre">${BODY[path]()}${NAV}</div></main>`);
   }
   files["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(BODY).map(p => `  <url><loc>${h(SITE + p)}</loc></url>`).join("\n")}\n</urlset>\n`;
   files["robots.txt"] = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`;
   files["llms.txt"] = `# طواحين نجد — نادي الزلفي\n\n> منصة جماهيرية مستقلة تتابع نادي الزلفي السعودي (Al-Zulfi SC): الأخبار والمباريات والنتائج والترتيب واللاعبين. ليست الموقع الرسمي للنادي.\n\n${facts().map(([q, t]) => `- ${q} ${t}`).join("\n")}\n\n## الصفحات\n\n${["/news", "/matches", "/results", "/standings", "/team", "/stats", "/videos", "/club"].map(p => { const m = S.meta(d, p); return `- [${m.title.replace(/ \| [^|]*$/, "")}](${m.url}): ${m.description}`; }).join("\n")}\n`;
-  files["version.txt"] = createHash("sha256").update(raw).update(readFileSync(join(ROOT, "assets/js/seo.js"))).digest("hex").slice(0, 16) + "\n";
+  files["version.txt"] = tag + "\n";
   // الصفحات كلها جاهزة في الذاكرة قبل كتابة أول ملف، فما يُنشر نصف شغل
   for (const [name, text] of Object.entries(files)) {
     const to = join(OUT, name);

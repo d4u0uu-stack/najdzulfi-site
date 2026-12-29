@@ -5238,6 +5238,8 @@ footer{background:var(--m-bg)!important}
 
     // ---- صورة توقعات الجولة لتويتر
     async function makePredCard(save) {
+      const newer = await checkNewVersion(); // لوحة مفتوحة من قبل التحديث ترسم الصورة بالشكل القديم
+      if (newer && storeLocalData() && reloadOnce(newer)) return;
       const m = predPicked(), round = m && predRoundOf(m), pl = predLeague();
       const picks = (round && round.picks) || {}, ans = (round && round.answers) || {}, q = (round && round.q) || {}, opts = round ? quizOptions(round) : [], r = m && predResult(m);
       const list = pl.players.filter(p => /^\d+-\d+$/.test(picks[p.id] || "") || ans[p.id]);
@@ -5245,7 +5247,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [hl, al, ...pics] = await Promise.all([load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=11"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=12"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -5521,17 +5523,30 @@ footer{background:var(--m-bg)!important}
 
     // صفحة مفتوحة من زمان تبقى على النسخة القديمة: نجددها إذا رجع لها الزائر ونزلت نسخة جديدة
     let pageTag = "", tagCheckedAt = Date.now();
+    // نجدد الصفحة مرة واحدة لكل نسخة، حتى ما تدور لو وصلتنا صفحة قديمة محفوظة
+    function reloadOnce(tag) {
+      try { if (sessionStorage.getItem("nz_tag") === tag) return false; sessionStorage.setItem("nz_tag", tag); } catch (e) { return false; }
+      location.reload(); return true;
+    }
     async function checkNewVersion() {
       try {
         const res = await fetch("/version.txt", { cache: "no-store" });
-        const tag = res.ok ? (await res.text()).trim().slice(0, 40) : "";
-        if (!tag) return;
-        if (pageTag && pageTag !== tag) {
-          if (state.view === "admin") showToast("نزلت نسخة جديدة من اللوحة — حدّث الصفحة");
-          else if (!APP_DATA._dirty) location.reload();
-        } else pageTag = tag;
-      } catch (e) {}
+        const tag = res.ok ? (await res.text()).trim() : "";
+        if (!/^[0-9a-f]{16}$/.test(tag)) return "";
+        if (!pageTag) pageTag = tag;
+        if (pageTag === tag) return "";
+        if (state.view === "admin") {
+          if (state.newTag !== tag) { state.newTag = tag; const bar = document.querySelector(".adm-bar"); if (bar && !bar.querySelector(".adm-new")) bar.insertAdjacentHTML("afterbegin", newVersionBtn()); }
+        } else if (!APP_DATA._dirty) reloadOnce(tag);
+        return tag;
+      } catch (e) { return ""; }
     }
+    function newVersionBtn() { return `<button type="button" onclick="updatePanel()" class="adm-btn adm-new" style="width:100%;border-color:#E85F12">نزلت نسخة جديدة من اللوحة، اضغط للتحديث${APP_DATA._dirty ? " (تعديلاتك محفوظة)" : ""}</button>`; }
+    function updatePanel() {
+      if (!storeLocalData()) { showToast("ذاكرة المتصفح ممتلئة، انشر تعديلاتك أول ثم حدّث الصفحة"); return; }
+      location.reload();
+    }
+    setInterval(() => { if (state.view === "admin" && !document.hidden) checkNewVersion(); }, 300000);
     checkNewVersion();
     document.addEventListener("visibilitychange", () => {
       if (document.hidden || Date.now() - tagCheckedAt < 300000) return;
@@ -5678,6 +5693,7 @@ footer{background:var(--m-bg)!important}
       return `
         <div class="adm">
           <div class="adm-bar">
+            ${state.newTag ? newVersionBtn() : ""}
             <span class="adm-state ${APP_DATA._dirty ? "is-dirty" : ""}">${APP_DATA._dirty ? "عندك تعديلات ما نُشرت" : "كل التعديلات منشورة"}</span>
             <button type="button" onclick="adminUndo()" class="adm-btn" ${state.undoStack.length ? "" : "disabled"}><i data-lucide="undo-2"></i>تراجع</button>
             <button type="button" onclick="state.adminPreviewOnly=!state.adminPreviewOnly; render();" class="adm-btn"><i data-lucide="${previewOnly ? "pencil" : "eye"}"></i>${previewOnly ? "رجوع للتعديل" : "معاينة"}</button>
@@ -6163,7 +6179,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=11");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=12");
 
     function renderPrivateDbView() {
       ensureDbStores();
