@@ -289,7 +289,7 @@ export class SiteStore extends DurableObject {
       if (gap) put("now", snap);
       if (snap.phase === "FT" && !plan.ended) this.saveConfig("live_plan", { ...plan, ended: now });
       if (snap.phase === "off") this.saveConfig("live_plan", { ...plan, done: true });
-      this.saveConfig("live_state", { tried: now, ok: now, match: plan.id, phase: snap.phase, min: snap.min, hs: snap.hs, as: snap.as, stats: snap.stats.length, players: Object.keys(snap.players).length });
+      this.saveConfig("live_state", { tried: now, ok: now, match: plan.id, phase: snap.phase, min: snap.min, hs: snap.hs, as: snap.as, stats: snap.stats.length, players: Object.keys(snap.players).length, ...(snap.lite ? { lite: 1 } : {}) });
     } catch (err) {
       // المصدر رفض: نحترم الرفض وننتظر، وبعد 3 مرات نوقف لهذه المباراة
       const no = [401, 403, 429].includes(err.status) ? (st.no || 0) + 1 : st.no || 0;

@@ -73,6 +73,21 @@ function playerStats(content, homeId) {
   return out;
 }
 
+// المصدر ما ينزّل أرقام اللاعبين التفصيلية لبعض المباريات وقت اللعب، لكن التقييم مع التشكيلة.
+// الدقائق والأهداف والصناعة نحسبها من الأحداث
+function litePlayers(content, events, min) {
+  const out = {}, num = (e, k) => events.filter((x) => x.type === "goal" && x.note !== "own" && x[k] && x[k] === e).length;
+  for (const [t, side] of [["homeTeam", "h"], ["awayTeam", "a"]]) for (const k of ["starters", "subs"]) for (const p of ((content.lineup || {})[t] || {})[k] || []) {
+    const id = String(p.id || ""), rating = Number((p.performance || {}).rating), at = (x) => parseInt(x.min, 10) || 0;
+    const on = events.find((x) => x.type === "sub" && id && x.id === id), off = events.find((x) => x.type === "sub" && id && x.outId === id), red = events.find((x) => x.type === "red" && id && x.id === id);
+    if ((k === "subs" && !on) || !min || p.shirtNumber == null) continue;
+    const to = Math.min(min, off ? at(off) : min, red ? at(red) : min), s = { minutes_played: Math.max(1, to - (on ? at(on) : 0)), goals: num(id, "id"), assists: num(id, "assistId") };
+    if (rating > 0) s.rating_title = rating;
+    out[side + p.shirtNumber] = { id, name: p.name || "", s, ...(p.usualPlayingPositionId === 0 ? { gk: 1 } : {}) };
+  }
+  return Object.values(out).some((p) => p.s.rating_title) ? out : {};
+}
+
 function eventsOf(content) {
   const out = [];
   for (const e of (((content.matchFacts || {}).events || {}).events) || []) {
@@ -94,11 +109,12 @@ function eventsOf(content) {
 export function snapshot(page, now) {
   const content = page.content || {}, head = page.header || {}, g = page.general || {}, teams = head.teams || [], per = (content.stats || {}).Periods || {}, homeId = String((g.homeTeam || {}).id || "");
   const line = (t) => ((content.lineup || {})[t] || {});
-  const list = (t, k) => (line(t)[k] || []).map((p) => ({ id: String(p.id || ""), num: String(p.shirtNumber ?? ""), name: p.name || "" }));
+  const list = (t, k) => (line(t)[k] || []).map((p) => ({ id: String(p.id || ""), num: String(p.shirtNumber ?? ""), name: p.name || "", ...(Number((p.performance || {}).rating) > 0 ? { r: Number(p.performance.rating) } : {}) }));
+  const time = phaseOf(head.status, now), events = eventsOf(content), full = playerStats(content, homeId), lite = !Object.keys(full).length, players = lite ? litePlayers(content, events, Math.min(time.min, 90)) : full;
   return {
-    at: now, ...phaseOf(head.status, now), hs: Number((teams[0] || {}).score) || 0, as: Number((teams[1] || {}).score) || 0,
+    at: now, ...time, hs: Number((teams[0] || {}).score) || 0, as: Number((teams[1] || {}).score) || 0,
     stats: teamStats(per.All), first: teamStats(per.FirstHalf), second: teamStats(per.SecondHalf),
-    events: eventsOf(content), players: playerStats(content, homeId),
+    events, players, ...(lite && Object.keys(players).length ? { lite: 1 } : {}),
     xi: { home: list("homeTeam", "starters"), away: list("awayTeam", "starters") }, bench: { home: list("homeTeam", "subs"), away: list("awayTeam", "subs") }, form: { home: String(line("homeTeam").formation || ""), away: String(line("awayTeam").formation || "") }
   };
 }

@@ -31,7 +31,7 @@ window.nzLive = (() => {
     const on = s.phase !== "pre", EV = evs(s), subs = EV.filter(e => e.type === "sub");
     const row = side => (p, i) => {
       const name = nm(p.id, p.name), off = subs.find(e => e.side === side && e.outId && e.outId === p.id), sit = i < 0;
-      return { num: p.num, name, pos: off ? tr(`خرج ${off.min}'`, `Off ${off.min}'`) : !sit && i === 0 ? tr("حارس مرمى", "Goalkeeper") : "" };
+      return { num: p.num, name, rating: p.r ? p.r.toFixed(1) : "", pos: off ? tr(`خرج ${off.min}'`, `Off ${off.min}'`) : !sit && i === 0 ? tr("حارس مرمى", "Goalkeeper") : "" };
     };
     const bench = side => p => { const inn = subs.find(e => e.side === side && e.id && e.id === p.id); return { ...row(side)(p, -1), ...(inn ? { pos: tr(`دخل ${inn.min}'`, `On ${inn.min}'`) } : {}) }; };
     const xi = s.xi || {}, bn = s.bench || {}, out = { ...m, live: s };

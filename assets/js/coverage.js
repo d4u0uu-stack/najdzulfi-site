@@ -14,6 +14,8 @@
     ["الاعتراضات", "الاعتراضات"], ["التشتيتات", "التشتيت"], ["تصديات الحارس", "تصديات الحارس"], ["الأخطاء", "الأخطاء"], ["التسلل", "التسلل"], ["بطاقات صفراء", "بطاقات صفراء"], ["بطاقات حمراء", "بطاقات حمراء"]];
   const GROUPS = [["all", "الفريق كامل"], ["def", "خط الدفاع"], ["mid", "خط الوسط"], ["att", "خط الهجوم"], ["xi", "الأساسيين"], ["sub", "البدلاء"]];
   const GROUP_KEYS = { all: ["goals", "shots", "sot", "chances", "passpct", "duels", "tackles", "inter", "recov"], def: ["tackles", "inter", "clear", "blocks", "duels", "aerial", "recov", "passpct"], mid: ["goals", "assists", "chances", "passpct", "third", "duels", "tackles", "recov"], att: ["goals", "assists", "shots", "sot", "chances", "box", "drib", "duels"] };
+  // المتوفر للاعب لما المصدر ما ينزّل إلا التقييم مع التشكيلة
+  const LITE = ["rating", "minutes", "goals", "assists"], LITE_NOTE = "المصدر منزّل للاعبين في هذي المباراة التقييم فقط. الدقائق والأهداف والصناعة محسوبة من الأحداث.";
   const n0 = v => parseFloat(v) || 0, bare = v => String(v).replace(/ \(.*\)$/, ""), minOf = e => parseInt(e.min, 10) || 0;
 
   // ---------- جلب اللقطات
@@ -62,7 +64,7 @@
     const T = (LIVE[String(x.m.fotmobId || "")] || {}).snaps || {}, out = [], ph = U.PM[x.m.fotmobId] || {}, half = m => minOf(m) <= 45 ? 1 : 2;
     const evT = s => (s.events || []).map(e => ({ ...e, name: nameBy(e.id, e.name), assist: e.assist && nameBy(e.assistId, e.assist), out: e.out && nameBy(e.outId, e.out) }));
     const full = !x.live && (x.m.matchStats || []).length > 0, last = T.FT || T.now, EV = full ? U.evs(x) : last ? evT(last) : [], starters = s => ({ home: new Set(s.xi.home.map(p => p.num)), away: new Set(s.xi.away.map(p => p.num)) });
-    const snap = (k, s, label, more) => out.push({ k, label, hs: s.hs, as: s.as, team: arStats(s.stats), P: s.players, xi: starters(s), ev: evT(s), snap: s, ...more });
+    const snap = (k, s, label, more) => out.push({ k, label, hs: s.hs, as: s.as, team: arStats(s.stats), P: s.players, lite: s.lite, xi: starters(s), ev: evT(s), snap: s, ...more });
     const running = T.now && T.now.phase !== "FT" && !full;
     if (running && T.now.phase !== "pre") snap("now", T.now, T.now.phase === "HT" ? "الآن: بين الشوطين" : `الآن: الدقيقة ${T.now.min}`, { words: T.now.phase === "HT" ? "الشوط الأول" : `حتى الدقيقة ${T.now.min}` });
     if (full) out.push({ k: "FT", label: "كامل المباراة", hs: Number(x.m.hs), as: Number(x.m.as), team: x.m.matchStats, P: ph, ev: EV });
@@ -70,14 +72,14 @@
     const goals = f => EV.filter(e => e.type === "goal" && f(e)), at1 = goals(e => half(e) === 1), H = x.m.matchHalves || {}, known = full && goals(() => true).length === Number(x.m.hs) + Number(x.m.as);
     const h1 = T.HT || null, s1 = h1 ? [h1.hs, h1.as] : known ? [at1.filter(e => e.side === "home").length, at1.filter(e => e.side === "away").length] : [];
     const team1 = H.first || arStats(h1 && (h1.first.length ? h1.first : h1.stats)), end = out.find(f => f.k === "FT") || (running && T.now.phase === "2H" ? out[0] : null);
-    if (team1.length) out.push({ k: "H1", label: "الشوط الأول", hs: s1[0], as: s1[1], team: team1, P: h1 ? h1.players : null, xi: h1 && starters(h1), ev: EV.filter(e => half(e) === 1), late: h1 && h1.late });
+    if (team1.length) out.push({ k: "H1", label: "الشوط الأول", hs: s1[0], as: s1[1], team: team1, P: h1 ? h1.players : null, lite: h1 && h1.lite, xi: h1 && starters(h1), ev: EV.filter(e => half(e) === 1), late: h1 && h1.late });
     const team2 = H.second || arStats(last && last.phase !== "HT" ? last.second : []);
-    if (team2.length && end) out.push({ k: "H2", label: end.k === "now" ? "الشوط الثاني إلى الآن" : "الشوط الثاني", hs: end.hs, as: end.as, team: team2, P: h1 ? minusPlayers(end.P || {}, h1.players) : null, xi: end.xi, ev: EV.filter(e => half(e) === 2), part: 1 });
+    if (team2.length && end) out.push({ k: "H2", label: end.k === "now" ? "الشوط الثاني إلى الآن" : "الشوط الثاني", hs: end.hs, as: end.as, team: team2, P: h1 && Boolean(h1.lite) === Boolean(end.lite) ? minusPlayers(end.P || {}, h1.players) : null, lite: end.lite, xi: end.xi, ev: EV.filter(e => half(e) === 2), part: 1 });
     const seq = ["15", "30", "HT", "60", "75", "FT"].filter(k => T[k]);
     ["15", "30", "60", "75"].filter(k => T[k]).forEach(k => snap("u" + k, T[k], `حتى الدقيقة ${k}`));
     // كل ربع ساعة لحاله: الفرق بين لقطتين ورا بعض
     const from = { 15: 0, 30: 15, HT: 30, 60: 45, 75: 60, FT: 75 }, prev = { 30: "15", HT: "30", 60: "HT", 75: "60", FT: "75" };
-    seq.forEach(k => { const b = T[prev[k]], s = T[k]; if (!b) return; const to = { HT: 45, FT: 90 }[k] || Number(k), lo = from[k]; out.push({ k: "q" + k, label: `من الدقيقة ${lo} إلى ${to}`, hs: s.hs, as: s.as, team: minus(arStats(s.stats), arStats(b.stats)), P: minusPlayers(s.players, b.players), xi: starters(s), ev: evT(s).filter(e => { const n = b.events.length; return s.events.length > n && !b.events.some(q => q.min === e.min && q.type === e.type && q.id === e.id); }), part: 1 }); });
+    seq.forEach(k => { const b = T[prev[k]], s = T[k]; if (!b) return; const to = { HT: 45, FT: 90 }[k] || Number(k), lo = from[k]; out.push({ k: "q" + k, label: `من الدقيقة ${lo} إلى ${to}`, hs: s.hs, as: s.as, team: minus(arStats(s.stats), arStats(b.stats)), P: Boolean(s.lite) === Boolean(b.lite) ? minusPlayers(s.players, b.players) : null, lite: s.lite, xi: starters(s), ev: evT(s).filter(e => { const n = b.events.length; return s.events.length > n && !b.events.some(q => q.min === e.min && q.type === e.type && q.id === e.id); }), part: 1 }); });
     return out;
   }
   const curFrame = x => { const l = frames(x); return l.find(f => f.k === U.S().cvFrame) || l[0]; };
@@ -105,6 +107,7 @@
   // أرقام مجموعة صفوف من قائمة مفاتيح. الصفر يظهر فقط لو طلبه المستخدم
   function numbers(rows, keys, f, chosen) {
     const a = U.sum(rows);
+    if (f.lite) keys = LITE.filter(k => !chosen || keys.includes(k));
     return keys.map(k => metric(k)).filter(Boolean).map(m => [m[1].replace("متوسط التقييم", rows.length > 1 ? "متوسط التقييم" : "التقييم"), String(m[2](a)), m[0]]).filter(r => r[1] !== "" && (chosen || (r[1] !== "0" && !/^0\//.test(r[1]))));
   }
   const teamRows = f => { const on = U.S().cvOn || {}, l = TEAM.map(([k, t, d]) => { const r = f.team.find(q => q.name === k); return r && { k, t, on: on[k] === undefined ? Boolean(d) : on[k], home: bare(r.home), away: bare(r.away) }; }).filter(Boolean); return l; };
@@ -150,11 +153,12 @@
       return { h: `📊 | ترتيب دوري الأولى قبل لقاء ${q.n.home} × ${q.n.away}`, s: q.round ? `الجولة ${q.round}` : "", teams: [q.n.home, q.n.away], rows: L.filter(r => [ZULFI, q.opp].includes(r.club)).map(r => [r.club, `المركز ${r.pos} برصيد ${U.N.point(Number(r.pts))}`]) };
     }]
   ];
-  const noPlayers = f => f.k === "H1" || f.k === "H2" ? "أرقام اللاعبين لكل شوط تتوفر للمباريات اللي التقطها الموقع وقت اللعب، وهذي المباراة ما لها لقطة بين الشوطين." : "المصدر ما نزّل أرقام اللاعبين لهذي الفترة إلى الآن.";
+  const noPlayers = f => f.k === "H1" || f.k === "H2" ? "ما فيه أرقام للاعبين في هذا الشوط: يا إن المصدر ما نزّلها، أو إن المباراة ما انلقطت وقت اللعب." : "المصدر ما نزّل أرقام اللاعبين لهذي الفترة إلى الآن.";
   const topic = () => TOPICS.find(t => t[0] === U.S().cv) || TOPICS[0], blocksOf = d => d.blocks || [["", d.rows || []]];
   function build() {
     const x = curMatch(), f = x && curFrame(x); if (!f) return "";
-    const d = topic()[2](x, f), tags = "#" + (d.teams || [x.m.home, x.m.away]).map(c => c.replace(/\s+/g, "_")).join("_");
+    const d = topic()[2](x, f); if (d.p && d.p[0] === noPlayers(f)) return ""; // تنبيه لك، مو كلام ينشر
+    const tags = "#" + (d.teams || [x.m.home, x.m.away]).map(c => c.replace(/\s+/g, "_")).join("_");
     return [d.h + (d.s ? "\n" + d.s : ""), ...(d.lines && d.lines.length ? [d.lines.join("\n")] : []), ...blocksOf(d).filter(b => b[1].length).map(([h, r]) => (h ? h + ":\n" : "") + r.map(q => `▪️ ${q[0]}: ${q[1]}`).join("\n")), ...(d.p || []), `${tags} | #طواحين_نجد`].join("\n\n").replace(/([A-Za-z]+)(?=[^A-Za-z\n]*\d)/g, "$1\u200f");
   }
   const text = () => { const st = U.S(); return st.cvText != null ? st.cvText : build(); };
@@ -177,7 +181,7 @@
     if (t.off || !p.id) return box("#6B6B78", "ما فيه مباراة قادمة للالتقاط", "تقدر تشتغل على المباريات السابقة من تحت.");
     const n = `${U.esc(p.home)} × ${U.esc(p.away)}`, time = ms => new Date(ms).toLocaleTimeString("ar-SA-u-nu-latn", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }), bad = s.errorAt && !(s.ok > s.errorAt), names = { 15: "د15", 30: "د30", HT: "بين الشوطين", 60: "د60", 75: "د75", FT: "النهاية" }, got = Object.keys(names).sort((a, b) => ["15", "30", "HT", "60", "75", "FT"].indexOf(a) - ["15", "30", "HT", "60", "75", "FT"].indexOf(b)).filter(k => (t.marks || []).includes(k)).map(k => names[k]).join("، ");
     if (bad) return box("#F87171", `المصدر ما فتح لمباراة ${n}`, `آخر محاولة ${time(s.errorAt)}. الموقع يحاول لحاله، والأرقام تنزل بعد المباراة بالطريقة العادية.`);
-    if (liveNow()) return box("#22C55E", `${n} الآن: ${s.phase === "HT" ? "بين الشوطين" : `الدقيقة ${s.min}`}، ${s.hs}-${s.as}`, `آخر تحديث ${time(s.ok)}${s.players ? "" : s.stats ? "، والمصدر ما نزّل أرقام اللاعبين إلى الآن" : "، والمصدر منزّل النتيجة والأحداث فقط إلى الآن"}.${got ? ` المحفوظ: ${got}.` : ""}`);
+    if (liveNow()) return box("#22C55E", `${n} الآن: ${s.phase === "HT" ? "بين الشوطين" : `الدقيقة ${s.min}`}، ${s.hs}-${s.as}`, `آخر تحديث ${time(s.ok)}${s.lite ? "، والمنزّل للاعبين التقييم فقط" : s.players ? "" : s.stats ? "، والمصدر ما نزّل أرقام اللاعبين إلى الآن" : "، والمصدر منزّل النتيجة والأحداث فقط إلى الآن"}.${got ? ` المحفوظ: ${got}.` : ""}`);
     if (p.ended || s.phase === "FT" && s.match === p.id) return box("#22C55E", `انتهت ${n}`, `المحفوظ: ${got || "النهاية"}.`);
     return box("#E85F12", `المباراة القادمة ${n}`, `يبدأ الالتقاط لحاله ${new Date(p.ko).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Riyadh" })} ${time(p.ko)}، ويحفظ الدقائق 15 و30 وبين الشوطين و60 و75 والنهاية.`);
   }
@@ -194,7 +198,7 @@
       ${k !== "halves" && k !== "table" && F.length ? `<div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${F.map(q => chip(q === f || q.k === f.k, `nzCover.set('cvFrame','${q.k}')`, q.label)).join("")}</div></div>` : ""}
       <div>${lab("وش تبي تطلع؟")}<div class="flex flex-wrap gap-2">${TOPICS.map(q => chip(q === t, `nzCover.set('cv','${q[0]}')`, q[1])).join("")}</div></div>
       ${pr ? `<div>${lab("اللاعب")}${sel("nzCover.set('cvPlayer', this.value)", [x.side, other(x.side)].map(s => `<optgroup label="${esc(s === "home" ? x.m.home : x.m.away)}">${rowsOf(x, f, s).map(r => opt(r.k, `${r.name}${rate(r) ? ` (${rate(r)})` : ""}${r.start ? "" : "، بديل"}`, r.k === pr.k)).join("")}</optgroup>`).join(""))}</div>
-        <div>${lab(`الأرقام في الصورة (${chosen.length} من 10)`)}<div class="flex flex-wrap gap-2">${u.METRICS.filter(m => !["n", "clean", "contrib"].includes(m[0]) && (pr.gk || !u.GK_ONLY.includes(m[0]))).map(m => { const v = m[2](u.sum([pr])); return v === "" ? "" : chip(chosen.includes(m[0]), `nzCover.key('${m[0]}')`, `${m[0] === "rating" ? "التقييم" : m[1]} <span dir="ltr">${v}</span>`); }).join("")}</div></div>` : ""}
+        <div>${lab(`الأرقام في الصورة (${chosen.length} من 10)`)}<div class="flex flex-wrap gap-2">${u.METRICS.filter(m => !["n", "clean", "contrib"].includes(m[0]) && (!f.lite || LITE.includes(m[0])) && (pr.gk || !u.GK_ONLY.includes(m[0]))).map(m => { const v = m[2](u.sum([pr])); return v === "" ? "" : chip(chosen.includes(m[0]), `nzCover.key('${m[0]}')`, `${m[0] === "rating" ? "التقييم" : m[1]} <span dir="ltr">${v}</span>`); }).join("")}</div></div>` : ""}
       ${k === "group" ? `<div>${lab("المجموعة")}<div class="flex flex-wrap gap-2">${GROUPS.map(q => chip((st.cvGroup || "all") === q[0], `nzCover.set('cvGroup','${q[0]}')`, q[1])).join("")}</div></div>` : ""}
       ${k === "duel" || k === "halves" ? `<details ${st.cvOpen ? "open" : ""} ontoggle="nzStudio._test.S().cvOpen=this.open"><summary class="text-xs font-bold text-[#FF8A45] cursor-pointer py-2">اختر الأرقام اللي تظهر</summary><div class="flex flex-wrap gap-2 mt-2">${teamRows(f).map(r => chip(r.on, `nzCover.stat('${r.k}')`, r.t)).join("")}</div></details>` : ""}
       ${k === "events" ? `<div>${chip(Boolean(st.cvSubs), `nzCover.set('cvSubs', ${!st.cvSubs})`, "إظهار التبديلات")}</div>` : ""}
@@ -202,6 +206,7 @@
         ${(d.lines || []).map(q => `<p class="text-[13px] font-bold p-2.5 px-3 mt-2 rounded-xl bg-[#212127] border border-[#34343D] leading-relaxed">${esc(q)}</p>`).join("")}
         ${blocksOf(d).filter(b => b[1].length).map(([h, r]) => `${h ? `<p class="text-xs font-bold text-[#FF8A45] mt-4 mb-2">${esc(h)}</p>` : ""}<div class="space-y-2 mt-2">${r.map(row).join("")}</div>`).join("")}
         ${(d.p || []).map(q => `<p class="text-sm text-[#D1D5DB] leading-relaxed mt-3">${esc(q)}</p>`).join("")}
+        ${f && f.lite && ["player", "group", "stars"].includes(k) ? `<p class="text-xs text-[#FF8A45] mt-3">${LITE_NOTE}</p>` : ""}
         ${f && f.late ? `<p class="text-xs text-[#FF8A45] mt-3">لقطة الشوط الأول انحفظت مع بداية الشوط الثاني، فممكن تزيد أرقامها شي بسيط.</p>` : ""}
         ${k === "player" && f && f.part ? `<p class="text-xs text-[#A9A9B2] leading-relaxed mt-3">أرقام هذي الفترة محسوبة من فرق لقطتين، والمصدر ما يعطي تقييم لجزء من المباراة.</p>` : ""}</div>
       <div>${lab("التغريدة، وتقدر تعدل عليها")}<textarea id="studioText" rows="12" oninput="nzCover.typed(this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(txt)}</textarea>
