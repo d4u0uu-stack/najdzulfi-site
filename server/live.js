@@ -5,7 +5,8 @@ const LATE = 6; // لا نحفظ لقطة الدقيقة 15 بعد الدقيق�
 
 // الصفحة 2-8 ميقا، والمفيد منها أول جزء فقط، فنوقف التحميل عنده
 export async function readMatch(id) {
-  const res = await fetch(`https://www.fotmob.com/ar/match/${id}`, {
+  // شبكة المصدر تحفظ الصفحة 10 دقائق، فنطلب نسخة الدقيقة الحالية. والرابط بدون /ar/ أخف 4 مرات وفيه نفس الأرقام
+  const res = await fetch(`https://www.fotmob.com/match/${id}?t=${Math.floor(Date.now() / 60_000)}`, {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; najdzulfi-site)", "Accept": "text/html", "Accept-Language": "ar,en;q=0.8" },
     signal: AbortSignal.timeout(25_000)
   });
