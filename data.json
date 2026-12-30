@@ -98,21 +98,21 @@
     }
   ],
   "nextMatch": {
-    "id": "m365-4908518",
-    "home": "الزلفي",
-    "away": "الجيل",
-    "homeLogo": "./assets/ext/c-19111.png",
-    "awayBadge": "الج",
+    "id": "fm-1000018566",
+    "home": "العدالة",
+    "away": "الزلفي",
+    "homeLogo": "./assets/ext/c-30662.png",
+    "awayBadge": "الع",
     "bgImg": "",
-    "dateText": "5 يناير 2027 | الساعة 03:20 م بتوقيت السعودية",
-    "stadium": "ملعب نادي الزلفي — الجولة 18",
-    "targetIso": "2027-01-05T12:20:00+00:00",
-    "awayLogo": "./assets/ext/c-13433.png",
-    "dateTextEn": "Jan 5 | 03:20 PM KSA",
-    "homeEn": "Al-Zulfi",
-    "awayEn": "Al Jeel",
-    "stadiumEn": "Al Zulfi Stadium — Round 18",
-    "fotmobId": 1000018571
+    "dateText": "30 ديسمبر 2026 | الساعة 05:40 م بتوقيت السعودية",
+    "stadium": "دوري الدرجة الأولى السعودي",
+    "targetIso": "2026-12-30T14:40:00+00:00",
+    "awayLogo": "./assets/ext/c-19111.png",
+    "dateTextEn": "Dec 30 | 05:40 PM KSA",
+    "homeEn": "Al-Adalah",
+    "awayEn": "Al-Zulfi",
+    "stadiumEn": "Saudi First Division",
+    "fotmobId": 1000018566
   },
   "lastResult": {
     "id": "r365-4908539",
@@ -126,6 +126,18 @@
     "awayLogo": "./assets/ext/c-19111.png"
   },
   "fixtures": [
+    {
+      "id": "fm-1000018566",
+      "home": "العدالة",
+      "away": "الزلفي",
+      "homeLogo": "./assets/ext/c-30662.png",
+      "awayLogo": "./assets/ext/c-19111.png",
+      "stadium": "دوري الدرجة الأولى السعودي",
+      "awayBadge": "الع",
+      "month": "ديسمبر 2026",
+      "date": "30 ديسمبر 2026",
+      "time": "الساعة 05:40 م بتوقيت السعودية"
+    },
     {
       "id": "m365-4908518",
       "month": "يناير 2027",
@@ -379,7 +391,7 @@
         {
           "name": "التمريرات الصحيحة",
           "home": "325 (83%)",
-          "away": "327 (84%)"
+          "away": "326 (84%)"
         },
         {
           "name": "بطاقات صفراء",
@@ -389,17 +401,17 @@
         {
           "name": "الركنيات",
           "home": "1",
-          "away": "9"
+          "away": "8"
         },
         {
           "name": "تسديدات خارج المرمى",
           "home": "1",
-          "away": "9"
+          "away": "10"
         },
         {
           "name": "تسديدات متصدة",
           "home": "1",
-          "away": "5"
+          "away": "4"
         },
         {
           "name": "تسديدات في القائم/العارضة",
@@ -419,7 +431,7 @@
         {
           "name": "التمريرات",
           "home": "392",
-          "away": "388"
+          "away": "387"
         },
         {
           "name": "تمريرات في نصف الملعب",
@@ -429,7 +441,7 @@
         {
           "name": "تمريرات في نصف ملعب الخصم",
           "home": "109",
-          "away": "169"
+          "away": "168"
         },
         {
           "name": "تمريرات طويلة صحيحة",
@@ -463,12 +475,12 @@
         },
         {
           "name": "تصديات دفاعية (بلوك)",
-          "home": "5",
+          "home": "4",
           "away": "1"
         },
         {
           "name": "التشتيتات",
-          "home": "42",
+          "home": "43",
           "away": "21"
         },
         {
@@ -478,8 +490,8 @@
         },
         {
           "name": "صراعات ثنائية ناجحة",
-          "home": "28",
-          "away": "37"
+          "home": "29",
+          "away": "36"
         },
         {
           "name": "صراعات أرضية ناجحة",
@@ -488,8 +500,8 @@
         },
         {
           "name": "صراعات هوائية ناجحة",
-          "home": "7 (35%)",
-          "away": "13 (65%)"
+          "home": "8 (40%)",
+          "away": "12 (60%)"
         },
         {
           "name": "مراوغات ناجحة",
@@ -541,7 +553,7 @@
             "num": "14",
             "name": "Sultan Faqihi",
             "pos": "أساسي",
-            "rating": "7.60"
+            "rating": "7.80"
           },
           {
             "num": "18",
@@ -591,7 +603,7 @@
             "num": "27",
             "name": "علي دقرشاوي",
             "pos": "أساسي",
-            "rating": "7.10"
+            "rating": "7.00"
           },
           {
             "num": "17",
@@ -645,7 +657,7 @@
             "num": "21",
             "name": "ديمبا ديالو",
             "pos": "أساسي",
-            "rating": "6.50"
+            "rating": "6.40"
           }
         ],
         "homeSubs": [
@@ -1016,7 +1028,7 @@
           {
             "name": "التمريرات الصحيحة",
             "home": "130 (78%)",
-            "away": "141 (81%)"
+            "away": "140 (80%)"
           },
           {
             "name": "بطاقات صفراء",
@@ -1026,17 +1038,17 @@
           {
             "name": "الركنيات",
             "home": "1",
-            "away": "6"
+            "away": "5"
           },
           {
             "name": "تسديدات خارج المرمى",
             "home": "1",
-            "away": "5"
+            "away": "6"
           },
           {
             "name": "تسديدات متصدة",
             "home": "1",
-            "away": "1"
+            "away": "0"
           },
           {
             "name": "تسديدات في القائم/العارضة",
@@ -1056,7 +1068,7 @@
           {
             "name": "التمريرات",
             "home": "167",
-            "away": "175"
+            "away": "174"
           },
           {
             "name": "تمريرات في نصف الملعب",
@@ -1066,7 +1078,7 @@
           {
             "name": "تمريرات في نصف ملعب الخصم",
             "home": "48",
-            "away": "92"
+            "away": "91"
           },
           {
             "name": "تمريرات طويلة صحيحة",
@@ -1100,12 +1112,12 @@
           },
           {
             "name": "تصديات دفاعية (بلوك)",
-            "home": "1",
+            "home": "0",
             "away": "1"
           },
           {
             "name": "التشتيتات",
-            "home": "30",
+            "home": "31",
             "away": "11"
           },
           {
@@ -1115,8 +1127,8 @@
           },
           {
             "name": "صراعات ثنائية ناجحة",
-            "home": "10",
-            "away": "21"
+            "home": "11",
+            "away": "20"
           },
           {
             "name": "صراعات أرضية ناجحة",
@@ -1125,8 +1137,8 @@
           },
           {
             "name": "صراعات هوائية ناجحة",
-            "home": "3 (27%)",
-            "away": "8 (73%)"
+            "home": "4 (36%)",
+            "away": "7 (64%)"
           },
           {
             "name": "مراوغات ناجحة",
@@ -15303,12 +15315,12 @@
       "isZulfi": true,
       "p": 17,
       "w": 8,
-      "d": 6,
-      "l": 3,
+      "d": 7,
+      "l": 2,
       "gf": 24,
-      "ga": 10,
-      "gd": 14,
-      "pts": 30,
+      "ga": 9,
+      "gd": 15,
+      "pts": 31,
       "form": [
         "L",
         "W",
@@ -15454,32 +15466,6 @@
     },
     {
       "pos": 9,
-      "club": "العدالة",
-      "logo": "./assets/ext/c-30662.png",
-      "isZulfi": false,
-      "p": 17,
-      "w": 5,
-      "d": 7,
-      "l": 5,
-      "gf": 27,
-      "ga": 27,
-      "gd": 0,
-      "pts": 22,
-      "form": [
-        "L",
-        "D",
-        "L",
-        "W",
-        "D"
-      ],
-      "clubEn": "Al-Adalah",
-      "next": {
-        "club": "الوحدة",
-        "logo": "./assets/ext/c-9976.png"
-      }
-    },
-    {
-      "pos": 10,
       "club": "الرائد",
       "logo": "./assets/ext/c-8228.png",
       "isZulfi": false,
@@ -15502,6 +15488,32 @@
       "next": {
         "club": "العروبة",
         "logo": "./assets/ext/c-13344.png"
+      }
+    },
+    {
+      "pos": 10,
+      "club": "العدالة",
+      "logo": "./assets/ext/c-30662.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 4,
+      "d": 8,
+      "l": 5,
+      "gf": 26,
+      "ga": 27,
+      "gd": -1,
+      "pts": 20,
+      "form": [
+        "L",
+        "D",
+        "L",
+        "W",
+        "D"
+      ],
+      "clubEn": "Al-Adalah",
+      "next": {
+        "club": "الوحدة",
+        "logo": "./assets/ext/c-9976.png"
       }
     },
     {
@@ -17927,8 +17939,8 @@
       "pos": "ظهير",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.28",
-      "stats": "العمر: 25 سنة | 18 مباراة (18 أساسي) | تقييم 7.28",
+      "rating": "7.27",
+      "stats": "العمر: 25 سنة | 18 مباراة (18 أساسي) | تقييم 7.27",
       "bio": "علي دقرشاوي — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/eed5de6ec1a49356.jpg",
       "firstEn": "Ali",
@@ -17949,18 +17961,18 @@
       "appearances": 18,
       "yellowCards": 2,
       "redCards": 0,
-      "statsEn": "Age: 25 | 18 apps (18 starts) | Rating 7.28",
+      "statsEn": "Age: 25 | 18 apps (18 starts) | Rating 7.27",
       "detailedStats": {
         "goals": 1.0,
         "_goals_and_goal_assist": 1.0,
-        "rating": 7.28,
+        "rating": 7.27,
         "mins_played": 1529.0,
         "goals_per_90": 0.06,
         "ontarget_scoring_att": 0.1,
         "total_scoring_att": 0.3,
         "touches_in_opp_box": 0.3,
         "accurate_pass": 25.2,
-        "total_att_assist": 14.0,
+        "total_att_assist": 13.0,
         "accurate_long_balls": 1.4,
         "won_contest": 0.4,
         "defensive_contributions": 6.2,
@@ -17979,14 +17991,14 @@
         "2026/2027": {
           "goals": 1.0,
           "_goals_and_goal_assist": 1.0,
-          "rating": 7.28,
+          "rating": 7.27,
           "mins_played": 1529.0,
           "goals_per_90": 0.06,
           "ontarget_scoring_att": 0.1,
           "total_scoring_att": 0.3,
           "touches_in_opp_box": 0.3,
           "accurate_pass": 25.2,
-          "total_att_assist": 14.0,
+          "total_att_assist": 13.0,
           "accurate_long_balls": 1.4,
           "won_contest": 0.4,
           "defensive_contributions": 6.2,
@@ -18011,14 +18023,14 @@
           "total_scoring_att": 24,
           "touches_in_opp_box": 10,
           "accurate_pass": 23,
-          "total_att_assist": 91,
+          "total_att_assist": 89,
           "accurate_long_balls": 22,
           "won_contest": 46,
           "defensive_contributions": 45,
           "total_tackle": 76,
           "interception": 71,
           "effective_clearance": 35,
-          "outfielder_block": 16,
+          "outfielder_block": 17,
           "ball_recovery": 19,
           "poss_won_att_3rd": 67,
           "fouls": 76,
@@ -18631,7 +18643,7 @@
           "total_tackle": 92,
           "interception": 52,
           "effective_clearance": 40,
-          "outfielder_block": 16,
+          "outfielder_block": 17,
           "ball_recovery": 28,
           "poss_won_att_3rd": 26,
           "fouls": 5,
@@ -20701,12 +20713,12 @@
         "isZulfi": true,
         "p": 17,
         "w": 8,
-        "d": 6,
-        "l": 3,
+        "d": 7,
+        "l": 2,
         "gf": 24,
-        "ga": 10,
-        "gd": 14,
-        "pts": 30,
+        "ga": 9,
+        "gd": 15,
+        "pts": 31,
         "form": [
           "L",
           "W",
@@ -20852,32 +20864,6 @@
       },
       {
         "pos": 9,
-        "club": "العدالة",
-        "logo": "./assets/ext/c-30662.png",
-        "isZulfi": false,
-        "p": 17,
-        "w": 5,
-        "d": 7,
-        "l": 5,
-        "gf": 27,
-        "ga": 27,
-        "gd": 0,
-        "pts": 22,
-        "form": [
-          "L",
-          "D",
-          "L",
-          "W",
-          "D"
-        ],
-        "clubEn": "Al-Adalah",
-        "next": {
-          "club": "الوحدة",
-          "logo": "./assets/ext/c-9976.png"
-        }
-      },
-      {
-        "pos": 10,
         "club": "الرائد",
         "logo": "./assets/ext/c-8228.png",
         "isZulfi": false,
@@ -20900,6 +20886,32 @@
         "next": {
           "club": "العروبة",
           "logo": "./assets/ext/c-13344.png"
+        }
+      },
+      {
+        "pos": 10,
+        "club": "العدالة",
+        "logo": "./assets/ext/c-30662.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 4,
+        "d": 8,
+        "l": 5,
+        "gf": 26,
+        "ga": 27,
+        "gd": -1,
+        "pts": 20,
+        "form": [
+          "L",
+          "D",
+          "L",
+          "W",
+          "D"
+        ],
+        "clubEn": "Al-Adalah",
+        "next": {
+          "club": "الوحدة",
+          "logo": "./assets/ext/c-9976.png"
         }
       },
       {
@@ -61471,7 +61483,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798648694319,
+  "_updatedAt": 1798648798725,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
