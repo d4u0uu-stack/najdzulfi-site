@@ -91,12 +91,12 @@ function eventsOf(content) {
 export function snapshot(page, now) {
   const content = page.content || {}, head = page.header || {}, g = page.general || {}, teams = head.teams || [], per = (content.stats || {}).Periods || {}, homeId = String((g.homeTeam || {}).id || "");
   const line = (t) => ((content.lineup || {})[t] || {});
-  const xi = (t) => (line(t).starters || []).map((p) => ({ id: String(p.id || ""), num: String(p.shirtNumber ?? ""), name: p.name || "" }));
+  const list = (t, k) => (line(t)[k] || []).map((p) => ({ id: String(p.id || ""), num: String(p.shirtNumber ?? ""), name: p.name || "" }));
   return {
     at: now, ...phaseOf(head.status, now), hs: Number((teams[0] || {}).score) || 0, as: Number((teams[1] || {}).score) || 0,
     stats: teamStats(per.All), first: teamStats(per.FirstHalf), second: teamStats(per.SecondHalf),
     events: eventsOf(content), players: playerStats(content, homeId),
-    xi: { home: xi("homeTeam"), away: xi("awayTeam") }, form: { home: String(line("homeTeam").formation || ""), away: String(line("awayTeam").formation || "") }
+    xi: { home: list("homeTeam", "starters"), away: list("awayTeam", "starters") }, bench: { home: list("homeTeam", "subs"), away: list("awayTeam", "subs") }, form: { home: String(line("homeTeam").formation || ""), away: String(line("awayTeam").formation || "") }
   };
 }
 

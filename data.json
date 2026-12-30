@@ -19194,6 +19194,12 @@
       "highlight": false
     },
     {
+      "label": "الإصابات والغيابات",
+      "en": "Injuries & Absences",
+      "target": "absences",
+      "highlight": false
+    },
+    {
       "label": "الأخبار",
       "en": "News",
       "target": "news",

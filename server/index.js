@@ -306,6 +306,20 @@ export class SiteStore extends DurableObject {
     return out;
   }
 
+  // ---- أسباب غياب اللاعبين: { رقم المباراة: { اللاعب: { s, note, back } } }
+  saveAbsences(list) {
+    const all = this.readConfig("absences") || {};
+    for (const e of list) {
+      const m = all[e.m] = all[e.m] || {};
+      if (e.s) m[e.p] = { s: e.s, ...(e.name ? { name: e.name } : {}), ...(e.note ? { note: e.note } : {}), ...(e.back ? { back: e.back } : {}) }; else delete m[e.p];
+      if (!Object.keys(m).length) delete all[e.m];
+    }
+    const text = JSON.stringify(all);
+    if (text.length > 1_000_000) return false;
+    this.setConfig("absences", text);
+    return true;
+  }
+
   // مفتاح تشفير الكوكي، يُنشأ مرة واحدة ويبقى هنا
   cookieKey() {
     let key = this.config("cookie_key");
@@ -443,6 +457,8 @@ async function handleApi(request, env, url) {
     return json(await store.liveReport(id, await store.validSession(bearer(request))));
   }
 
+  // أسباب الغياب تظهر للجمهور في صفحة «الإصابات والغيابات»، والتعديل عليها لمن دخل
+  if (route === "GET /api/absences") return json({ list: await store.readConfig("absences") || {} });
   if (route === "GET /api/login") return json({ ready: await store.hasPasscode() });
 
   if (route === "POST /api/login") {
@@ -505,6 +521,12 @@ async function handleApi(request, env, url) {
   }
 
   if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+  if (route === "POST /api/absences") {
+    const data = await readJSON(request, 40_000), list = data && Array.isArray(data.list) ? data.list : [], id = /^[\w-]{1,40}$/;
+    const ok = (e) => e && typeof e === "object" && id.test(e.m) && id.test(e.p) && ["", "inj", "sus", "out", "fit", "own", "abs", "new", "in"].includes(e.s) && (e.name == null || (typeof e.name === "string" && e.name.length <= 40)) && (e.note == null || (typeof e.note === "string" && e.note.length <= 60)) && (!e.back || /^\d{4}-\d\d-\d\d$/.test(e.back));
+    if (!list.length || list.length > 80 || !list.every(ok)) return json({ error: "invalid" }, 400);
+    return await store.saveAbsences(list) ? json({ ok: true }) : json({ error: "full" }, 507);
+  }
   // نص التغريدة من خدمة التضمين الرسمية في X
   if (route === "POST /api/tweet") {
     const data = await readJSON(request, 2000);

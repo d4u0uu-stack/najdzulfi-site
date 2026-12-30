@@ -109,6 +109,8 @@
   }
   const teamRows = f => { const on = U.S().cvOn || {}, l = TEAM.map(([k, t, d]) => { const r = f.team.find(q => q.name === k); return r && { k, t, on: on[k] === undefined ? Boolean(d) : on[k], home: bare(r.home), away: bare(r.away) }; }).filter(Boolean); return l; };
 
+  // المباراة القادمة وترتيب الطرفين قبلها
+  const nextM = () => { const n = APP_DATA.nextMatch || {}; return n.home ? { n, opp: n.home === ZULFI ? n.away : n.home, round: (/الجولة\s*(\d+)/.exec(n.stadium || "") || [])[1] || "" } : null; };
   const TOPICS = [
     ["duel", "الفريقين", (x, f) => ({ h: `📊 | أرقام ${x.m.home} × ${x.m.away}`, s: sub(x, f), rows: teamRows(f).filter(r => r.on).map(r => [r.t, `${r.home} | ${r.away}`]) })],
     ["halves", "الشوط الأول ضد الثاني", x => {
@@ -142,13 +144,17 @@
       const y = { ...x, m: { ...x.m, matchStats: f.team } }, L = rowsOf(x, f, x.side).filter(rate).sort((a, b) => b.s.rating_title - a.s.rating_title)[0], z = f.ev.filter(e => e.type === "goal" && e.side === x.side && e.note !== "own"), T = ["pos", "shots", "big", "pass", "duel", "save"].map(k => U.statLine(k, [y])).filter(Boolean);
       const sc = z.length ? `سجل ${z.length > 1 ? "أهداف" : "هدف"} ${ZULFI} ${z.map(e => `${e.name} (د${e.min})`).join("، ")}` : "";
       return { h: `📝 | ${ZULFI} أمام ${x.opp}`, s: sub(x, f), p: [sc, ...T, L && `الأعلى تقييمًا في ${ZULFI} ${L.name} بتقييم ${rate(L)}`].filter(Boolean).map(t => t + ".") };
+    }],
+    ["table", "جدول الدوري قبل المباراة", () => {
+      const q = nextM(), L = APP_DATA.standings || []; if (!q) return { h: "📊 | ترتيب دوري الأولى", rows: [], p: ["ما فيه مباراة قادمة مسجلة."] };
+      return { h: `📊 | ترتيب دوري الأولى قبل لقاء ${q.n.home} × ${q.n.away}`, s: q.round ? `الجولة ${q.round}` : "", teams: [q.n.home, q.n.away], rows: L.filter(r => [ZULFI, q.opp].includes(r.club)).map(r => [r.club, `المركز ${r.pos} برصيد ${U.N.point(Number(r.pts))}`]) };
     }]
   ];
   const noPlayers = f => f.k === "H1" || f.k === "H2" ? "أرقام اللاعبين لكل شوط تتوفر للمباريات اللي التقطها الموقع وقت اللعب، وهذي المباراة ما لها لقطة بين الشوطين." : "المصدر ما نزّل أرقام اللاعبين لهذي الفترة إلى الآن.";
   const topic = () => TOPICS.find(t => t[0] === U.S().cv) || TOPICS[0], blocksOf = d => d.blocks || [["", d.rows || []]];
   function build() {
     const x = curMatch(), f = x && curFrame(x); if (!f) return "";
-    const d = topic()[2](x, f), tags = "#" + [x.m.home, x.m.away].map(c => c.replace(/\s+/g, "_")).join("_");
+    const d = topic()[2](x, f), tags = "#" + (d.teams || [x.m.home, x.m.away]).map(c => c.replace(/\s+/g, "_")).join("_");
     return [d.h + (d.s ? "\n" + d.s : ""), ...(d.lines && d.lines.length ? [d.lines.join("\n")] : []), ...blocksOf(d).filter(b => b[1].length).map(([h, r]) => (h ? h + ":\n" : "") + r.map(q => `▪️ ${q[0]}: ${q[1]}`).join("\n")), ...(d.p || []), `${tags} | #طواحين_نجد`].join("\n\n").replace(/([A-Za-z]+)(?=[^A-Za-z\n]*\d)/g, "$1\u200f");
   }
   const text = () => { const st = U.S(); return st.cvText != null ? st.cvText : build(); };
@@ -184,8 +190,8 @@
     const row = q => { const v = q[1].split(" | "); return v.length === 2 ? `<div class="grid grid-cols-[60px_1fr_60px] items-center gap-2 p-2.5 rounded-xl bg-[#212127] border border-[#34343D] text-center"><b class="text-base text-[#FF7A2E]" dir="ltr">${esc(v[0])}</b><span class="text-[13px] font-bold">${esc(q[0])}</span><b class="text-base text-[#FF7A2E]" dir="ltr">${esc(v[1])}</b></div>` : `<div class="flex items-center justify-between gap-3 p-2.5 px-3 rounded-xl bg-[#212127] border border-[#34343D]"><span class="text-[13px] font-bold">${esc(q[0])}</span><b class="text-sm text-[#FF7A2E]">${esc(q[1])}</b></div>`; };
     const D = u.tweetLen(txt), ends = duo();
     return strip() + `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5 min-w-0">
-      <div>${lab("المباراة")}${sel("nzCover.set('cvMatch', this.value)", L.map(q => opt(q.m.id, `${q.m.home} × ${q.m.away}، ${q.m.date}${q.live ? " (الحالية)" : ""}`, q === x)).join(""))}</div>
-      ${k !== "halves" && F.length ? `<div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${F.map(q => chip(q === f || q.k === f.k, `nzCover.set('cvFrame','${q.k}')`, q.label)).join("")}</div></div>` : ""}
+      ${k === "table" ? "" : `<div>${lab("المباراة")}${sel("nzCover.set('cvMatch', this.value)", L.map(q => opt(q.m.id, `${q.m.home} × ${q.m.away}، ${q.m.date}${q.live ? " (الحالية)" : ""}`, q === x)).join(""))}</div>`}
+      ${k !== "halves" && k !== "table" && F.length ? `<div>${lab("الفترة")}<div class="flex flex-wrap gap-2">${F.map(q => chip(q === f || q.k === f.k, `nzCover.set('cvFrame','${q.k}')`, q.label)).join("")}</div></div>` : ""}
       <div>${lab("وش تبي تطلع؟")}<div class="flex flex-wrap gap-2">${TOPICS.map(q => chip(q === t, `nzCover.set('cv','${q[0]}')`, q[1])).join("")}</div></div>
       ${pr ? `<div>${lab("اللاعب")}${sel("nzCover.set('cvPlayer', this.value)", [x.side, other(x.side)].map(s => `<optgroup label="${esc(s === "home" ? x.m.home : x.m.away)}">${rowsOf(x, f, s).map(r => opt(r.k, `${r.name}${rate(r) ? ` (${rate(r)})` : ""}${r.start ? "" : "، بديل"}`, r.k === pr.k)).join("")}</optgroup>`).join(""))}</div>
         <div>${lab(`الأرقام في الصورة (${chosen.length} من 10)`)}<div class="flex flex-wrap gap-2">${u.METRICS.filter(m => !["n", "clean", "contrib"].includes(m[0]) && (pr.gk || !u.GK_ONLY.includes(m[0]))).map(m => { const v = m[2](u.sum([pr])); return v === "" ? "" : chip(chosen.includes(m[0]), `nzCover.key('${m[0]}')`, `${m[0] === "rating" ? "التقييم" : m[1]} <span dir="ltr">${v}</span>`); }).join("")}</div></div>` : ""}
@@ -202,6 +208,6 @@
         <div class="flex items-center justify-between text-xs text-[#A9A9B2] mt-1"><span id="cvLen">${D} من 280</span>${st.cvText != null ? `<button type="button" onclick="nzCover.set('cvText', null)" class="font-bold text-[#FF8A45] underline">رجّع النص الأصلي</button>` : ""}</div>
         <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="nzStudio.copy()" class="min-h-[46px] btn-nz-solid text-sm">نسخ التغريدة</button><button type="button" onclick="nzStudio.post()" class="min-h-[46px] btn-nz-outline text-sm">فتحها في تويتر</button></div></div></div>${u.preview()}</div>`;
   }
-  const round = () => (curMatch() || {}).round || "";
-  window.nzCover = { view, text, round, set, stat, key, typed, duo, who, name: () => { const x = curMatch(), f = x && curFrame(x); return `${topic()[0]}-${f ? f.k : ""}`; }, _test: { TOPICS, GROUPS, frames, matches, rowsOf, curMatch, live: d => { LIVE = d; asked = Object.fromEntries(Object.keys(d).map(k => [k, Date.now()])); } } };
+  const table = () => topic()[0] === "table" ? (nextM() || {}).opp || "" : "", round = () => (table() ? nextM() : curMatch() || {}).round || "";
+  window.nzCover = { view, text, round, table, set, stat, key, typed, duo, who, name: () => { const x = curMatch(), f = x && curFrame(x); return `${topic()[0]}-${f ? f.k : ""}`; }, _test: { TOPICS, GROUPS, frames, matches, rowsOf, curMatch, live: d => { LIVE = d; asked = Object.fromEntries(Object.keys(d).map(k => [k, Date.now()])); } } };
 })();
