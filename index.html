@@ -351,6 +351,18 @@ body{background:var(--m-bg)!important}
 .nz-top{display:grid;gap:12px;padding-top:12px}@media(min-width:1024px){.nz-top{gap:16px;padding-top:16px}.nz-top.is-two{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
 .nz-hero{position:relative;overflow:hidden;border-radius:22px;min-height:360px;border:1px solid var(--m-line);isolation:isolate}@media(min-width:1024px){.nz-hero{min-height:540px}}
 .nz-dots{display:flex;gap:6px}.nz-dots button{padding:12px 0}.nz-dots i{display:block;height:4px;width:26px;border-radius:4px;background:rgba(255,255,255,.35)}.nz-dots [aria-current] i{width:46px;background:var(--nz-orange)}
+.nz-live{display:inline-flex;align-items:center;gap:8px;color:#fff}
+.nz-live i{width:10px;height:10px;border-radius:50%;background:#EF4444;animation:nzLive 1.4s ease-in-out infinite}
+@keyframes nzLive{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.nz-live i{animation:none}}
+.nz-live-time{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:#A9A9B2}
+.nz-live-time b{color:#E85F12;font-size:20px;font-weight:800}
+.nz-live-ev{border:1px solid var(--m-line);border-radius:14px;background:rgba(23,23,28,.72);font-size:13px;font-weight:700;text-align:start}
+.nz-live-ev li{display:flex;align-items:center;gap:8px;padding:9px 12px}
+.nz-live-ev li+li{border-top:1px solid var(--m-line)}
+.nz-live-ev li>b{color:#E85F12;min-width:34px;text-align:center}
+.nz-live-ev small{color:#A9A9B2;font-size:11px;font-weight:400}
+.nz-card-y,.nz-card-r{display:inline-block;width:11px;height:15px;border-radius:2px;background:#FACC15;vertical-align:middle}.nz-card-r{background:#EF4444}
 .nz-match{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--m-line);background:var(--m-card);isolation:isolate}
 .nz-tile{border-radius:14px;background:rgba(27,27,32,.82);border:1px solid rgba(255,255,255,.08);padding:9px 4px}
 .nz-row td:first-child{border-start-start-radius:10px;border-end-start-radius:10px}.nz-row td:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
@@ -1271,7 +1283,7 @@ footer{background:var(--m-bg)!important}
         const target = new Date(APP_DATA.nextMatch.targetIso).getTime();
         const rawDiff = Math.floor((target - now) / 1000);
         // انتهت المباراة: نجلب نتيجتها وننتقل للمباراة التالية (محاولة كل 5 دقائق)
-        if (!isNaN(rawDiff) && rawDiff < -MATCH_LENGTH_SEC && Date.now() - (state.lastRollover || 0) > 300000) {
+        if (!isNaN(rawDiff) && rawDiff < -MATCH_LENGTH_SEC && !(window.nzLive && nzLive.playing(APP_DATA.nextMatch)) && Date.now() - (state.lastRollover || 0) > 300000) {
           state.lastRollover = Date.now();
           rolloverFinishedMatch();
         }
@@ -1295,7 +1307,7 @@ footer{background:var(--m-bg)!important}
     }
 
     // بطاقة المباراة الكبيرة: القادمة، آخر نتيجة، ورأس صفحة المباراة
-    function matchCard({ m, h1, title, score, bg, date, place, countdown, buttons }) {
+    function matchCard({ m, h1, title, score, bg, date, place, countdown, live, buttons }) {
       const T = h1 ? "h1" : "h2";
       const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2.5">${getTeamCrestOrLogo(name || "", logo, badge, 68)}<span class="font-extrabold text-base sm:text-lg truncate max-w-full">${trClub(name || "")}</span></div>`;
       const tile = (id, label, hot) => `<div class="nz-tile"><div id="${id}" class="text-xl sm:text-2xl font-extrabold leading-tight ${hot ? "text-[#E85F12]" : ""}">00</div><div class="text-[11px] text-[#A9A9B2]">${label}</div></div>`;
@@ -1311,7 +1323,8 @@ footer{background:var(--m-bg)!important}
               ${team(m.away, m.awayLogo, m.awayBadge || (m.away || "").slice(0, 3))}
             </div>
             <div class="text-[13px] sm:text-sm leading-relaxed"><div class="font-bold">${date}</div><div class="text-[#A9A9B2]">${place}</div></div>
-            ${countdown ? `<div class="grid grid-cols-4 gap-2" dir="ltr">
+            ${live || ""}
+            ${countdown && !live ? `<div class="grid grid-cols-4 gap-2" dir="ltr">
               ${tile("cdDays", tr("يوم", "Days"))}${tile("cdHours", tr("ساعة", "Hours"))}${tile("cdMins", tr("دقيقة", "Mins"))}${tile("cdSecs", tr("ثانية", "Secs"), 1)}
             </div>` : ""}
             ${buttons ? `<div class="flex gap-2">${buttons.map(([act, label, main]) => `<button type="button" onclick="${act}" class="flex-1 min-h-[46px] ${main ? "btn-nz-solid" : "btn-nz-outline"} text-[13px] sm:text-sm">${label}</button>`).join("")}</div>` : ""}
@@ -1320,11 +1333,13 @@ footer{background:var(--m-bg)!important}
       `;
     }
     function renderMatchHero() {
-      const m = APP_DATA.nextMatch, isEn = state.lang === "en";
+      const isEn = state.lang === "en", L = window.nzLive && nzLive.started(APP_DATA.nextMatch), m = L ? nzLive.merge(APP_DATA.nextMatch) : APP_DATA.nextMatch;
       return matchCard({
-        m, title: tr("المباراة القادمة", "Next match"), bg: m.bgImg, countdown: true,
+        m, title: L ? nzLive.badge(L) || tr("نتيجة المباراة", "Full time") : tr("المباراة القادمة", "Next match"), bg: m.bgImg, countdown: true,
+        score: L ? [L.hs, L.as] : null, live: L ? nzLive.panel(m, 1) : "",
         date: isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText, place: isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium,
-        buttons: [[`navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();`, tr("توقعات الطواحين", "Predictions"), 1], [`navigate('match-detail', null, '${m.id}')`, tr("تفاصيل المباراة", "Match details")]]
+        buttons: L ? [[`state.eventsShownFor=''; navigate('match-detail', null, '${m.id}')`, L.phase === "FT" ? tr("أحداث المباراة", "Match events") : tr("تابع الأحداث مباشرة", "Follow live"), 1], [`state.eventsShownFor='${m.id}'; state.matchDetailTab='lineup'; navigate('match-detail', null, '${m.id}')`, tr("التشكيلة", "Lineups")]]
+          : [[`navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();`, tr("توقعات الطواحين", "Predictions"), 1], [`navigate('match-detail', null, '${m.id}')`, tr("تفاصيل المباراة", "Match details")]]
       });
     }
     // الأخبار الظاهرة للزوار: الخبر المؤقت يختفي لحاله بعد وقته
@@ -1937,7 +1952,7 @@ footer{background:var(--m-bg)!important}
       const list = m.matchEvents || [];
       const isEn = state.lang === "en";
       if (!list.length) {
-        return `<div class="max-w-2xl mx-auto ittihad-card p-8 text-center space-y-3"><h3 class="text-xl font-black text-white">${tr("أحداث المباراة", "Match Events")}</h3><p class="text-xs sm:text-sm text-[#9CA3AF]">${tr("أحداث هذه المباراة غير متوفرة من المصدر.", "Events for this match aren't available from the source.")}</p></div>`;
+        return `<div class="max-w-2xl mx-auto ittihad-card p-8 text-center space-y-3"><h3 class="text-xl font-black text-white">${tr("أحداث المباراة", "Match Events")}</h3><p class="text-xs sm:text-sm text-[#9CA3AF]">${tr("أحداث هذه المباراة غير متوفرة من المصدر.", "Events for this match aren't available from the source.")}</p></div>`.replace(/(<p[^>]*>)[^<]*/, (all, p) => m.live && m.live.phase !== "FT" ? p + tr("ما فيه أحداث إلى الآن. أول ما يصير هدف أو بطاقة أو تبديل يطلع هنا.", "No events yet. Goals, cards and subs will show here.") : all);
       }
       const icon = {
         goal: '<span class="text-base leading-none">⚽</span>',
@@ -1953,7 +1968,7 @@ footer{background:var(--m-bg)!important}
           if (ev.side === "home") hs++; else as++;
           score = `<span class="px-1.5 py-0.5 rounded bg-white text-black text-[11px] font-black shrink-0">${hs} - ${as}</span>`;
         }
-        const sub = ev.type === "sub" ? tr("خرج: ", "Out: ") + trPerson(ev.out)
+        const sub = ev.type === "sub" ? (ev.inj ? tr("خرج مصابًا: ", "Out injured: ") : tr("خرج: ", "Out: ")) + trPerson(ev.out)
           : [ev.assist ? tr("صناعة: ", "Assist: ") + trPerson(ev.assist) : "", note[ev.note] || ""].filter(Boolean).join(" · ");
         const body = `
           <div class="flex items-center gap-2.5 min-w-0 ${ev.side === "home" ? "" : "flex-row-reverse"}">
@@ -1970,7 +1985,8 @@ footer{background:var(--m-bg)!important}
             <div class="text-center text-xs font-black text-[#9CA3AF]" dir="ltr">${escAttr(ev.min)}'</div>
             <div class="min-w-0">${ev.side === "away" ? body : ""}</div>
           </div>`;
-      }).join("");
+      });
+      if (m.live && m.live.phase !== "FT") rows.reverse(); // المباشر: الأحدث فوق
       return `
         <div class="max-w-2xl mx-auto ittihad-card p-5 sm:p-8">
           <div class="flex items-center justify-between text-xs sm:text-sm font-black pb-3 border-b border-[#2B2B2B] mb-1">
@@ -1978,13 +1994,14 @@ footer{background:var(--m-bg)!important}
             <span class="text-[#9CA3AF]">${tr("أحداث المباراة", "Match Events")}</span>
             <span class="text-white flex items-center gap-2">${trClub(m.away)}${getTeamCrestOrLogo(m.away, m.awayLogo, (m.away||"").slice(0,2), 22)}</span>
           </div>
-          ${rows}
+          ${rows.join("")}
           ${m.potm ? `<div class="mt-4 pt-4 border-t border-[#2B2B2B] text-center text-xs sm:text-sm font-black"><span class="text-[#9CA3AF]">${tr("رجل المباراة:", "Player of the match:")}</span> <span class="text-[#E85F12]">${escAttr(trPerson(m.potm))}</span></div>` : ""}
         </div>`;
     }
 
     function renderMatchDetailView() {
-      const m = findMatchById(state.selectedMatchId) || APP_DATA.nextMatch;
+      const base = findMatchById(state.selectedMatchId) || APP_DATA.nextMatch, m = window.nzLive ? nzLive.merge(base) : base;
+      const L = m.live && m.live.phase !== "pre" ? m.live : null;
       const isResult = m.hs !== undefined || String(m.time || "").startsWith("النتيجة:");
       if (isResult && state.matchDetailTab === "predictions") state.matchDetailTab = "stats";
       if (!isResult && state.matchDetailTab === "events") state.matchDetailTab = "stats";
@@ -1992,12 +2009,12 @@ footer{background:var(--m-bg)!important}
       if (isResult && state.eventsShownFor !== m.id) {
         state.eventsShownFor = m.id;
         state.matchStatsPeriod = "all";
-        if (m.matchEvents && m.matchEvents.length) state.matchDetailTab = "events";
+        if (L || (m.matchEvents && m.matchEvents.length)) state.matchDetailTab = "events";
       }
       const matchLabel = `${trClub(m.home)} × ${trClub(m.away)}`;
-      const hasFullCached = Boolean(m.matchLineups && m.matchStats && m.matchStats.length);
+      const hasFullCached = Boolean(L) || Boolean(m.matchLineups && m.matchStats && m.matchStats.length);
       if (m.id && /^(m365|r365)-\d+$/.test(m.id) && !m._detailLoaded && !m._detailLoading && !hasFullCached) {
-        fetchMatchDetailLive(m);
+        fetchMatchDetailLive(base);
       }
 
       let tabBody = "";
@@ -2165,10 +2182,10 @@ footer{background:var(--m-bg)!important}
 
       return `
         <div class="nz-wrap pt-4">${matchCard({
-          m, h1: true, title: isResult ? tr("نتيجة المباراة", "Full time") : tr("تفاصيل المباراة", "Match details"),
+          m, h1: true, title: (L && nzLive.badge(L)) || (isResult ? tr("نتيجة المباراة", "Full time") : tr("تفاصيل المباراة", "Match details")), live: L ? nzLive.panel(m) : "",
           score: isResult ? [m.hs, m.as] : null, bg: m.bgImg, countdown: m.id === (APP_DATA.nextMatch || {}).id,
           date: trDate(m.date || m.dateText) + (m.time ? " | " + trTime(m.time) : ""), place: trStadium(m.stadium),
-          buttons: [[`navigate('matches', '${isResult ? "results" : "fixtures"}')`, isResult ? tr("كل النتائج", "All results") : tr("كل المباريات", "All matches")]]
+          buttons: [[`navigate('matches', '${isResult && !L ? "results" : "fixtures"}')`, isResult && !L ? tr("كل النتائج", "All results") : tr("كل المباريات", "All matches")]]
         })}</div>
 
         <section class="max-w-[1320px] mx-auto px-3 sm:px-4 py-6 sm:py-8">
@@ -7245,5 +7262,6 @@ footer{background:var(--m-bg)!important}
   }
 })();
 </script>
+<script defer src="/assets/js/live.js?v=1"></script>
 </body>
 </html>

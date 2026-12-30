@@ -306,6 +306,14 @@ export class SiteStore extends DurableObject {
     return out;
   }
 
+  // آخر قراءة للجمهور: بدون أرقام اللاعبين
+  liveNow() {
+    const plan = this.readConfig("live_plan") || {}, row = plan.id && this.sql.exec("SELECT data FROM live WHERE match = ? AND mark = 'now'", plan.id).toArray()[0];
+    if (!row) return { snap: null };
+    const { players, ...snap } = JSON.parse(row.data);
+    return { home: plan.home, away: plan.away, ko: plan.ko, snap };
+  }
+
   // ---- أسباب غياب اللاعبين: { رقم المباراة: { اللاعب: { s, note, back } } }
   saveAbsences(list) {
     const all = this.readConfig("absences") || {};
@@ -427,6 +435,7 @@ async function readTweet(user, id) {
   return { id, user, name: String(d.author_name || ""), text: text.slice(0, 5000) };
 }
 
+let liveCache = { t: 0, d: null };
 async function handleApi(request, env, url) {
   const store = env.STORE.get(env.STORE.idFromName("site"));
   const ip = request.headers.get("CF-Connecting-IP") || "local";
@@ -448,6 +457,14 @@ async function handleApi(request, env, url) {
     const hit = readHit(request, await readJSON(request, 12_000));
     if (hit) await store.track(networkOf(ip), hit);
     return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
+
+  // المباراة المباشرة في الرئيسية وصفحة المباراة. النسخة تبقى في الذاكرة 10 ثوان حتى ما يضغط الزحام على التخزين
+  if (route === "GET /api/live/now") {
+    const now = Date.now();
+    if (now - liveCache.t > 10_000) liveCache = { t: now, d: await store.liveNow() };
+    const d = liveCache.d;
+    return json(d.snap ? { ...d, snap: { ...d.snap, age: Math.max(0, now - d.snap.at) } } : d);
   }
 
   // حالة الالتقاط للكل (وقته وأسماء اللقطات)، والأرقام نفسها لمن دخل الصفحة الخاصة

@@ -81,11 +81,13 @@ function eventsOf(content) {
       if (e.assistInput) Object.assign(row, { assist: e.assistInput, assistId: String(e.assistPlayerId || "") });
       if (e.ownGoal) row.note = "own"; else if (e.goalDescriptionKey === "penalty") row.note = "pen";
     } else if (e.type === "Card") Object.assign(row, { type: /red/i.test(e.card || "") ? "red" : "yellow", id: String(e.playerId || ""), name: e.nameStr || "" });
-    else if (e.type === "Substitution" && (e.swap || []).length === 2) Object.assign(row, { type: "sub", id: String(e.swap[0].id || ""), name: e.swap[0].name || "", out: e.swap[1].name || "", outId: String(e.swap[1].id || "") });
+    else if (e.type === "Substitution" && (e.swap || []).length === 2) Object.assign(row, { type: "sub", id: String(e.swap[0].id || ""), name: e.swap[0].name || "", out: e.swap[1].name || "", outId: String(e.swap[1].id || ""), ...(e.injuredPlayerOut ? { inj: 1 } : {}) });
     else continue;
     if (row.name) out.push(row);
   }
-  return out;
+  // المصدر يرتبها أحيانًا بغير وقتها
+  const at = (e) => { const [m, x] = e.min.split("+"); return Number(m) + (Number(x) || 0) / 100; };
+  return out.sort((a, b) => at(a) - at(b));
 }
 
 export function snapshot(page, now) {
