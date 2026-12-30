@@ -98,21 +98,21 @@
     }
   ],
   "nextMatch": {
-    "id": "fm-1000018566",
-    "home": "العدالة",
-    "away": "الزلفي",
-    "homeLogo": "./assets/ext/c-30662.png",
-    "awayBadge": "الع",
+    "id": "m365-4908518",
+    "home": "الزلفي",
+    "away": "الجيل",
+    "homeLogo": "./assets/ext/c-19111.png",
+    "awayBadge": "الج",
     "bgImg": "",
-    "dateText": "30 ديسمبر 2026 | الساعة 05:40 م بتوقيت السعودية",
-    "stadium": "دوري الدرجة الأولى السعودي",
-    "targetIso": "2026-12-30T14:40:00+00:00",
-    "awayLogo": "./assets/ext/c-19111.png",
-    "dateTextEn": "Dec 30 | 05:40 PM KSA",
-    "homeEn": "Al-Adalah",
-    "awayEn": "Al-Zulfi",
-    "stadiumEn": "Saudi First Division",
-    "fotmobId": 1000018566
+    "dateText": "5 يناير 2027 | الساعة 03:20 م بتوقيت السعودية",
+    "stadium": "ملعب نادي الزلفي — الجولة 18",
+    "targetIso": "2027-01-05T12:20:00+00:00",
+    "awayLogo": "./assets/ext/c-13433.png",
+    "dateTextEn": "Jan 5 | 03:20 PM KSA",
+    "homeEn": "Al-Zulfi",
+    "awayEn": "Al Jeel",
+    "stadiumEn": "Al Zulfi Stadium — Round 18",
+    "fotmobId": 1000018571
   },
   "lastResult": {
     "id": "r365-4908539",
@@ -126,18 +126,6 @@
     "awayLogo": "./assets/ext/c-19111.png"
   },
   "fixtures": [
-    {
-      "id": "fm-1000018566",
-      "home": "العدالة",
-      "away": "الزلفي",
-      "homeLogo": "./assets/ext/c-30662.png",
-      "awayLogo": "./assets/ext/c-19111.png",
-      "stadium": "دوري الدرجة الأولى السعودي",
-      "awayBadge": "الع",
-      "month": "ديسمبر 2026",
-      "date": "30 ديسمبر 2026",
-      "time": "الساعة 05:40 م بتوقيت السعودية"
-    },
     {
       "id": "m365-4908518",
       "month": "يناير 2027",
@@ -376,7 +364,7 @@
         {
           "name": "لمسات داخل منطقة الخصم",
           "home": "13",
-          "away": "19"
+          "away": "18"
         },
         {
           "name": "فرص محققة",
@@ -421,17 +409,17 @@
         {
           "name": "تسديدات داخل المنطقة",
           "home": "3",
-          "away": "8"
+          "away": "7"
         },
         {
           "name": "تسديدات خارج المنطقة",
           "home": "1",
-          "away": "11"
+          "away": "12"
         },
         {
           "name": "التمريرات",
           "home": "392",
-          "away": "387"
+          "away": "388"
         },
         {
           "name": "تمريرات في نصف الملعب",
@@ -446,7 +434,7 @@
         {
           "name": "تمريرات طويلة صحيحة",
           "home": "31 (52%)",
-          "away": "19 (41%)"
+          "away": "20 (43%)"
         },
         {
           "name": "عرضيات صحيحة",
@@ -481,7 +469,7 @@
         {
           "name": "التشتيتات",
           "home": "43",
-          "away": "21"
+          "away": "20"
         },
         {
           "name": "تصديات الحارس",
@@ -496,7 +484,7 @@
         {
           "name": "صراعات أرضية ناجحة",
           "home": "21 (47%)",
-          "away": "24 (52%)"
+          "away": "24 (53%)"
         },
         {
           "name": "صراعات هوائية ناجحة",
@@ -615,7 +603,7 @@
             "num": "6",
             "name": "عبدالرحمن الهاجري",
             "pos": "أساسي",
-            "rating": "6.90"
+            "rating": "6.70"
           },
           {
             "num": "66",
@@ -633,13 +621,13 @@
             "num": "25",
             "name": "ريكاردو رايلر",
             "pos": "أساسي",
-            "rating": "6.90"
+            "rating": "7.00"
           },
           {
             "num": "15",
             "name": "مطير الزهراني",
             "pos": "أساسي",
-            "rating": "7.30"
+            "rating": "7.20"
           },
           {
             "num": "10",
@@ -657,7 +645,7 @@
             "num": "21",
             "name": "ديمبا ديالو",
             "pos": "أساسي",
-            "rating": "6.40"
+            "rating": "6.60"
           }
         ],
         "homeSubs": [
@@ -1013,7 +1001,7 @@
           {
             "name": "لمسات داخل منطقة الخصم",
             "home": "10",
-            "away": "10"
+            "away": "9"
           },
           {
             "name": "فرص محققة",
@@ -1058,17 +1046,17 @@
           {
             "name": "تسديدات داخل المنطقة",
             "home": "3",
-            "away": "6"
+            "away": "5"
           },
           {
             "name": "تسديدات خارج المنطقة",
             "home": "1",
-            "away": "5"
+            "away": "6"
           },
           {
             "name": "التمريرات",
             "home": "167",
-            "away": "174"
+            "away": "175"
           },
           {
             "name": "تمريرات في نصف الملعب",
@@ -1083,7 +1071,7 @@
           {
             "name": "تمريرات طويلة صحيحة",
             "home": "10 (36%)",
-            "away": "10 (37%)"
+            "away": "11 (39%)"
           },
           {
             "name": "عرضيات صحيحة",
@@ -1118,7 +1106,7 @@
           {
             "name": "التشتيتات",
             "home": "31",
-            "away": "11"
+            "away": "10"
           },
           {
             "name": "تصديات الحارس",
@@ -1133,7 +1121,7 @@
           {
             "name": "صراعات أرضية ناجحة",
             "home": "7 (35%)",
-            "away": "13 (62%)"
+            "away": "13 (65%)"
           },
           {
             "name": "صراعات هوائية ناجحة",
@@ -15315,18 +15303,18 @@
       "isZulfi": true,
       "p": 17,
       "w": 8,
-      "d": 7,
-      "l": 2,
+      "d": 6,
+      "l": 3,
       "gf": 24,
-      "ga": 9,
-      "gd": 15,
-      "pts": 31,
+      "ga": 10,
+      "gd": 14,
+      "pts": 30,
       "form": [
-        "L",
         "W",
         "W",
         "W",
-        "W"
+        "W",
+        "L"
       ],
       "clubEn": "Al-Zulfi",
       "next": {
@@ -15466,6 +15454,32 @@
     },
     {
       "pos": 9,
+      "club": "العدالة",
+      "logo": "./assets/ext/c-30662.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 5,
+      "d": 7,
+      "l": 5,
+      "gf": 27,
+      "ga": 27,
+      "gd": 0,
+      "pts": 22,
+      "form": [
+        "D",
+        "L",
+        "W",
+        "D",
+        "W"
+      ],
+      "clubEn": "Al-Adalah",
+      "next": {
+        "club": "الوحدة",
+        "logo": "./assets/ext/c-9976.png"
+      }
+    },
+    {
+      "pos": 10,
       "club": "الرائد",
       "logo": "./assets/ext/c-8228.png",
       "isZulfi": false,
@@ -15488,32 +15502,6 @@
       "next": {
         "club": "العروبة",
         "logo": "./assets/ext/c-13344.png"
-      }
-    },
-    {
-      "pos": 10,
-      "club": "العدالة",
-      "logo": "./assets/ext/c-30662.png",
-      "isZulfi": false,
-      "p": 17,
-      "w": 4,
-      "d": 8,
-      "l": 5,
-      "gf": 26,
-      "ga": 27,
-      "gd": -1,
-      "pts": 20,
-      "form": [
-        "L",
-        "D",
-        "L",
-        "W",
-        "D"
-      ],
-      "clubEn": "Al-Adalah",
-      "next": {
-        "club": "الوحدة",
-        "logo": "./assets/ext/c-9976.png"
       }
     },
     {
@@ -16017,8 +16005,8 @@
       "pos": "الوسط",
       "nat": "البرازيل",
       "joined": "2025",
-      "rating": "7.06",
-      "stats": "العمر: 32 سنة | 15 مباراة (15 أساسي) | تقييم 7.06",
+      "rating": "7.07",
+      "stats": "العمر: 32 سنة | 15 مباراة (15 أساسي) | تقييم 7.07",
       "bio": "محور ارتكاز برازيلي يمنح التوازن والصلابة في المنتصف.",
       "photo": "./assets/uploads/9559d5cbb648e6ee.jpg",
       "firstEn": "Ricardo",
@@ -16040,11 +16028,11 @@
       "injury": null,
       "detailedStats": {
         "accurate_long_balls": 3.8,
-        "total_tackle": 2.6,
+        "total_tackle": 2.7,
         "interception": 1.1,
         "outfielder_block": 0.6,
         "error_lead_to_shot": 1.0,
-        "rating": 7.06,
+        "rating": 7.07,
         "mins_played": 1256.0,
         "ontarget_scoring_att": 0.3,
         "total_scoring_att": 1.2,
@@ -16053,7 +16041,7 @@
         "big_chance_created": 1.0,
         "total_att_assist": 10.0,
         "won_contest": 0.2,
-        "defensive_contributions": 5.9,
+        "defensive_contributions": 6.0,
         "effective_clearance": 1.6,
         "ball_recovery": 5.3,
         "poss_won_att_3rd": 0.1,
@@ -16064,11 +16052,11 @@
       "subsIn": 0,
       "benchUnused": 0,
       "appearances": 15,
-      "statsEn": "Age: 32 | 15 apps (15 starts) | Rating 7.06",
+      "statsEn": "Age: 32 | 15 apps (15 starts) | Rating 7.07",
       "minutes": 1256,
       "statsBySeason": {
         "2026/2027": {
-          "rating": 7.06,
+          "rating": 7.07,
           "mins_played": 1256.0,
           "ontarget_scoring_att": 0.3,
           "total_scoring_att": 1.2,
@@ -16078,8 +16066,8 @@
           "total_att_assist": 10.0,
           "accurate_long_balls": 3.8,
           "won_contest": 0.2,
-          "defensive_contributions": 5.9,
-          "total_tackle": 2.6,
+          "defensive_contributions": 6.0,
+          "total_tackle": 2.7,
           "interception": 1.1,
           "effective_clearance": 1.6,
           "outfielder_block": 0.6,
@@ -16102,8 +16090,8 @@
           "total_att_assist": 52,
           "accurate_long_balls": 91,
           "won_contest": 3,
-          "defensive_contributions": 93,
-          "total_tackle": 87,
+          "defensive_contributions": 94,
+          "total_tackle": 89,
           "interception": 77,
           "effective_clearance": 84,
           "outfielder_block": 95,
@@ -16444,7 +16432,7 @@
         "ontarget_scoring_att": 1.0,
         "total_scoring_att": 2.0,
         "touches_in_opp_box": 4.6,
-        "accurate_pass": 8.2,
+        "accurate_pass": 7.8,
         "total_att_assist": 3.0,
         "won_contest": 0.3,
         "big_chance_missed": 3.0,
@@ -16466,7 +16454,7 @@
           "ontarget_scoring_att": 1.0,
           "total_scoring_att": 2.0,
           "touches_in_opp_box": 4.6,
-          "accurate_pass": 8.2,
+          "accurate_pass": 7.8,
           "total_att_assist": 3.0,
           "won_contest": 0.3,
           "big_chance_missed": 3.0,
@@ -16486,7 +16474,7 @@
           "ontarget_scoring_att": 67,
           "total_scoring_att": 29,
           "touches_in_opp_box": 69,
-          "accurate_pass": 6,
+          "accurate_pass": 3,
           "total_att_assist": 4,
           "won_contest": 6,
           "big_chance_missed": 67,
@@ -17279,8 +17267,8 @@
       "pos": "الدفاع",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "7.14",
-      "stats": "العمر: 30 سنة | 14 مباراة (13 أساسي) | تقييم 7.14",
+      "rating": "7.12",
+      "stats": "العمر: 30 سنة | 14 مباراة (13 أساسي) | تقييم 7.12",
       "bio": "عبدالرحمن الهاجري — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/8236a6940338e381.jpg",
       "firstEn": "Abdulrahman",
@@ -17301,11 +17289,11 @@
       "injury": null,
       "detailedStats": {
         "accurate_long_balls": 2.8,
-        "defensive_contributions": 6.9,
+        "defensive_contributions": 6.8,
         "effective_clearance": 4.4,
         "outfielder_block": 0.7,
         "yellow_card": 3.0,
-        "rating": 7.14,
+        "rating": 7.12,
         "mins_played": 1078.0,
         "ontarget_scoring_att": 0.1,
         "total_scoring_att": 0.3,
@@ -17313,7 +17301,7 @@
         "accurate_pass": 27.9,
         "total_att_assist": 1.0,
         "won_contest": 0.1,
-        "total_tackle": 1.4,
+        "total_tackle": 1.3,
         "interception": 0.4,
         "ball_recovery": 3.8,
         "poss_won_att_3rd": 0.1,
@@ -17323,11 +17311,11 @@
       "subsIn": 1,
       "benchUnused": 1,
       "appearances": 14,
-      "statsEn": "Age: 30 | 14 apps (13 starts) | Rating 7.14",
+      "statsEn": "Age: 30 | 14 apps (13 starts) | Rating 7.12",
       "minutes": 1078,
       "statsBySeason": {
         "2026/2027": {
-          "rating": 7.14,
+          "rating": 7.12,
           "mins_played": 1078.0,
           "ontarget_scoring_att": 0.1,
           "total_scoring_att": 0.3,
@@ -17336,8 +17324,8 @@
           "total_att_assist": 1.0,
           "accurate_long_balls": 2.8,
           "won_contest": 0.1,
-          "defensive_contributions": 6.9,
-          "total_tackle": 1.4,
+          "defensive_contributions": 6.8,
+          "total_tackle": 1.3,
           "interception": 0.4,
           "effective_clearance": 4.4,
           "outfielder_block": 0.7,
@@ -17395,7 +17383,7 @@
           "yellow_card": 54
         },
         "2026/2027": {
-          "rating": 79,
+          "rating": 77,
           "mins_played": 50,
           "ontarget_scoring_att": 21,
           "total_scoring_att": 24,
@@ -17404,8 +17392,8 @@
           "total_att_assist": 6,
           "accurate_long_balls": 70,
           "won_contest": 10,
-          "defensive_contributions": 60,
-          "total_tackle": 40,
+          "defensive_contributions": 59,
+          "total_tackle": 36,
           "interception": 3,
           "effective_clearance": 74,
           "outfielder_block": 85,
@@ -17453,8 +17441,8 @@
       "pos": "الدفاع",
       "nat": "السعودية",
       "joined": "2025/26",
-      "rating": "6.58",
-      "stats": "العمر: 24 سنة | 10 مباراة (6 أساسي) | تقييم 6.58",
+      "rating": "6.57",
+      "stats": "العمر: 24 سنة | 10 مباراة (6 أساسي) | تقييم 6.57",
       "bio": "محمد بكر — لاعب الفريق الأول بنادي الزلفي في دوري الأولى.",
       "photo": "./assets/uploads/673e5a531bde7eec.jpg",
       "firstEn": "Mohammed",
@@ -17474,15 +17462,15 @@
       "redCards": 1,
       "injury": null,
       "detailedStats": {
-        "defensive_contributions": 7.4,
-        "effective_clearance": 6.1,
+        "defensive_contributions": 7.3,
+        "effective_clearance": 5.9,
         "red_card": 1.0,
-        "rating": 6.58,
+        "rating": 6.57,
         "mins_played": 580.0,
         "ontarget_scoring_att": 0.2,
         "total_scoring_att": 0.6,
         "touches_in_opp_box": 0.6,
-        "accurate_pass": 27.3,
+        "accurate_pass": 27.5,
         "accurate_long_balls": 1.9,
         "won_contest": 0.2,
         "total_tackle": 0.8,
@@ -17497,22 +17485,22 @@
       "subsIn": 4,
       "benchUnused": 1,
       "appearances": 10,
-      "statsEn": "Age: 24 | 10 apps (6 starts) | Rating 6.58",
+      "statsEn": "Age: 24 | 10 apps (6 starts) | Rating 6.57",
       "minutes": 580,
       "statsBySeason": {
         "2026/2027": {
-          "rating": 6.58,
+          "rating": 6.57,
           "mins_played": 580.0,
           "ontarget_scoring_att": 0.2,
           "total_scoring_att": 0.6,
           "touches_in_opp_box": 0.6,
-          "accurate_pass": 27.3,
+          "accurate_pass": 27.5,
           "accurate_long_balls": 1.9,
           "won_contest": 0.2,
-          "defensive_contributions": 7.4,
+          "defensive_contributions": 7.3,
           "total_tackle": 0.8,
           "interception": 0.3,
-          "effective_clearance": 6.1,
+          "effective_clearance": 5.9,
           "outfielder_block": 0.3,
           "ball_recovery": 2.3,
           "poss_won_att_3rd": 0.2,
@@ -17547,20 +17535,20 @@
           "ontarget_scoring_att": 58,
           "total_scoring_att": 52,
           "touches_in_opp_box": 32,
-          "accurate_pass": 37,
+          "accurate_pass": 38,
           "accurate_long_balls": 43,
           "won_contest": 28,
-          "defensive_contributions": 69,
+          "defensive_contributions": 68,
           "total_tackle": 13,
           "interception": 1,
-          "effective_clearance": 96,
+          "effective_clearance": 94,
           "outfielder_block": 37,
           "ball_recovery": 3,
           "poss_won_att_3rd": 67,
           "fouls": 27,
           "yellow_card": 85,
           "red_card": 54,
-          "rating": 20
+          "rating": 19
         }
       },
       "career": [
@@ -18255,8 +18243,8 @@
       "pos": "جناح",
       "nat": "مالي",
       "joined": "2025",
-      "rating": "7.24",
-      "stats": "العمر: 26 سنة | 16 مباراة (14 أساسي) | تقييم 7.24",
+      "rating": "7.25",
+      "stats": "العمر: 26 سنة | 16 مباراة (14 أساسي) | تقييم 7.25",
       "bio": "أبرز هدافي الزلفي وأعلى اللاعبين قيمة سوقية.",
       "photo": "./assets/uploads/e5fc3c6894cfe9b4.jpg",
       "firstEn": "Demba",
@@ -18286,7 +18274,7 @@
         "big_chance_created": 6.0,
         "won_contest": 1.3,
         "penalty_won": 1.0,
-        "rating": 7.24,
+        "rating": 7.25,
         "mins_played": 1265.0,
         "total_scoring_att": 2.3,
         "accurate_pass": 15.2,
@@ -18304,14 +18292,14 @@
       "subsIn": 2,
       "benchUnused": 1,
       "appearances": 16,
-      "statsEn": "Age: 26 | 16 apps (14 starts) | Rating 7.24",
+      "statsEn": "Age: 26 | 16 apps (14 starts) | Rating 7.25",
       "minutes": 1265,
       "statsBySeason": {
         "2026/2027": {
           "goals": 5.0,
           "goal_assist": 4.0,
           "_goals_and_goal_assist": 9.0,
-          "rating": 7.24,
+          "rating": 7.25,
           "mins_played": 1265.0,
           "goals_per_90": 0.36,
           "ontarget_scoring_att": 1.2,
@@ -18639,7 +18627,7 @@
           "won_contest": 10,
           "big_chance_missed": 19,
           "penalty_won": 48,
-          "defensive_contributions": 58,
+          "defensive_contributions": 59,
           "total_tackle": 92,
           "interception": 52,
           "effective_clearance": 40,
@@ -18698,7 +18686,7 @@
         "accurate_pass": 31.8,
         "big_chance_created": 1.0,
         "total_att_assist": 6.0,
-        "accurate_long_balls": 4.4,
+        "accurate_long_balls": 4.5,
         "won_contest": 0.5,
         "big_chance_missed": 1.0,
         "defensive_contributions": 6.5,
@@ -18726,7 +18714,7 @@
           "accurate_pass": 31.8,
           "big_chance_created": 1.0,
           "total_att_assist": 6.0,
-          "accurate_long_balls": 4.4,
+          "accurate_long_balls": 4.5,
           "won_contest": 0.5,
           "big_chance_missed": 1.0,
           "defensive_contributions": 6.5,
@@ -18744,7 +18732,7 @@
       },
       "ranksBySeason": {
         "2026/2027": {
-          "rating": 76,
+          "rating": 77,
           "mins_played": 97,
           "ontarget_scoring_att": 58,
           "total_scoring_att": 79,
@@ -20713,18 +20701,18 @@
         "isZulfi": true,
         "p": 17,
         "w": 8,
-        "d": 7,
-        "l": 2,
+        "d": 6,
+        "l": 3,
         "gf": 24,
-        "ga": 9,
-        "gd": 15,
-        "pts": 31,
+        "ga": 10,
+        "gd": 14,
+        "pts": 30,
         "form": [
-          "L",
           "W",
           "W",
           "W",
-          "W"
+          "W",
+          "L"
         ],
         "clubEn": "Al-Zulfi",
         "next": {
@@ -20864,6 +20852,32 @@
       },
       {
         "pos": 9,
+        "club": "العدالة",
+        "logo": "./assets/ext/c-30662.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 5,
+        "d": 7,
+        "l": 5,
+        "gf": 27,
+        "ga": 27,
+        "gd": 0,
+        "pts": 22,
+        "form": [
+          "D",
+          "L",
+          "W",
+          "D",
+          "W"
+        ],
+        "clubEn": "Al-Adalah",
+        "next": {
+          "club": "الوحدة",
+          "logo": "./assets/ext/c-9976.png"
+        }
+      },
+      {
+        "pos": 10,
         "club": "الرائد",
         "logo": "./assets/ext/c-8228.png",
         "isZulfi": false,
@@ -20886,32 +20900,6 @@
         "next": {
           "club": "العروبة",
           "logo": "./assets/ext/c-13344.png"
-        }
-      },
-      {
-        "pos": 10,
-        "club": "العدالة",
-        "logo": "./assets/ext/c-30662.png",
-        "isZulfi": false,
-        "p": 17,
-        "w": 4,
-        "d": 8,
-        "l": 5,
-        "gf": 26,
-        "ga": 27,
-        "gd": -1,
-        "pts": 20,
-        "form": [
-          "L",
-          "D",
-          "L",
-          "W",
-          "D"
-        ],
-        "clubEn": "Al-Adalah",
-        "next": {
-          "club": "الوحدة",
-          "logo": "./assets/ext/c-9976.png"
         }
       },
       {
@@ -61483,7 +61471,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798648798725,
+  "_updatedAt": 1798649214534,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
