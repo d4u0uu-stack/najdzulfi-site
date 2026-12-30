@@ -14703,6 +14703,32 @@
     },
     {
       "pos": 11,
+      "club": "الصقر",
+      "logo": "./assets/ext/c-55669.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 4,
+      "d": 6,
+      "l": 7,
+      "gf": 19,
+      "ga": 21,
+      "gd": -2,
+      "pts": 18,
+      "form": [
+        "L",
+        "L",
+        "L",
+        "L",
+        "W"
+      ],
+      "clubEn": "Al-Saqer FC",
+      "next": {
+        "club": "ضمك",
+        "logo": "./assets/ext/c-24241.png"
+      }
+    },
+    {
+      "pos": 12,
       "club": "الطائي",
       "logo": "./assets/ext/c-14904.png",
       "isZulfi": false,
@@ -14725,32 +14751,6 @@
       "next": {
         "club": "الأخدود",
         "logo": "./assets/ext/c-55794.png"
-      }
-    },
-    {
-      "pos": 12,
-      "club": "الصقر",
-      "logo": "./assets/ext/c-55669.png",
-      "isZulfi": false,
-      "p": 16,
-      "w": 4,
-      "d": 5,
-      "l": 7,
-      "gf": 19,
-      "ga": 21,
-      "gd": -2,
-      "pts": 17,
-      "form": [
-        "L",
-        "L",
-        "L",
-        "L",
-        "W"
-      ],
-      "clubEn": "Al-Saqer FC",
-      "next": {
-        "club": "هجر",
-        "logo": "./assets/ext/c-8944.png"
       }
     },
     {
@@ -14833,6 +14833,32 @@
     },
     {
       "pos": 16,
+      "club": "هجر",
+      "logo": "./assets/ext/c-8944.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 2,
+      "d": 6,
+      "l": 9,
+      "gf": 14,
+      "ga": 28,
+      "gd": -14,
+      "pts": 12,
+      "form": [
+        "L",
+        "D",
+        "L",
+        "L",
+        "L"
+      ],
+      "clubEn": "Hajer",
+      "next": {
+        "club": "جدة",
+        "logo": "./assets/ext/c-49228.png"
+      }
+    },
+    {
+      "pos": 17,
       "club": "الجندل",
       "logo": "./assets/ext/c-55796.png",
       "isZulfi": false,
@@ -14855,32 +14881,6 @@
       "next": {
         "club": "النجمة",
         "logo": "./assets/ext/c-24240.png"
-      }
-    },
-    {
-      "pos": 17,
-      "club": "هجر",
-      "logo": "./assets/ext/c-8944.png",
-      "isZulfi": false,
-      "p": 16,
-      "w": 2,
-      "d": 5,
-      "l": 9,
-      "gf": 14,
-      "ga": 28,
-      "gd": -14,
-      "pts": 11,
-      "form": [
-        "L",
-        "D",
-        "L",
-        "L",
-        "L"
-      ],
-      "clubEn": "Hajer",
-      "next": {
-        "club": "الصقر",
-        "logo": "./assets/ext/c-55669.png"
       }
     },
     {
@@ -15290,7 +15290,7 @@
           "defensive_contributions": 94,
           "total_tackle": 90,
           "interception": 81,
-          "effective_clearance": 89,
+          "effective_clearance": 88,
           "outfielder_block": 95,
           "ball_recovery": 68,
           "error_lead_to_shot": 59,
@@ -15519,12 +15519,12 @@
           "total_att_assist": 88,
           "accurate_long_balls": 69,
           "won_contest": 14,
-          "defensive_contributions": 46,
+          "defensive_contributions": 45,
           "total_tackle": 59,
           "interception": 51,
           "effective_clearance": 13,
           "outfielder_block": 59,
-          "ball_recovery": 64,
+          "ball_recovery": 63,
           "penalty_conceded": 61,
           "poss_won_att_3rd": 4,
           "fouls": 22
@@ -16003,11 +16003,11 @@
           "won_contest": 34,
           "defensive_contributions": 40,
           "total_tackle": 31,
-          "interception": 66,
+          "interception": 65,
           "effective_clearance": 32,
           "ball_recovery": 88,
           "poss_won_att_3rd": 46,
-          "fouls": 27,
+          "fouls": 28,
           "yellow_card": 50
         }
       },
@@ -16413,7 +16413,7 @@
           "big_chance_missed": 78,
           "defensive_contributions": 65,
           "total_tackle": 72,
-          "interception": 32,
+          "interception": 31,
           "effective_clearance": 70,
           "outfielder_block": 84,
           "ball_recovery": 94,
@@ -16736,7 +16736,7 @@
           "total_tackle": 13,
           "interception": 2,
           "effective_clearance": 94,
-          "outfielder_block": 37,
+          "outfielder_block": 36,
           "ball_recovery": 1,
           "poss_won_att_3rd": 66,
           "fouls": 23,
@@ -17211,7 +17211,7 @@
           "total_tackle": 76,
           "interception": 63,
           "effective_clearance": 35,
-          "outfielder_block": 37,
+          "outfielder_block": 36,
           "ball_recovery": 20,
           "poss_won_att_3rd": 66,
           "fouls": 76,
@@ -17666,11 +17666,11 @@
         "2026/2027": {
           "goals": 38,
           "_goals_and_goal_assist": 34,
-          "rating": 44,
+          "rating": 46,
           "mins_played": 26,
           "goals_per_90": 71,
           "ontarget_scoring_att": 59,
-          "total_scoring_att": 69,
+          "total_scoring_att": 68,
           "touches_in_opp_box": 91,
           "accurate_pass": 56,
           "big_chance_created": 48,
@@ -17804,13 +17804,13 @@
           "goals": 37,
           "goal_assist": 79,
           "_goals_and_goal_assist": 84,
-          "rating": 83,
+          "rating": 84,
           "mins_played": 73,
           "goals_per_90": 36,
           "ontarget_scoring_att": 21,
           "total_scoring_att": 52,
           "touches_in_opp_box": 90,
-          "accurate_pass": 2,
+          "accurate_pass": 1,
           "big_chance_created": 25,
           "total_att_assist": 60,
           "accurate_long_balls": 21,
@@ -17822,7 +17822,7 @@
           "interception": 53,
           "effective_clearance": 41,
           "outfielder_block": 16,
-          "ball_recovery": 28,
+          "ball_recovery": 27,
           "poss_won_att_3rd": 25,
           "fouls": 5,
           "yellow_card": 12
@@ -17931,7 +17931,7 @@
           "big_chance_created": 25,
           "total_att_assist": 60,
           "accurate_long_balls": 87,
-          "won_contest": 54,
+          "won_contest": 53,
           "big_chance_missed": 65,
           "defensive_contributions": 47,
           "total_tackle": 36,
@@ -17942,7 +17942,7 @@
           "penalty_conceded": 54,
           "error_lead_to_shot": 61,
           "poss_won_att_3rd": 25,
-          "fouls": 53,
+          "fouls": 54,
           "yellow_card": 55
         }
       },
@@ -20094,6 +20094,32 @@
       },
       {
         "pos": 11,
+        "club": "الصقر",
+        "logo": "./assets/ext/c-55669.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 4,
+        "d": 6,
+        "l": 7,
+        "gf": 19,
+        "ga": 21,
+        "gd": -2,
+        "pts": 18,
+        "form": [
+          "L",
+          "L",
+          "L",
+          "L",
+          "W"
+        ],
+        "clubEn": "Al-Saqer FC",
+        "next": {
+          "club": "ضمك",
+          "logo": "./assets/ext/c-24241.png"
+        }
+      },
+      {
+        "pos": 12,
         "club": "الطائي",
         "logo": "./assets/ext/c-14904.png",
         "isZulfi": false,
@@ -20116,32 +20142,6 @@
         "next": {
           "club": "الأخدود",
           "logo": "./assets/ext/c-55794.png"
-        }
-      },
-      {
-        "pos": 12,
-        "club": "الصقر",
-        "logo": "./assets/ext/c-55669.png",
-        "isZulfi": false,
-        "p": 16,
-        "w": 4,
-        "d": 5,
-        "l": 7,
-        "gf": 19,
-        "ga": 21,
-        "gd": -2,
-        "pts": 17,
-        "form": [
-          "L",
-          "L",
-          "L",
-          "L",
-          "W"
-        ],
-        "clubEn": "Al-Saqer FC",
-        "next": {
-          "club": "هجر",
-          "logo": "./assets/ext/c-8944.png"
         }
       },
       {
@@ -20224,6 +20224,32 @@
       },
       {
         "pos": 16,
+        "club": "هجر",
+        "logo": "./assets/ext/c-8944.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 2,
+        "d": 6,
+        "l": 9,
+        "gf": 14,
+        "ga": 28,
+        "gd": -14,
+        "pts": 12,
+        "form": [
+          "L",
+          "D",
+          "L",
+          "L",
+          "L"
+        ],
+        "clubEn": "Hajer",
+        "next": {
+          "club": "جدة",
+          "logo": "./assets/ext/c-49228.png"
+        }
+      },
+      {
+        "pos": 17,
         "club": "الجندل",
         "logo": "./assets/ext/c-55796.png",
         "isZulfi": false,
@@ -20246,32 +20272,6 @@
         "next": {
           "club": "النجمة",
           "logo": "./assets/ext/c-24240.png"
-        }
-      },
-      {
-        "pos": 17,
-        "club": "هجر",
-        "logo": "./assets/ext/c-8944.png",
-        "isZulfi": false,
-        "p": 16,
-        "w": 2,
-        "d": 5,
-        "l": 9,
-        "gf": 14,
-        "ga": 28,
-        "gd": -14,
-        "pts": 11,
-        "form": [
-          "L",
-          "D",
-          "L",
-          "L",
-          "L"
-        ],
-        "clubEn": "Hajer",
-        "next": {
-          "club": "الصقر",
-          "logo": "./assets/ext/c-55669.png"
         }
       },
       {
@@ -60661,7 +60661,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-22",
-  "_updatedAt": 1798630647031,
+  "_updatedAt": 1798634711713,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
