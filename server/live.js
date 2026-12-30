@@ -58,7 +58,8 @@ function teamStats(period) {
   return out;
 }
 
-function playerStats(content, homeId) {
+// lite: من لعب ودقائقه من التشكيلة والأحداث، لأن المصدر ما يرسل الدقائق إلا بعد النهاية
+function playerStats(content, homeId, lite) {
   const out = {};
   for (const pl of Object.values(content.playerStats || {})) {
     const s = {};
@@ -67,8 +68,11 @@ function playerStats(content, homeId) {
       if (!key || key in s || typeof st.value !== "number") continue;
       s[key] = st.total != null ? [st.value, st.total] : st.value;
     }
-    if (pl.shirtNumber == null || pl.shirtNumber === "" || !s.minutes_played) continue;
-    out[(String(pl.teamId) === homeId ? "h" : "a") + pl.shirtNumber] = { id: String(pl.id), name: pl.name || "", s, ...(pl.isGoalkeeper ? { gk: 1 } : {}) };
+    const at = (String(pl.teamId) === homeId ? "h" : "a") + pl.shirtNumber;
+    if (pl.shirtNumber == null || pl.shirtNumber === "" || !Object.keys(s).length) continue;
+    if (!s.minutes_played) s.minutes_played = ((lite[at] || {}).s || {}).minutes_played;
+    if (!s.minutes_played) continue;
+    out[at] = { id: String(pl.id), name: pl.name || "", s, ...(pl.isGoalkeeper ? { gk: 1 } : {}) };
   }
   return out;
 }
@@ -85,7 +89,7 @@ function litePlayers(content, events, min) {
     if (rating > 0) s.rating_title = rating;
     out[side + p.shirtNumber] = { id, name: p.name || "", s, ...(p.usualPlayingPositionId === 0 ? { gk: 1 } : {}) };
   }
-  return Object.values(out).some((p) => p.s.rating_title) ? out : {};
+  return out;
 }
 
 function eventsOf(content) {
@@ -110,7 +114,7 @@ export function snapshot(page, now) {
   const content = page.content || {}, head = page.header || {}, g = page.general || {}, teams = head.teams || [], per = (content.stats || {}).Periods || {}, homeId = String((g.homeTeam || {}).id || "");
   const line = (t) => ((content.lineup || {})[t] || {});
   const list = (t, k) => (line(t)[k] || []).map((p) => ({ id: String(p.id || ""), num: String(p.shirtNumber ?? ""), name: p.name || "", ...(Number((p.performance || {}).rating) > 0 ? { r: Number(p.performance.rating) } : {}) }));
-  const time = phaseOf(head.status, now), events = eventsOf(content), full = playerStats(content, homeId), lite = !Object.keys(full).length, players = lite ? litePlayers(content, events, Math.min(time.min, 90)) : full;
+  const time = phaseOf(head.status, now), events = eventsOf(content), few = litePlayers(content, events, Math.min(time.min, 90)), full = playerStats(content, homeId, few), lite = !Object.keys(full).length, players = !lite ? full : Object.values(few).some((p) => p.s.rating_title) ? few : {};
   return {
     at: now, ...time, hs: Number((teams[0] || {}).score) || 0, as: Number((teams[1] || {}).score) || 0,
     stats: teamStats(per.All), first: teamStats(per.FirstHalf), second: teamStats(per.SecondHalf),
@@ -126,7 +130,7 @@ export function marksFor(snap, saved) {
   const out = [];
   if (snap.phase === "HT" && rich(snap) >= rich(saved.HT)) out.push("HT");
   // فاتتنا الاستراحة كلها: أول دقيقتين من الشوط الثاني أقرب شي لها، ونكتب أنها متأخرة
-  if (snap.phase === "2H" && !saved.HT && snap.min <= 47) out.push("HT");
+  if (snap.phase === "2H" && (!saved.HT || (saved.HT.lite && !snap.lite)) && snap.min <= 48) out.push("HT");
   if (snap.phase === "FT" && rich(snap) >= rich(saved.FT)) out.push("FT");
   for (const [m, ph] of MARKS) if (snap.phase === ph && !saved[m] && snap.min >= Number(m) && snap.min < Number(m) + LATE && rich(snap) > 0) out.push(m);
   return out;
