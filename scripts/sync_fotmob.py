@@ -413,12 +413,15 @@ def save_player_stats(match_id, content):
     return len(new)
 
 
-def fill_row_details(row, match_id, names, halves=True):
-    """يكمل الناقص فقط في صف المباراة ولا يستبدل المحفوظ."""
+def fill_row_details(row, match_id, names, halves=True, fresh=False):
+    """يكمل الناقص فقط في صف المباراة ولا يستبدل المحفوظ. fresh: مباراة جديدة، فنأخذ تصحيحات المصدر أيضاً."""
     # بالرقم وليس برابط الفريقين: ذاك يفتح آخر مواجهة بينهما فتختلط مباراة الذهاب بالإياب
-    page = extract_next_data(fetch_text(f"{ORIGIN}/ar/match/{match_id}"))["props"]["pageProps"]
+    page = extract_next_data(fetch_text(f"{ORIGIN}/ar/match/{match_id}" + (f"?t={int(time.time() // 60)}" if fresh else "")))["props"]["pageProps"]
     if str((page.get("general") or {}).get("matchId")) != str(match_id):
         raise ValueError("المصدر أعاد مباراة أخرى")
+    # شبكة المصدر تحفظ الصفحة 10 دقائق: نسخة من وقت اللعب تسجل أرقاماً وتبديلات ناقصة
+    if not ((page.get("header") or {}).get("status") or {}).get("finished"):
+        raise ValueError("الصفحة من قبل صافرة النهاية، ننتظر التحديث القادم")
     content = page.get("content") or {}
     found = {
         "matchStats": extract_match_stats(content),
@@ -428,7 +431,7 @@ def fill_row_details(row, match_id, names, halves=True):
     if halves:
         found["matchHalves"] = extract_half_stats(content)
     for key, val in found.items():
-        if val and not row.get(key):
+        if val and (not row.get(key) or (fresh and len(val) >= len(row[key]))):
             row[key] = val
     found["players"] = save_player_stats(match_id, content)
     potm = (content.get("matchFacts") or {}).get("playerOfTheMatch") or {}
@@ -460,7 +463,7 @@ def fill_match_details(data, matches, full):
         if not full and m["ko"] < recent:
             continue
         try:
-            f = fill_row_details(row, m["id"], names)
+            f = fill_row_details(row, m["id"], names, fresh=fresh)
             print(f"[OK] تفاصيل {row['home']} × {row['away']}: {len(f['matchStats'])} إحصائية، "
                   f"{len(f['matchEvents'] or [])} حدث، تشكيلة={'نعم' if f['matchLineups'] else 'لا'}، لاعبين={f.get('players', 0)}")
             time.sleep(0.4)

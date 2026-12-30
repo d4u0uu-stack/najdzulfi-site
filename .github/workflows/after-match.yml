@@ -1,0 +1,47 @@
+name: Refresh stats at full time
+
+# مواعيد GitHub تتأخر أحياناً قرابة ساعة. هذي المهمة تبدأ أثناء المباراة وتنتظر صافرة النهاية من الموقع نفسه،
+# ثم تشغّل التحديث مباشرة، وتعيده لأن المصدر يصحح الأرقام بعد النهاية.
+on:
+  schedule:
+    - cron: '4,19,34,49 11-21 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: after-match
+  cancel-in-progress: false
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SITE: https://najdzulfi.com/api/live
+    steps:
+      - name: Wait for full time, then refresh
+        run: |
+          read_live() { curl -fsS -m 15 --retry 2 "$SITE" || echo '{}'; }
+          live=$(read_live)
+          ko=$(jq -r '.plan.ko // 0' <<<"$live")
+          mins() { echo $(( ($(date +%s) - ko / 1000) / 60 )); }
+          if [ "$ko" = 0 ] || [ "$(mins)" -lt 30 ] || [ "$(mins)" -gt 150 ]; then echo "لا توجد مباراة الآن"; exit 0; fi
+          id=$(jq -r '.plan.id' <<<"$live")
+          echo "مباراة $id، الدقيقة $(mins) من موعد البداية"
+          # بعد 170 دقيقة نحدّث حتى لو ما وصلت الصافرة
+          while [ "$(mins)" -lt 170 ]; do
+            phase=$(read_live | jq -r --arg id "$id" 'if .state.match == $id then .state.phase else "" end')
+            [ "$phase" = FT ] && break
+            if [ "$phase" = off ]; then echo "المباراة ملغية"; exit 0; fi
+            sleep 60
+          done
+          echo "انتهت: $(date -u +%H:%M)"
+          refresh() { gh workflow run sync-fotmob.yml -f part="$1" && echo "تحديث $1 $(date -u +%H:%M)"; }
+          sleep 120; refresh full        # النتيجة والأحداث وأرقام اللاعبين
+          sleep 780; refresh full        # بعد ربع ساعة: نسخة المصدر المحفوظة تكون تجددت
+          sleep 2700; refresh stats      # بعد ساعة: إحصائيات الموسم ومقارنة الأندية والدوري
+          sleep 300; refresh full
