@@ -141,7 +141,8 @@ def make_match(mid, page, home, away, hs, as_, utc, finished, postponed=False):
 
 
 def load_from_team_page():
-    nd = extract_next_data(fetch_text(TEAM_URL))
+    # شبكة المصدر تحفظ صفحة الفريق ساعة، فنطلب نسخة حديثة (كل 5 دقائق بالكثير)
+    nd = extract_next_data(fetch_text(f"{TEAM_URL}?t={int(time.time() // 300)}"))
     fallback = nd["props"]["pageProps"]["fallback"]
     team = fallback[next(k for k in fallback if k.startswith("team-"))]
     block = team["table"][0]
@@ -856,6 +857,14 @@ def save(data, before):
     return 0
 
 
+def older_than_saved(data, matches):
+    """مباراة سجلنا نتيجتها قريباً والمصدر يقول ما انتهت: نسخة قديمة ترجّع الترتيب والمباراة القادمة للوراء."""
+    saved = {str(r["fotmobId"]) for r in data.get("results") or [] if r.get("fotmobId")}
+    recent = datetime.now(KSA) - timedelta(hours=12)
+    return next((m for m in matches if not m["finished"] and not m["postponed"] and str(m["id"]) in saved
+                 and recent < m["ko"] < datetime.now(KSA)), None)
+
+
 def main():
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     before = copy.deepcopy(data)
@@ -892,6 +901,10 @@ def main():
         refresh_player_text(data["players"])
         return save(data, before)
 
+    old = older_than_saved(data, src["matches"])
+    if old:
+        print(f"[INFO] نسخة المصدر أقدم من المحفوظ ({old['home']} × {old['away']}) — ننتظر التحديث القادم")
+        return 0
     logos = build_logos(data)
     merge_standings(data, src["standings"], logos)
     merge_results(data, src["matches"], logos)
