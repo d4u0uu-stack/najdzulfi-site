@@ -717,7 +717,7 @@
           },
           {
             "num": "48",
-            "name": "Marlon",
+            "name": "مارلون",
             "pos": "دخل 72'",
             "rating": "6.30"
           },
@@ -793,7 +793,7 @@
           "min": "72",
           "side": "away",
           "type": "sub",
-          "name": "Marlon",
+          "name": "مارلون",
           "out": "بدر فلاتة"
         },
         {
@@ -61527,7 +61527,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798704238700,
+  "_updatedAt": 1798710360760,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
