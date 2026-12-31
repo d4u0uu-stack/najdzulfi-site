@@ -257,7 +257,7 @@
     const a = build().art, st = U.S(), size = st.size; if (!a) return;
     if (a.k === "nums" || a.k === "hero") return poster(cv, a, size);
     const wide = size === "wide", story = size === "story", { c, W, H } = await U.base(cv, size, "", U.SIZES[size][1]), X = W - 64, top = story ? 340 : wide ? 90 : 240, bottom = H - (story ? 240 : 104);
-    if (a.k === "bars") return U.drawBars(c, W, H, size, top, bottom, X, { ...a, faces: a.faces && await Promise.all(a.rows.map(r => U.img((P(r[0]) || {}).photo))), logos: a.crests && await Promise.all(a.crests.map(U.crestOf)) });
+    if (a.k === "bars") return U.drawBars(c, W, H, size, top, bottom, X, { ...a, faces: a.faces && await Promise.all(a.rows.map(r => U.img((P(r[0]) || {}).photo || U.faceByName(r[0], Z)))), logos: a.crests && await Promise.all(a.crests.map(U.crestOf)) });
     // أعمدة لكل نادٍ: 3 حالات جنب بعض مثل رسم أوبتا
     const logos = await Promise.all(a.rows.map(r => U.crestOf(r[0]))), n = a.rows.length, y0 = top + (wide ? 100 : 122), h = Math.min(74, (bottom - y0) / n), px = Math.min(28, h * .5), nameW = wide ? 190 : 196, ptsW = a.last ? 78 : 0, x0 = X - nameW - ptsW, gap = 26, cw = (x0 - 64 - gap * 2) / 3, max = a.max || Math.max(...a.rows.flatMap(r => r[1]));
     c.textAlign = "right"; U.fit(c, a.title, wide ? 42 : 52, 900, W - 260, 24); c.fillStyle = c.K.ink; c.fillText(a.title, X, top - (wide ? 0 : 20)); U.fit(c, a.sub, 25, 700, W - 260, 16); c.fillStyle = c.K.soft; c.fillText(a.sub, X, top + (wide ? 38 : 26));

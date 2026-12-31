@@ -1362,6 +1362,7 @@
 
   // ---------- مقارنة أي لاعبين في الدوري (assets/ext/league.json)
   let LEAGUE = { players: [], coaches: {} };
+  let PAST = {}; // صور من غادر الزلفي: {الاسم: ملف الصورة} (assets/ext/past.json)
   let PEOPLE = {}; // صور لاعبي الدوري ومن مثّل الزلفي منهم (assets/ext/people.json)
   function coachOf(c) {
     const k = LEAGUE.coaches[c]; if (!k) return null;
@@ -1396,7 +1397,7 @@
   }
   // لاعب الزلفي بصورته في الموقع، وغيره بصورته من مصدر الأرقام
   const facePhoto = p => { if (!p) return ""; const q = squad().find(x => String(x.fotmobId) === p.i); return (q && q.photo) || ((PEOPLE[p.i] || {}).ph ? `./assets/ext/f-${p.i}.webp` : ""); };
-  const faceByName = (name, club) => { const q = club === ZULFI && squad().find(x => nameOf(x) === name); return (q && q.photo) || facePhoto(LEAGUE.players.find(p => p.c === club && p.n === name)); };
+  const faceByName = (name, club) => { const q = club === ZULFI && squad().find(x => nameOf(x) === name); return (q && q.photo) || (club === ZULFI && PAST[name] ? `./assets/ext/${PAST[name]}.webp` : facePhoto(LEAGUE.players.find(p => p.c === club && p.n === name))); };
   const faceTag = (src, club, size) => `<span class="grid place-items-center shrink-0 overflow-hidden rounded-xl ${src ? "bg-[#D9DADF]" : "bg-[#212127]"}" style="width:${size}px;height:${size}px"><img src="${esc(src || (tableRow(club) || {}).logo)}" alt="" loading="lazy" style="${src ? `width:100%;height:100%;object-fit:cover;object-position:top${club === ZULFI && size < 60 ? ";transform:scale(1.6);transform-origin:top" : ""}` : "width:66%;height:66%;object-fit:contain"}" /></span>`;
   async function drawPair(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", P = pairOf(), { rows } = pairRows(), { c, W, H } = await base(cv, size, st.photo, H0(size)); if (st.photo) { c.fillStyle = "rgba(11,11,14,.8)"; c.fillRect(0, 0, W, H); }
@@ -1958,14 +1959,14 @@
   }
   async function drawBars(c, W, H, size, top, bottom, X, g) { // أعمدة أفقية: الزلفي برتقالي والبقية رمادي، والرقم بجانب كل عمود
     const wide = size === "wide", rows = g.rows, logos = g.logos || g.faces || await Promise.all(rows.map(r => { const t = tableRow(r[0]); return t && img(t.logo); })), anyLogo = logos.some(Boolean);
-    c.textAlign = "right"; fit(c, g.title, wide ? 42 : 50, 900, wide ? W - 280 : W - 128, 24); c.fillStyle = c.K.ink; c.fillText(g.title, X, top); font(c, 24, 700); c.fillStyle = c.K.soft; c.fillText(g.sub, X, top + 42);
-    const y0 = top + 76, end = bottom - (g.note ? 62 : 0), h = Math.min(rows.length < 6 ? 150 : 84, (end - y0) / rows.length), px = Math.min(34, Math.max(17, h * .5)), max = Math.max(...rows.map(r => r[1])) || 1;
-    font(c, px, 800); const nameW = Math.min(W * .34, Math.max(...rows.map(r => c.measureText(r[0]).width))), numW = Math.max(...rows.map(r => c.measureText(r[2]).width)), base_ = X - (anyLogo ? px * 1.7 : 0) - nameW - 22, len = base_ - 64 - numW - 16;
+    c.textAlign = "right"; fit(c, g.title, wide ? 42 : 50, 900, wide ? W - 280 : W - 128, 24); c.fillStyle = c.K.ink; c.fillText(g.title, X, top); font(c, 24, 700); c.fillStyle = c.K.soft; c.fillText(g.sub, X, top + 46);
+    const y0 = top + 82, end = bottom - (g.note ? 62 : 0), h = Math.min(rows.length < 6 ? 150 : g.faces ? 108 : 84, (end - y0) / rows.length), px = Math.min(34, Math.max(17, h * .5)), max = Math.max(...rows.map(r => r[1])) || 1, fs = g.faces ? Math.min(100, h * .84) : px * 1.35, off = anyLogo ? (g.faces ? fs + 16 : px * 1.7) : 0;
+    font(c, px, 800); const nameW = Math.min(W * .34, Math.max(...rows.map(r => c.measureText(r[0]).width))), numW = Math.max(...rows.map(r => c.measureText(r[2]).width)), base_ = X - off - nameW - 22, len = base_ - 64 - numW - 16;
     const y1 = y0 + Math.max(0, (end - y0 - h * rows.length) / 2) * (rows.length < 6 ? .4 : 0);
     rows.forEach((r, i) => {
-      const m = y1 + i * h + h / 2, hot = g.hot ? r[0] === g.hot : r[0] === ZULFI || !anyLogo, bh = Math.min(44, h * .62), w = Math.max(6, len * r[1] / max), l = logos[i], s = px * 1.35;
-      if (l && g.faces) { c.save(); c.beginPath(); c.arc(X - s / 2, m, s / 2, 0, 7); c.clip(); const d = s * 1.9; c.drawImage(l, X - s / 2 - d / 2, m - s / 2 - d * .04, d, d * l.height / l.width); c.restore(); } else if (l) { const q = Math.min(s / l.width, s / l.height); c.drawImage(l, X - s / 2 - l.width * q / 2, m - l.height * q / 2, l.width * q, l.height * q); }
-      c.textAlign = "right"; c.fillStyle = hot ? c.K.ink : c.K.soft; fit(c, r[0], Math.round(px), hot ? 900 : 700, nameW, 14); c.fillText(r[0], X - (anyLogo ? px * 1.7 : 0), m + px * .36);
+      const m = y1 + i * h + h / 2, hot = g.hot ? r[0] === g.hot : r[0] === ZULFI || !anyLogo, bh = Math.min(44, h * .62), w = Math.max(6, len * r[1] / max), l = logos[i], s = fs;
+      if (l && g.faces) { c.save(); c.imageSmoothingQuality = "high"; c.beginPath(); c.arc(X - s / 2, m, s / 2, 0, 7); c.fillStyle = "#D9CBB8"; c.fill(); c.clip(); const d = s * (l.height > l.width * 1.1 ? 1.9 : 1.25); c.drawImage(l, X - s / 2 - d / 2, m - s / 2 - d * .04, d, d * l.height / l.width); c.restore(); } else if (l) { const q = Math.min(s / l.width, s / l.height); c.drawImage(l, X - s / 2 - l.width * q / 2, m - l.height * q / 2, l.width * q, l.height * q); }
+      c.textAlign = "right"; c.fillStyle = hot ? c.K.ink : c.K.soft; fit(c, r[0], Math.round(px), hot ? 900 : 700, nameW, 14); c.fillText(r[0], X - off, m + px * .36);
       c.fillStyle = hot ? c.K.bar : c.K.dim; c.beginPath(); c.roundRect(base_ - w, m - bh / 2, w, bh, [6, 0, 0, 6]); c.fill();
       font(c, px, hot ? 900 : 700); c.fillStyle = hot ? c.K.ink : c.K.soft; c.textAlign = "right"; c.direction = "ltr"; c.fillText(r[2], base_ - w - 14, m + px * .36); c.direction = "rtl";
     });
@@ -2092,9 +2093,9 @@
   }
   // الأدوات المشتركة للصفحات اللي بملفات مستقلة
   const kit = () => ({ chip, lab, sel, opt, esc, preview, S, N, SEASON, METRICS, ROLE_KEYS, GK_ONLY, sum, role, squad, nameOf, sameName, appearances, evs, statLine, tweetLen, PM,
-    count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars });
+    count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, faceByName, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars });
   let optaJs = null;
-  const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=1"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
+  const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=2"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
   window.nzStudio = {
     glass,
     view(tab) {
@@ -2105,8 +2106,9 @@
           const clubs = fetch(`/assets/ext/clubs.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) CLUBS = d.clubs; }).catch(() => {});
           const past = fetch(`/assets/ext/career.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) CAREER = d; }).catch(() => {});
           const league = fetch(`/assets/ext/league.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) LEAGUE = d; }).catch(() => {});
+          const gone = fetch(`/assets/ext/past.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) PAST = d; }).catch(() => {});
           const people = fetch(`/assets/ext/people.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) PEOPLE = d; }).catch(() => {});
-          loading = Promise.all(scouts.concat(clubs, past, league, people, ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ownRatings(); ready = true; loading = null; CACHE = null; render(); });
+          loading = Promise.all(scouts.concat(clubs, past, league, people, gone, ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ownRatings(); ready = true; loading = null; CACHE = null; render(); });
         }
         return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">نجهز أرقام المباريات...</div>`;
       }

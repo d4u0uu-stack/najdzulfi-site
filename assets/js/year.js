@@ -21,7 +21,7 @@
   const streak = ok => { let b = [], n = []; all().forEach(x => { n = ok(x) ? [...n, x] : []; if (n.length > b.length) b = n; }); return b; };
   // ---------- اللاعبون: من تشكيلات المباريات، ويدخل فيها من غادر الفريق
   const top = (f, n, min) => { const l = U.squadTop(all(), f, min), cut = l[n - 1] ? l[n - 1][1] : 0; return l.filter((q, i) => i < n || (q[1] === cut && i < n + 2)); };
-  const photo = n => { const p = U.squad().find(q => U.nameOf(q) === n); return p ? U.facePhoto(p) || p.photo || "" : ""; };
+  const photo = n => U.faceByName(n, Z);
   const bars = (title, l, say, note) => ({ k: "bars", title, sub: SUB, note, rows: l.map(q => [q[0], q[1], say(q[1])]), photos: l.map(q => photo(q[0])), hot: l.length > 1 && l[0][1] > l[1][1] ? l[0][0] : "" });
   const GA = a => a.get("goals") + a.get("assists"), asst = n => U.count(n, "تمريرة حاسمة", "تمريرتان حاسمتان", "تمريرات حاسمة", "تمريرة حاسمة");
   const rank = (title, icon, f, say, o) => () => { const l = top(f, 8, (o || {}).min); return { text: put(`${icon} | ${title}`, bul(l.map(q => `${q[0]}: ${say(q[1])}`)), (o || {}).foot), art: bars(title.replace(/لـال/g, "لل"), l, (o || {}).short || String, (o || {}).foot) }; };
