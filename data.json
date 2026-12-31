@@ -384,7 +384,7 @@
         {
           "name": "بطاقات صفراء",
           "home": "1",
-          "away": "0"
+          "away": "1"
         },
         {
           "name": "الركنيات",
@@ -751,7 +751,7 @@
           },
           {
             "num": "48",
-            "name": "Marlon",
+            "name": "مارلون",
             "pos": "دخل 72'",
             "rating": "6.30",
             "id": "1904256"
@@ -810,6 +810,12 @@
           "assist": "Mohammed Al Saeed"
         },
         {
+          "min": "64",
+          "side": "away",
+          "type": "yellow",
+          "name": "مطير الزهراني"
+        },
+        {
           "min": "71",
           "side": "away",
           "type": "sub",
@@ -827,7 +833,7 @@
           "min": "72",
           "side": "away",
           "type": "sub",
-          "name": "Marlon",
+          "name": "مارلون",
           "out": "بدر فلاتة"
         },
         {
@@ -1061,7 +1067,7 @@
           {
             "name": "بطاقات صفراء",
             "home": "0",
-            "away": "0"
+            "away": "1"
           },
           {
             "name": "الركنيات",
@@ -15993,25 +15999,25 @@
       "club": "الجبلين",
       "logo": "./assets/ext/c-28905.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 10,
       "d": 4,
-      "l": 2,
-      "gf": 22,
-      "ga": 12,
-      "gd": 10,
+      "l": 3,
+      "gf": 23,
+      "ga": 14,
+      "gd": 9,
       "pts": 34,
       "form": [
         "W",
         "W",
-        "W",
         "L",
-        "D"
+        "D",
+        "L"
       ],
       "clubEn": "Al Jabalain",
       "next": {
-        "club": "ضمك",
-        "logo": "./assets/ext/c-24241.png"
+        "club": "العلا",
+        "logo": "./assets/ext/c-89752.png"
       }
     },
     {
@@ -16068,6 +16074,32 @@
     },
     {
       "pos": 5,
+      "club": "ضمك",
+      "logo": "./assets/ext/c-24241.png",
+      "isZulfi": false,
+      "p": 17,
+      "w": 8,
+      "d": 6,
+      "l": 3,
+      "gf": 28,
+      "ga": 20,
+      "gd": 8,
+      "pts": 30,
+      "form": [
+        "D",
+        "L",
+        "D",
+        "W",
+        "W"
+      ],
+      "clubEn": "Damac FC",
+      "next": {
+        "club": "الصقر",
+        "logo": "./assets/ext/c-55669.png"
+      }
+    },
+    {
+      "pos": 6,
       "club": "الأنوار",
       "logo": "./assets/ext/c-57363.png",
       "isZulfi": false,
@@ -16090,32 +16122,6 @@
       "next": {
         "club": "البكيرية",
         "logo": "./assets/ext/c-55798.png"
-      }
-    },
-    {
-      "pos": 6,
-      "club": "ضمك",
-      "logo": "./assets/ext/c-24241.png",
-      "isZulfi": false,
-      "p": 16,
-      "w": 7,
-      "d": 6,
-      "l": 3,
-      "gf": 26,
-      "ga": 19,
-      "gd": 7,
-      "pts": 27,
-      "form": [
-        "W",
-        "D",
-        "L",
-        "D",
-        "W"
-      ],
-      "clubEn": "Damac FC",
-      "next": {
-        "club": "الجبلين",
-        "logo": "./assets/ext/c-28905.png"
       }
     },
     {
@@ -16604,14 +16610,14 @@
         },
         "2026/2027": {
           "rating": 89,
-          "mins_played": 89,
+          "mins_played": 84,
           "accurate_pass": 45,
           "won_contest": 5,
           "defensive_contributions": 63,
           "effective_clearance": 68,
           "ball_recovery": 95,
           "clean_sheet": 97,
-          "_save_percentage": 89,
+          "_save_percentage": 95,
           "saves": 21,
           "goals_conceded": 95,
           "total_high_claim": 74,
@@ -16798,26 +16804,26 @@
       },
       "ranksBySeason": {
         "2026/2027": {
-          "rating": 58,
+          "rating": 59,
           "mins_played": 71,
           "ontarget_scoring_att": 30,
-          "total_scoring_att": 37,
-          "touches_in_opp_box": 25,
+          "total_scoring_att": 35,
+          "touches_in_opp_box": 24,
           "accurate_pass": 64,
           "big_chance_created": 16,
           "total_att_assist": 52,
           "accurate_long_balls": 91,
           "won_contest": 3,
           "defensive_contributions": 94,
-          "total_tackle": 89,
+          "total_tackle": 90,
           "interception": 77,
-          "effective_clearance": 84,
+          "effective_clearance": 85,
           "outfielder_block": 95,
           "ball_recovery": 72,
           "error_lead_to_shot": 59,
           "poss_won_att_3rd": 4,
-          "fouls": 36,
-          "yellow_card": 50
+          "fouls": 35,
+          "yellow_card": 51
         }
       },
       "career": [
@@ -17026,29 +17032,29 @@
           "yellow_card": 16
         },
         "2026/2027": {
-          "goals": 18,
+          "goals": 19,
           "goal_assist": 88,
-          "_goals_and_goal_assist": 72,
+          "_goals_and_goal_assist": 71,
           "rating": 82,
-          "mins_played": 83,
-          "goals_per_90": 2,
+          "mins_played": 81,
+          "goals_per_90": 4,
           "ontarget_scoring_att": 30,
-          "total_scoring_att": 45,
+          "total_scoring_att": 43,
           "touches_in_opp_box": 35,
           "accurate_pass": 83,
           "big_chance_created": 89,
-          "total_att_assist": 88,
+          "total_att_assist": 87,
           "accurate_long_balls": 69,
-          "won_contest": 14,
+          "won_contest": 13,
           "defensive_contributions": 49,
-          "total_tackle": 63,
+          "total_tackle": 64,
           "interception": 42,
-          "effective_clearance": 20,
+          "effective_clearance": 21,
           "outfielder_block": 58,
           "ball_recovery": 57,
           "penalty_conceded": 60,
           "poss_won_att_3rd": 4,
-          "fouls": 28
+          "fouls": 27
         }
       },
       "career": [
@@ -17189,18 +17195,18 @@
           "goal_assist": 19,
           "_goals_and_goal_assist": 8,
           "mins_played": 0,
-          "ontarget_scoring_att": 67,
-          "total_scoring_att": 29,
-          "touches_in_opp_box": 69,
+          "ontarget_scoring_att": 66,
+          "total_scoring_att": 27,
+          "touches_in_opp_box": 71,
           "accurate_pass": 3,
-          "total_att_assist": 4,
+          "total_att_assist": 3,
           "won_contest": 6,
           "big_chance_missed": 67,
-          "defensive_contributions": 89,
-          "total_tackle": 77,
+          "defensive_contributions": 91,
+          "total_tackle": 80,
           "effective_clearance": 97,
           "ball_recovery": 3,
-          "poss_won_att_3rd": 30,
+          "poss_won_att_3rd": 33,
           "fouls": 19
         }
       },
@@ -17515,24 +17521,24 @@
           "red_card": 55
         },
         "2026/2027": {
-          "goals": 18,
-          "_goals_and_goal_assist": 14,
+          "goals": 19,
+          "_goals_and_goal_assist": 13,
           "mins_played": 19,
-          "goals_per_90": 42,
-          "ontarget_scoring_att": 42,
-          "total_scoring_att": 56,
-          "touches_in_opp_box": 64,
+          "goals_per_90": 43,
+          "ontarget_scoring_att": 41,
+          "total_scoring_att": 57,
+          "touches_in_opp_box": 65,
           "accurate_pass": 69,
           "accurate_long_balls": 78,
           "won_contest": 34,
-          "defensive_contributions": 40,
+          "defensive_contributions": 39,
           "total_tackle": 32,
           "interception": 64,
           "effective_clearance": 32,
           "ball_recovery": 88,
           "poss_won_att_3rd": 44,
-          "fouls": 28,
-          "yellow_card": 50
+          "fouls": 27,
+          "yellow_card": 51
         }
       },
       "career": [
@@ -17691,24 +17697,24 @@
           "goal_assist": 55,
           "_goals_and_goal_assist": 62,
           "rating": 68,
-          "mins_played": 28,
-          "goals_per_90": 86,
-          "ontarget_scoring_att": 84,
-          "total_scoring_att": 97,
+          "mins_played": 26,
+          "goals_per_90": 90,
+          "ontarget_scoring_att": 87,
+          "total_scoring_att": 94,
           "touches_in_opp_box": 100,
           "accurate_pass": 39,
           "big_chance_created": 82,
-          "total_att_assist": 43,
-          "big_chance_missed": 50,
-          "defensive_contributions": 66,
-          "total_tackle": 41,
+          "total_att_assist": 40,
+          "big_chance_missed": 52,
+          "defensive_contributions": 67,
+          "total_tackle": 44,
           "interception": 52,
           "effective_clearance": 87,
           "outfielder_block": 33,
-          "ball_recovery": 14,
-          "poss_won_att_3rd": 47,
+          "ball_recovery": 13,
+          "poss_won_att_3rd": 50,
           "fouls": 13,
-          "yellow_card": 83
+          "yellow_card": 85
         }
       },
       "career": [
@@ -17800,7 +17806,7 @@
       "dateOfBirth": "1994-10-22",
       "positionCode": "CAM,RB,RW,CM",
       "marketValue": 112006,
-      "yellowCards": 1,
+      "yellowCards": 2,
       "redCards": 0,
       "injury": null,
       "detailedStats": {
@@ -17827,7 +17833,7 @@
         "interception": 0.5,
         "effective_clearance": 0.8,
         "fouls": 1.3,
-        "yellow_card": 1.0
+        "yellow_card": 2.0
       },
       "starts": 17,
       "subsIn": 0,
@@ -17859,7 +17865,7 @@
           "ball_recovery": 6.5,
           "poss_won_att_3rd": 0.6,
           "fouls": 1.3,
-          "yellow_card": 1.0
+          "yellow_card": 2.0
         },
         "2025/2026": {
           "goals": 1,
@@ -17924,10 +17930,10 @@
           "goal_assist": 88,
           "_goals_and_goal_assist": 85,
           "rating": 94,
-          "mins_played": 94,
-          "goals_per_90": 42,
-          "ontarget_scoring_att": 42,
-          "total_scoring_att": 45,
+          "mins_played": 93,
+          "goals_per_90": 43,
+          "ontarget_scoring_att": 41,
+          "total_scoring_att": 43,
           "touches_in_opp_box": 46,
           "accurate_pass": 67,
           "big_chance_created": 71,
@@ -17935,15 +17941,15 @@
           "accurate_long_balls": 80,
           "won_contest": 84,
           "big_chance_missed": 78,
-          "defensive_contributions": 62,
-          "total_tackle": 69,
+          "defensive_contributions": 63,
+          "total_tackle": 70,
           "interception": 32,
-          "effective_clearance": 61,
+          "effective_clearance": 62,
           "outfielder_block": 84,
           "ball_recovery": 94,
           "poss_won_att_3rd": 72,
-          "fouls": 42,
-          "yellow_card": 84
+          "fouls": 41,
+          "yellow_card": 51
         }
       },
       "bioEn": "",
@@ -18103,20 +18109,20 @@
         "2026/2027": {
           "rating": 77,
           "mins_played": 50,
-          "ontarget_scoring_att": 21,
-          "total_scoring_att": 24,
+          "ontarget_scoring_att": 20,
+          "total_scoring_att": 23,
           "touches_in_opp_box": 27,
-          "accurate_pass": 39,
-          "total_att_assist": 6,
+          "accurate_pass": 40,
+          "total_att_assist": 7,
           "accurate_long_balls": 70,
           "won_contest": 10,
-          "defensive_contributions": 59,
+          "defensive_contributions": 58,
           "total_tackle": 36,
           "interception": 3,
           "effective_clearance": 74,
           "outfielder_block": 85,
           "ball_recovery": 41,
-          "poss_won_att_3rd": 26,
+          "poss_won_att_3rd": 25,
           "fouls": 76,
           "yellow_card": 30
         }
@@ -18249,22 +18255,22 @@
           "red_card": 62
         },
         "2026/2027": {
-          "mins_played": 19,
-          "ontarget_scoring_att": 58,
-          "total_scoring_att": 52,
+          "mins_played": 20,
+          "ontarget_scoring_att": 56,
+          "total_scoring_att": 51,
           "touches_in_opp_box": 32,
-          "accurate_pass": 38,
-          "accurate_long_balls": 43,
-          "won_contest": 28,
-          "defensive_contributions": 68,
+          "accurate_pass": 39,
+          "accurate_long_balls": 44,
+          "won_contest": 27,
+          "defensive_contributions": 67,
           "total_tackle": 13,
           "interception": 1,
           "effective_clearance": 94,
           "outfielder_block": 37,
           "ball_recovery": 3,
           "poss_won_att_3rd": 67,
-          "fouls": 27,
-          "yellow_card": 85,
+          "fouls": 28,
+          "yellow_card": 86,
           "red_card": 54,
           "rating": 19
         }
@@ -18404,9 +18410,9 @@
           "goals": 88,
           "goal_assist": 25,
           "_goals_and_goal_assist": 80,
-          "rating": 75,
-          "mins_played": 55,
-          "goals_per_90": 84,
+          "rating": 74,
+          "mins_played": 53,
+          "goals_per_90": 86,
           "ontarget_scoring_att": 91,
           "total_scoring_att": 98,
           "touches_in_opp_box": 78,
@@ -18415,11 +18421,11 @@
           "total_att_assist": 82,
           "accurate_long_balls": 33,
           "won_contest": 34,
-          "big_chance_missed": 21,
+          "big_chance_missed": 22,
           "defensive_contributions": 10,
-          "total_tackle": 26,
-          "interception": 2,
-          "effective_clearance": 13,
+          "total_tackle": 25,
+          "interception": 1,
+          "effective_clearance": 14,
           "outfielder_block": 22,
           "ball_recovery": 8,
           "error_lead_to_shot": 59,
@@ -18574,7 +18580,7 @@
       "ranksBySeason": {
         "2026/2027": {
           "mins_played": 0,
-          "ontarget_scoring_att": 85,
+          "ontarget_scoring_att": 86,
           "total_scoring_att": 98,
           "touches_in_opp_box": 99,
           "accurate_pass": 32,
@@ -18582,12 +18588,12 @@
           "accurate_long_balls": 65,
           "won_contest": 34,
           "defensive_contributions": 56,
-          "total_tackle": 33,
-          "interception": 87,
-          "effective_clearance": 52,
-          "ball_recovery": 49,
+          "total_tackle": 32,
+          "interception": 88,
+          "effective_clearance": 53,
+          "ball_recovery": 50,
           "poss_won_att_3rd": 44,
-          "fouls": 29
+          "fouls": 27
         }
       },
       "career": [
@@ -18660,7 +18666,7 @@
       "age": 25,
       "dateOfBirth": "2001-03-15",
       "marketValue": 187650,
-      "positionCode": "RB,RWB,RM,CB",
+      "positionCode": "RB,RWB,CB",
       "starts": 18,
       "subsIn": 0,
       "benchUnused": 0,
@@ -18722,25 +18728,25 @@
         "2026/2027": {
           "goals": 37,
           "_goals_and_goal_assist": 23,
-          "rating": 85,
+          "rating": 86,
           "mins_played": 99,
-          "goals_per_90": 11,
-          "ontarget_scoring_att": 21,
-          "total_scoring_att": 24,
-          "touches_in_opp_box": 10,
-          "accurate_pass": 23,
+          "goals_per_90": 15,
+          "ontarget_scoring_att": 20,
+          "total_scoring_att": 23,
+          "touches_in_opp_box": 11,
+          "accurate_pass": 24,
           "total_att_assist": 89,
           "accurate_long_balls": 22,
-          "won_contest": 46,
-          "defensive_contributions": 45,
+          "won_contest": 45,
+          "defensive_contributions": 44,
           "total_tackle": 76,
-          "interception": 71,
-          "effective_clearance": 35,
-          "outfielder_block": 17,
+          "interception": 70,
+          "effective_clearance": 36,
+          "outfielder_block": 16,
           "ball_recovery": 19,
           "poss_won_att_3rd": 67,
           "fouls": 76,
-          "yellow_card": 55
+          "yellow_card": 56
         }
       },
       "career": [
@@ -18920,26 +18926,26 @@
       "ranksBySeason": {
         "2026/2027": {
           "mins_played": 4,
-          "ontarget_scoring_att": 30,
-          "total_scoring_att": 16,
-          "touches_in_opp_box": 42,
-          "accurate_pass": 14,
-          "total_att_assist": 2,
-          "won_contest": 27,
-          "defensive_contributions": 99,
-          "total_tackle": 99,
-          "interception": 98,
-          "effective_clearance": 89,
-          "ball_recovery": 52,
-          "poss_won_att_3rd": 86,
-          "fouls": 9,
-          "yellow_card": 50,
-          "accurate_long_balls": 1
+          "ontarget_scoring_att": 81,
+          "total_scoring_att": 51,
+          "touches_in_opp_box": 93,
+          "accurate_pass": 1,
+          "total_att_assist": 7,
+          "won_contest": 65,
+          "defensive_contributions": 72,
+          "total_tackle": 100,
+          "interception": 90,
+          "effective_clearance": 13,
+          "ball_recovery": 69,
+          "poss_won_att_3rd": 100,
+          "fouls": 1,
+          "yellow_card": 56,
+          "accurate_long_balls": 0
         }
       },
       "age": 23,
       "dateOfBirth": "2003-02-07",
-      "positionCode": "LW",
+      "positionCode": "LB,LW",
       "career": [
         {
           "club": "الزلفي",
@@ -19043,22 +19049,22 @@
           "goals": 88,
           "goal_assist": 88,
           "_goals_and_goal_assist": 93,
-          "rating": 77,
+          "rating": 78,
           "mins_played": 72,
           "goals_per_90": 75,
           "ontarget_scoring_att": 91,
-          "total_scoring_att": 79,
+          "total_scoring_att": 78,
           "touches_in_opp_box": 96,
           "accurate_pass": 7,
           "big_chance_created": 89,
-          "total_att_assist": 86,
-          "accurate_long_balls": 12,
+          "total_att_assist": 85,
+          "accurate_long_balls": 11,
           "won_contest": 73,
           "big_chance_missed": 43,
           "penalty_won": 50,
           "defensive_contributions": 1,
           "total_tackle": 8,
-          "interception": 8,
+          "interception": 7,
           "ball_recovery": 19,
           "poss_won_att_3rd": 72,
           "fouls": 87
@@ -19195,21 +19201,21 @@
           "goals": 38,
           "_goals_and_goal_assist": 36,
           "rating": 44,
-          "mins_played": 25,
-          "goals_per_90": 71,
-          "ontarget_scoring_att": 56,
+          "mins_played": 23,
+          "goals_per_90": 72,
+          "ontarget_scoring_att": 53,
           "total_scoring_att": 70,
-          "touches_in_opp_box": 91,
-          "accurate_pass": 57,
+          "touches_in_opp_box": 87,
+          "accurate_pass": 60,
           "big_chance_created": 48,
-          "total_att_assist": 49,
-          "accurate_long_balls": 44,
+          "total_att_assist": 47,
+          "accurate_long_balls": 42,
           "won_contest": 82,
           "big_chance_missed": 80,
-          "defensive_contributions": 86,
-          "total_tackle": 89,
+          "defensive_contributions": 89,
+          "total_tackle": 91,
           "interception": 65,
-          "effective_clearance": 43,
+          "effective_clearance": 41,
           "ball_recovery": 96,
           "poss_won_att_3rd": 83,
           "fouls": 6,
@@ -19333,26 +19339,26 @@
           "goal_assist": 76,
           "_goals_and_goal_assist": 82,
           "rating": 84,
-          "mins_played": 71,
-          "goals_per_90": 36,
-          "ontarget_scoring_att": 21,
-          "total_scoring_att": 52,
+          "mins_played": 70,
+          "goals_per_90": 41,
+          "ontarget_scoring_att": 20,
+          "total_scoring_att": 51,
           "touches_in_opp_box": 90,
-          "accurate_pass": 1,
+          "accurate_pass": 2,
           "big_chance_created": 25,
           "total_att_assist": 60,
           "accurate_long_balls": 22,
           "won_contest": 10,
-          "big_chance_missed": 19,
+          "big_chance_missed": 18,
           "penalty_won": 48,
-          "defensive_contributions": 59,
-          "total_tackle": 92,
-          "interception": 52,
+          "defensive_contributions": 58,
+          "total_tackle": 91,
+          "interception": 50,
           "effective_clearance": 40,
-          "outfielder_block": 17,
+          "outfielder_block": 16,
           "ball_recovery": 28,
-          "poss_won_att_3rd": 26,
-          "fouls": 5,
+          "poss_won_att_3rd": 25,
+          "fouls": 6,
           "yellow_card": 13
         }
       },
@@ -19452,15 +19458,15 @@
         "2026/2027": {
           "rating": 77,
           "mins_played": 97,
-          "ontarget_scoring_att": 58,
+          "ontarget_scoring_att": 56,
           "total_scoring_att": 79,
-          "touches_in_opp_box": 19,
-          "accurate_pass": 59,
+          "touches_in_opp_box": 20,
+          "accurate_pass": 60,
           "big_chance_created": 25,
           "total_att_assist": 60,
           "accurate_long_balls": 87,
-          "won_contest": 55,
-          "big_chance_missed": 65,
+          "won_contest": 54,
+          "big_chance_missed": 64,
           "defensive_contributions": 52,
           "total_tackle": 40,
           "interception": 22,
@@ -19469,9 +19475,9 @@
           "ball_recovery": 26,
           "penalty_conceded": 54,
           "error_lead_to_shot": 60,
-          "poss_won_att_3rd": 26,
-          "fouls": 64,
-          "yellow_card": 55
+          "poss_won_att_3rd": 25,
+          "fouls": 66,
+          "yellow_card": 56
         }
       },
       "age": 23,
@@ -20055,6 +20061,56 @@
         "period": "1987 - 2001",
         "pos": "مدافع"
       }
+    },
+    {
+      "id": "fm-1904256",
+      "num": "--",
+      "first": "مارلون",
+      "last": "",
+      "firstEn": "Marlon",
+      "lastEn": "",
+      "group": "خط الهجوم",
+      "groupEn": "Forwards",
+      "pos": "الهجوم",
+      "nat": "البرازيل",
+      "photo": "",
+      "bio": "",
+      "fotmobId": 1904256,
+      "joined": "2026/27",
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "appearances": 0,
+      "starts": 0,
+      "subsIn": 0,
+      "benchUnused": 0,
+      "stats": "0 مباراة (0 أساسي)",
+      "statsEn": "0 apps (0 starts)",
+      "age": 21,
+      "dateOfBirth": "2005-03-17",
+      "statsBySeason": {
+        "2026/2027": {
+          "mins_played": 18.0
+        }
+      },
+      "ranksBySeason": {
+        "2026/2027": {
+          "mins_played": 0
+        }
+      },
+      "detailedStats": {
+        "mins_played": 18.0
+      },
+      "minutes": 18,
+      "career": [
+        {
+          "club": "الزلفي",
+          "period": "2026 - الآن"
+        }
+      ],
+      "trophies": [],
+      "rating": ""
     }
   ],
   "videos": [
@@ -21391,25 +21447,25 @@
         "club": "الجبلين",
         "logo": "./assets/ext/c-28905.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 10,
         "d": 4,
-        "l": 2,
-        "gf": 22,
-        "ga": 12,
-        "gd": 10,
+        "l": 3,
+        "gf": 23,
+        "ga": 14,
+        "gd": 9,
         "pts": 34,
         "form": [
           "W",
           "W",
-          "W",
           "L",
-          "D"
+          "D",
+          "L"
         ],
         "clubEn": "Al Jabalain",
         "next": {
-          "club": "ضمك",
-          "logo": "./assets/ext/c-24241.png"
+          "club": "العلا",
+          "logo": "./assets/ext/c-89752.png"
         }
       },
       {
@@ -21466,6 +21522,32 @@
       },
       {
         "pos": 5,
+        "club": "ضمك",
+        "logo": "./assets/ext/c-24241.png",
+        "isZulfi": false,
+        "p": 17,
+        "w": 8,
+        "d": 6,
+        "l": 3,
+        "gf": 28,
+        "ga": 20,
+        "gd": 8,
+        "pts": 30,
+        "form": [
+          "D",
+          "L",
+          "D",
+          "W",
+          "W"
+        ],
+        "clubEn": "Damac FC",
+        "next": {
+          "club": "الصقر",
+          "logo": "./assets/ext/c-55669.png"
+        }
+      },
+      {
+        "pos": 6,
         "club": "الأنوار",
         "logo": "./assets/ext/c-57363.png",
         "isZulfi": false,
@@ -21488,32 +21570,6 @@
         "next": {
           "club": "البكيرية",
           "logo": "./assets/ext/c-55798.png"
-        }
-      },
-      {
-        "pos": 6,
-        "club": "ضمك",
-        "logo": "./assets/ext/c-24241.png",
-        "isZulfi": false,
-        "p": 16,
-        "w": 7,
-        "d": 6,
-        "l": 3,
-        "gf": 26,
-        "ga": 19,
-        "gd": 7,
-        "pts": 27,
-        "form": [
-          "W",
-          "D",
-          "L",
-          "D",
-          "W"
-        ],
-        "clubEn": "Damac FC",
-        "next": {
-          "club": "الجبلين",
-          "logo": "./assets/ext/c-28905.png"
         }
       },
       {
@@ -63549,7 +63605,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798649214534,
+  "_updatedAt": 1798728382329,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
@@ -63564,6 +63620,7 @@
     "1838550",
     "1854173",
     "1898658",
+    "1904256",
     "1909844",
     "1910785",
     "1911258",
