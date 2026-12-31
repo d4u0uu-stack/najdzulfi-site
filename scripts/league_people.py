@@ -32,6 +32,7 @@ def player_facts(pid, fetch, next_data):
 
 
 FACE_SCALE = 1.12  # مربع الكشف هنا أكبر قليلًا من مقاسات الصور المحفوظة
+FACE_SHIFT = .022  # ومنتصفه أعلى قليلًا
 
 
 def small_squad_photos(data, root):
@@ -76,7 +77,7 @@ def squad_faces(data, root):
         found = [b for b in finder.detectMultiScale(im, 1.05, 6, minSize=(w // 8, w // 8)) if b[1] + b[3] / 2 < h * .6]
         if len(found):
             x, y, bw, bh = max(found, key=lambda b: b[2])
-            faces[f.stem] = [round(float(x + bw / 2) / w, 3), round(float(y + bh / 2) / h, 3), round(float(bh) / h / FACE_SCALE, 3)]
+            faces[f.stem] = [round(float(x + bw / 2) / w, 3), round(float(y + bh / 2) / h + FACE_SHIFT, 3), round(float(bh) / h / FACE_SCALE, 3)]
             print("مكان الوجه", f.name, faces[f.stem])
     path.write_text(json.dumps(faces, separators=(",", ":")), encoding="utf-8")
 
