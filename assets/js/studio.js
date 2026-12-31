@@ -854,6 +854,18 @@
   function wrap(c, t, max) {
     const out = []; t.split("\n").forEach(line => { let cur = ""; line.split(" ").forEach(w => { const n = cur ? cur + " " + w : w; if (c.measureText(n).width > max && cur) { out.push(cur); cur = w; } else cur = n; }); out.push(cur); }); return out;
   }
+  // عنوان بأكثر من سطر: نوزع كلماته حتى تتقارب أطوال الأسطر وما تبقى كلمة لحالها
+  function even(c, t, max) {
+    let out = wrap(c, t, max); const n = out.length; if (n < 2) return out;
+    for (let w = max - 12; w > max * .45; w -= 12) { const l = wrap(c, t, w); if (l.length > n || l.some(q => c.measureText(q).width > w)) break; out = l; }
+    return out;
+  }
+  // أسطر فوق بعض بمسافة متساوية من حد الحرف لحد الحرف، حتى ما تلمس نقاط السطر اللي تحته
+  function stack(c, list, x, gap) {
+    const L = list.filter(q => q[0]).map(([t, px, w, col, g]) => { font(c, px, w); const m = c.measureText(t); return { t, px, w, col, g: g == null ? gap : g, a: m.actualBoundingBoxAscent, d: Math.max(m.actualBoundingBoxDescent, 0) }; });
+    const h = L.reduce((a, q, i) => a + q.a + q.d + (i ? q.g : 0), 0);
+    return { h, at(y) { L.forEach((q, i) => { y += (i ? q.g : 0) + q.a; font(c, q.px, q.w); c.fillStyle = q.col; c.fillText(q.t, x, y); y += q.d; }); return y; } };
+  }
   async function base(cv, size, photo, ph) {
     const [W, H] = SIZES[size]; cv.width = W; cv.height = H;
     const c = cv.getContext("2d"); c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic";
@@ -906,10 +918,9 @@
     if (head) { c.save(); rr(c, X - hs, hy, hs, hs, 40); c.clip(); c.fillStyle = c.K.face; c.fillRect(X - hs, hy, hs, hs); cover(c, head, X - hs, hy, hs, hs, 0); c.restore(); }
     const tx = head ? X - hs - 36 : X, room = tx - (wide ? 230 : 64);
     y = st.photo ? (wide ? 150 : size === "story" ? 850 : 520) : hy + 62;
-    font(c, 30, 700); c.fillStyle = c.K.hot; c.fillText([p.pos, /^\d+$/.test(p.num || "") && "رقم " + p.num, p.matches && p.nat, p.matches && p.age + " سنة"].filter(Boolean).join(" · "), tx, y);
-    const nm = edited("_", "name", nameOf(p)), pt = edited("_", "sub", periodTitle(st.period, rows)); fit(c, nm, 78, 900, room, 40); c.fillStyle = c.K.ink; c.fillText(nm, tx, y + 84);
-    fit(c, pt, 32, 700, room, 22); c.fillStyle = c.K.soft; c.fillText(pt, tx, y + 140);
-    y = st.photo ? y + 185 : hy + hs + 46;
+    const nm = edited("_", "name", nameOf(p)), pt = edited("_", "sub", periodTitle(st.period, rows)), tag = [p.pos, /^\d+$/.test(p.num || "") && "رقم " + p.num, p.matches && p.nat, p.matches && p.age + " سنة"].filter(Boolean).join(" · ");
+    const hd = stack(c, [[tag, fit(c, tag, 32, 700, room, 20), 700, c.K.hot], [nm, fit(c, nm, 80, 900, room, 40), 900, c.K.ink], [pt, fit(c, pt, 34, 700, room, 22), 700, c.K.soft]], tx, 26);
+    if (st.photo) y = hd.at(y - 30) + 44; else { hd.at(hy + (hs - hd.h) / 2); y = hy + hs + 46; }
     if (st.period === "match" && rows[0]) {
       const x = rows[0].x, bh = 84; glass(c, 64, y, W - 128, bh, 24, "232,95,18");
       const line = `${x.club ? x.club + ": " : ""}${resultWords(x)}${x.round ? ` · الجولة ${x.round}` : ""}${a.rating ? ` · التقييم ${a.rating.toFixed(1)}` : ""}`; fit(c, line, 34, 800, W - 190, 22); c.fillStyle = c.K.on; c.textAlign = "center"; c.fillText(line, W / 2, y + 55); c.textAlign = "right"; y += bh + 24;
@@ -1007,8 +1018,8 @@
       room = W - 64 - 64 - pw - 40; headH = ph + 24; inside(c, logo, X - 52, y + 44, 116); y += 112;
       if ((one || who) && !st.photo) { headH += 14; const n = one ? one.n : nameOf(who); fit(c, n, 28, 800, pw - 40, 14); const w = Math.max(150, c.measureText(n).width + 44); rr(c, 64 + pw / 2 - w / 2, top + ph - 30, w, 52, 26); c.fillStyle = ORANGE; c.fill(); c.textAlign = "center"; c.fillStyle = INK; c.fillText(n, 64 + pw / 2, top + ph + 6); c.textAlign = "right"; }
     } else inside(c, logo, 64 + 62, top + 52, 128);
-    let tp = wide ? 46 : 54, tl; do { font(c, tp, 900); tl = wrap(c, P.title, room); } while (tl.length > (pic ? 3 : 2) && (tp -= 2) > 26); c.fillStyle = INK; tl.forEach(l => { c.fillText(l, X, y + tp); y += tp * 1.34; });
-    if (P.sub) { fit(c, P.sub, 30, 800, room, 18); c.fillStyle = "#D9640F"; c.fillText(P.sub, X, y + 32); y += 48; }
+    let tp = wide ? 46 : 54, tl; do { font(c, tp, 900); tl = even(c, P.title, room); } while (tl.length > (pic ? 3 : 2) && (tp -= 2) > 26); c.fillStyle = INK; tl.forEach(l => { c.fillText(l, X, y + tp); y += tp * 1.34; });
+    if (P.sub) { fit(c, P.sub, 30, 800, room, 18); c.fillStyle = "#D9640F"; c.fillText(P.sub, X, y + 40); y += 58; }
     const B = P.blocks, framed = B.length > 0 && B.every(b => b.p); y = Math.max(y + 14, top + headH) + (framed ? 34 : 0); const bottom = H - (story ? 250 : 104) - (framed ? 34 : 0), clubs = B.filter(b => b.rows && b.h && clubIn(b.h)), split = clubs.length === 2;
     if (split) clubs.forEach(b => b.rows.forEach(r => { if (r.v) r.v = r.v.replace(/^(\d+) أهداف$|^(\d+) هدفًا$/, "$1$2").replace(/^هدفان$/, "2").replace(/^هدف واحد$/, "1"); }));
     // أعمدة: بطاقتا الفريقين جنب بعض، والعريض يوزع البطاقات على عمودين
@@ -1055,25 +1066,30 @@
       const t = Object.values(bin).sort((p, z) => z.length - p.length)[0]; if (t && t.length > 25) out = `hsl(${t[0]},75%,68%)`; } catch (e) {} return tones[club] = out;
   }
   // نماذج «على صورة»: نفس الكلام بترتيبات مختلفة، والخلفية يختارها المشرف
-  const TPLS = [["mid", "وسط"], ["side", "يمين"], ["rows", "صفوف"], ["panel", "صورة ولوحة"], ["show", "غلاف البرامج"]];
+  const TPLS = [["show", "غلاف البرامج (المعتمد)"], ["mid", "على الصورة"], ["side", "بخط برتقالي"], ["rows", "صفوف ملونة"], ["panel", "صورة ولوحة"]];
   const BGS = [["pitch", "ملعب الزلفي", "./assets/zulfi_stadium_pitch.jpg"], ["night", "ملعب محايد", "./assets/match-bg.svg"], ["train", "التدريبات", "./assets/zulfi_media_2.jpg"], ["stand", "المدرجات", "./assets/facility-stadium.webp"], ["green", "أخضر", ""], ["dark", "أسود", ""]];
+  // كل نموذج يحتفظ بخلفيته، وألوان نموذج الصفوف محفوظة في الجهاز
+  const tplOf = () => S().tpl || "show", bgOf = () => (S().bgs || {})[tplOf()] || { show: "train", mid: "pitch", side: "night", rows: "green", panel: "stand" }[tplOf()];
+  const INKS = [["bg", "الخلفية", "#0F4A2C"], ["box", "الصفوف", "#2A5F45"], ["hot", "الأرقام والخط", "#FFB070"], ["text", "الكلام", "#FFFFFF"]];
+  const inks = () => { if (!S().inks) { try { S().inks = JSON.parse(localStorage.getItem("nz_rows_inks")) || {}; } catch (e) { S().inks = {}; } } return S().inks; };
+  const isLight = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 150; };
   const SEGS = ["", "الطواحين بالأرقام", "ما قبل المواجهة", "ما بعد المواجهة", "تحت المجهر", "none"];
   async function drawPhoto(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "alphabetic";
-    const tpl = st.tpl || "mid", light = ["panel", "show"].includes(tpl), P = parse(lookText()), bk = BGS.find(b => b[0] === (st.bg || "pitch")) || BGS[0], src = st.photo || bk[2], bg = src ? await img(src) : null, focus = st.photo ? .2 : .5;
-    const plain = (x, y, w, h) => { const g = c.createLinearGradient(x, y, x + w, y + h); (bk[0] === "green" ? ["#0F4A2C", "#07180F"] : ["#1B1B20", "#08080A"]).forEach((q, i) => g.addColorStop(i, q)); c.fillStyle = g; c.fillRect(x, y, w, h); }, back = (x, y, w, h) => { plain(x, y, w, h); if (bg) cover(c, bg, x, y, w, h, focus); };
+    const tpl = tplOf(), P = parse(lookText()), bk = BGS.find(b => b[0] === bgOf()) || BGS[0], ink = tpl === "rows" ? inks() : {}, flatBg = ink.bg && !st.photo && !bk[2] ? ink.bg : "", day = !!flatBg && isLight(flatBg), onBg = ink.text || (day ? INK : "#fff"), onBox = ink.text || (ink.box ? isLight(ink.box) ? INK : "#fff" : onBg), hotC = ink.hot || (day || (ink.box && isLight(ink.box)) ? "#B84A06" : "#FFB070"), src = st.photo || bk[2], bg = src ? await img(src) : null, focus = st.photo ? .2 : .5;
+    const plain = (x, y, w, h) => { if (flatBg) { c.fillStyle = flatBg; c.fillRect(x, y, w, h); return; } const g = c.createLinearGradient(x, y, x + w, y + h); (bk[0] === "green" ? ["#0F4A2C", "#07180F"] : ["#1B1B20", "#08080A"]).forEach((q, i) => g.addColorStop(i, q)); c.fillStyle = g; c.fillRect(x, y, w, h); }, back = (x, y, w, h) => { plain(x, y, w, h); if (bg) cover(c, bg, x, y, w, h, focus); };
     const shade = (x, y, w, h, stops) => { if (!bg) return; const g = c.createLinearGradient(0, y, 0, y + h); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(8,8,11,${a})`)); c.fillStyle = g; c.fillRect(x, y, w, h); };
     const top = story ? 150 : 48, bottom = H - (story ? 170 : 52), logo = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo), X = W - 64;
     const n = nextInfo(), txt = P.title + " " + P.sub, art = state.dbTab === "articles" ? st.art === "deep" ? st.deep || "evo" : st.art : "", key = isTw() ? tweet()[0] : state.dbTab === "today" ? (dayTweets(st.day || 0)[st.dayPick || 0] || {}).key : "", before = n.real && (state.dbTab === "prematch" || NEXT_KEYS.concat(TAG_ONLY, ["preview", "scout"]).includes(art || key) || (state.dbTab === "clubs")), after = art === "match" || ["result", "mstats", "mhalf", "best1", "match"].includes(key), last = appearances().matches[0];
     const seg = st.seg === "none" ? "" : st.seg || (state.dbTab === "preds" ? "توقعات الطواحين" : before ? "ما قبل المواجهة" : after ? "ما بعد المواجهة" : "الطواحين بالأرقام");
     const opp = leagueClubsAll().find(o => o !== ZULFI && txt.includes(o)), names_ = [[ZULFI, "#FF7A2E"], ["الطواحين", "#FF7A2E"]].concat(opp ? [[opp, await toneOf(opp)]] : []);
     // سطر تتلون فيه أسماء الفرق، يبدأ من حده الأيمن
-    const colored = (l, right, y) => { const marks = new Array(l.length).fill(""); names_.forEach(([t, z]) => { let i = -1; while ((i = l.indexOf(t, i + 1)) >= 0) for (let j = i; j < i + t.length; j++) marks[j] = z; }); let x = right, p = 0; c.textAlign = "right"; l.split(" ").forEach(w => { c.fillStyle = marks[p + Math.min(1, w.length - 1)] || "#fff"; c.fillText(w, x, y); x -= c.measureText(w + " ").width; p += w.length + 1; }); };
+    const colored = (l, right, y) => { const marks = new Array(l.length).fill(""); names_.forEach(([t, z]) => { let i = -1; while ((i = l.indexOf(t, i + 1)) >= 0) for (let j = i; j < i + t.length; j++) marks[j] = z; }); let x = right, p = 0; c.textAlign = "right"; l.split(" ").forEach(w => { c.fillStyle = (!ink.text && !flatBg && marks[p + Math.min(1, w.length - 1)]) || onBg; c.fillText(w, x, y); x -= c.measureText(w + " ").width; p += w.length + 1; }); };
     const say = r => r.t != null ? r.t : r.a != null ? `${r.k}: ${r.a} | ${r.b}` : `${r.k}: ${r.v}`;
     const list = P.blocks.flatMap((b, i) => [...(i ? [null] : []), ...(b.p ? [[b.p]] : [...(b.h ? [[b.h.replace(EMO, "") + ":", 1]] : []), ...(wide && b.rows.length > 2 && P.blocks.length > 2 ? [[b.rows.map(say).join("، ")]] : b.rows.map(r => [say(r)]))])]);
-    const title = (px, area, max) => { let tl; do { font(c, px, 900); tl = wrap(c, spot(c, P.title, 1.4), area); } while (tl.length > max && (px -= 2) > 28); return { tl, px }; };
-    const body = (px, area, room) => { let out, h; do { out = []; list.forEach(q => { if (!q) return out.push(null); font(c, px, q[1] ? 900 : 700); wrap(c, spot(c, q[0], 1.5), area).forEach(t => out.push([t, q[1]])); }); h = out.reduce((a, q) => a + px * (q ? 1.58 : .6), 0); } while (h > room && --px > 14); const tip = document.getElementById("studioTip"); if (tip) tip.hidden = px >= 22; return { out, px, h }; };
-    const write = (B, x, y, col, hot, center) => B.out.forEach(q => { if (!q) { y += B.px * .6; return; } font(c, B.px, q[1] ? 900 : 700); const t = dirFix(q[0]), r = center ? x + c.measureText(t).width / 2 : x; c.textAlign = "right"; c.fillStyle = q[1] ? hot : col; c.fillText(t, r, y + B.px); portraits(c, t, r, y + B.px, B.px); y += B.px * 1.58; });
+    const title = (px, area, max) => { let tl; do { font(c, px, 900); tl = even(c, spot(c, P.title, 1.4), area); } while (tl.length > max && (px -= 2) > 28); return { tl, px }; };
+    const body = (px, area, room) => { let out, h; do { out = []; list.forEach(q => { if (!q) return out.push(null); font(c, px, q[1] ? 900 : 700); wrap(c, spot(c, q[0], 1.5), area).forEach(t => out.push([t, q[1]])); }); h = out.reduce((a, q) => a + px * (q ? 1.72 : .7), 0); } while (h > room && --px > 14); const tip = document.getElementById("studioTip"); if (tip) tip.hidden = px >= 22; return { out, px, h }; };
+    const write = (B, x, y, col, hot) => B.out.forEach(q => { if (!q) { y += B.px * .7; return; } font(c, B.px, q[1] ? 900 : 700); const t = dirFix(q[0]), r = x; c.textAlign = "right"; c.fillStyle = q[1] ? hot : col; c.fillText(t, r, y + B.px); portraits(c, t, r, y + B.px, B.px); y += B.px * 1.72; });
     const pillAt = (x, y, dark) => { if (!seg) return; font(c, 26, 800); const pw = c.measureText(seg).width + 48; rr(c, x - pw, y, pw, 54, 27); c.fillStyle = dark ? INK : CREAM; c.fill(); c.textAlign = "center"; c.fillStyle = dark ? "#fff" : INK; c.fillText(seg, x - pw / 2, y + 36); };
     const pairC = before ? (n.home ? [ZULFI, n.o] : [n.o, ZULFI]) : after ? (last.home ? [ZULFI, last.opp] : [last.opp, ZULFI]) : [ZULFI], cs = await Promise.all(pairC.map(crestOf));
     const crests = (x, y, s, box) => cs.forEach((q, i) => { const xx = x - s - i * (s + 12); if (box) { rr(c, xx, y, s, s, 16); c.fillStyle = CREAM; c.fill(); } inside(c, q, xx + s / 2, y + s / 2, s * (box ? .74 : 1)); });
@@ -1083,31 +1099,31 @@
     if (tpl === "show") { // مثل أغلفة «ما قبل الـ90» في تيك توك: خلفية بيج وصورة بحواف دائرية والعنوان على شريط
       paintLight(c, W, H); inside(c, await inkLogo(INK), 64 + 62, top + 56, 132); c.textAlign = "right"; c.fillStyle = INK; const hd = seg || "طواحين نجد"; fit(c, hd, 58, 900, W - 330, 30); c.fillText(hd, X, top + 58); const sub = P.sub || (before ? `${n.home ? ZULFI : n.o} × ${n.home ? n.o : ZULFI}` : "طواحين نجد"); fit(c, sub, 34, 700, W - 330, 18); c.fillStyle = "#6B5F53"; c.fillText(sub, X, top + 112);
       const y0 = top + (wide ? 140 : 164), bw = W - 128, bh = H - y0 - (story ? 170 : 56); c.save(); rr(c, 64, y0, bw, bh, 36); c.clip(); back(64, y0, bw, bh); shade(64, y0, bw, bh, [[0, .2], [.35, .5], [1, .92]]); c.restore();
-      const T = title(wide ? 52 : 62, bw - 150, 2), th = T.tl.length * T.px * 1.55, B = body(wide ? 32 : 38, bw - 110, bh - th - 190), free = bh - th - B.h - 160; let y = y0 + Math.max(40, free * .7);
-      T.tl.forEach(l => { font(c, T.px, 900); const w = c.measureText(l).width + 40; c.fillStyle = "#FFBF86"; c.fillRect(X - 34 - w, y, w, T.px * 1.45); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X - 54, y + T.px * 1.06); portraits(c, l, X - 54, y + T.px * 1.06, T.px); y += T.px * 1.52; }); y += 22; glow(true); write(B, X - 40, y, "#fff", "#FFBF86"); glow(false);
+      const T = title(wide ? 52 : 62, bw - 150, 2), th = T.tl.length * T.px * 1.55, B = body(wide ? 32 : 38, bw - 110, bh - th - 206), free = bh - th - B.h - 176; let y = y0 + Math.max(40, free * .7);
+      T.tl.forEach(l => { font(c, T.px, 900); const w = c.measureText(l).width + 40; c.fillStyle = "#FFBF86"; c.fillRect(X - 34 - w, y, w, T.px * 1.45); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X - 54, y + T.px * 1.06); portraits(c, l, X - 54, y + T.px * 1.06, T.px); y += T.px * 1.52; }); y += 38; glow(true); write(B, X - 40, y, "#fff", "#FFBF86"); glow(false);
       crests(X - 34, y0 + bh - 104, 74); c.textAlign = "left"; fit(c, tagText, 28, 800, bw - 330, 16); c.fillStyle = "#fff"; c.fillText(tagText, 64 + 34, y0 + bh - 56); c.textAlign = "right"; return;
     }
     if (tpl === "panel") { // صورة فوق ولوحة كريمية تحتها، وفي العريض جنب بعض
       const pw = wide ? 620 : W, ph = wide ? H : story ? 640 : 430, area = wide ? W - pw - 128 : W - 128, x0 = wide ? pw : 0; paintLight(c, W, H); back(0, 0, pw, ph); shade(0, 0, pw, ph, [[0, .45], [.5, .1], [1, .35]]); c.fillStyle = ORANGE; c.fillRect(wide ? pw - 10 : 0, wide ? 0 : ph - 10, wide ? 10 : W, wide ? H : 10); inside(c, logo, 64 + 58, top + 46, 124); if (wide) pillAt(X, top, 1); else pillAt(X, top + 8);
-      const y0 = wide ? top + 84 : ph + 34, end = bottom - 104, T = title(wide ? 48 : 58, area, wide ? 3 : 2), hh = T.tl.length * T.px * 1.34 + (P.sub ? 54 : 0) + 20, B = body(wide ? 32 : 38, area, end - y0 - hh); let y = y0 + Math.max(0, (end - y0 - hh - B.h) * .4);
-      T.tl.forEach(l => { font(c, T.px, 900); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X, y + T.px); portraits(c, l, X, y + T.px, T.px); y += T.px * 1.34; }); if (P.sub) { fit(c, P.sub, 30, 800, area, 18); c.fillStyle = "#C2560A"; c.fillText(P.sub, X, y + 34); y += 54; } y += 20; write(B, X, y, INK, "#17703F");
+      const y0 = wide ? top + 84 : ph + 34, end = bottom - 104, T = title(wide ? 48 : 58, area, wide ? 3 : 2), hh = T.tl.length * T.px * 1.34 + (P.sub ? 58 : 0) + 40, B = body(wide ? 32 : 38, area, end - y0 - hh); let y = y0 + Math.max(0, (end - y0 - hh - B.h) * .4);
+      T.tl.forEach(l => { font(c, T.px, 900); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X, y + T.px); portraits(c, l, X, y + T.px, T.px); y += T.px * 1.34; }); if (P.sub) { fit(c, P.sub, 30, 800, area, 18); c.fillStyle = "#C2560A"; c.fillText(P.sub, X, y + 40); y += 58; } y += 40; write(B, X, y, INK, "#17703F");
       crests(X, bottom - 64, 74); c.textAlign = "left"; fit(c, tagText, 30, 800, area - 200, 16); c.fillStyle = INK; c.fillText(tagText, x0 + 64, bottom - 14); c.textAlign = "right"; return;
     }
-    back(0, 0, W, H); shade(0, 0, W, H, [[0, .78], [.3, .5], [.55, .66], [1, .93]]); if (tpl === "side") { const g = c.createLinearGradient(W, 0, W * .1, 0); g.addColorStop(0, "rgba(8,8,11,.72)"); g.addColorStop(1, "rgba(8,8,11,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-    inside(c, logo, 64 + 58, top + 46, 124); pillAt(X, top + 8); const mid = tpl === "mid", y0 = top + (wide ? 100 : 150), end = bottom - 110;
+    back(0, 0, W, H); shade(0, 0, W, H, [[0, .78], [.3, .5], [.55, .66], [1, .93]]); if (tpl === "side" || tpl === "mid") { const g = c.createLinearGradient(W, 0, W * .1, 0); g.addColorStop(0, "rgba(8,8,11,.72)"); g.addColorStop(1, "rgba(8,8,11,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    inside(c, day ? await inkLogo(INK) : logo, 64 + 58, top + 46, 124); pillAt(X, top + 8, day); const y0 = top + (wide ? 100 : 150), end = bottom - 110;
     if (tpl === "rows") { // كل معلومة في صف زجاجي، والرقم على اليسار
-      const flat = P.blocks.flatMap(b => b.p ? [{ t: b.p }] : [...(b.h ? [{ h: b.h.replace(EMO, "") }] : []), ...b.rows]), T = title(wide ? 50 : 62, W - (wide ? 420 : 128), 2), hh = T.tl.length * T.px * 1.3 + (P.sub ? 54 : 0) + 18, two = wide && flat.length > 4 && !flat.some(r => r.h), cols = two ? 2 : 1, w = (W - 128 - (cols - 1) * 16) / cols; let k = 1.25, hs; const long = r => r.t != null || (r.v && r.v.length > 20);
+      const flat = P.blocks.flatMap(b => b.p ? [{ t: b.p }] : [...(b.h ? [{ h: b.h.replace(EMO, "") }] : []), ...b.rows]), T = title(wide ? 50 : 62, W - (wide ? 420 : 128), 2), hh = T.tl.length * T.px * 1.3 + (P.sub ? 60 : 0) + 36, two = wide && flat.length > 4 && !flat.some(r => r.h), cols = two ? 2 : 1, w = (W - 128 - (cols - 1) * 16) / cols; let k = 1.25, hs; const long = r => r.t != null || (r.v && r.v.length > 20);
       const rowH = r => { if (r.h) return 58 * k; if (!long(r)) return 74 * k; font(c, 30 * k, 700); return wrap(c, spot(c, say(r), 1.5), w - 60).length * 44 * k + 26 * k; }; const lay = () => { hs = flat.map(rowH); let t = 0; for (let i = 0; i < flat.length; i += cols) t += Math.max(...hs.slice(i, i + cols)) + 10; return t; }; while (lay() > end - y0 - hh && k > .4) k -= .02; const tot = lay(); const tip = document.getElementById("studioTip"); if (tip) tip.hidden = k > .62;
-      let y = y0 + Math.max(0, (end - y0 - hh - tot) * .5); glow(true); T.tl.forEach(l => { font(c, T.px, 900); colored(l, X, y + T.px); portraits(c, l, X, y + T.px, T.px); y += T.px * 1.3; }); if (P.sub) { fit(c, P.sub, 30, 800, W - 128, 18); c.fillStyle = CREAM; c.textAlign = "right"; c.fillText(P.sub, X, y + 36); y += 54; } y += 18; glow(false);
-      for (let i = 0; i < flat.length; i += cols) { const h = Math.max(...hs.slice(i, i + cols)); flat.slice(i, i + cols).forEach((r, j) => { const x = X - w - j * (w + 16); c.textAlign = "right"; if (r.h) { font(c, 32 * k, 900); c.fillStyle = "#FF9A5A"; c.fillText(r.h, x + w - 6, y + 40 * k); return; } rr(c, x, y, w, h, 18 * k); c.fillStyle = "rgba(255,255,255,.13)"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "rgba(255,255,255,.22)"; c.stroke(); c.fillStyle = ORANGE; rr(c, x + w - 8, y + 12 * k, 8, h - 24 * k, 4); c.fill();
-          if (long(r)) { font(c, 30 * k, 700); c.fillStyle = "#fff"; wrap(c, spot(c, say(r), 1.5), w - 60).map(dirFix).forEach((l, q) => { const b = y + 13 * k + (q + .74) * 44 * k; c.textAlign = "right"; c.fillText(l, x + w - 28, b); portraits(c, l, x + w - 28, b, 30 * k); }); return; }
-          const v = r.a != null ? `${r.a} | ${r.b}` : /^\d+-\d+ \p{L}/u.test(r.v) ? "\u061C" + r.v : r.v, ar = /\p{L}/u.test(v), t = spot(c, r.k, 1.5); c.direction = ar || r.a != null ? "rtl" : "ltr"; c.textAlign = "left"; const vf = fit(c, v, Math.round(38 * k), 900, w * .42, 14); c.fillStyle = "#FFB070"; c.fillText(v, x + 28, y + h / 2 + vf * .35); const vw = c.measureText(v).width; c.direction = "rtl"; c.textAlign = "right"; const f = fit(c, t, Math.round(32 * k), 800, w - vw - 90, 13); c.fillStyle = "#fff"; c.fillText(dirFix(t), x + w - 28, y + h / 2 + f * .35); portraits(c, t, x + w - 28, y + h / 2 + f * .35, f); }); y += h + 10; }
+      let y = y0 + Math.max(0, (end - y0 - hh - tot) * .5); glow(!day); T.tl.forEach(l => { font(c, T.px, 900); colored(l, X, y + T.px); portraits(c, l, X, y + T.px, T.px); y += T.px * 1.3; }); if (P.sub) { fit(c, P.sub, 30, 800, W - 128, 18); c.fillStyle = ink.text || (day ? INK : CREAM); c.textAlign = "right"; c.fillText(P.sub, X, y + 42); y += 60; } y += 36; glow(false);
+      for (let i = 0; i < flat.length; i += cols) { const h = Math.max(...hs.slice(i, i + cols)); flat.slice(i, i + cols).forEach((r, j) => { const x = X - w - j * (w + 16); c.textAlign = "right"; if (r.h) { font(c, 32 * k, 900); c.fillStyle = ink.hot || (day ? "#B84A06" : "#FF9A5A"); c.fillText(r.h, x + w - 6, y + 40 * k); return; } rr(c, x, y, w, h, 18 * k); c.fillStyle = ink.box || (day ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.13)"); c.fill(); if (!ink.box) { c.lineWidth = 1.5; c.strokeStyle = day ? "rgba(0,0,0,.14)" : "rgba(255,255,255,.22)"; c.stroke(); } if (!flatBg || ink.hot !== flatBg) { c.fillStyle = ink.hot || ORANGE; rr(c, x + w - 8, y + 12 * k, 8, h - 24 * k, 4); c.fill(); }
+          if (long(r)) { font(c, 30 * k, 700); c.fillStyle = onBox; wrap(c, spot(c, say(r), 1.5), w - 60).map(dirFix).forEach((l, q) => { const b = y + 13 * k + (q + .74) * 44 * k; c.textAlign = "right"; c.fillText(l, x + w - 28, b); portraits(c, l, x + w - 28, b, 30 * k); }); return; }
+          const v = r.a != null ? `${r.a} | ${r.b}` : /^\d+-\d+ \p{L}/u.test(r.v) ? "\u061C" + r.v : r.v, ar = /\p{L}/u.test(v), t = spot(c, r.k, 1.5); c.direction = ar || r.a != null ? "rtl" : "ltr"; c.textAlign = "left"; const vf = fit(c, v, Math.round(38 * k), 900, w * .42, 14); c.fillStyle = hotC; c.fillText(v, x + 28, y + h / 2 + vf * .35); const vw = c.measureText(v).width; c.direction = "rtl"; c.textAlign = "right"; const f = fit(c, t, Math.round(32 * k), 800, w - vw - 90, 13); c.fillStyle = onBox; c.fillText(dirFix(t), x + w - 28, y + h / 2 + f * .35); portraits(c, t, x + w - 28, y + h / 2 + f * .35, f); }); y += h + 10; }
     } else {
-      const area = mid ? W - (wide ? 260 : 150) : W - (wide ? 420 : 190), T = title(wide ? 58 : story ? 78 : 70, area, wide ? 2 : 3), hh = T.tl.length * T.px * 1.3 + (P.sub ? 58 : 0) + 24, B = body(wide ? 34 : 40, area, end - y0 - hh); let y = y0 + Math.max(0, (end - y0 - hh - B.h) * (st.photo ? .9 : .5)); const cx = W / 2, xr = X - 34, y1 = y; glow(true);
-      T.tl.forEach(l => { font(c, T.px, 900); const r = mid ? cx + c.measureText(l).width / 2 : xr; colored(l, r, y + T.px); portraits(c, l, r, y + T.px, T.px); y += T.px * 1.3; }); if (P.sub) { fit(c, P.sub, 32, 800, area, 18); c.textAlign = mid ? "center" : "right"; c.fillStyle = CREAM; c.fillText(P.sub, mid ? cx : xr, y + 38); y += 58; } y += 24; write(B, mid ? cx : xr, y, "#F4F4F6", "#FF7A2E", mid); glow(false);
-      if (!mid) { c.fillStyle = ORANGE; rr(c, X - 10, y1 + 12, 10, hh + B.h - 12, 5); c.fill(); }
+      const area = W - (wide ? 420 : 190), T = title(wide ? 58 : story ? 78 : 70, area, wide ? 2 : 3), hh = T.tl.length * T.px * 1.3 + (P.sub ? 62 : 0) + 44, B = body(wide ? 34 : 40, area, end - y0 - hh); let y = y0 + Math.max(0, (end - y0 - hh - B.h) * (st.photo ? .9 : .5)); const xr = tpl === "side" ? X - 34 : X, y1 = y; glow(true);
+      T.tl.forEach(l => { font(c, T.px, 900); colored(l, xr, y + T.px); portraits(c, l, xr, y + T.px, T.px); y += T.px * 1.3; }); if (P.sub) { fit(c, P.sub, 32, 800, area, 18); c.textAlign = "right"; c.fillStyle = CREAM; c.fillText(P.sub, xr, y + 44); y += 62; } y += 44; write(B, xr, y, "#F4F4F6", "#FF7A2E"); glow(false);
+      if (tpl === "side") { c.fillStyle = ORANGE; rr(c, X - 10, y1 + 12, 10, hh + B.h - 12, 5); c.fill(); }
     }
-    crests(X, bottom - 60, 74, true); footer("#fff");
+    crests(X, bottom - 60, 74, true); footer(onBg);
   }
   let drawNo = 0;
   async function draw() {
@@ -2014,15 +2030,15 @@
   }
   function matchOpts(list, cur) { return list.map(x => opt(x.m.id, `${x.home ? (x.club || ZULFI) + " × " + x.opp : x.opp + " × " + (x.club || ZULFI)}، ${x.m.date}`, x.m.id === cur)).join(""); }
   function preview() {
-    const st = S();
+    const st = S(), upload = `<label class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold border ${st.photo ? "border-[#E85F12] bg-[#E85F12] text-black" : "border-[#34343D] bg-[#212127] text-[#D1D5DB]"} flex items-center cursor-pointer">${st.photo ? "تغيير صورة الخلفية" : "صورة خلفية من جهازك"}<input type="file" accept="image/*" class="hidden" onchange="nzStudio.photo(this)" /></label>${st.photo ? chip(false, "nzStudio.set('photo','')", "حذف الصورة") : ""}`;
     return `<div class="ittihad-card p-4 sm:p-5 space-y-4">
       <div>${lab("شكل الصورة")}<div class="flex flex-wrap gap-2">${(ART() ? [["art", ART()], ...LOOKS] : LOOKS).map(([k, t]) => chip(look() === k, `nzStudio.look('${k}')`, t)).join("")}</div></div>
-      ${look() === "photo" && !isTable() ? `<div>${lab("النموذج")}<div class="flex flex-wrap gap-2">${TPLS.map(([k, t]) => chip((st.tpl || "mid") === k, `nzStudio.set('tpl','${k}')`, t)).join("")}</div></div>
-      <div>${lab("الخلفية")}<div class="flex flex-wrap gap-2">${BGS.map(([k, t]) => chip(!st.photo && (st.bg || "pitch") === k, `nzStudio.bg('${k}')`, t)).join("")}</div></div>
+      ${look() === "photo" && !isTable() ? `<div>${lab("النموذج")}<div class="flex flex-wrap gap-2">${TPLS.map(([k, t]) => chip(tplOf() === k, `nzStudio.set('tpl','${k}')`, t)).join("")}</div></div>
+      <div>${lab("الخلفية")}<div class="flex flex-wrap gap-2">${BGS.map(([k, t]) => chip(!st.photo && bgOf() === k, `nzStudio.bg('${k}')`, t)).join("")}${upload}</div></div>${tplOf() === "rows" ? `
+      <div>${lab("ألوانك")}<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${INKS.map(([k, t, d]) => `<label class="min-h-[48px] px-3 rounded-xl text-xs font-bold border border-[#34343D] bg-[#212127] text-[#D1D5DB] flex items-center justify-between gap-2 cursor-pointer">${t}<input type="color" value="${esc(inks()[k] || d)}" oninput="nzStudio.ink('${k}',this.value)" onchange="nzStudio.ink('${k}',this.value,1)" style="width:34px;height:30px;min-height:0;padding:0;border:0;background:none;flex:none" /></label>`).join("")}</div>${Object.keys(inks()).length ? `<div class="mt-2">${chip(false, "nzStudio.ink()", "رجّع الألوان الأصلية")}</div>` : ""}</div>` : ""}
       <div>${lab("اسم الفقرة على الصورة")}<div class="flex flex-wrap gap-2">${SEGS.map(k => chip((st.seg || "") === k, `nzStudio.set('seg','${k}')`, k === "none" ? "بدون" : k || "تلقائي")).join("")}</div></div>` : look() === "glass" && state.dbTab !== "pstats" ? "" : `<div>${lab("شارة أسفل الصورة")}<div class="flex flex-wrap gap-2">${[["", "بدون"], ["round", "رقم الجولة"], ["season", "الموسم"]].map(([k, t]) => chip(tagMode() === k, `nzStudio.set('tag','${k}')`, t)).join("")}</div></div>`}
       <div class="flex flex-wrap gap-2">${Object.entries(SIZES).map(([k, v]) => chip(st.size === k, `nzStudio.set('size','${k}')`, v[2])).join("")}
-        <label class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold border border-[#34343D] bg-[#212127] text-[#D1D5DB] flex items-center cursor-pointer">${st.photo ? "تغيير صورة الخلفية" : "صورة خلفية من جهازك"}<input type="file" accept="image/*" class="hidden" onchange="nzStudio.photo(this)" /></label>
-        ${st.photo ? chip(false, "nzStudio.set('photo','')", "حذف الصورة") : ""}</div>
+        ${look() === "photo" && !isTable() ? "" : upload}</div>
       <canvas id="studioCanvas" role="img" aria-label="معاينة الصورة" class="block w-full mx-auto rounded-xl bg-[#0B0B0E]" style="aspect-ratio:${SIZES[st.size][0]}/${SIZES[st.size][1]};max-width:${st.size === "wide" ? 640 : st.size === "story" ? 330 : 440}px"></canvas>
       <button type="button" onclick="nzStudio.download()" class="w-full min-h-[48px] btn-nz-solid text-sm">تنزيل الصورة</button></div>`;
   }
@@ -2106,7 +2122,12 @@
       if (["player", "art", "artPeriod", "artMatch", "seed", "scope", "deep", "club"].includes(k)) { st.text = null; if (k !== "seed") st.off = {}; }
       render();
     },
-    bg(k) { const st = S(); st.bg = k; st.photo = ""; render(); },
+    bg(k) { const st = S(); st.bgs = { ...st.bgs, [tplOf()]: k }; st.photo = ""; render(); },
+    // لون من ألوان نموذج الصفوف. بلا مفتاح يرجع الألوان الأصلية
+    ink(k, v, done) {
+      const st = S(); if (!k) st.inks = {}; else { inks()[k] = v; if (k === "bg") { st.photo = ""; if (bgOf() !== "dark") st.bgs = { ...st.bgs, rows: "green" }; } }
+      try { localStorage.setItem("nz_rows_inks", JSON.stringify(st.inks)); } catch (e) {} if (!k || done) render(); else draw();
+    },
     edit(k, f, v) { const st = S(), e = st.edit = st.edit || {}; (e[k] = e[k] || {})[f] = v; const t = document.getElementById("studioText"); if (t) t.value = statsText(); clearTimeout(typing); typing = setTimeout(draw, 400); },
     look(k) { const st = S(); st.looks = { ...(st.looks || {}), [state.dbTab]: k }; render(); },
     key(k) {

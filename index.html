@@ -1333,11 +1333,13 @@ footer{background:var(--m-bg)!important}
     // بطاقة المباراة الكبيرة: القادمة، آخر نتيجة، ورأس صفحة المباراة
     function matchCard({ m, h1, title, score, bg, date, place, countdown, live, time, buttons }) {
       const T = h1 ? "h1" : "h2";
+      // على أرضنا صورة ملعب الزلفي، وبرا أرضنا خلفية محايدة. والاثنتان تتغيران من صفحة الصور في اللوحة
+      const cfg = APP_DATA.siteConfig || {}, ours = m.home === "الزلفي" || m.home === "Al-Zulfi", own = bg || (ours ? cfg.matchHeroImg : cfg.matchAwayImg);
       const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2.5">${getTeamCrestOrLogo(name || "", logo, badge, 68)}<span class="font-extrabold text-base sm:text-lg truncate max-w-full">${trClub(name || "")}</span></div>`;
       const tile = (id, label, hot) => `<div class="nz-tile"><div id="${id}" class="text-xl sm:text-2xl font-extrabold leading-tight ${hot ? "text-[#E85F12]" : ""}">00</div><div class="text-[11px] text-[#A9A9B2]">${label}</div></div>`;
       return `
         <section data-admin-sec="matches" class="nz-match flex flex-col">
-          <img src="${bg || (APP_DATA.siteConfig && APP_DATA.siteConfig.matchHeroImg) || IMAGES.matchBg}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover opacity-70" />
+          <img src="${own || (ours ? IMAGES.zulfiStadium : IMAGES.matchBg)}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover ${own || ours ? "opacity-45" : "opacity-70"}" />
           <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#17171C]/70 via-[#17171C]/60 to-[#17171C]"></div>
           <div class="w-full max-w-[560px] mx-auto flex-1 flex flex-col justify-between gap-5 p-4 sm:p-6 text-center">
             <div class="flex items-center justify-between gap-2"><${T} class="text-lg sm:text-xl font-extrabold">${title}</${T}>${getVenueBadgeHTML(m.home, m.away)}</div>
@@ -1841,7 +1843,6 @@ footer{background:var(--m-bg)!important}
           ${lr ? `
           <div class="nz-wrap pt-4">${matchCard({
             m: lr, h1: true, title: tr("آخر نتيجة", "Last result"), score: [lr.homeScore, lr.awayScore],
-            bg: (APP_DATA.siteConfig && APP_DATA.siteConfig.resultsHeroImg) || IMAGES.matchBg,
             date: trDate(lr.dateText), place: trStadium(lr.stadium),
             buttons: [[`navigate('match-detail', null, '${lr.id}')`, tr("معلومات المباراة", "Match info"), 1]]
           })}</div>` : ''}
@@ -4717,8 +4718,8 @@ footer{background:var(--m-bg)!important}
       ["clubFacility1Img", "الإستاد الرئيسي", "stadiumHero", "club"],
       ["clubFacility2Img", "تدريبات الفريق", "trainingHero", "club"],
       ["clubFacility3Img", "المجمع الرياضي", "tuwaiqClub", "club"],
-      ["matchHeroImg", "المباراة القادمة", "matchBg", "home"],
-      ["resultsHeroImg", "آخر نتيجة", "matchBg", "matches"]
+      ["matchHeroImg", "كرت المباراة: على أرضنا", "zulfiStadium", "home"],
+      ["matchAwayImg", "كرت المباراة: برا أرضنا", "matchBg", "matches"]
     ];
 
     function adminPage() {
@@ -5467,7 +5468,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=22"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=23"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -6411,7 +6412,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=22");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=23");
 
     // يرجع كل قسم لآخر صفحة فُتحت فيه
     function openDbTab(tab, group) { state.dbLast = { ...(state.dbLast || {}), [group]: tab }; state.dbTab = tab; render(); }
