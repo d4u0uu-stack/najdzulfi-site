@@ -1333,6 +1333,8 @@ footer{background:var(--m-bg)!important}
     }
 
     // بطاقة المباراة الكبيرة: القادمة، آخر نتيجة، ورأس صفحة المباراة
+    // شعار طواحين نجد في قوالب المباريات (مزخرف، واسم الموقع موجود في أعلى الصفحة)
+    function brandMark(size) { const l = (APP_DATA.siteConfig || {}).customLogo; return l ? `<img src="${escAttr(l)}" alt="" style="width:${size}px;height:${size}px;object-fit:contain" class="shrink-0" />` : "<span></span>"; }
     function matchCard({ m, h1, title, score, bg, date, place, countdown, live, time, buttons }) {
       const T = h1 ? "h1" : "h2";
       // على أرضنا صورة ملعب الزلفي، وبرا أرضنا خلفية محايدة. والاثنتان تتغيران من صفحة الصور في اللوحة
@@ -1344,7 +1346,7 @@ footer{background:var(--m-bg)!important}
           <img src="${own || (ours ? IMAGES.zulfiStadium : IMAGES.matchBg)}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover ${own || ours ? "opacity-45" : "opacity-70"}" />
           <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#17171C]/70 via-[#17171C]/60 to-[#17171C]"></div>
           <div class="w-full max-w-[560px] mx-auto flex-1 flex flex-col justify-between gap-5 p-4 sm:p-6 text-center">
-            <div class="flex items-center justify-between gap-2"><${T} class="text-lg sm:text-xl font-extrabold">${title}</${T}>${getVenueBadgeHTML(m.home, m.away)}</div>
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2"><${T} class="text-lg sm:text-xl font-extrabold text-start">${title}</${T}>${brandMark(46)}<span class="justify-self-end">${getVenueBadgeHTML(m.home, m.away)}</span></div>
             <div class="flex items-center gap-2">
               ${team(m.home, m.homeLogo, (m.home || "").slice(0, 3))}
               ${score ? `<div class="shrink-0 flex flex-col items-center gap-2">${time || ""}<div class="nz-score"><span>${score[0]}</span><span>-</span><span>${score[1]}</span></div></div>` : `<span class="text-sm font-bold text-[#A9A9B2] shrink-0">${tr("ضد", "VS")}</span>`}
@@ -1556,8 +1558,8 @@ footer{background:var(--m-bg)!important}
       const clip = matchMedia(m).videos.find(v => /ملخص/.test(v.title + " " + (v.category || "")));
       const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2">${getTeamCrestOrLogo(name, logo, badge, 52)}<span class="font-black text-sm sm:text-lg truncate max-w-full">${trClub(name)}</span></div>`;
       return `<div class="ittihad-card p-4 sm:p-6 flex flex-col min-w-0">
-          <h2 class="text-lg sm:text-2xl font-black">${tr("آخر نتيجة", "LATEST RESULT")}</h2>
-          <p class="text-[11px] sm:text-xs text-[#9CA3AF] mt-1">${escAttr(trDate(m.date))} · ${escAttr(trStadium(m.stadium))}</p>
+          <div class="flex items-center justify-between gap-3"><div class="min-w-0"><h2 class="text-lg sm:text-2xl font-black">${tr("آخر نتيجة", "LATEST RESULT")}</h2>
+          <p class="text-[11px] sm:text-xs text-[#9CA3AF] mt-1">${escAttr(trDate(m.date))} · ${escAttr(trStadium(m.stadium))}</p></div>${brandMark(46)}</div>
           <div class="flex-1 flex flex-col justify-center py-5">
             <div class="flex items-center gap-2 sm:gap-4">
               ${team(m.home, m.homeLogo, (m.home || "").slice(0, 2))}
@@ -1808,7 +1810,7 @@ footer{background:var(--m-bg)!important}
         </div>
       `;
 
-      if (OLD_SEASONS.includes(state.season)) return subNav + (window.nzArchive ? nzArchive.view(state.season, state.matchesTab) : loadPart("archiveJs", "/assets/js/archive.js?v=1"));
+      if (OLD_SEASONS.includes(state.season)) return subNav + (window.nzArchive ? nzArchive.view(state.season, state.matchesTab) : loadPart("archiveJs", "/assets/js/archive.js?v=2"));
       if (state.matchesTab === "standings") {
         return `
           ${subNav}
@@ -2906,7 +2908,7 @@ footer{background:var(--m-bg)!important}
       const promotions = isStaff && Array.isArray(p.promotions) ? p.promotions : [];
       const period = s => isEn ? String(s || "").replace("الآن", "now") : s || "";
 
-      const tabs = [["profile", "البروفايل", "Profile"], !isStaff && ["matches", "المباريات", "Matches"], ["stats", "الإحصائيات", "Stats"], ["career", "الكارير", "Career"]].filter(Boolean);
+      const tabs = [["profile", "نبذة", "Profile"], !isStaff && ["matches", "المباريات", "Matches"], ["stats", "الإحصائيات", "Stats"], ["career", "المسيرة", "Career"]].filter(Boolean);
       if (state.playerTabFor !== p.id) { state.playerTabFor = p.id; state.playerTab = "profile"; }
       const tab = tabs.some(t => t[0] === state.playerTab) ? state.playerTab : "profile";
       const wrap = (x, cls = "space-y-5") => `<section id="playerStats" class="max-w-[1160px] mx-auto px-3 sm:px-4 py-5 sm:py-7 ${cls}">${x}</section>`;
@@ -3928,12 +3930,12 @@ footer{background:var(--m-bg)!important}
             const first = parts[0] || fullName;
             const last = parts.slice(1).join(" ") || "";
             const pid = "p365-" + (a.id || idx);
-            const matchOld = existing.find(x => x.id === pid || ((x.first + " " + x.last).trim() === fullName));
+            const matchOld = existing.find(x => x.id === pid || playerFullName(x) === fullName) || existing.find(x => playerFullName(x) === first); // «مارلون» عندنا هو «مارلون إجناسيو» عندهم
             const customPhoto = (matchOld && matchOld.photo && matchOld.photo.startsWith("data:")) ? matchOld.photo : "";
             const posText = (a.positionName || (a.position && a.position.name) || "لاعب");
             return {
               ...(matchOld || {}),
-              id: pid,
+              id: matchOld ? matchOld.id : pid,
               num: a.jerseyNumber != null ? String(a.jerseyNumber) : (matchOld ? matchOld.num : "--"),
               first: (matchOld && matchOld.first) ? matchOld.first : first,
               last: (matchOld && matchOld.last) ? matchOld.last : last,
@@ -5471,7 +5473,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=27"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=28"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -6415,7 +6417,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=27");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=28");
 
     // يرجع كل قسم لآخر صفحة فُتحت فيه
     function openDbTab(tab, group) { state.dbLast = { ...(state.dbLast || {}), [group]: tab }; state.dbTab = tab; render(); }
@@ -6432,10 +6434,10 @@ footer{background:var(--m-bg)!important}
 
       // خمسة أقسام بحسب المهمة، وتحت كل قسم صفحاته مع سطر يشرحها
       const groups = [
-        ["match", "المباراة", "swords", [["prematch", "ما قبل المواجهة", "أفكار عن الزلفي وخصمه القادم، ونص حلقة ما قبل الـ90"], ["cover", "تغطية المباراة", "أثناء المباراة وبعدها: التشكيلة والأهداف والإحصائيات"], ["absence", "الإصابات والغيابات", "تعديل الغائبين وصورهم لكل جولة"]]],
+        ["match", "المباراة", "swords", [["prematch", "ما قبل المواجهة", "أفكار عن الزلفي وخصمه القادم، ونص حلقة ما قبل الـ90"], ["month", "مباريات الشهر", "صورة مواعيد الشهر كامل، وتتحدث لحالها"], ["cover", "تغطية المباراة", "أثناء المباراة وبعدها: التشكيلة والأهداف والإحصائيات"], ["absence", "الإصابات والغيابات", "تعديل الغائبين وصورهم لكل جولة"]]],
         ["people", "اللاعبين", "users", [["pstats", "بطاقة لاعب", "صورة بأرقام أي لاعب، لمباراة أو موسم"], ["compare", "مقارنة لاعبين", "لاعب ضد لاعب"], ["players", "ملفات اللاعبين", "كل أرقام اللاعب في مكان واحد"]]],
         ["team", "الفريق والدوري", "trophy", [["year", "إحصائيات عام 2026", "من يناير إلى ديسمبر 2026 فقط"], ["clubs", "مقارنة الأندية", "الزلفي ضد أي نادي في الدوري"], ["halves", "مقارنة الدور الأول", "هذا الموسم مع الموسمين الماضيين"], ["opta", "أرقام متقدمة", "احتمالات الصعود والسلاسل والمحطات"], ["seasons", "إحصائيات المواسم", "حصيلة كل موسم"], ["matches", "أرشيف المباريات", "كل المباريات وتفاصيلها"]]],
-        ["write", "تغريدات ومقالات", "pencil", [["today", "تغريدات اليوم", "جاهزة وتتجدد كل يوم"], ["tweets", "صانع التغريدات", "اختر الموضوع ويكتبها لك"], ["articles", "المقالات", "مقال كامل من الأرقام"], ["preds", "تحليل التوقعات", "أرقام دوري توقعات الطواحين"]]],
+        ["write", "تغريدات ومقالات", "pencil", [["today", "خطة اليوم", "30 تغريدة بأوقاتها، وتتجدد كل يوم"], ["tweets", "صانع التغريدات", "اختر الموضوع ويكتبها لك"], ["articles", "المقالات", "مقال كامل من الأرقام"], ["preds", "تحليل التوقعات", "أرقام دوري توقعات الطواحين"]]],
         ["tools", "الإعدادات", "settings", [["backup", "النسخ والإعدادات", "نسخة احتياطية ورمز الدخول"]]]
       ];
       const group = groups.find(g => g[3].some(t => t[0] === state.dbTab)) || groups[0];
@@ -6443,8 +6445,8 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs", "compare", "tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=2") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=1") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=3") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
+      if (["pstats", "articles", "clubs", "compare", "tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year", "month"].includes(state.dbTab)) {
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=2") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=2") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=4") : state.dbTab === "month" && !window.nzMonth ? loadPart("monthJs", "/assets/js/month.js?v=1") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();

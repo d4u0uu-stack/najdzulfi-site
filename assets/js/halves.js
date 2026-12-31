@@ -75,8 +75,8 @@
       return { text: put(`🔁 | أطول سلاسل ${Z} في الدور الأول`, T.filter((_, i) => [0, 1, 4].includes(i)).map(([t, v]) => `${t}:\n${bul(three(i => M(v[i])))}`).join("\n\n")), art: grid("أطول السلاسل في الدور الأول", "عدد المباريات المتتالية", T.map(([t, v, d]) => line(t, v, d))) };
     }],
     ["edge", 0, "أكبر فوز وأثقل خسارة", "أبرز نتيجتين في كل دور أول.", () => {
-      const v = SE.map(s => { const l = of(s, Z), by = f => l.slice().sort(f)[0]; return [by((a, b) => (b.gf - b.ag) - (a.gf - a.ag) || b.gf - a.gf), by((a, b) => (a.gf - a.ag) - (b.gf - b.ag) || b.ag - a.ag)]; }), c = x => ({ t: score(x), s: `${x.opp}، ج${x.rd}` }), say = x => `${score(x)} أمام ${x.opp} (الجولة ${x.rd})`;
-      return { text: put(`🔥 | أكبر فوز وأثقل خسارة في الدور الأول`, `أكبر فوز:\n${bul(three(i => say(v[i][0])))}`, `أثقل خسارة:\n${bul(three(i => say(v[i][1])))}`), art: grid("أكبر فوز وأثقل خسارة", "نتيجة الزلفي مكتوبة أولًا", [{ label: "أكبر فوز", cells: v.map(q => c(q[0])) }, { label: "أثقل خسارة", cells: v.map(q => c(q[1])) }]) };
+      const v = SE.map(s => { const l = of(s, Z), by = f => l.slice().sort(f)[0]; return [by((a, b) => (b.gf - b.ag) - (a.gf - a.ag) || b.gf - a.gf), by((a, b) => (a.gf - a.ag) - (b.gf - b.ag) || b.ag - a.ag)]; }), c = x => ({ t: `${x.ag}-${x.gf}`, duo: x.opp, res: x.gf > x.ag ? "w" : x.gf < x.ag ? "l" : "d" }), say = x => `${score(x)} أمام ${x.opp} (الجولة ${x.rd})`;
+      return { text: put(`🔥 | أكبر فوز وأثقل خسارة في الدور الأول`, `أكبر فوز:\n${bul(three(i => say(v[i][0])))}`, `أثقل خسارة:\n${bul(three(i => say(v[i][1])))}`), art: grid("أكبر فوز وأثقل خسارة", "أهداف كل فريق تحت شعاره", [{ label: "أكبر فوز", cells: v.map(q => c(q[0])) }, { label: "أثقل خسارة", cells: v.map(q => c(q[1])) }]) };
     }],
     ["after", 0, "ماذا بعد الدور الأول؟", "كيف كمل الزلفي في الدور الثاني، ووين ممكن يوصل هذا الموسم لو كرر نفس الحصيلة. حساب للمقارنة وليس توقعًا.", () => {
       const r = [0, 1, 2].map(R), z = [0, 1, 2].map(i => rec(of(SE[i], Z, 18, 34))), go = z[0].n, fin = [1, 2].map(i => final(SE[i], Z)), old = i => [`${SE[i]}: من المركز ${U.ord(r[i].pos)} بـ${P2(r[i].pts)}، جمع ${P2(z[i].pts)} في الدور الثاني وأنهى الموسم في المركز ${U.ord(fin[i - 1].pos)}`];
@@ -122,7 +122,7 @@
     }],
     ["man", 2, "لاعب بين دورين", "أرقام نفس اللاعب في الدور الأول هذا الموسم والماضي. تطلع أسماء من لعب الدورين فقط.", () => {
       const L = pair(), q = L.find(x => x.p.id === U.S().hfMan) || L[0]; if (!q) return { text: "ما فيه لاعب شارك في الدورين.", art: null };
-      const name = U.nameOf(q.p), a = q.l.map(U.sum), keys = ["n", "rating", ...U.ROLE_KEYS[U.role(q.p)]].filter((k, i, l) => l.indexOf(k) === i).slice(0, 10), rows = keys.map(k => { const m = U.METRICS.find(x => x[0] === k), v = a.map(m[2]), n = v.map(parseFloat); return { k, label: m[1], v, n, pair: v.some(t => /\//.test(t)) }; }).filter(r => r.v.every(t => t !== "") && r.n.some(x => x));
+      const name = U.nameOf(q.p), a = q.l.map(U.sum), keys = ["n", "minutes", "rating", ...U.ROLE_KEYS[U.role(q.p)]].filter((k, i, l) => l.indexOf(k) === i).slice(0, 10), rows = keys.map(k => { const m = U.METRICS.find(x => x[0] === k), v = a.map(m[2]), n = v.map(parseFloat); return { k, label: m[1], v, n, pair: v.some(t => /\//.test(t)) }; }).filter(r => r.v.every(t => t !== "") && r.n.some(x => x));
       return { text: put(`👤 | ${name} بين دورين`, `الدور الأول ${SE[0]} مقابل ${SE[1]}:\n${bul(rows.map(r => `${r.label}: ${r.v[0]} مقابل ${r.v[1]}`))}`), art: { k: "table", title: `${name} بين دورين`, sub: "أرقامه في الدور الأول من دوري الأولى", heads: TWO, face: q.p.photo, rows: rows.map(r => r.pair || ["n", "minutes"].includes(r.k) ? { label: r.label, cells: r.v.map(t => ({ t })) } : { label: r.label, cells: r.v.map((t, i) => ({ t, best: r.n[0] !== r.n[1] && r.n[i] === Math[LOWER.includes(r.k) ? "min" : "max"](...r.n) })) }) } };
     }],
     ["perf", 2, "أرقام الأداء", "متوسط المباراة الواحدة في الدور الأول هذا الموسم والماضي.", () => {
@@ -193,8 +193,8 @@
     await (a.k === "lines" ? lines : tableArt)(c, W, H, a, { wide, X, top, bottom, put }); c.direction = "rtl"; c.textAlign = "right"; U.foot(c, W, H, size);
   }
   async function tableArt(c, W, H, a, { wide, X, top, bottom, put }) {
-    const n = a.rows.length, k = a.heads.length, logos = await Promise.all(a.rows.map(r => r.club && crest(r.club))), inner = await Promise.all(a.rows.map(r => Promise.all(r.cells.map(q => q.club && crest(q.club))))), face = a.face && await U.img(a.face);
-    const note = a.foot || (a.rows.some(r => r.cells.some(q => q.best)) ? "الأخضر: الأفضل في كل سطر" : a.key ? "أخضر فوز، رمادي تعادل، أحمر خسارة" : ""), end = bottom - (note ? 46 : 0), y0 = top + (wide ? 70 : 74), hh = wide ? 54 : 66, h = Math.min(n < 5 ? 180 : wide ? 120 : 132, (end - y0 - hh - 10) / n), nameW = a.slim ? 60 : wide ? 420 : k > 3 ? 236 : 320, x0 = X - nameW, cw = (x0 - 64) / k, gap = 8, y1 = y0 + hh + 10;
+    const n = a.rows.length, k = a.heads.length, logos = await Promise.all(a.rows.map(r => r.club && crest(r.club))), inner = await Promise.all(a.rows.map(r => Promise.all(r.cells.map(q => q.duo ? Promise.all([crest(Z), crest(q.duo)]) : q.club && crest(q.club))))), face = a.face && await U.img(a.face);
+    const note = a.foot || (a.rows.some(r => r.cells.some(q => q.best)) ? "الأخضر: الأفضل في كل سطر" : a.key ? "أخضر فوز، رمادي تعادل، أحمر خسارة" : ""), end = bottom - (note ? 46 : 0), y0 = top + (wide ? 70 : 74), hh = wide ? 54 : 66, h = Math.min(a.rows.some(r => r.cells.some(q => q.duo)) ? 330 : n < 5 ? 180 : wide ? 120 : 132, (end - y0 - hh - 10) / n), nameW = a.slim ? 60 : wide ? 420 : k > 3 ? 236 : 320, x0 = X - nameW, cw = (x0 - 64) / k, gap = 8, y1 = y0 + hh + 10;
     a.heads.forEach((t, i) => { const x = x0 - i * cw, on = !i && !a.plain && k < 4; U.rr(c, x - cw + gap / 2, y0, cw - gap, hh, 14); c.fillStyle = on ? ORANGE : "rgba(23,19,15,.88)"; c.fill(); put(t, x - cw / 2, y0 + hh / 2 + 11, 30, 900, cw - 30, on ? "#17130F" : "#fff"); });
     if (face) { const s = hh * 1.0; c.save(); c.beginPath(); c.arc(X - nameW / 2, y0 + hh / 2, s / 2, 0, 7); c.fillStyle = "#D9CBB8"; c.fill(); c.clip(); U.cover(c, face, X - nameW / 2 - s / 2, y0, s, s, .05); c.restore(); }
     a.rows.forEach((r, i) => {
@@ -202,6 +202,7 @@
       let lx = X - 4; if (r.club) { U.inside(c, logos[i], X - h * .36, m, h * .68); lx = X - h * .78; } put(r.label, lx, m + px * .36, px, hot ? 900 : 800, nameW - (X - lx) - 14, c.K.ink, "right");
       r.cells.forEach((q, j) => {
         const mid = x0 - j * cw - cw / 2, col = q.res ? RES[q.res] : q.best ? GREEN : "", num = /^[\d+\-./%:\s]+$/.test(q.t), big = Math.min(q.club || !num ? 30 : n < 4 ? 64 : 40, h * (q.s ? .4 : .5)); if (!q.t) return;
+        if (q.duo) { const s = Math.min(84, h * .4, cw * .4), w = Math.min(cw - 26, 170), b = Math.min(56, h * .27); [1, -1].forEach((e, z) => U.inside(c, inner[i][j][z], mid + e * cw * .23, m - h * .17, s)); U.rr(c, mid - w / 2, m + h * .11, w, h * .3, 12); c.fillStyle = RES[q.res]; c.fill(); c.direction = "ltr"; put(q.t.replace("-", " - "), mid, m + h * .26 + b * .36, b, 900, w - 16, "#fff"); c.direction = "rtl"; return; }
         if (col) { const w = Math.min(cw - 26, 190); U.rr(c, mid - w / 2, m - h * .37, w, h * .74, 12); c.fillStyle = col; c.fill(); }
         const ink = col ? "#fff" : c.K.ink; c.direction = num ? "ltr" : "rtl"; const up = q.s ? -h * .08 : 0; let tx = mid; if (q.club) { U.inside(c, inner[i][j], mid + cw * .26, m, Math.min(h * .6, 58)); tx = mid - 24; }
         put(q.t, tx, m + up + big * .36, big, q.small ? 700 : 900, cw - (q.club ? 100 : 30), ink); c.direction = "rtl"; if (q.s) put(q.s, mid, m + h * .27, Math.min(30, Math.max(15, h * .19)), 700, cw - 34, ink);

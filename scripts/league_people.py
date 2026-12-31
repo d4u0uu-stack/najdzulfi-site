@@ -31,6 +31,9 @@ def player_facts(pid, fetch, next_data):
     return born, nat, [[(t.get("startDate") or "")[:4], (t.get("endDate") or "")[:4]] for t in items if t.get("team") in ZULFI_EN and t.get("startDate")]
 
 
+FACE_SCALE = 1.12  # مربع الكشف هنا أكبر قليلًا من مقاسات الصور المحفوظة
+
+
 def small_squad_photos(data, root):
     """نسخة خفيفة من صورة كل لاعب عندنا لصفحة التشكيلة: assets/ext/p-<اسم الصورة>.jpg"""
     for p in data.get("players") or []:
@@ -45,6 +48,37 @@ def small_squad_photos(data, root):
             im.save(out, "JPEG", quality=80, optimize=True)
         except Exception as exc:
             print(f"[WARN] صورة مصغرة {src.name}: {exc!r}", file=sys.stderr)
+    squad_faces(data, root)
+
+
+def squad_faces(data, root):
+    """مكان الوجه في كل صورة لاعب جديدة: assets/ext/faces.json، حتى تطلع الوجوه بنفس المستوى والحجم في التصاميم."""
+    path = root / "assets" / "ext" / "faces.json"
+    try:
+        faces = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        faces = {}
+    photos = [root / str(p.get("photo") or "").split("?")[0].removeprefix("./").lstrip("/") for p in data.get("players") or []]
+    todo = [f for f in photos if f.parent.name == "uploads" and f.is_file() and f.stem not in faces]
+    if not todo:
+        return
+    try:
+        import cv2
+        finder = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    except Exception as exc:
+        print(f"[WARN] مكان الوجه: {exc!r}", file=sys.stderr)
+        return
+    for f in todo:
+        im = cv2.imread(str(f), cv2.IMREAD_GRAYSCALE)
+        if im is None:
+            continue
+        h, w = im.shape
+        found = [b for b in finder.detectMultiScale(im, 1.05, 6, minSize=(w // 8, w // 8)) if b[1] + b[3] / 2 < h * .6]
+        if len(found):
+            x, y, bw, bh = max(found, key=lambda b: b[2])
+            faces[f.stem] = [round(float(x + bw / 2) / w, 3), round(float(y + bh / 2) / h, 3), round(float(bh) / h / FACE_SCALE, 3)]
+            print("مكان الوجه", f.name, faces[f.stem])
+    path.write_text(json.dumps(faces, separators=(",", ":")), encoding="utf-8")
 
 
 def update_people(ext, fetch, fetch_image, next_data, limit=40, extra=()):

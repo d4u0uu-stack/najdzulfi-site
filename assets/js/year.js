@@ -163,7 +163,7 @@
     rows.forEach((row, ri) => row.forEach((p, j) => {
       const n = row.length, span = pw - (n === 3 ? 90 : 24), x = cx0 + span / 2 - span / n * (j + .5), drop = n === 3 && ri === 0 && j !== 1 ? rh * (wide ? .02 : .08) : 0, y = py + 18 + rh * (ri + .5) - R * .34 + drop, f = pics.get(p), w = Math.min(span / n - 12, 270);
       c.beginPath(); c.arc(x, y, R, 0, 7); c.fillStyle = "#D9CBB8"; c.fill();
-      if (f) { c.save(); c.imageSmoothingQuality = "high"; c.clip(); const d = 2 * R * (f.height > f.width * 1.1 ? 1.6 : 1.08); c.drawImage(f, x - d / 2, y - R, d, d * f.height / f.width); c.restore(); }
+      if (f) { c.save(); c.imageSmoothingQuality = "high"; c.clip(); if (U.faceOf(f)) U.cover(c, f, x - R, y - R, 2 * R, 2 * R, 0); else { const d = 2 * R * (f.height > f.width * 1.1 ? 1.6 : 1.08); c.drawImage(f, x - d / 2, y - R, d, d * f.height / f.width); } c.restore(); }
       c.beginPath(); c.arc(x, y, R, 0, 7); c.lineWidth = 6; c.strokeStyle = "#F28C28"; c.stroke();
       const t = p.v.toFixed(2); c.direction = "ltr"; c.font = "900 28px Cairo, sans-serif"; const cw = c.measureText(t).width + 22; U.rr(c, x + R * .82 - cw / 2, y - R - 8, cw, 42, 12); c.fillStyle = p.v === hi ? "#F28C28" : "#F8F1E7"; c.fill(); say(t, x + R * .82, y - R + 23, 28, 900, 120, "#17130F"); c.direction = "rtl";
       const s = U.fit(c, p.n, 29, 900, w - 26, 15), nw = c.measureText(p.n).width + 28; U.rr(c, x - nw / 2, y + R + 10, nw, 48, 14); c.fillStyle = "#F8F1E7"; c.fill(); say(p.n, x, y + R + 34 + s * .36, s, 900, w, "#17130F");

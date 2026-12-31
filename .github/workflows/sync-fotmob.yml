@@ -40,10 +40,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      # لتصغير أغلفة المقاطع، والتحديث يكمل بدونها
-      - name: Install Pillow
+      # لتصغير أغلفة المقاطع ومعرفة مكان الوجه في صور اللاعبين، والتحديث يكمل بدونها
+      - name: Install Pillow and OpenCV
         continue-on-error: true
-        run: pip install -q pillow
+        run: |
+          pip install -q pillow || true
+          pip install -q "opencv-python-headless<5"
 
       - name: Run sync
         env:

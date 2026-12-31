@@ -633,9 +633,33 @@ COUNTRIES = {"KSA": "السعودية", "JOR": "الأردن", "BRA": "البر�
              "GAM": "غامبيا", "GUI": "غينيا", "BFA": "بوركينا فاسو", "TOG": "توغو", "BEN": "بنين", "CPV": "الرأس الأخضر", "ANG": "أنغولا"}
 
 
+def link_players(data, squad):
+    """لاعب انضاف من اللوحة بلا رقم المصدر (fotmobId) تضيع إحصائياته: نربطه بالاسم الكامل، أو بالرقم مع الاسم الأول، أو باسمه الوحيد في المصدر (مارلون)."""
+    names = json.loads((DATA_PATH.parent / "names.json").read_text(encoding="utf-8"))
+    known = known_words(names)
+    taken = {str(p["fotmobId"]) for p in data["players"] if p.get("fotmobId")}
+    members = [(m, (names.get(m["name"]) or transliterate(m["name"], known) or m["name"]).split())
+               for part in squad if SQUAD_GROUPS.get(part.get("title")) for m in part.get("members") or []]
+    for p in data["players"]:
+        if p.get("fotmobId") or p.get("group") == "الجهاز الفني":
+            continue
+        full = f"{p.get('first', '')} {p.get('last', '')}".split()
+        en = f"{p.get('firstEn', '')} {p.get('lastEn', '')}".strip().lower()
+        num = str(p.get("num") or "--")
+        hits = [m for m, ar in members if str(m["id"]) not in taken and full and ar and
+                (ar == full or en == m["name"].lower() or (ar[0] == full[0] and num != "--" and num == str(m.get("shirtNumber") or "")) or ar == full[:1])]
+        if len(hits) == 1:
+            p["fotmobId"] = hits[0]["id"]
+            if not p.get("firstEn"):
+                p["firstEn"], _, p["lastEn"] = hits[0]["name"].partition(" ")
+            taken.add(str(hits[0]["id"]))
+            print(f"[OK] ربط {' '.join(full)} بالمصدر: {hits[0]['name']}")
+
+
 def update_squad(data, squad, force=False):
     """بيانات اللاعبين من قائمة الفريق. لا نحذف أحداً، والرقم المكتوب يدوياً لا يتغير إلا من زر اللوحة (force)."""
     players = data["players"]
+    link_players(data, squad)
     by_id = {str(p["fotmobId"]): p for p in players if p.get("fotmobId")}
     names = known = None
     # من سبق أن كان في القائمة وليس فيها الآن حذفه المشرف: لا نرجعه
