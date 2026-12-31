@@ -354,6 +354,8 @@ body{background:var(--m-bg)!important}
 #quickNavInner button{min-height:38px;border-radius:11px;padding-inline:13px;font-size:13px;font-weight:700}
 #quickNavInner{scrollbar-width:none}#quickNavInner::-webkit-scrollbar{display:none}
 .nz-wrap{max-width:1320px;margin-inline:auto;padding-inline:12px}@media(min-width:640px){.nz-wrap{padding-inline:16px}}
+.nz-install{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(232,95,18,.24),rgba(232,95,18,.08)),var(--m-card);border:1px solid rgba(232,95,18,.4)}.nz-install img{border-radius:13px}.nz-install b{display:block;font-size:16px;font-weight:800;color:#fff;line-height:1.5}.nz-install p{font-size:13px;color:#C9C9D0}.nz-install-btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.nz-install-btns button,.nz-sheet>button{min-height:46px;font-size:15px;width:100%}@media(min-width:1024px){.nz-install{display:none}}
+#installSheet{position:fixed;inset:auto 0 0;width:100%;max-width:520px;margin:0 auto;padding:0;border:0;background:none;color:#fff;max-height:90dvh}#installSheet::backdrop{background:rgba(0,0,0,.7)}.nz-sheet{background:#151519;border:1px solid #2C2C34;border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}.nz-sheet>i{width:44px;height:4px;border-radius:4px;background:#45454F;margin:0 auto 4px}.nz-sheet h2{font-size:19px;font-weight:800;text-align:center}.nz-sheet-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#202026}.nz-sheet-tabs button{min-height:44px;border-radius:11px;font-weight:700;color:#A9A9B2}.nz-sheet-tabs button[aria-pressed=true]{background:#35353E;color:#fff}.nz-sheet ol{display:grid;gap:12px;margin:4px 0 6px;font-size:15px;line-height:1.7}.nz-sheet li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}.nz-sheet li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(232,95,18,.2);color:#FF8A45;font-weight:800;font-size:14px}
 .nz-top{display:grid;gap:12px;padding-top:12px}@media(min-width:1024px){.nz-top{gap:16px;padding-top:16px}.nz-top.is-two{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
 .nz-hero{position:relative;overflow:hidden;border-radius:22px;min-height:360px;border:1px solid var(--m-line);isolation:isolate}@media(min-width:1024px){.nz-hero{min-height:540px}}
 .nz-dots{display:flex;gap:6px}.nz-dots button{padding:12px 0}.nz-dots i{display:block;height:4px;width:26px;border-radius:4px;background:rgba(255,255,255,.35)}.nz-dots [aria-current] i{width:46px;background:var(--nz-orange)}
@@ -1644,7 +1646,7 @@ footer{background:var(--m-bg)!important}
       const zulfiHubCards = APP_DATA.hubCards || [];
 
       return `
-        ${isHomeHidden("hero") && isHomeHidden("match") ? "" : `<div class="nz-wrap nz-top ${isHomeHidden("hero") || isHomeHidden("match") ? "" : "is-two"}">
+        ${isHomeHidden("hero") && isHomeHidden("match") ? `<div class="nz-wrap pt-3">${installCard()}</div>` : `<div class="nz-wrap nz-top ${isHomeHidden("hero") || isHomeHidden("match") ? "" : "is-two"}">
         ${isHomeHidden("hero") ? "" : `<section data-admin-sec="news" class="nz-hero">
           <img src="${activeHero.img}" alt="${escAttr(activeHeroTr.title)}" fetchpriority="high" decoding="async" onclick="navigate('article-detail', null, '${activeHero.id}')" class="absolute inset-0 -z-10 w-full h-full object-cover object-top cursor-pointer" />
           <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/35 to-transparent pointer-events-none"></div>
@@ -1656,6 +1658,7 @@ footer{background:var(--m-bg)!important}
             <div class="nz-dots mt-1 sm:mt-3">${heroSlides.map((sl, idx) => `<button type="button" onclick="setHeroSlide(${idx})" aria-label="${escAttr(trNews(sl).title)}" ${idx === state.heroSlideIndex ? 'aria-current="true"' : ""}><i></i></button>`).join("")}</div>
           </div>
         </section>`}
+        ${installCard()}
         ${isHomeHidden("match") ? "" : renderMatchHero()}
         </div>`}
 
@@ -7211,6 +7214,37 @@ footer{background:var(--m-bg)!important}
       try { const g = await navigator.serviceWorker.getRegistration(); if (g) await Promise.race([g.update(), new Promise(done => setTimeout(done, 3000))]); } catch (e) {}
       location.reload();
     }
+    // «ثبّت طواحين نجد على جوالك»: بطاقة بعد الأخبار في الجوال، وتختفي إذا كان الموقع مفتوح كتطبيق أو ضغط «لاحقًا» (أسبوع)
+    let installEvent = null;
+    const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
+    window.addEventListener("appinstalled", () => { installEvent = null; installLater(3650); });
+    function installCard() {
+      let until = 0; try { until = Number(localStorage.getItem("nz_install_later")) || 0; } catch (e) {}
+      if (isApp() || Date.now() < until) return "";
+      return `<section class="nz-install" aria-label="${tr("تثبيت التطبيق", "Install the app")}"><img src="/assets/icons/icon-192.png" alt="" width="52" height="52" /><div class="min-w-0"><b>${tr("ثبّت طواحين نجد على جوالك", "Add Najd Zulfi to your phone")}</b><p>${tr("تفتحه من شاشتك مثل أي تطبيق.", "Open it from your home screen like any app.")}</p></div>
+        <div class="nz-install-btns"><button type="button" onclick="installApp()" class="btn-nz-solid">${tr("تثبيت", "Install")}</button><button type="button" onclick="installLater(7)" class="btn-nz-outline">${tr("لاحقًا", "Later")}</button></div></section>`;
+    }
+    function installLater(days) { try { localStorage.setItem("nz_install_later", Date.now() + days * 864e5); } catch (e) {} document.querySelectorAll(".nz-install").forEach(c => c.remove()); }
+    async function installApp() {
+      if (!installEvent) return installSheet(isIOS() ? "ios" : "android");
+      const e = installEvent; installEvent = null; // المتصفح يسمح باستخدامها مرة وحدة
+      try { await e.prompt(); await e.userChoice; } catch (err) { installSheet("android"); }
+    }
+    function installSheet(os) {
+      let d = document.getElementById("installSheet");
+      if (!d) { d = document.createElement("dialog"); d.id = "installSheet"; d.setAttribute("aria-labelledby", "installTitle"); d.addEventListener("click", e => { if (e.target === d) d.close(); }); document.body.append(d); }
+      const ios = os === "ios", share = ios && isIOS() && navigator.share;
+      const steps = ios ? [tr("افتح الموقع في سفاري.", "Open the site in Safari."), share ? tr("اضغط «افتح المشاركة» تحت، أو زر المشاركة في سفاري.", "Tap “Open share” below, or Safari's share button.") : tr("اضغط زر المشاركة في سفاري.", "Tap Safari's share button."), tr("انزل واختر «إضافة إلى الشاشة الرئيسية».", "Scroll and choose “Add to Home Screen”."), tr("اضغط «إضافة»، ويطلع لك مع تطبيقاتك.", "Tap “Add” and it appears with your apps.")]
+        : [tr("افتح الموقع في كروم.", "Open the site in Chrome."), tr("من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "From the ⋮ menu choose “Install app” or “Add to Home screen”."), tr("اضغط «تثبيت»، ويطلع لك مع تطبيقاتك.", "Tap “Install” and it appears with your apps.")];
+      const tab = (k, t) => `<button type="button" aria-pressed="${k === os}" onclick="installSheet('${k}')">${t}</button>`;
+      d.innerHTML = `<div class="nz-sheet" dir="${state.lang === "en" ? "ltr" : "rtl"}"><i></i><h2 id="installTitle">${tr("ثبّت طواحين نجد على جوالك", "Add Najd Zulfi to your phone")}</h2><div class="nz-sheet-tabs">${tab("ios", tr("آيفون", "iPhone"))}${tab("android", tr("أندرويد", "Android"))}</div>
+        <ol>${steps.map((t, i) => `<li><span>${i + 1}</span>${t}</li>`).join("")}</ol>
+        ${share ? `<button type="button" onclick="installShare()" class="btn-nz-solid">${tr("افتح المشاركة", "Open share")}</button>` : ""}<button type="button" onclick="document.getElementById('installSheet').close()" class="${share ? "btn-nz-outline" : "btn-nz-solid"}">${tr("فهمت", "Got it")}</button></div>`;
+      if (!d.open) d.showModal();
+    }
+    // آيفون ما يسمح لأي موقع يثبت نفسه، فأقرب شي نفتح له قائمة المشاركة
+    function installShare() { navigator.share({ title: "طواحين نجد", url: location.origin + "/" }).catch(e => { if (e && e.name !== "AbortError") showToast(tr("اضغط زر المشاركة في سفاري", "Tap Safari's share button")); }); }
     window.addEventListener("DOMContentLoaded", () => { const b = document.getElementById("appUpdateBtn"); if (b && isApp()) b.hidden = false; });
     window.addEventListener("pageshow", e => { if (e.persisted) refreshSite(true); });
     window.addEventListener("focus", () => refreshSite(true));
