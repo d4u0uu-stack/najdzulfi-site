@@ -1404,13 +1404,13 @@ footer{background:var(--m-bg)!important}
       </article>`;
     }
 
-    function renderStandingsTable(limit = null) {
+    function renderStandingsTable(limit = null, roundRows = null) {
       const bySeason = APP_DATA.standingsBySeason || {};
       const seasonList = Array.isArray(bySeason[state.season]) ? bySeason[state.season] : (state.season === "2026/27" ? APP_DATA.standings : []);
       if (!seasonList.length) {
         return `<div class="ittihad-card p-8 text-center space-y-2"><div class="text-lg font-black text-[#E85F12]">${tr("جدول موسم " + state.season, "Season " + state.season + " Table")}</div><p class="text-xs text-[#9CA3AF]">${tr("بيانات ترتيب هذا الموسم غير مضافة بعد — يمكنك إضافتها أو استيرادها عبر data.json (standingsBySeason).", "Standings for this season are not loaded yet.")}</p></div>`;
       }
-      const rows = limit ? seasonList.slice(0, limit) : seasonList;
+      const rows = roundRows || (limit ? seasonList.slice(0, limit) : seasonList);
       const colorMap = { W: "#22C55E", D: "#FACC15", L: "#EF4444" };
       const isEn = state.lang === "en";
       // نظام دوري الأولى: أول 2 صعود، من 3 إلى 6 ملحق، آخر 3 هبوط
@@ -1445,7 +1445,7 @@ footer{background:var(--m-bg)!important}
                 const formItems = Array.isArray(r.form) ? r.form.slice(-5) : [];
                 const formLabels = { W: tr("ف","W"), D: tr("ت","D"), L: tr("خ","L") };
                 let nextCell = '<span class="text-[#525252]">—</span>';
-                if (state.season === "2026/27" && isZ) {
+                if (state.season === "2026/27" && isZ && !r.byRound) {
                   const nm = APP_DATA.nextMatch || (APP_DATA.fixtures || [])[0];
                   if (nm) {
                     const opp = (nm.home === "الزلفي") ? nm.away : nm.home;
@@ -1453,7 +1453,7 @@ footer{background:var(--m-bg)!important}
                     nextCell = `<div class="inline-flex items-center gap-1.5" title="${escAttr(trClub(opp))}">${getTeamCrestOrLogo(opp, oppLogo, (opp || "").slice(0,2), 18)}<span class="text-[11px] font-bold text-[#D1D5DB]">${trClub(opp)}</span></div>`;
                   }
                 }
-                if (state.season === "2026/27" && !isZ && r.next && r.next.club) {
+                if ((r.byRound || (state.season === "2026/27" && !isZ)) && r.next && r.next.club) {
                   nextCell = `<div class="inline-flex items-center gap-1.5" title="${escAttr(trClub(r.next.club))}">${getTeamCrestOrLogo(r.next.club, r.next.logo, r.next.club.slice(0,2), 18)}<span class="text-[11px] font-bold text-[#D1D5DB]">${trClub(r.next.club)}</span></div>`;
                 }
                 return `
@@ -1810,13 +1810,17 @@ footer{background:var(--m-bg)!important}
         </div>
       `;
 
-      if (OLD_SEASONS.includes(state.season)) return subNav + (window.nzArchive ? nzArchive.view(state.season, state.matchesTab) : loadPart("archiveJs", "/assets/js/archive.js?v=2"));
+      if (OLD_SEASONS.includes(state.season)) return subNav + (window.nzArchive ? nzArchive.view(state.season, state.matchesTab) : loadPart("archiveJs", "/assets/js/archive.js?v=3"));
       if (state.matchesTab === "standings") {
+        const R = window.nzRounds; // الترتيب بعد كل جولة
+        if (!R) loadPart("roundsJs", "/assets/js/rounds.js?v=1");
         return `
           ${subNav}
           <section data-admin-sec="standings" class="max-w-[1320px] mx-auto px-4 py-10">
-            <h1 class="text-2xl sm:text-4xl font-black mb-8">${tr("ترتيب دوري الأولى", "FIRST DIVISION STANDINGS")}</h1>
-            ${renderStandingsTable()}
+            <h1 class="text-2xl sm:text-4xl font-black mb-5">${(R && R.title(state.season)) || tr("ترتيب دوري الأولى", "FIRST DIVISION STANDINGS")}</h1>
+            ${R ? R.bar(state.season) : `<div class="h-11 mb-6"></div>`}
+            ${renderStandingsTable(null, R && R.rows(state.season))}
+            ${R ? R.note(state.season) : ""}
           </section>
         `;
       }
