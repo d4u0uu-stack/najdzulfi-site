@@ -20,6 +20,7 @@ function build() {
     .replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, "<!--seo--><!--/seo-->")
     .replace(/<div class="nz-pre">[\s\S]*?<\/div><\/main>/, "</main>");
   const d = JSON.parse(readFileSync(join(ROOT, "data.json"), "utf8"));
+d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "utf8"));
   if (!raw.includes("<!--seo--><!--/seo-->") || !raw.includes('<main id="appRoot" class="flex-1 w-full"></main>')) throw new Error("علامات الصفحة ناقصة");
 
   const abs = u => /^https?:/.test(u || "") ? u : u && !u.startsWith("data:") ? SITE + "/" + u.replace(/^\.?\//, "") : "";
@@ -58,13 +59,14 @@ function build() {
     "/results": () => `<h1>نتائج مباريات نادي الزلفي</h1>${matches(results)}`,
     "/standings": () => `<h1>ترتيب دوري الدرجة الأولى السعودي</h1>${standings()}`,
     "/news": () => `<h1>أخبار نادي الزلفي</h1>${newsList()}`,
-    "/videos": () => `<h1>مقاطع وملخصات نادي الزلفي</h1>${list((d.videos || []).map(v => h(v.title)))}`,
+    "/videos": () => `<h1>برامج الطواحين: مقاطع وملخصات نادي الزلفي</h1>${list((d.videos || []).map(v => h(v.title)))}`,
     "/team": () => `<h1>لاعبو نادي الزلفي</h1>${d.coach && d.coach.name ? `<p>المدرب: ${h(d.coach.name)}</p>` : ""}${squad()}`,
     "/stats": () => `<h1>إحصائيات نادي الزلفي</h1>${list([...players].sort((x, y) => (Number(y.goals) || 0) - (Number(x.goals) || 0)).filter(p => p.appearances).map(p => h(`${S.playerName(p)}: ${p.appearances} مباراة، ${p.goals || 0} هدف، ${p.assists || 0} صناعة`)))}`,
     "/club": () => `<h1>نادي الزلفي</h1>${paras([c.clubFounding1, c.clubFounding2]).map(t => `<p>${h(t)}</p>`).join("")}`,
     "/contact": () => `<h1>تواصل معنا</h1><p>طواحين نجد منصة جماهيرية مستقلة تتابع نادي الزلفي.</p>`,
     "/team-stats": () => { const z = (d.standings || []).find(r => r.club === "الزلفي") || {}; return `<h1>إحصائيات فريق الزلفي</h1><p>لعب ${z.p} مباراة في دوري الأولى: ${z.w} فوز و${z.d} تعادل و${z.l} خسارة، سجل ${z.gf} واستقبل ${z.ga}، ورصيده ${z.pts} نقطة في المركز ${z.pos}.</p>`; },
     "/absences": () => `<h1>إصابات وغيابات نادي الزلفي</h1><p>لاعبو الزلفي الغائبون عن كل مباراة هذا الموسم من الجولة الأولى، مع سبب الغياب إذا كان معلنًا.</p>`,
+    "/articles": () => `<h1>مقالات الطواحين</h1>${list(d.articles.map(x => a("/articles/" + encodeURIComponent(x.id), x.title)))}`,
     "/predictions": () => `<h1>دوري توقعات الطواحين</h1><p>مسابقة جماهيرية ينظمها حساب طواحين نجد لتوقع نتائج مباريات الزلفي. التوقع الدقيق نقطتين، والتوقع الجزئي نقطة، وسؤال الجولة نقطة، والتوقع الخاطئ صفر.</p>`,
     "/fans": () => `<h1>برامج جمهور نادي الزلفي</h1>${list(fans.map(f => a("/fans/" + encodeURIComponent(f.id), f.title)))}`
   };
@@ -93,9 +95,14 @@ function build() {
     BODY[p] = () => `<h1>${h(S.playerName(x))}</h1><p>${h([x.pos, x.nat, x.num ? "رقم " + x.num : ""].filter(Boolean).join("، "))}</p><p>${h(x.bio)}</p><p>${h(x.stats)}</p>${a("/team", "كل لاعبي نادي الزلفي")}`;
     LD[p] = [{ "@type": "Person", name: S.playerName(x), ...(x.firstEn ? { alternateName: `${x.firstEn} ${x.lastEn || ""}`.trim() } : {}), url: SITE + p, memberOf: { "@id": SITE + "/club#team" }, ...(x.dateOfBirth ? { birthDate: x.dateOfBirth } : {}), ...(abs(x.photo) ? { image: abs(x.photo) } : {}) }];
   }
+  for (const x of d.articles) {
+    const p = "/articles/" + encodeURIComponent(x.id);
+    BODY[p] = () => `<article><h1>${h(x.title)}</h1>${x.body.filter(t => typeof t === "string").map(t => `<p>${h(t)}</p>`).join("")}</article>${a("/articles", "كل مقالات الطواحين")}`;
+    LD[p] = [{ "@type": "Article", headline: S.clean(x.title, 110), datePublished: x.date, inLanguage: "ar", mainEntityOfPage: SITE + p, author: { "@id": SITE + "/#org" }, publisher: { "@id": SITE + "/#org" }, about: { "@id": SITE + "/club#team" }, image: [abs(x.cover)] }];
+  }
   for (const f of fans) BODY["/fans/" + encodeURIComponent(f.id)] = () => `<h1>${h(f.title)}</h1>${paras(f.body).map(t => `<p>${h(t)}</p>`).join("")}${a("/fans", "كل برامج الجمهور")}`;
 
-  const NAV = `<nav>${[["/", "الرئيسية"], ["/news", "الأخبار"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "اللاعبين"], ["/stats", "الإحصائيات"], ["/videos", "المقاطع"], ["/club", "النادي"], ["/predictions", "التوقعات"], ["/fans", "برامج الجمهور"], ["/contact", "تواصل"]].map(x => a(...x)).join(" ")}</nav>`;
+  const NAV = `<nav>${[["/", "الرئيسية"], ["/news", "الأخبار"], ["/articles", "مقالات الطواحين"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "اللاعبين"], ["/stats", "الإحصائيات"], ["/videos", "المقاطع"], ["/club", "النادي"], ["/predictions", "التوقعات"], ["/fans", "برامج الجمهور"], ["/contact", "تواصل"]].map(x => a(...x)).join(" ")}</nav>`;
   const head = path => {
     const m = S.meta(d, path), img = abs(m.image);
     const graph = [{ "@type": "WebSite", "@id": SITE + "/#site", url: SITE + "/", name: "طواحين نجد", alternateName: ["Najd Zulfi", "najdzulfi.com"], inLanguage: "ar", publisher: { "@id": SITE + "/#org" }, about: { "@id": SITE + "/club#team" } }, org, team, ...(LD[path] || [])];

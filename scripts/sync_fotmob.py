@@ -36,6 +36,7 @@ from league_goals import update_goals
 from league_extra import update_coach_seasons, update_league  # noqa: E402
 from league_people import small_squad_photos, update_people  # noqa: E402
 from player_career import fill_careers  # noqa: E402
+from ratings import match_ratings  # noqa: E402
 from match_details import (  # noqa: E402
     extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data,
     extract_player_stats)
@@ -638,7 +639,7 @@ def update_squad(data, squad, force=False):
     by_id = {str(p["fotmobId"]): p for p in players if p.get("fotmobId")}
     names = known = None
     # من سبق أن كان في القائمة وليس فيها الآن حذفه المشرف: لا نرجعه
-    seen = {str(i) for i in data.get("squadSeen") or []} | set(by_id)
+    seen = {str(i) for i in data.get("squadSeen") or []} | set(by_id) | {str(r["fotmobId"]) for r in data.get("removedPlayers") or [] if r.get("fotmobId")}
     data["squadSeen"] = sorted(seen | {str(m["id"]) for part in squad if SQUAD_GROUPS.get(part.get("title")) for m in part.get("members") or []})
     for part in squad:
         group = SQUAD_GROUPS.get(part.get("title"))
@@ -910,6 +911,7 @@ def main():
             update_appearances(data)
             fill_minutes(data)
         true_ratings(data)
+        match_ratings(data, DATA_PATH.parent / "assets" / "ext")
         refresh_player_text(data["players"])
         return save(data, before)
 
@@ -930,6 +932,7 @@ def main():
     update_appearances(data)
     fill_minutes(data)
     true_ratings(data)
+    match_ratings(data, DATA_PATH.parent / "assets" / "ext")
     refresh_player_text(data["players"])
     fix_videos(data)
     pull_clips(data, fetch_text, cover_image)

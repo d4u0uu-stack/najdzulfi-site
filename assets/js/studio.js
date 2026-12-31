@@ -358,7 +358,7 @@
     const h = L.filter(x => x.opp === opp);
     if (h.length) {
       const r = rec(h), x = h[0];
-      out.push(["h2h", `التقى الفريقان ${N.recov(h.length)} منذ موسم ${h[h.length - 1].season}، ${recWords(r, "الزلفي")}`]);
+      out.push(["h2h", `التقى الفريقان ${N.recov(h.length)} ${h[h.length - 1].season === SEASON ? "هذا الموسم" : `منذ موسم ${h[h.length - 1].season}`}، ${recWords(r, "الزلفي")}`]);
       out.push(["last", `آخر مواجهة انتهت ${endedWith(x)}، ${x.m.date}`]);
     }
     const z = tableRow(ZULFI), o = tableRow(opp);
@@ -895,6 +895,8 @@
     });
     c.textAlign = "right";
   }
+  // تعديل يدوي على بطاقة الإحصائيات: الاسم والسطر الثاني وكل خانة
+  const edited = (k, f, v) => { const e = ((S().edit || {})[k] || {})[f]; return e == null || (f === "k" && !e.trim()) ? v : e; };
   async function drawStats(cv) {
     const st = S(), p = player(), rows = rowsFor(p, st.period, st.match), a = totals(p, st.period, rows), size = st.size, wide = size === "wide";
     const { c, W, H, top } = await base(cv, size, st.photo, wide ? SIZES.wide[1] : size === "story" ? 1000 : 640);
@@ -905,8 +907,8 @@
     const tx = head ? X - hs - 36 : X, room = tx - (wide ? 230 : 64);
     y = st.photo ? (wide ? 150 : size === "story" ? 850 : 520) : hy + 62;
     font(c, 30, 700); c.fillStyle = c.K.hot; c.fillText([p.pos, /^\d+$/.test(p.num || "") && "رقم " + p.num, p.matches && p.nat, p.matches && p.age + " سنة"].filter(Boolean).join(" · "), tx, y);
-    fit(c, nameOf(p), 78, 900, room, 40); c.fillStyle = c.K.ink; c.fillText(nameOf(p), tx, y + 84);
-    fit(c, periodTitle(st.period, rows), 32, 700, room, 22); c.fillStyle = c.K.soft; c.fillText(periodTitle(st.period, rows), tx, y + 140);
+    const nm = edited("_", "name", nameOf(p)), pt = edited("_", "sub", periodTitle(st.period, rows)); fit(c, nm, 78, 900, room, 40); c.fillStyle = c.K.ink; c.fillText(nm, tx, y + 84);
+    fit(c, pt, 32, 700, room, 22); c.fillStyle = c.K.soft; c.fillText(pt, tx, y + 140);
     y = st.photo ? y + 185 : hy + hs + 46;
     if (st.period === "match" && rows[0]) {
       const x = rows[0].x, bh = 84; glass(c, 64, y, W - 128, bh, 24, "232,95,18");
@@ -914,9 +916,9 @@
     } else if (threeSeasons(p)) {
       drawSeasons(c, p, W, y, H - (size === "story" ? 240 : 108), wide); foot(c, W, H, size); return;
     } else if (a.n) {
-      const line = career(p) ? "مع كل أنديته" : `${N.match(a.n)}${a.covered && a.covered < a.n ? ` · الأرقام التفصيلية من ${a.covered} منها` : a.rating ? ` · متوسط التقييم ${a.rating.toFixed(2)}` : ""}`; const bh = 76; glass(c, 64, y, W - 128, bh, 24, "232,95,18"); font(c, 32, 800); c.fillStyle = c.K.on; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); c.textAlign = "right"; y += bh + 24;
+      const line = edited("_", "bar", career(p) ? "مع كل أنديته" : `${N.match(a.n)}${a.covered && a.covered < a.n ? ` · الأرقام التفصيلية من ${a.covered} منها` : a.rating ? ` · متوسط التقييم ${a.rating.toFixed(2)}` : ""}`); const bh = 76; glass(c, 64, y, W - 128, bh, 24, "232,95,18"); font(c, 32, 800); c.fillStyle = c.K.on; c.textAlign = "center"; c.fillText(line, W / 2, y + 50); c.textAlign = "right"; y += bh + 24;
     }
-    const keys = !a.n ? [] : career(p) || chosenKeys(p, a).map(k => [BY_KEY[k][1], BY_KEY[k][2](a)]).filter(k => k[1] !== ""), cols = wide ? Math.min(5, Math.max(3, Math.ceil(keys.length / 2))) : keys.length <= 4 ? 2 : 3, rn = Math.ceil(keys.length / cols), gap = 18;
+    const keys = !a.n ? [] : career(p) || chosenKeys(p, a).map(k => [edited(k, "k", BY_KEY[k][1]), edited(k, "v", BY_KEY[k][2](a))]).filter(k => k[1] !== ""), cols = wide ? Math.min(5, Math.max(3, Math.ceil(keys.length / 2))) : keys.length <= 4 ? 2 : 3, rn = Math.ceil(keys.length / cols), gap = 18;
     const bottom = H - (size === "story" ? 240 : 108), bw = (W - 128 - gap * (cols - 1)) / cols, bhh = Math.min(size === "story" ? 220 : 210, (bottom - y - gap * (rn - 1)) / Math.max(1, rn));
     keys.forEach((k, i) => {
       const cx = X - (i % cols) * (bw + gap) - bw, cy = y + Math.floor(i / cols) * (bhh + gap);
@@ -947,10 +949,11 @@
   const LOOKS = [["card", "بطاقة الأرقام"], ["photo", "على صورة"], ["glass", "زجاجي"]];
   const PLUG = () => ({ opta: window.nzOpta, halves: window.nzHalves })[state.dbTab]; // صفحات لها ملفها ورسمها الخاص
   const ART = () => ["opta", "halves"].includes(state.dbTab) ? PLUG() && PLUG().art() && "تصميم جاهز" : state.dbTab === "compare" ? "وجه لوجه" : "";
-  const look = () => { const k = (S().looks || {})[state.dbTab], a = ART(); return k === "art" ? a ? k : "card" : k || (a && PLUG() ? "art" : "card"); };
+  const look = () => { const k = (S().looks || {})[state.dbTab] || (state.dbTab === "prematch" ? "photo" : ""), a = ART(); return k === "art" ? a ? k : "card" : k || (a && PLUG() ? "art" : "card"); };
   const INK = "#17130F", BEIGE = "#EEE4D9", CREAM = "#F8F1E7", GREEN = "#1E8A4E", ORANGE = "#F28C28", isTags = l => /^[\s|\u200f]*(#\S+[\s|]*)+$/.test(l);
+  const isTw = () => ["tweets", "prematch"].includes(state.dbTab);
   const plainText = t => { const l = t.replace(/\u200f/g, "").trim().split("\n"); while (l.length > 1 && (!l[l.length - 1].trim() || isTags(l[l.length - 1]))) l.pop(); return l.join("\n").replace(/#/g, "").replace(/(\p{L})_(?=\p{L})/gu, "$1 "); };
-  const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : state.dbTab === "preds" ? nzPreds.text() : state.dbTab === "cover" ? nzCover.text() : PLUG() ? PLUG().text() : state.dbTab === "absence" ? nzAbsence.text() : ["tweets", "today"].includes(state.dbTab) ? imageText() : statsText();
+  const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : state.dbTab === "preds" ? nzPreds.text() : state.dbTab === "cover" ? nzCover.text() : PLUG() ? PLUG().text() : state.dbTab === "absence" ? nzAbsence.text() : ["tweets", "prematch", "today"].includes(state.dbTab) ? imageText() : statsText();
   const dirFix = t => t.replace(/([A-Za-z]+)(?=[^A-Za-z]*\d)/g, "$1\u200f"); // رقم بعد اسم إنجليزي يبقى في مكانه
   // صور المشاركين في دوري التوقعات: نترك فراغًا يمين الاسم داخل النص، وبعد الكتابة نرسم فيه الصورة الدائرية
   let CAST = null, CASTRE = null;
@@ -989,13 +992,15 @@
     if (state.dbTab === "preds") return CAST && CAST.duo; if (state.dbTab === "cover") return nzCover.duo(); if (state.dbTab === "absence") return null; if (state.dbTab === "compare") return pairOf().map(p => ({ n: p.n, club: p.c, face: facePhoto(p) })); const a = x.length === 2 ? x : s ? P.title.split(s[0]) : y ? [y[1], y[2]] : null; return a && a.map(n => ({ n, club: clubIn(n) }));
   }
   function paintLight(c, W, H) { c.fillStyle = BEIGE; c.fillRect(0, 0, W, H); const g = c.createRadialGradient(W, 0, 0, W, 0, W); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  // شارة الجولة أو الموسم أسفل الصورة: يختارها المشرف، وبدونها افتراضيًا، ويتذكرها الجهاز
+  const tagMode = () => { if (S().tag == null) { try { S().tag = localStorage.getItem("nz_img_tag") || ""; } catch (e) { S().tag = ""; } } return S().tag; };
   function lightFoot(c, W, H, size, note) {
-    const y = H - (size === "story" ? 170 : 50), n = APP_DATA.nextMatch || {}, z = tableRow(ZULFI), rnd = state.dbTab === "halves" ? 17 : state.dbTab === "cover" ? nzCover.round() : state.dbTab === "absence" && nzAbsence.round() || z && z.p, pill = rnd ? `الجولة ${rnd}` : SEASON; c.direction = "rtl"; c.textAlign = "right"; fit(c, note, 25, 700, W * .55, 14); c.fillStyle = INK; c.fillText(note, W - 64, y);
-    font(c, 24, 800); const w = c.measureText(pill).width + 44; rr(c, 64, y - 34, w, 48, 24); c.fillStyle = INK; c.fill(); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(pill, 64 + w / 2, y); c.direction = "ltr"; c.textAlign = "left"; font(c, 24, 700); c.fillStyle = "#6B5F53"; c.fillText("@najdzulfi", 64 + w + 18, y); c.direction = "rtl"; c.textAlign = "right";
+    const y = H - (size === "story" ? 170 : 50), n = APP_DATA.nextMatch || {}, z = tableRow(ZULFI), rnd = state.dbTab === "halves" ? 17 : state.dbTab === "cover" ? nzCover.round() : state.dbTab === "absence" && nzAbsence.round() || z && z.p, mode = tagMode(), pill = mode === "round" && rnd ? `الجولة ${rnd}` : mode === "season" ? `موسم ${SEASON}` : ""; c.direction = "rtl"; c.textAlign = "right"; fit(c, note, 25, 700, W * .55, 14); c.fillStyle = INK; c.fillText(note, W - 64, y);
+    let w = -18; if (pill) { font(c, 24, 800); w = c.measureText(pill).width + 44; rr(c, 64, y - 34, w, 48, 24); c.fillStyle = INK; c.fill(); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(pill, 64 + w / 2, y); } c.direction = "ltr"; c.textAlign = "left"; font(c, 24, 700); c.fillStyle = "#6B5F53"; c.fillText("@najdzulfi", 64 + w + 18, y); c.direction = "rtl"; c.textAlign = "right";
   }
   async function drawCard(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic"; paintLight(c, W, H);
-    const P = parse(lookText()), who = state.dbTab === "cover" ? nzCover.who() : PLUG() ? PLUG().who() : state.dbTab === "absence" ? nzAbsence.who() : state.dbTab === "articles" || !["tweets", "today", "clubs", "compare", "preds"].includes(state.dbTab) ? (state.dbTab === "articles" && st.art !== "player" ? personIn(P.title) : player()) : personIn(P.title), top = story ? 150 : 48, X = W - 64, pair = sides(P);
+    const P = parse(lookText()), who = state.dbTab === "cover" ? nzCover.who() : PLUG() ? PLUG().who() : state.dbTab === "absence" ? nzAbsence.who() : state.dbTab === "articles" || !["tweets", "prematch", "today", "clubs", "compare", "preds"].includes(state.dbTab) ? (state.dbTab === "articles" && st.art !== "player" ? personIn(P.title) : player()) : personIn(P.title), top = story ? 150 : 48, X = W - 64, pair = sides(P);
     const one = CAST && CAST.one, F = t => spot(c, t, 1.75), F2 = t => spot(c, t, 1.5), pic = st.photo ? await img(st.photo) : one && one.face ? await img(one.face) : who && who.photo && !pair ? await img(who.photo) : null, logo = await inkLogo(INK); let y = top, room = W - 64 - 64 - 150, headH = 150;
     if (pic) { // صورة اللاعب أو المدرب في الجهة اليسار واسمه تحتها
       const ph = wide ? 220 : story ? 340 : 280, pw = ph; c.save(); rr(c, 64, top, pw, ph, 40); c.clip(); c.fillStyle = "#D9CBB8"; c.fillRect(64, top, pw, ph); cover(c, pic, 64, top, pw, ph, 0); c.restore(); rr(c, 64, top, pw, ph, 40); c.lineWidth = 6; c.strokeStyle = GREEN; c.stroke();
@@ -1049,25 +1054,60 @@
     if (tones[club]) return tones[club]; const g = await crestOf(club); let out = "#F3E3CF"; if (g) try { const q = document.createElement("canvas"); q.width = q.height = 32; const x = q.getContext("2d"); x.drawImage(g, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data, bin = {}; for (let i = 0; i < d.length; i += 4) { const [r, e, b, a] = d.slice(i, i + 4), hi = Math.max(r, e, b), lo = Math.min(r, e, b); if (a < 200 || hi - lo < 50) continue; const h = Math.floor((hi === r ? ((e - b) / (hi - lo) + 6) % 6 : hi === e ? (b - r) / (hi - lo) + 2 : (r - e) / (hi - lo) + 4) * 4); (bin[h] = bin[h] || []).push(h * 15 + 7); }
       const t = Object.values(bin).sort((p, z) => z.length - p.length)[0]; if (t && t.length > 25) out = `hsl(${t[0]},75%,68%)`; } catch (e) {} return tones[club] = out;
   }
+  // نماذج «على صورة»: نفس الكلام بترتيبات مختلفة، والخلفية يختارها المشرف
+  const TPLS = [["mid", "وسط"], ["side", "يمين"], ["rows", "صفوف"], ["panel", "صورة ولوحة"], ["show", "غلاف البرامج"]];
+  const BGS = [["pitch", "ملعب الزلفي", "./assets/zulfi_stadium_pitch.jpg"], ["night", "ملعب محايد", "./assets/match-bg.svg"], ["train", "التدريبات", "./assets/zulfi_media_2.jpg"], ["stand", "المدرجات", "./assets/facility-stadium.webp"], ["green", "أخضر", ""], ["dark", "أسود", ""]];
+  const SEGS = ["", "الطواحين بالأرقام", "ما قبل المواجهة", "ما بعد المواجهة", "تحت المجهر", "none"];
   async function drawPhoto(cv) {
-    const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "alphabetic"; c.fillStyle = "#0B0B0E"; c.fillRect(0, 0, W, H);
-    const P = parse(lookText()), bg = await img(st.photo || "./assets/zulfi_stadium_pitch.jpg"); if (bg) cover(c, bg, 0, 0, W, H, st.photo ? .2 : .5);
-    const g = c.createLinearGradient(0, 0, 0, H); [[0, .78], [.3, .5], [.55, .66], [1, .93]].forEach(([p, a]) => g.addColorStop(p, `rgba(8,8,11,${a})`)); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    const top = story ? 150 : 48, bottom = H - (story ? 170 : 52), logo = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo); inside(c, logo, 64 + 58, top + 46, 124);
-    const n = nextInfo(), txt = P.title + " " + P.sub, all = plainText(lookText()), art = state.dbTab === "articles" ? st.art === "deep" ? st.deep || "evo" : st.art : "", key = state.dbTab === "tweets" ? tweet()[0] : state.dbTab === "today" ? (dayTweets(st.day || 0)[st.dayPick || 0] || {}).key : "", before = n.real && (NEXT_KEYS.concat(TAG_ONLY, ["preview", "scout"]).includes(art || key) || (state.dbTab === "clubs")), after = art === "match" || ["result", "mstats", "mhalf", "best1", "match"].includes(key), last = appearances().matches[0];
-    const pill = state.dbTab === "preds" ? "#توقعات_الطواحين" : before ? "#ماقبل_المواجهة" : after ? "#مابعد_المواجهة" : "#الطواحين_بالأرقام"; font(c, 26, 800); c.direction = "rtl"; const pw = c.measureText(pill).width + 48; rr(c, W - 64 - pw, top + 8, pw, 54, 27); c.fillStyle = CREAM; c.fill(); c.textAlign = "center"; c.fillStyle = INK; c.fillText(pill, W - 64 - pw / 2, top + 44);
+    const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "alphabetic";
+    const tpl = st.tpl || "mid", light = ["panel", "show"].includes(tpl), P = parse(lookText()), bk = BGS.find(b => b[0] === (st.bg || "pitch")) || BGS[0], src = st.photo || bk[2], bg = src ? await img(src) : null, focus = st.photo ? .2 : .5;
+    const plain = (x, y, w, h) => { const g = c.createLinearGradient(x, y, x + w, y + h); (bk[0] === "green" ? ["#0F4A2C", "#07180F"] : ["#1B1B20", "#08080A"]).forEach((q, i) => g.addColorStop(i, q)); c.fillStyle = g; c.fillRect(x, y, w, h); }, back = (x, y, w, h) => { plain(x, y, w, h); if (bg) cover(c, bg, x, y, w, h, focus); };
+    const shade = (x, y, w, h, stops) => { if (!bg) return; const g = c.createLinearGradient(0, y, 0, y + h); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(8,8,11,${a})`)); c.fillStyle = g; c.fillRect(x, y, w, h); };
+    const top = story ? 150 : 48, bottom = H - (story ? 170 : 52), logo = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo), X = W - 64;
+    const n = nextInfo(), txt = P.title + " " + P.sub, art = state.dbTab === "articles" ? st.art === "deep" ? st.deep || "evo" : st.art : "", key = isTw() ? tweet()[0] : state.dbTab === "today" ? (dayTweets(st.day || 0)[st.dayPick || 0] || {}).key : "", before = n.real && (state.dbTab === "prematch" || NEXT_KEYS.concat(TAG_ONLY, ["preview", "scout"]).includes(art || key) || (state.dbTab === "clubs")), after = art === "match" || ["result", "mstats", "mhalf", "best1", "match"].includes(key), last = appearances().matches[0];
+    const seg = st.seg === "none" ? "" : st.seg || (state.dbTab === "preds" ? "توقعات الطواحين" : before ? "ما قبل المواجهة" : after ? "ما بعد المواجهة" : "الطواحين بالأرقام");
     const opp = leagueClubsAll().find(o => o !== ZULFI && txt.includes(o)), names_ = [[ZULFI, "#FF7A2E"], ["الطواحين", "#FF7A2E"]].concat(opp ? [[opp, await toneOf(opp)]] : []);
-    const colored = (l, cx, y) => { const marks = new Array(l.length).fill(""); names_.forEach(([t, z]) => { let i = -1; while ((i = l.indexOf(t, i + 1)) >= 0) for (let j = i; j < i + t.length; j++) marks[j] = z; }); let x = cx + c.measureText(l).width / 2, p = 0; c.textAlign = "right"; l.split(" ").forEach(w => { const m = marks[p + Math.min(1, w.length - 1)]; c.fillStyle = m || "#fff"; c.fillText(w, x, y); x -= c.measureText(w + " ").width; p += w.length + 1; }); };
-    const say = r => r.t != null ? r.t : r.a != null ? `${r.k}: ${r.a} | ${r.b}` : `${r.k}: ${r.v}`, area = W - (wide ? 260 : 150), y0 = top + (wide ? 100 : 150), end = bottom - 110, lines = B => B.blocks.flatMap((b, i) => [...(i ? [null] : []), ...(b.p ? [[b.p]] : [...(b.h ? [[b.h.replace(EMO, "") + ":", 1]] : []), ...(wide && b.rows.length > 2 && B.blocks.length > 2 ? [[b.rows.map(say).join("، ")]] : b.rows.map(r => [say(r)]))])]);
-    let tp = wide ? 58 : story ? 78 : 70, tl; do { font(c, tp, 900); tl = wrap(c, spot(c, P.title, 1.4), area); } while (tl.length > (wide ? 2 : 3) && (tp -= 2) > 30);
-    const list = lines(P); let px = wide ? 34 : 40, out; const lh = 1.58, tot_ = () => { out = []; list.forEach(q => { if (!q) return out.push(null); font(c, px, q[1] ? 900 : 700); wrap(c, spot(c, q[0], 1.5), area).forEach(t => out.push([t, q[1]])); }); return out.reduce((a, q) => a + px * (q ? lh : .6), 0); }, headH = () => tl.length * tp * 1.3 + (P.sub ? 58 : 0) + 24;
-    while (headH() + tot_() > end - y0 && px > 15) px--; let y = y0 + Math.max(0, (end - y0 - headH() - tot_()) * (st.photo ? .9 : .5)); const cx = W / 2; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 12;
-    font(c, tp, 900); tl.forEach(l => { colored(l, cx, y + tp); portraits(c, l, cx + c.measureText(l).width / 2, y + tp, tp); y += tp * 1.3; }); if (P.sub) { c.textAlign = "center"; fit(c, P.sub, 32, 800, area, 18); c.fillStyle = CREAM; c.fillText(P.sub, cx, y + 38); y += 58; } y += 24;
-    out.forEach(q => { if (!q) { y += px * .6; return; } font(c, px, q[1] ? 900 : 700); c.textAlign = "center"; c.fillStyle = q[1] ? "#FF7A2E" : "#F4F4F6"; const t = dirFix(q[0]); c.fillText(t, cx, y + px); portraits(c, t, cx + c.measureText(t).width / 2, y + px, px); y += px * lh; }); c.shadowColor = "transparent"; c.shadowBlur = 0;
-    const tip = document.getElementById("studioTip"); if (tip) tip.hidden = px >= 22;
-    // الوسم يسار، وشعار الفريقين يمين
-    const pairC = before ? (n.home ? [ZULFI, n.o] : [n.o, ZULFI]) : after ? (last.home ? [ZULFI, last.opp] : [last.opp, ZULFI]) : [ZULFI], cs = await Promise.all(pairC.map(crestOf)), s = 74; cs.forEach((q, i) => { const x = W - 64 - s - i * (s + 12), yy = bottom - s + 14; rr(c, x, yy, s, s, 16); c.fillStyle = CREAM; c.fill(); inside(c, q, x + s / 2, yy + s / 2, s * .74); });
-    const tagText = before ? nextTag() : after ? glue(last.home ? ZULFI : last.opp, last.home ? last.opp : ZULFI) : "#طواحين_نجد"; c.textAlign = "left"; fit(c, tagText, 32, 800, W - 330, 18); c.fillStyle = "#fff"; c.fillText(tagText, 64, bottom - 10); c.textAlign = "right";
+    // سطر تتلون فيه أسماء الفرق، يبدأ من حده الأيمن
+    const colored = (l, right, y) => { const marks = new Array(l.length).fill(""); names_.forEach(([t, z]) => { let i = -1; while ((i = l.indexOf(t, i + 1)) >= 0) for (let j = i; j < i + t.length; j++) marks[j] = z; }); let x = right, p = 0; c.textAlign = "right"; l.split(" ").forEach(w => { c.fillStyle = marks[p + Math.min(1, w.length - 1)] || "#fff"; c.fillText(w, x, y); x -= c.measureText(w + " ").width; p += w.length + 1; }); };
+    const say = r => r.t != null ? r.t : r.a != null ? `${r.k}: ${r.a} | ${r.b}` : `${r.k}: ${r.v}`;
+    const list = P.blocks.flatMap((b, i) => [...(i ? [null] : []), ...(b.p ? [[b.p]] : [...(b.h ? [[b.h.replace(EMO, "") + ":", 1]] : []), ...(wide && b.rows.length > 2 && P.blocks.length > 2 ? [[b.rows.map(say).join("، ")]] : b.rows.map(r => [say(r)]))])]);
+    const title = (px, area, max) => { let tl; do { font(c, px, 900); tl = wrap(c, spot(c, P.title, 1.4), area); } while (tl.length > max && (px -= 2) > 28); return { tl, px }; };
+    const body = (px, area, room) => { let out, h; do { out = []; list.forEach(q => { if (!q) return out.push(null); font(c, px, q[1] ? 900 : 700); wrap(c, spot(c, q[0], 1.5), area).forEach(t => out.push([t, q[1]])); }); h = out.reduce((a, q) => a + px * (q ? 1.58 : .6), 0); } while (h > room && --px > 14); const tip = document.getElementById("studioTip"); if (tip) tip.hidden = px >= 22; return { out, px, h }; };
+    const write = (B, x, y, col, hot, center) => B.out.forEach(q => { if (!q) { y += B.px * .6; return; } font(c, B.px, q[1] ? 900 : 700); const t = dirFix(q[0]), r = center ? x + c.measureText(t).width / 2 : x; c.textAlign = "right"; c.fillStyle = q[1] ? hot : col; c.fillText(t, r, y + B.px); portraits(c, t, r, y + B.px, B.px); y += B.px * 1.58; });
+    const pillAt = (x, y, dark) => { if (!seg) return; font(c, 26, 800); const pw = c.measureText(seg).width + 48; rr(c, x - pw, y, pw, 54, 27); c.fillStyle = dark ? INK : CREAM; c.fill(); c.textAlign = "center"; c.fillStyle = dark ? "#fff" : INK; c.fillText(seg, x - pw / 2, y + 36); };
+    const pairC = before ? (n.home ? [ZULFI, n.o] : [n.o, ZULFI]) : after ? (last.home ? [ZULFI, last.opp] : [last.opp, ZULFI]) : [ZULFI], cs = await Promise.all(pairC.map(crestOf));
+    const crests = (x, y, s, box) => cs.forEach((q, i) => { const xx = x - s - i * (s + 12); if (box) { rr(c, xx, y, s, s, 16); c.fillStyle = CREAM; c.fill(); } inside(c, q, xx + s / 2, y + s / 2, s * (box ? .74 : 1)); });
+    const tagText = before ? nextTag() : after ? glue(last.home ? ZULFI : last.opp, last.home ? last.opp : ZULFI) : "#طواحين_نجد", footer = col => { c.textAlign = "left"; fit(c, tagText, 32, 800, W - 330, 18); c.fillStyle = col; c.fillText(tagText, 64, bottom - 10); c.textAlign = "right"; };
+    const glow = on => { c.shadowColor = on ? "rgba(0,0,0,.6)" : "transparent"; c.shadowBlur = on ? 12 : 0; };
+
+    if (tpl === "show") { // مثل أغلفة «ما قبل الـ90» في تيك توك: خلفية بيج وصورة بحواف دائرية والعنوان على شريط
+      paintLight(c, W, H); inside(c, await inkLogo(INK), 64 + 62, top + 56, 132); c.textAlign = "right"; c.fillStyle = INK; const hd = seg || "طواحين نجد"; fit(c, hd, 58, 900, W - 330, 30); c.fillText(hd, X, top + 58); const sub = P.sub || (before ? `${n.home ? ZULFI : n.o} × ${n.home ? n.o : ZULFI}` : "طواحين نجد"); fit(c, sub, 34, 700, W - 330, 18); c.fillStyle = "#6B5F53"; c.fillText(sub, X, top + 112);
+      const y0 = top + (wide ? 140 : 164), bw = W - 128, bh = H - y0 - (story ? 170 : 56); c.save(); rr(c, 64, y0, bw, bh, 36); c.clip(); back(64, y0, bw, bh); shade(64, y0, bw, bh, [[0, .2], [.35, .5], [1, .92]]); c.restore();
+      const T = title(wide ? 52 : 62, bw - 150, 2), th = T.tl.length * T.px * 1.55, B = body(wide ? 32 : 38, bw - 110, bh - th - 190), free = bh - th - B.h - 160; let y = y0 + Math.max(40, free * .7);
+      T.tl.forEach(l => { font(c, T.px, 900); const w = c.measureText(l).width + 40; c.fillStyle = "#FFBF86"; c.fillRect(X - 34 - w, y, w, T.px * 1.45); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X - 54, y + T.px * 1.06); portraits(c, l, X - 54, y + T.px * 1.06, T.px); y += T.px * 1.52; }); y += 22; glow(true); write(B, X - 40, y, "#fff", "#FFBF86"); glow(false);
+      crests(X - 34, y0 + bh - 104, 74); c.textAlign = "left"; fit(c, tagText, 28, 800, bw - 330, 16); c.fillStyle = "#fff"; c.fillText(tagText, 64 + 34, y0 + bh - 56); c.textAlign = "right"; return;
+    }
+    if (tpl === "panel") { // صورة فوق ولوحة كريمية تحتها، وفي العريض جنب بعض
+      const pw = wide ? 620 : W, ph = wide ? H : story ? 640 : 430, area = wide ? W - pw - 128 : W - 128, x0 = wide ? pw : 0; paintLight(c, W, H); back(0, 0, pw, ph); shade(0, 0, pw, ph, [[0, .45], [.5, .1], [1, .35]]); c.fillStyle = ORANGE; c.fillRect(wide ? pw - 10 : 0, wide ? 0 : ph - 10, wide ? 10 : W, wide ? H : 10); inside(c, logo, 64 + 58, top + 46, 124); if (wide) pillAt(X, top, 1); else pillAt(X, top + 8);
+      const y0 = wide ? top + 84 : ph + 34, end = bottom - 104, T = title(wide ? 48 : 58, area, wide ? 3 : 2), hh = T.tl.length * T.px * 1.34 + (P.sub ? 54 : 0) + 20, B = body(wide ? 32 : 38, area, end - y0 - hh); let y = y0 + Math.max(0, (end - y0 - hh - B.h) * .4);
+      T.tl.forEach(l => { font(c, T.px, 900); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X, y + T.px); portraits(c, l, X, y + T.px, T.px); y += T.px * 1.34; }); if (P.sub) { fit(c, P.sub, 30, 800, area, 18); c.fillStyle = "#C2560A"; c.fillText(P.sub, X, y + 34); y += 54; } y += 20; write(B, X, y, INK, "#17703F");
+      crests(X, bottom - 64, 74); c.textAlign = "left"; fit(c, tagText, 30, 800, area - 200, 16); c.fillStyle = INK; c.fillText(tagText, x0 + 64, bottom - 14); c.textAlign = "right"; return;
+    }
+    back(0, 0, W, H); shade(0, 0, W, H, [[0, .78], [.3, .5], [.55, .66], [1, .93]]); if (tpl === "side") { const g = c.createLinearGradient(W, 0, W * .1, 0); g.addColorStop(0, "rgba(8,8,11,.72)"); g.addColorStop(1, "rgba(8,8,11,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    inside(c, logo, 64 + 58, top + 46, 124); pillAt(X, top + 8); const mid = tpl === "mid", y0 = top + (wide ? 100 : 150), end = bottom - 110;
+    if (tpl === "rows") { // كل معلومة في صف زجاجي، والرقم على اليسار
+      const flat = P.blocks.flatMap(b => b.p ? [{ t: b.p }] : [...(b.h ? [{ h: b.h.replace(EMO, "") }] : []), ...b.rows]), T = title(wide ? 50 : 62, W - (wide ? 420 : 128), 2), hh = T.tl.length * T.px * 1.3 + (P.sub ? 54 : 0) + 18, two = wide && flat.length > 4 && !flat.some(r => r.h), cols = two ? 2 : 1, w = (W - 128 - (cols - 1) * 16) / cols; let k = 1.25, hs; const long = r => r.t != null || (r.v && r.v.length > 16);
+      const rowH = r => { if (r.h) return 58 * k; if (!long(r)) return 74 * k; font(c, 30 * k, 700); return wrap(c, spot(c, say(r), 1.5), w - 60).length * 44 * k + 26 * k; }; const lay = () => { hs = flat.map(rowH); let t = 0; for (let i = 0; i < flat.length; i += cols) t += Math.max(...hs.slice(i, i + cols)) + 10; return t; }; while (lay() > end - y0 - hh && k > .4) k -= .02; const tot = lay(); const tip = document.getElementById("studioTip"); if (tip) tip.hidden = k > .62;
+      let y = y0 + Math.max(0, (end - y0 - hh - tot) * .5); glow(true); T.tl.forEach(l => { font(c, T.px, 900); colored(l, X, y + T.px); portraits(c, l, X, y + T.px, T.px); y += T.px * 1.3; }); if (P.sub) { fit(c, P.sub, 30, 800, W - 128, 18); c.fillStyle = CREAM; c.textAlign = "right"; c.fillText(P.sub, X, y + 36); y += 54; } y += 18; glow(false);
+      for (let i = 0; i < flat.length; i += cols) { const h = Math.max(...hs.slice(i, i + cols)); flat.slice(i, i + cols).forEach((r, j) => { const x = X - w - j * (w + 16); c.textAlign = "right"; if (r.h) { font(c, 32 * k, 900); c.fillStyle = "#FF9A5A"; c.fillText(r.h, x + w - 6, y + 40 * k); return; } rr(c, x, y, w, h, 18 * k); c.fillStyle = "rgba(255,255,255,.13)"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "rgba(255,255,255,.22)"; c.stroke(); c.fillStyle = ORANGE; rr(c, x + w - 8, y + 12 * k, 8, h - 24 * k, 4); c.fill();
+          if (long(r)) { font(c, 30 * k, 700); c.fillStyle = "#fff"; wrap(c, spot(c, say(r), 1.5), w - 60).map(dirFix).forEach((l, q) => { const b = y + 13 * k + (q + .74) * 44 * k; c.textAlign = "right"; c.fillText(l, x + w - 28, b); portraits(c, l, x + w - 28, b, 30 * k); }); return; }
+          const v = r.a != null ? `${r.a} | ${r.b}` : r.v, ar = /\p{L}/u.test(v), t = spot(c, r.k, 1.5); c.direction = ar || r.a != null ? "rtl" : "ltr"; c.textAlign = "left"; const vf = fit(c, v, Math.round(38 * k), 900, w * .42, 14); c.fillStyle = "#FFB070"; c.fillText(v, x + 28, y + h / 2 + vf * .35); const vw = c.measureText(v).width; c.direction = "rtl"; c.textAlign = "right"; const f = fit(c, t, Math.round(32 * k), 800, w - vw - 90, 13); c.fillStyle = "#fff"; c.fillText(dirFix(t), x + w - 28, y + h / 2 + f * .35); portraits(c, t, x + w - 28, y + h / 2 + f * .35, f); }); y += h + 10; }
+    } else {
+      const area = mid ? W - (wide ? 260 : 150) : W - (wide ? 420 : 190), T = title(wide ? 58 : story ? 78 : 70, area, wide ? 2 : 3), hh = T.tl.length * T.px * 1.3 + (P.sub ? 58 : 0) + 24, B = body(wide ? 34 : 40, area, end - y0 - hh); let y = y0 + Math.max(0, (end - y0 - hh - B.h) * (st.photo ? .9 : .5)); const cx = W / 2, xr = X - 34, y1 = y; glow(true);
+      T.tl.forEach(l => { font(c, T.px, 900); const r = mid ? cx + c.measureText(l).width / 2 : xr; colored(l, r, y + T.px); portraits(c, l, r, y + T.px, T.px); y += T.px * 1.3; }); if (P.sub) { fit(c, P.sub, 32, 800, area, 18); c.textAlign = mid ? "center" : "right"; c.fillStyle = CREAM; c.fillText(P.sub, mid ? cx : xr, y + 38); y += 58; } y += 24; write(B, mid ? cx : xr, y, "#F4F4F6", "#FF7A2E", mid); glow(false);
+      if (!mid) { c.fillStyle = ORANGE; rr(c, X - 10, y1 + 12, 10, hh + B.h - 12, 5); c.fill(); }
+    }
+    crests(X, bottom - 60, 74, true); footer("#fff");
   }
   let drawNo = 0;
   async function draw() {
@@ -1075,7 +1115,7 @@
     const no = ++drawNo, off = document.createElement("canvas");
     try { await Promise.all([600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين نجد 123"))); } catch (e) {}
     await loadCast(); const lk = look(), chart = state.dbTab === "today" ? (dayTweets(S().day || 0)[S().dayPick || 0] || {}).chart : isTable();
-    await (lk === "art" ? PLUG() ? PLUG().draw(off) : loadOpta().then(() => nzOpta.duel(off, kit())) : lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "today", "preds", "cover", "absence", "opta", "halves"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
+    await (lk === "art" ? PLUG() ? PLUG().draw(off) : loadOpta().then(() => nzOpta.duel(off, kit())) : lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
     if (no !== drawNo || !cv.isConnected) return;
     cv.width = off.width; cv.height = off.height; cv.getContext("2d").drawImage(off, 0, 0);
   }
@@ -1085,7 +1125,7 @@
     if (career(p)) return `${top}في مسيرته كاملة\n\n` + p.career.map(r => `▪️ ${r[0]}: ${r[1]}`).join("\n") + end;
     if (threeSeasons(p)) return `${top}في آخر 3 مواسم\n\n` + seasonsOf(p).map(r => `▪️ ${r.season} مع ${r.club} (${r.comp}): ${[N.match(r.n), r.goals && N.goalG(r.goals), r.assists && N.assist(r.assists)].filter(Boolean).join("، ")}${r.rating === "-" ? "" : `، التقييم ${r.rating}`}`).join("\n") + `\n\nالمجموع: ${seasonTotals(p).join("، ")}.` + end;
     if (!a.n) return `${top}${when}\n\nما فيه مباريات مسجلة له في هذه الفترة`;
-    return `${top}${when}\n\n` + (a.n > 1 ? `▪️ المباريات: ${a.n}\n` : "") + chosenKeys(p, a).filter(k => BY_KEY[k][2](a) !== "" && BY_KEY[k][1] !== "المباريات").map(k => `▪️ ${BY_KEY[k][1]}: ${BY_KEY[k][2](a)}`).join("\n") + (a.covered < a.n ? (a.covered ? `\n\nالأرقام التفصيلية من ${a.covered} مباراة من أصل ${a.n}` : "") : a.rating ? `\n▪️ ${a.n > 1 ? "متوسط التقييم" : "التقييم"}: ${a.rating.toFixed(a.n > 1 ? 2 : 1)}` : "") + end;
+    return `${top}${when}\n\n` + (a.n > 1 ? `▪️ المباريات: ${a.n}\n` : "") + chosenKeys(p, a).filter(k => BY_KEY[k][2](a) !== "" && BY_KEY[k][1] !== "المباريات").map(k => `▪️ ${edited(k, "k", BY_KEY[k][1])}: ${edited(k, "v", BY_KEY[k][2](a))}`).join("\n") + (a.covered < a.n ? (a.covered ? `\n\nالأرقام التفصيلية من ${a.covered} مباراة من أصل ${a.n}` : "") : a.rating ? `\n▪️ ${a.n > 1 ? "متوسط التقييم" : "التقييم"}: ${a.rating.toFixed(a.n > 1 ? 2 : 1)}` : "") + end;
   }
 
   // ---------- المقال التحليلي: قراءة أعمق من أرقام المباريات
@@ -1554,7 +1594,41 @@
   const TRIM = ["yking", "gains", "ylucky", "yleague", "yodd"], short = t => { if (tweetLen(t) <= 280) return t; const i = t.lastIndexOf("\n\n#"), tail = t.slice(i), l = t.slice(0, i).split("\n"); while (l.length > 4 && tweetLen(l.join("\n") + tail) > 280) l.pop(); return l.join("\n") + tail; };
   const h2hShort = () => { const o = rival(), l = leagueH2h(o); if (!l.length) return ""; const b = h2hBody(l, o).split("\n\n").slice(0, 2).join("\n\n"); return ended(`${b}\n\n▪️ آخر مواجهة، ${h2hLines(l.slice(0, 1)).slice(3)}${END}`); };
   TW.forEach(g => g[1].forEach(q => { const f = q[2]; q[2] = () => { let t = f(); if (!t) return ""; if (!PLAIN_HEAD.includes(q[0])) t = headed(t); return NEXT_KEYS.includes(q[0]) ? ended(t) : TAG_ONLY.includes(q[0]) ? `${t}\n\n${nextTag() || "#طواحين_نجد"}` : t; }; }));
-  function tweet() { const st = S(), all = TW.flatMap(g => g[1]); return all.find(t => t[0] === st.tw) || all[0]; }
+  // ---------- «ما قبل المواجهة»: أفكار جاهزة عن الزلفي وخصمه القادم، ونص حلقة «ما قبل الـ90»
+  const PRE = [["المواجهة", ["when", "face", "h2h", "last5", "coaches", "table", "scorers2", "sheets2", "ask"]], ["الزلفي", ["gains", "zhome", "zcoach", "form5", "scorers", "runs", "former"]], ["الخصم", ["ovenue", "ocoach", "danger", "weak", "oform", "zex", "exclub"]], ["مقالات وحلقة", ["pre", "scout", "script"]]];
+  const asArt = (o, art, deep) => borrow({ art, deep: deep || S().deep, text: null, off: {}, club: o }, () => articleText());
+  const PRE_OWN = [
+    ["oform", "نتائج الخصم الأخيرة", () => { const o = rival(), l = cres(o).slice(0, 5), r = rec(l); return l.length ? `📈 | آخر ${nM(l.length)} ${to(o)} في دوري الأولى\n\n${l.map(q => `${q.res === "w" ? "✅" : q.res === "d" ? "🤝" : "❌"} ${q.home ? "على أرضه" : "خارج أرضه"}: ${q.gf}-${q.ga} أمام ${q.opp}`).join("\n")}\n\n▪️ سجل: ${nG(r.gf)}\n▪️ استقبل: ${nG(r.ga)}\n\n${matchEnd("")}` : ""; }],
+    ["pre", "مقال ما قبل المواجهة", () => asArt(rival(), "preview"), "مقال طويل يصلح لحساب موثق أو لصورة.", 0, 0, 1],
+    ["scout", "تحليل الخصم", () => asArt(rival(), "deep", "scout"), "مقال طويل عن نقاط قوة الخصم وضعفه.", 0, 0, 1],
+    ["script", "نص حلقة ما قبل الـ90", () => script(), "نص يقرأه المعلق في المقطع، مرتب بنفس فقرات الحلقة. مدته بالقراءة العادية قرابة دقيقة ونصف.", 0, 0, 1]];
+  function script() {
+    const i = nextInfo(), o = i.o, z = tableRow(ZULFI), t = tableRow(o), rd = (/الجولة\s*(\d+)/.exec(i.n.stadium || "") || [])[1], when = String(i.n.dateText || "").split("|")[0].trim(), a = cres(ZULFI), b = cres(o); if (!z || !t || !a.length || !b.length) return "";
+    const say = (l, w) => { const r = rec(l); return `${w} في آخر ${nM(l.length)}: ${recWords(r)}، وسجل ${r.gf} واستقبل ${r.ga}`; }, side = (l, h) => rec(l.filter(x => x.home === h)), zv = side(a, i.home), ov = side(b, !i.home), h = leagueH2h(o), line = c => { const l = (((CLUBS[c] || { players: {} }).players.goals) || []), e = l.filter(x => x[1] === (l[0] || [])[1]).slice(0, 2); return !e.length ? "" : e.length > 1 ? `${e[0][0]} و${e[1][0]} هدافا ${c} (${nmG(Number(e[0][1]))} لكل لاعب)` : `${e[0][0]} هداف ${c} (${nmG(Number(e[0][1]))})`; };
+    const scout = deepScout(), g = scout.find(f => f[0] === "good"), w = scout.find(f => f[0] === "bad"), cut = (f, h) => { const l = f ? f[1].split(": ").slice(1).join(": ").split(/\), |\)، |\n/).map(x => x.replace(/^▪️ /, "").replace(/ \(.*$/, "").replace(/ في المباراة$/, "").replace(/^فرص محققة ضائعة/, "قلة الفرص المحققة الضائعة").replace(/\.$/, "")).filter(Boolean).slice(0, 3) : []; return l.length ? `${h} ${join(l)}.` : ""; };
+    return `🎬 | ما قبل الـ90: ${i.home ? ZULFI : o} × ${i.home ? o : ZULFI}\n\n` + [
+      ["الافتتاحية", `${i.home ? `الزلفي يستقبل ${o} على أرضه` : `الزلفي في ضيافة ${o}`}${rd && i.real ? ` في الجولة ${rd} من دوري الأولى` : ""}${when && i.real ? `، ${when}` : ""}. الزلفي ${ord(z.pos)} بـ${N.point(Number(z.pts))}، و${o} ${ord(t.pos)} بـ${N.point(Number(t.pts))}.`],
+      ["وضع الزلفي", dot(say(a.slice(0, 5), "الزلفي")) + (zv.n ? ` و${i.home ? "على أرضه" : "خارج أرضه"} هذا الموسم ${recWords(zv)}.` : "")],
+      ["وضع الخصم", dot(say(b.slice(0, 5), o)) + (ov.n ? ` و${i.home ? "خارج أرضه" : "على أرضه"} هذا الموسم ${recWords(ov)}.` : "")],
+      ["نقاط القوة والضعف", [cut(g, `أفضل ما في أرقام ${o} مقارنة بأندية الدوري:`), cut(w, "وأضعف أرقامه:")].filter(Boolean).join(" ")],
+      ["تاريخ المواجهات", h.length ? `التقى الفريقان ${N.recov(h.length)} في دوري الأولى ${h[h.length - 1].season === SEASON ? "هذا الموسم" : `منذ موسم ${h[h.length - 1].season}`}، ${recWords(rec(h), "الزلفي")}. آخرها انتهت ${endedWith(h[0])}.` : `هذه أول مواجهة بينهما في دوري الأولى ضمن آخر 3 مواسم.`],
+      ["تحت المتابعة", [line(ZULFI), line(o)].filter(Boolean).join("، و").replace(/$/, ".").replace(/^\.$/, "")],
+      ["الختام", "كم تتوقعون نتيجة المباراة؟ اكتبوها في التعليقات، والموعد بعد اللقاء مع ملخص الطواحين."]
+    ].filter(x => x[1]).map(x => `${x[0]}:\n${x[1]}`).join("\n\n") + "\n\n#ماقبل_الـ90 #طواحين_نجد";
+  }
+  const preAll = () => TW.flatMap(g => g[1]).concat(PRE_OWN);
+  function tweet() { const st = S(); if (state.dbTab === "prematch") { const l = preAll(); return l.find(t => t[0] === (st.pre || "face")) || l[0]; } const all = TW.flatMap(g => g[1]); return all.find(t => t[0] === st.tw) || all.find(t => t[0] === "face"); }
+  function viewPre() {
+    if (!rivals().length) return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">تعذر فتح أرقام الأندية. حدّث الصفحة بعد شوي.</div>`;
+    const st = S(), i = nextInfo(), t = tweet(), text = tweetText(), len = t[6] ? text.length : tweetLen(text), all = preAll();
+    return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="ittihad-card p-4 sm:p-5 space-y-5 min-w-0">
+      <div>${lab(i.real ? `الخصم (المباراة القادمة، ${i.home ? "على أرضنا" : "خارج أرضنا"})` : "الخصم")}${sel("nzStudio.set('club', this.value)", rivals().map(c => opt(c, c, c === i.o)).join(""))}</div>
+      ${PRE.map(([g, l]) => `<div>${lab(g === "الخصم" ? esc(i.o) : g)}<div class="flex flex-wrap gap-2">${l.map(k => all.find(q => q[0] === k)).filter(q => q && (q === t || q[2]())).map(q => chip(q === t, `nzStudio.set('pre','${q[0]}')`, q[1])).join("")}</div></div>`).join("")}
+      ${text || st.twText != null ? `<div>${lab("النص، وتقدر تعدل عليه")}<textarea id="studioText" rows="${t[6] ? 18 : 13}" oninput="nzStudio.tweeted(this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(text)}</textarea>
+        <div class="flex items-center justify-between text-xs mt-1"><span id="studioLen" class="${!t[6] && len > 280 ? "text-[#F87171]" : "text-[#A9A9B2]"}">${len} ${t[6] ? "حرف" : "من 280"}</span>${st.twText != null ? `<button type="button" onclick="nzStudio.set('twText', null)" class="font-bold text-[#FF8A45] underline">رجّع النص الأصلي</button>` : ""}</div>
+        <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="nzStudio.copy()" class="min-h-[46px] btn-nz-solid text-sm">نسخ النص</button><button type="button" onclick="nzStudio.post()" class="min-h-[46px] btn-nz-outline text-sm">فتحه في تويتر</button></div></div>` : `<p class="text-sm text-[#C9C9D1]">ما فيه بيانات لهذي الفكرة مع ${esc(i.o)}. اختر فكرة ثانية.</p>`}
+      ${t[3] ? `<p class="text-xs text-[#A9A9B2] leading-relaxed">${t[3]}</p>` : ""}</div>${preview()}</div>`;
+  }
   const tweetText = () => S().twText != null ? S().twText : tweet()[2]();
   const tweetLen = t => [...t.normalize("NFC")].reduce((n, ch) => n + (/[\u0000-\u10ff\u2000-\u200d\u2010-\u201f\u2032-\u2037]/.test(ch) ? 1 : ch === "\ufe0f" ? 0 : 2), 0);
   function viewTweets() {
@@ -1913,7 +1987,7 @@
   }
   const imageText = () => { if (state.dbTab !== "today") return tweetText(); const l = dayTweets(S().day || 0), i = S().dayPick || 0; return l[i] ? dayText(l[i], i) : ""; };
   // جدول الدوري كامل: من صانع التغريدات، ومن تغطية المباراة للخصم القادم
-  const isTable = () => state.dbTab === "tweets" ? ["table", "tableall"].includes(tweet()[0]) : state.dbTab === "cover" && nzCover.table();
+  const isTable = () => isTw() ? ["table", "tableall"].includes(tweet()[0]) : state.dbTab === "cover" && nzCover.table();
   async function drawTweet(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", { c, W, H } = await base(cv, size, st.photo, H0(size)); if (st.photo) { c.fillStyle = "rgba(11,11,14,.8)"; c.fillRect(0, 0, W, H); }
     const X = W - 64, top = story ? 340 : wide ? 60 : 210, bottom = H - (story ? 240 : 104);
@@ -1943,6 +2017,9 @@
     const st = S();
     return `<div class="ittihad-card p-4 sm:p-5 space-y-4">
       <div>${lab("شكل الصورة")}<div class="flex flex-wrap gap-2">${(ART() ? [["art", ART()], ...LOOKS] : LOOKS).map(([k, t]) => chip(look() === k, `nzStudio.look('${k}')`, t)).join("")}</div></div>
+      ${look() === "photo" && !isTable() ? `<div>${lab("النموذج")}<div class="flex flex-wrap gap-2">${TPLS.map(([k, t]) => chip((st.tpl || "mid") === k, `nzStudio.set('tpl','${k}')`, t)).join("")}</div></div>
+      <div>${lab("الخلفية")}<div class="flex flex-wrap gap-2">${BGS.map(([k, t]) => chip(!st.photo && (st.bg || "pitch") === k, `nzStudio.bg('${k}')`, t)).join("")}</div></div>
+      <div>${lab("اسم الفقرة على الصورة")}<div class="flex flex-wrap gap-2">${SEGS.map(k => chip((st.seg || "") === k, `nzStudio.set('seg','${k}')`, k === "none" ? "بدون" : k || "تلقائي")).join("")}</div></div>` : look() === "glass" && state.dbTab !== "pstats" ? "" : `<div>${lab("شارة أسفل الصورة")}<div class="flex flex-wrap gap-2">${[["", "بدون"], ["round", "رقم الجولة"], ["season", "الموسم"]].map(([k, t]) => chip(tagMode() === k, `nzStudio.set('tag','${k}')`, t)).join("")}</div></div>`}
       <div class="flex flex-wrap gap-2">${Object.entries(SIZES).map(([k, v]) => chip(st.size === k, `nzStudio.set('size','${k}')`, v[2])).join("")}
         <label class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold border border-[#34343D] bg-[#212127] text-[#D1D5DB] flex items-center cursor-pointer">${st.photo ? "تغيير صورة الخلفية" : "صورة خلفية من جهازك"}<input type="file" accept="image/*" class="hidden" onchange="nzStudio.photo(this)" /></label>
         ${st.photo ? chip(false, "nzStudio.set('photo','')", "حذف الصورة") : ""}</div>
@@ -1968,6 +2045,7 @@
       ${st.period === "match" && mine.length ? `<div>${lab("المباراة")}${sel("nzStudio.set('match', this.value)", matchOpts(mine.map(r => r.x), (rows[0] || {}).x ? rows[0].x.m.id : ""))}</div>` : ""}
       <div class="${threeSeasons(p) || career(p) ? "hidden" : ""}">${lab(`الأرقام في الصورة (${keys.length} من 9)`)}<div class="flex flex-wrap gap-2">${METRICS.filter(m => a.n && (gk || !GK_ONLY.includes(m[0])) && m[0] !== "rating" && (a.covered || SUMMARY_KEYS.includes(m[0]))).map(m => { const v = m[2](a); return v === "" ? "" : chip(keys.includes(m[0]), `nzStudio.key('${m[0]}')`, `${m[1]} <span dir="ltr">${v}</span>`); }).join("")}</div>
         ${st.keys ? `<button type="button" onclick="nzStudio.set('keys', null)" class="mt-3 text-xs font-bold text-[#FF8A45] underline">رجّع اختيار الموقع</button>` : ""}</div>
+      ${a.n && !threeSeasons(p) && !career(p) ? `<details class="rounded-xl border border-[#34343D] px-3" ${st.open.edit ? "open" : ""} ontoggle="nzStudio.open('edit', this.open)"><summary class="py-3 text-sm font-bold cursor-pointer">تعديل الكلام والأرقام في الصورة</summary><div class="space-y-2 pb-3">${[["name", "الاسم", nameOf(p)], ["sub", "السطر تحت الاسم", periodTitle(st.period, rows)]].concat(st.period === "match" ? [] : [["bar", "الشريط الأخضر", ""]]).map(([f, t, v]) => `<label class="block text-xs text-[#A9A9B2]">${t}<input value="${esc(edited("_", f, v))}" ${f === "bar" ? `placeholder="اتركه فاضي ويبقى مثل ما هو"` : ""} oninput="nzStudio.edit('_','${f}', ${f === "bar" ? "this.value || null" : "this.value"})" class="mt-1 w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl px-3 min-h-[44px] text-sm text-white" /></label>`).join("")}${keys.map(k => `<div class="flex gap-2"><input aria-label="اسم الخانة" value="${esc(edited(k, "k", BY_KEY[k][1]))}" oninput="nzStudio.edit('${k}','k', this.value)" class="flex-1 min-w-0 bg-[#0B0B0B] border border-[#34343D] rounded-xl px-3 min-h-[44px] text-sm text-white" /><input aria-label="الرقم" dir="ltr" value="${esc(edited(k, "v", BY_KEY[k][2](a)))}" oninput="nzStudio.edit('${k}','v', this.value)" class="w-24 text-center bg-[#0B0B0B] border border-[#34343D] rounded-xl px-2 min-h-[44px] text-sm font-black text-white" /></div>`).join("")}<button type="button" onclick="nzStudio.set('edit', {})" class="text-xs font-bold text-[#FF8A45] underline min-h-[40px]">رجّع الأرقام الأصلية</button></div></details>` : ""}
       <div>${lab("النص")}<textarea id="studioText" rows="9" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(statsText())}</textarea>
         <button type="button" onclick="nzStudio.copy()" class="mt-2 w-full min-h-[44px] btn-nz-outline text-sm">نسخ النص</button></div>
       ${seasonNotes(p, st.period, a).map(t => `<p class="text-xs text-[#A9A9B2] leading-relaxed">${t}</p>`).join("")}</div>${preview()}</div>`;
@@ -1989,6 +2067,10 @@
   }
 
   let typing = 0;
+  // تقييم الطواحين (nz) مكان تقييم المصدر في مباريات هذا الموسم، حتى يتفق مع صفحة التشكيلة
+  function ownRatings() {
+    allMatches().forEach(({ m }) => { const pm = PM[pmOf(m)], lu = m.matchLineups || {}; if (pm) ["home", "away"].forEach(d => (lu[d] || []).concat(lu[d + "Subs"] || []).forEach(l => { const r = l.nz && pm[d[0] + l.num]; if (r && r.s && r.s.rating_title) r.s.rating_title = Number(l.nz); })); });
+  }
   // الأدوات المشتركة للصفحات اللي بملفات مستقلة
   const kit = () => ({ chip, lab, sel, opt, esc, preview, S, N, SEASON, METRICS, ROLE_KEYS, GK_ONLY, sum, role, squad, nameOf, sameName, appearances, evs, statLine, tweetLen, PM,
     count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars });
@@ -2005,23 +2087,27 @@
           const past = fetch(`/assets/ext/career.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) CAREER = d; }).catch(() => {});
           const league = fetch(`/assets/ext/league.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) LEAGUE = d; }).catch(() => {});
           const people = fetch(`/assets/ext/people.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) PEOPLE = d; }).catch(() => {});
-          loading = Promise.all(scouts.concat(clubs, past, league, people, ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ready = true; loading = null; CACHE = null; render(); });
+          loading = Promise.all(scouts.concat(clubs, past, league, people, ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ownRatings(); ready = true; loading = null; CACHE = null; render(); });
         }
         return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">نجهز أرقام المباريات...</div>`;
       }
       if (!squad().length) return `<div class="ittihad-card p-8 text-center text-sm">ما فيه لاعبين مسجلين.</div>`;
       setTimeout(draw, 0);
-      return PLUG() ? PLUG().view(kit()) : tab === "cover" ? nzCover.view(kit()) : tab === "absence" ? nzAbsence.view(kit()) : tab === "preds" ? nzPreds.view({ chip, lab, sel, opt, esc, preview, S, N }) : tab === "articles" ? viewArticles() : tab === "clubs" ? viewClubs() : tab === "compare" ? viewPair() : tab === "today" ? viewToday() : tab === "tweets" ? viewTweets() : viewStats();
+      return PLUG() ? PLUG().view(kit()) : tab === "cover" ? nzCover.view(kit()) : tab === "absence" ? nzAbsence.view(kit()) : tab === "preds" ? nzPreds.view({ chip, lab, sel, opt, esc, preview, S, N }) : tab === "articles" ? viewArticles() : tab === "clubs" ? viewClubs() : tab === "compare" ? viewPair() : tab === "today" ? viewToday() : tab === "tweets" ? viewTweets() : tab === "prematch" ? viewPre() : viewStats();
     },
     set(k, v) {
       const st = S(); st[k] = v;
       if (k === "player" && (st.period === "career" || (player() && player().matches && ["prev2", "sum"].includes(st.period)))) st.period = "all";
       if (["player", "period"].includes(k)) st.keys = null;
       if (k === "ca") st.pa = ""; if (k === "cb") st.pb = "";
-      if (["tw", "club", "player", "span"].includes(k)) st.twText = null;
+      if (["tw", "pre", "club", "player", "span"].includes(k)) st.twText = null;
+      if (k === "tag") try { localStorage.setItem("nz_img_tag", v); } catch (e) {}
+      if (["player", "period", "match"].includes(k)) st.edit = {};
       if (["player", "art", "artPeriod", "artMatch", "seed", "scope", "deep", "club"].includes(k)) { st.text = null; if (k !== "seed") st.off = {}; }
       render();
     },
+    bg(k) { const st = S(); st.bg = k; st.photo = ""; render(); },
+    edit(k, f, v) { const st = S(), e = st.edit = st.edit || {}; (e[k] = e[k] || {})[f] = v; const t = document.getElementById("studioText"); if (t) t.value = statsText(); clearTimeout(typing); typing = setTimeout(draw, 400); },
     look(k) { const st = S(); st.looks = { ...(st.looks || {}), [state.dbTab]: k }; render(); },
     key(k) {
       const st = S(), p = player(), cur = chosenKeys(p, totals(p, st.period, rowsFor(p, st.period, st.match))).slice();
@@ -2032,7 +2118,7 @@
     open(k, on) { S().open[k] = on; },
     cmpKey(k, on) { S().cmpOn[k] = on; render(); },
     typed(v) { S().text = v; const l = document.getElementById("studioLen"); if (l) l.textContent = v.length + " حرف"; clearTimeout(typing); typing = setTimeout(draw, 400); },
-    tweeted(v) { S().twText = v; const l = document.getElementById("studioLen"), n = tweetLen(v); if (l) l.textContent = n + " من 280"; clearTimeout(typing); typing = setTimeout(draw, 400); },
+    tweeted(v) { S().twText = v; const l = document.getElementById("studioLen"), n = tweetLen(v); if (l) l.textContent = tweet()[6] ? v.length + " حرف" : n + " من 280"; clearTimeout(typing); typing = setTimeout(draw, 400); },
     day(i) { const st = S(); st.day = i; st.dayPick = 0; render(); },
     dayKind(k) { const st = S(); st.dayMode = k; st.dayPick = 0; render(); },
     dayTyped(i, v) { const st = S(), q = dayTweets(st.day || 0)[i]; (st.dayEdit = st.dayEdit || {})[`${dayNo(st.day || 0)}:${q.key}`] = v; const l = document.getElementById("dayLen" + i); if (l) { l.textContent = tweetLen(v) + " من 280"; l.style.color = tweetLen(v) > 280 ? "#F87171" : ""; } if (st.dayPick === i) { clearTimeout(typing); typing = setTimeout(draw, 400); } },
@@ -2050,7 +2136,7 @@
     async download() {
       await draw();
       const cv = document.getElementById("studioCanvas"), st = S(); if (!cv) return;
-      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : state.dbTab === "compare" ? `players-${st.pa}-${st.pb}` : PLUG() ? `${state.dbTab}-${PLUG().name()}` : state.dbTab === "absence" ? `absences-${nzAbsence.name()}` : state.dbTab === "cover" ? `match-${nzCover.name()}` : state.dbTab === "preds" ? `predictions-${st.pr || "lead"}` : state.dbTab === "today" ? `today-${(st.dayPick || 0) + 1}` : state.dbTab === "tweets" ? `tweet-${tweet()[0]}` : state.dbTab === "clubs" ? "zulfi-vs-" + ((tableRow(st.club) || {}).clubEn || "club").replace(/\s+/g, "-").toLowerCase() : st.player}-${st.size}.png`;
+      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : state.dbTab === "compare" ? `players-${st.pa}-${st.pb}` : PLUG() ? `${state.dbTab}-${PLUG().name()}` : state.dbTab === "absence" ? `absences-${nzAbsence.name()}` : state.dbTab === "cover" ? `match-${nzCover.name()}` : state.dbTab === "preds" ? `predictions-${st.pr || "lead"}` : state.dbTab === "today" ? `today-${(st.dayPick || 0) + 1}` : isTw() ? `${state.dbTab === "prematch" ? "prematch" : "tweet"}-${tweet()[0]}` : state.dbTab === "clubs" ? "zulfi-vs-" + ((tableRow(st.club) || {}).clubEn || "club").replace(/\s+/g, "-").toLowerCase() : st.player}-${st.size}.png`;
       try {
         cv.toBlob(b => {
           if (!b) { showToast("تعذر تجهيز الصورة"); return; }

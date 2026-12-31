@@ -1,7 +1,7 @@
 // عناوين الصفحات وأوصافها، يستخدمها الموقع نفسه وسكربت البناء (scripts/build-seo.mjs) حتى يتطابقان
 (function (root) {
   const SITE = "https://najdzulfi.com", BRAND = "طواحين نجد";
-  const VIEW_PATHS = { home: "/", club: "/club", news: "/news", videos: "/videos", team: "/team", stats: "/stats", "team-stats": "/team-stats", absences: "/absences", contact: "/contact", predictions: "/predictions", fan: "/fans" };
+  const VIEW_PATHS = { home: "/", club: "/club", news: "/news", videos: "/videos", team: "/team", stats: "/stats", "team-stats": "/team-stats", absences: "/absences", articles: "/articles", contact: "/contact", predictions: "/predictions", fan: "/fans" };
   const slug = id => String(id || "").replace(/^[mr]365-/, ""); // رابط المباراة ما يتغير بعد نهايتها
   const clean = (t, max) => { const s = String(t || "").replace(/\s+/g, " ").trim(); return s.length > max ? s.slice(0, max - 1).replace(/\s+\S*$/, "") + "…" : s; };
   const playerName = p => `${p.first || ""} ${p.last || ""}`.trim();
@@ -14,6 +14,7 @@
     if (s.view === "article-detail" && s.selectedArticleId) return "/news/" + id(s.selectedArticleId);
     if (s.view === "player-detail" && s.selectedPlayerId) return "/player/" + id(s.selectedPlayerId);
     if (s.view === "fan-detail" && s.selectedFanId) return "/fans/" + id(s.selectedFanId);
+    if (s.view === "story-detail" && s.selectedStoryId) return "/articles/" + id(s.selectedStoryId);
     return VIEW_PATHS[s.view] || "/";
   }
 
@@ -25,10 +26,10 @@
     if (tab) return { view: "matches", matchesTab: tab };
     const view = Object.keys(VIEW_PATHS).find(v => VIEW_PATHS[v] === p);
     if (view) return { view };
-    const m = p.match(/^\/(news|match|player|fans)\/([^/]+)$/);
+    const m = p.match(/^\/(news|match|player|fans|articles)\/([^/]+)$/);
     if (!m) return null;
     let id; try { id = decodeURIComponent(m[2]); } catch (e) { return null; }
-    return { news: { view: "article-detail", selectedArticleId: id }, match: { view: "match-detail", selectedMatchId: id }, player: { view: "player-detail", selectedPlayerId: id }, fans: { view: "fan-detail", selectedFanId: id } }[m[1]];
+    return { news: { view: "article-detail", selectedArticleId: id }, match: { view: "match-detail", selectedMatchId: id }, player: { view: "player-detail", selectedPlayerId: id }, fans: { view: "fan-detail", selectedFanId: id }, articles: { view: "story-detail", selectedStoryId: id } }[m[1]];
   }
 
   function meta(d, path) {
@@ -39,7 +40,8 @@
       results: ["نتائج مباريات نادي الزلفي", "نتائج نادي الزلفي هذا الموسم في دوري الدرجة الأولى السعودي مع الأهداف والتشكيلات وإحصائيات كل مباراة."],
       standings: ["ترتيب دوري الدرجة الأولى السعودي ومركز الزلفي", "جدول ترتيب دوري الدرجة الأولى السعودي محدّث: مركز نادي الزلفي ونقاطه وآخر خمس مباريات والمباراة القادمة لكل فريق."],
       news: ["أخبار نادي الزلفي", "آخر أخبار نادي الزلفي: المباريات والانتقالات والفريق الأول وكل ما يخص الطواحين."],
-      videos: ["مقاطع وملخصات نادي الزلفي", "ملخصات مباريات نادي الزلفي وأهداف الفريق ومقاطع ما قبل المباراة وبعدها."],
+      articles: ["مقالات الطواحين عن نادي الزلفي", "تحت المجهر وخارج المجهر وتعريف بلاعبي الزلفي الجدد: تحليلات وتقارير من كتابة طواحين نجد."],
+      videos: ["برامج الطواحين: مقاطع وملخصات نادي الزلفي", "ملخصات مباريات نادي الزلفي وأهداف الفريق ومقاطع ما قبل المباراة وبعدها."],
       team: ["لاعبو نادي الزلفي وتشكيلة الفريق الأول", "قائمة لاعبي نادي الزلفي والمدرب: المراكز والأرقام والجنسيات وإحصائيات كل لاعب."],
       "team-stats": ["إحصائيات فريق الزلفي", "أرقام نادي الزلفي هذا الموسم في دوري الأولى: نقاط القوة والضعف، ومعدلاته في المباراة، وترتيبه بين أندية الدوري."],
       absences: ["إصابات وغيابات نادي الزلفي", "لاعبو نادي الزلفي الغائبون عن كل مباراة هذا الموسم من الجولة الأولى: إصابات وإيقافات واستبعادات."],
@@ -62,6 +64,10 @@
     if (r.view === "player-detail") {
       const p = (d.players || []).find(x => x.id === r.selectedPlayerId);
       return p ? out(`${playerName(p)} — ${p.pos || "لاعب"} نادي الزلفي`, `${playerName(p)}${p.firstEn ? ` (${p.firstEn} ${p.lastEn || ""})` : ""}، ${p.pos || "لاعب"} نادي الزلفي. ${p.nat ? "الجنسية: " + p.nat + ". " : ""}${p.stats || ""}`, p.photo, "profile") : out(...T.team);
+    }
+    if (r.view === "story-detail") {
+      const a = (d.articles || root.nzArticleList || []).find(x => x.id === r.selectedStoryId);
+      return a ? out(a.title, (a.body || []).filter(x => typeof x === "string" && x.length > 60)[0] || a.title, a.cover, "article") : out(...T.articles);
     }
     if (r.view === "fan-detail") {
       const f = (d.fanPages || []).find(x => x.id === r.selectedFanId);
