@@ -570,41 +570,44 @@ def refresh_clubs(data, src, payloads, force=False):
         print(f"[WARN] مسيرة اللاعبين: {exc!r}", file=sys.stderr)
 
 
+def season_start():
+    now = datetime.now(KSA).date()
+    return date(now.year if now.month >= 7 else now.year - 1, 7, 1)
+
+
 def update_appearances(data):
-    """يضيف مشاركات المباريات الأحدث من playerAppsThrough فقط، فلا تُحسب مباراة مرتين."""
-    through = data.get("playerAppsThrough")
-    if not through:
-        print("[WARN] playerAppsThrough غير موجود — لم تُحدّث المشاركات", file=sys.stderr)
+    """المشاركات تُعد من جديد كل مرة من كل مباريات الدوري هذا الموسم (مثل الدقائق والأهداف)، فاللاعب المضاف متأخراً لا تفوته مباراة."""
+    start = season_start()
+    rows = [(d, r) for r in data["results"] for d in [parse_ar_date(r.get("date"))]
+            if d and d >= start and "دوري" in str(r.get("stadium")) and r.get("matchLineups")]
+    if not rows:
         return
-    through = date.fromisoformat(through)
-    by_name = {f"{p.get('first', '')} {p.get('last', '')}".strip(): p for p in data["players"]}
-    by_num = {str(p.get("num")): p for p in data["players"] if p.get("num")}  # أسماء بعض التشكيلات بالإنجليزي
-    today = datetime.now(KSA).date()
-    for row in reversed(data["results"]):
-        d = parse_ar_date(row.get("date"))
-        if not d or d <= through:
-            continue
-        lu = row.get("matchLineups")
-        if not lu:
-            if (today - d).days < 3:
-                break  # ننتظر نشر التشكيلة
-        else:
-            side = "home" if row["home"] == ZULFI else "away"
-            for group, starter in ((lu.get(side), True), (lu.get(side + "Subs"), False)):
-                for x in group or []:
-                    p = by_name.get(x["name"]) or by_num.get(str(x.get("num")))
-                    if not p:
-                        continue
-                    field = "starts" if starter else ("subsIn" if x["pos"].startswith("دخل") else "benchUnused")
-                    p[field] = int(p.get(field) or 0) + 1
-                    p["appearances"] = int(p.get("starts") or 0) + int(p.get("subsIn") or 0)
-        through = d
-    data["playerAppsThrough"] = through.isoformat()
+    players = [p for p in data["players"] if p.get("group") != "الجهاز الفني"]
+    by_id = {str(p["fotmobId"]): p for p in players if p.get("fotmobId")}
+    by_name = {f"{p.get('first', '')} {p.get('last', '')}".strip(): p for p in players}
+    by_num = {str(p["num"]): p for p in players if p.get("num") not in (None, "", "--")}
+    count = {p["id"]: dict.fromkeys(("starts", "subsIn", "benchUnused"), 0) for p in players}
+    for _, row in sorted(rows, key=lambda x: x[0]):
+        side = "home" if row["home"] == ZULFI else "away"
+        for group, starter in ((side, True), (side + "Subs", False)):
+            for x in row["matchLineups"].get(group) or []:
+                known = str(x.get("id") or "0") != "0"
+                p = by_id.get(str(x.get("id"))) or by_name.get(x["name"].strip()) or (None if known else by_num.get(str(x.get("num"))))
+                if not p:
+                    continue
+                count[p["id"]]["starts" if starter else "subsIn" if x["pos"].startswith("دخل") else "benchUnused"] += 1
+                if str(p.get("num") or "--") == "--" and x.get("num"):
+                    p["num"] = str(x["num"])  # قائمة الفريق أحياناً بلا رقم، والتشكيلة فيها الرقم
+    for p in players:
+        n = count[p["id"]]
+        if any(n.values()) or p.get("appearances") is not None:
+            p.update(n, appearances=n["starts"] + n["subsIn"])
+    data["playerAppsThrough"] = max(d for d, _ in rows).isoformat()
 
 
 def fill_minutes(data):
     """دقائق من لا يذكرهم المصدر في قوائمه (دقائق قليلة): تُجمع من ملفات مباريات الدوري هذا الموسم."""
-    start = date(2026, 7, 1) if datetime.now(KSA).date() < date(2027, 7, 1) else date(datetime.now(KSA).year, 7, 1)
+    start = season_start()
     for p in data["players"]:
         if not int(p.get("appearances") or 0) or not (p.get("minutes") is None or p.get("minutesFromMatches")):
             continue

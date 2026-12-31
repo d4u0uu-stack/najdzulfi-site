@@ -945,11 +945,12 @@
   }
   // ---------- أشكال الصور مثل تصاميم الحساب: «بطاقة الأرقام» البيج، و«ماقبل المواجهة» على صورة، و«زجاجي»
   const LOOKS = [["card", "بطاقة الأرقام"], ["photo", "على صورة"], ["glass", "زجاجي"]];
-  const ART = () => state.dbTab === "opta" ? window.nzOpta && nzOpta.art() && "تصميم جاهز" : state.dbTab === "compare" ? "وجه لوجه" : "";
-  const look = () => { const k = (S().looks || {})[state.dbTab], a = ART(); return k === "art" ? a ? k : "card" : k || (a && state.dbTab === "opta" ? "art" : "card"); };
+  const PLUG = () => ({ opta: window.nzOpta, halves: window.nzHalves })[state.dbTab]; // صفحات لها ملفها ورسمها الخاص
+  const ART = () => ["opta", "halves"].includes(state.dbTab) ? PLUG() && PLUG().art() && "تصميم جاهز" : state.dbTab === "compare" ? "وجه لوجه" : "";
+  const look = () => { const k = (S().looks || {})[state.dbTab], a = ART(); return k === "art" ? a ? k : "card" : k || (a && PLUG() ? "art" : "card"); };
   const INK = "#17130F", BEIGE = "#EEE4D9", CREAM = "#F8F1E7", GREEN = "#1E8A4E", ORANGE = "#F28C28", isTags = l => /^[\s|\u200f]*(#\S+[\s|]*)+$/.test(l);
   const plainText = t => { const l = t.replace(/\u200f/g, "").trim().split("\n"); while (l.length > 1 && (!l[l.length - 1].trim() || isTags(l[l.length - 1]))) l.pop(); return l.join("\n").replace(/#/g, "").replace(/(\p{L})_(?=\p{L})/gu, "$1 "); };
-  const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : state.dbTab === "preds" ? nzPreds.text() : state.dbTab === "cover" ? nzCover.text() : state.dbTab === "opta" ? nzOpta.text() : state.dbTab === "absence" ? nzAbsence.text() : ["tweets", "today"].includes(state.dbTab) ? imageText() : statsText();
+  const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : state.dbTab === "preds" ? nzPreds.text() : state.dbTab === "cover" ? nzCover.text() : PLUG() ? PLUG().text() : state.dbTab === "absence" ? nzAbsence.text() : ["tweets", "today"].includes(state.dbTab) ? imageText() : statsText();
   const dirFix = t => t.replace(/([A-Za-z]+)(?=[^A-Za-z]*\d)/g, "$1\u200f"); // رقم بعد اسم إنجليزي يبقى في مكانه
   // صور المشاركين في دوري التوقعات: نترك فراغًا يمين الاسم داخل النص، وبعد الكتابة نرسم فيه الصورة الدائرية
   let CAST = null, CASTRE = null;
@@ -989,12 +990,12 @@
   }
   function paintLight(c, W, H) { c.fillStyle = BEIGE; c.fillRect(0, 0, W, H); const g = c.createRadialGradient(W, 0, 0, W, 0, W); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   function lightFoot(c, W, H, size, note) {
-    const y = H - (size === "story" ? 170 : 50), n = APP_DATA.nextMatch || {}, z = tableRow(ZULFI), rnd = state.dbTab === "cover" ? nzCover.round() : state.dbTab === "absence" && nzAbsence.round() || z && z.p, pill = rnd ? `الجولة ${rnd}` : SEASON; c.direction = "rtl"; c.textAlign = "right"; fit(c, note, 25, 700, W * .55, 14); c.fillStyle = INK; c.fillText(note, W - 64, y);
+    const y = H - (size === "story" ? 170 : 50), n = APP_DATA.nextMatch || {}, z = tableRow(ZULFI), rnd = state.dbTab === "halves" ? 17 : state.dbTab === "cover" ? nzCover.round() : state.dbTab === "absence" && nzAbsence.round() || z && z.p, pill = rnd ? `الجولة ${rnd}` : SEASON; c.direction = "rtl"; c.textAlign = "right"; fit(c, note, 25, 700, W * .55, 14); c.fillStyle = INK; c.fillText(note, W - 64, y);
     font(c, 24, 800); const w = c.measureText(pill).width + 44; rr(c, 64, y - 34, w, 48, 24); c.fillStyle = INK; c.fill(); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(pill, 64 + w / 2, y); c.direction = "ltr"; c.textAlign = "left"; font(c, 24, 700); c.fillStyle = "#6B5F53"; c.fillText("@najdzulfi", 64 + w + 18, y); c.direction = "rtl"; c.textAlign = "right";
   }
   async function drawCard(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic"; paintLight(c, W, H);
-    const P = parse(lookText()), who = state.dbTab === "cover" ? nzCover.who() : state.dbTab === "opta" ? nzOpta.who() : state.dbTab === "absence" ? nzAbsence.who() : state.dbTab === "articles" || !["tweets", "today", "clubs", "compare", "preds"].includes(state.dbTab) ? (state.dbTab === "articles" && st.art !== "player" ? personIn(P.title) : player()) : personIn(P.title), top = story ? 150 : 48, X = W - 64, pair = sides(P);
+    const P = parse(lookText()), who = state.dbTab === "cover" ? nzCover.who() : PLUG() ? PLUG().who() : state.dbTab === "absence" ? nzAbsence.who() : state.dbTab === "articles" || !["tweets", "today", "clubs", "compare", "preds"].includes(state.dbTab) ? (state.dbTab === "articles" && st.art !== "player" ? personIn(P.title) : player()) : personIn(P.title), top = story ? 150 : 48, X = W - 64, pair = sides(P);
     const one = CAST && CAST.one, F = t => spot(c, t, 1.75), F2 = t => spot(c, t, 1.5), pic = st.photo ? await img(st.photo) : one && one.face ? await img(one.face) : who && who.photo && !pair ? await img(who.photo) : null, logo = await inkLogo(INK); let y = top, room = W - 64 - 64 - 150, headH = 150;
     if (pic) { // صورة اللاعب أو المدرب في الجهة اليسار واسمه تحتها
       const ph = wide ? 220 : story ? 340 : 280, pw = ph; c.save(); rr(c, 64, top, pw, ph, 40); c.clip(); c.fillStyle = "#D9CBB8"; c.fillRect(64, top, pw, ph); cover(c, pic, 64, top, pw, ph, 0); c.restore(); rr(c, 64, top, pw, ph, 40); c.lineWidth = 6; c.strokeStyle = GREEN; c.stroke();
@@ -1074,7 +1075,7 @@
     const no = ++drawNo, off = document.createElement("canvas");
     try { await Promise.all([600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين نجد 123"))); } catch (e) {}
     await loadCast(); const lk = look(), chart = state.dbTab === "today" ? (dayTweets(S().day || 0)[S().dayPick || 0] || {}).chart : isTable();
-    await (lk === "art" ? state.dbTab === "opta" ? nzOpta.draw(off) : loadOpta().then(() => nzOpta.duel(off, kit())) : lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "today", "preds", "cover", "absence", "opta"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
+    await (lk === "art" ? PLUG() ? PLUG().draw(off) : loadOpta().then(() => nzOpta.duel(off, kit())) : lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "today", "preds", "cover", "absence", "opta", "halves"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
     if (no !== drawNo || !cv.isConnected) return;
     cv.width = off.width; cv.height = off.height; cv.getContext("2d").drawImage(off, 0, 0);
   }
@@ -2010,7 +2011,7 @@
       }
       if (!squad().length) return `<div class="ittihad-card p-8 text-center text-sm">ما فيه لاعبين مسجلين.</div>`;
       setTimeout(draw, 0);
-      return tab === "opta" ? nzOpta.view(kit()) : tab === "cover" ? nzCover.view(kit()) : tab === "absence" ? nzAbsence.view(kit()) : tab === "preds" ? nzPreds.view({ chip, lab, sel, opt, esc, preview, S, N }) : tab === "articles" ? viewArticles() : tab === "clubs" ? viewClubs() : tab === "compare" ? viewPair() : tab === "today" ? viewToday() : tab === "tweets" ? viewTweets() : viewStats();
+      return PLUG() ? PLUG().view(kit()) : tab === "cover" ? nzCover.view(kit()) : tab === "absence" ? nzAbsence.view(kit()) : tab === "preds" ? nzPreds.view({ chip, lab, sel, opt, esc, preview, S, N }) : tab === "articles" ? viewArticles() : tab === "clubs" ? viewClubs() : tab === "compare" ? viewPair() : tab === "today" ? viewToday() : tab === "tweets" ? viewTweets() : viewStats();
     },
     set(k, v) {
       const st = S(); st[k] = v;
@@ -2049,7 +2050,7 @@
     async download() {
       await draw();
       const cv = document.getElementById("studioCanvas"), st = S(); if (!cv) return;
-      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : state.dbTab === "compare" ? `players-${st.pa}-${st.pb}` : state.dbTab === "opta" ? `opta-${nzOpta.name()}` : state.dbTab === "absence" ? `absences-${nzAbsence.name()}` : state.dbTab === "cover" ? `match-${nzCover.name()}` : state.dbTab === "preds" ? `predictions-${st.pr || "lead"}` : state.dbTab === "today" ? `today-${(st.dayPick || 0) + 1}` : state.dbTab === "tweets" ? `tweet-${tweet()[0]}` : state.dbTab === "clubs" ? "zulfi-vs-" + ((tableRow(st.club) || {}).clubEn || "club").replace(/\s+/g, "-").toLowerCase() : st.player}-${st.size}.png`;
+      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : state.dbTab === "compare" ? `players-${st.pa}-${st.pb}` : PLUG() ? `${state.dbTab}-${PLUG().name()}` : state.dbTab === "absence" ? `absences-${nzAbsence.name()}` : state.dbTab === "cover" ? `match-${nzCover.name()}` : state.dbTab === "preds" ? `predictions-${st.pr || "lead"}` : state.dbTab === "today" ? `today-${(st.dayPick || 0) + 1}` : state.dbTab === "tweets" ? `tweet-${tweet()[0]}` : state.dbTab === "clubs" ? "zulfi-vs-" + ((tableRow(st.club) || {}).clubEn || "club").replace(/\s+/g, "-").toLowerCase() : st.player}-${st.size}.png`;
       try {
         cv.toBlob(b => {
           if (!b) { showToast("تعذر تجهيز الصورة"); return; }

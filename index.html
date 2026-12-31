@@ -490,6 +490,7 @@ footer{background:var(--m-bg)!important}
         </nav>
       </div>
       <div class="pt-6 border-t border-[#222] text-xs text-[#9CA3AF] space-y-2">
+        <button type="button" id="appUpdateBtn" hidden onclick="updateApp()" class="w-full py-3 px-3 mb-2 rounded-lg border border-[#333] text-white font-bold text-sm" data-i18n="app_update">تحديث التطبيق</button>
         <p id="drawerLine1El">الموقع لـطواحين نجد</p>
         <p id="drawerLine2El" class="text-[#E85F12] font-bold">طواحين نجد · NajdZulfi.com</p>
       </div>
@@ -1138,6 +1139,7 @@ footer{background:var(--m-bg)!important}
       nav_standings_full: ["جدول ترتيب دوري الأولى", "First Division Standings"],
       nav_team: ["فريق", "Squad"],
       nav_team_full: ["الفريق الأول", "First Team"],
+      app_update: ["تحديث التطبيق", "Update app"],
       nav_contact: ["تواصل معنا", "Contact Us"]
     };
 
@@ -2905,7 +2907,7 @@ footer{background:var(--m-bg)!important}
                   : `<span class="px-2.5 py-1 rounded bg-[#121216] border border-[#2B2B2B] text-[11px] font-bold text-[#9CA3AF]" dir="ltr">${tr("موسم", "Season")} ${escAttr(activeSeason)}</span>`)
                 : `<span class="text-[11px] font-bold text-[#9CA3AF]">${tr("دوري الدرجة الأولى", "First Division")}</span>`}
               </div>
-              ${past ? `<p class="text-xs text-[#9CA3AF] mb-3">${tr(`مع ${escAttr(past.club)}${past.part ? "، والمسجل له جزء من الموسم" : ""}`, `With ${escAttr(trClub(past.club))}${past.part ? " (part of the season recorded)" : ""}`)}</p>` : isPrimarySeason && !isStaff && !appsVal ? `<p class="text-xs text-[#9CA3AF] mb-3">${tr("لم يشارك هذا الموسم", "No appearances this season")}</p>` : ""}
+              ${past ? `<p class="text-xs text-[#9CA3AF] mb-3">${tr(`مع ${escAttr(past.club)}${past.part ? "، والمسجل له جزء من الموسم" : ""}`, `With ${escAttr(trClub(past.club))}${past.part ? " (part of the season recorded)" : ""}`)}</p>` : isPrimarySeason && !isStaff && !appsVal ? `<p class="text-xs text-[#9CA3AF] mb-3">${tr("لم يشارك هذا الموسم", "No appearances this season")}</p>` : isPrimarySeason && !isStaff ? `<p class="text-xs text-[#9CA3AF] mb-3">${tr("مباريات الدوري فقط", "League matches only")}</p>` : ""}
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                 ${seasonTiles.map(t => `
                   <div class="bg-[#121216] border border-[#26262b] rounded-xl p-3.5">
@@ -2980,7 +2982,7 @@ footer{background:var(--m-bg)!important}
                   </div>
                 `).join("")}
               </div>
-            ` : `
+            ` : !String(pn.bio || "").trim() ? "" : `
               <div class="ittihad-card p-5 sm:p-6 rounded-2xl ${isEn ? 'text-left' : 'text-right'}">
                 <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-2">${isStaff ? tr("نبذة عن المدرب", "Coach Bio") : tr("نبذة عن اللاعب", "Player Bio")}</h2>
                 <p class="text-sm text-[#D1D5DB] leading-relaxed">${escAttr(pn.bio)}</p>
@@ -2997,7 +2999,7 @@ footer{background:var(--m-bg)!important}
               </div>
             ` : ''}
 
-            ${nonEmptyGroups.length ? `
+            ${nonEmptyGroups.length && String(pn.bio || "").trim() ? `
               <div class="ittihad-card p-5 rounded-2xl ${isEn ? 'text-left' : 'text-right'}">
                 <h2 class="text-sm sm:text-base font-black text-[#E85F12] mb-2">${tr("نبذة عن اللاعب", "Player Bio")}</h2>
                 <p class="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">${escAttr(pn.bio)}</p>
@@ -5320,7 +5322,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=19"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=20"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -5601,6 +5603,7 @@ footer{background:var(--m-bg)!important}
     }
 
     // صفحة مفتوحة من زمان تبقى على النسخة القديمة: نجددها إذا رجع لها الزائر ونزلت نسخة جديدة
+    const waitMax = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined; // طلب معلق ما يوقف التحديث
     let pageTag = "", tagCheckedAt = Date.now();
     // نجدد مرة كل دقيقتين بالكثير لنفس النسخة، حتى ما تدور لو وصلتنا صفحة قديمة محفوظة
     function reloadOnce(tag) {
@@ -5609,7 +5612,8 @@ footer{background:var(--m-bg)!important}
     }
     async function checkNewVersion(later) {
       try {
-        const res = await fetch("/version.txt", { cache: "no-store" });
+        const res = await fetch("/version.txt", { cache: "no-store", signal: waitMax(12000) });
+        if (!res.ok) return null;
         const tag = res.ok ? (await res.text()).trim() : "";
         if (!/^[0-9a-f]{16}$/.test(tag)) return "";
         if (!pageTag) pageTag = tag;
@@ -5618,7 +5622,7 @@ footer{background:var(--m-bg)!important}
           if (state.newTag !== tag) { state.newTag = tag; const bar = document.querySelector(".adm-bar"); if (bar && !bar.querySelector(".adm-new")) bar.insertAdjacentHTML("afterbegin", newVersionBtn()); }
         } else if (!APP_DATA._dirty || storeLocalData()) { if (later) state.waitTag = tag; else reloadOnce(tag); } // وهو يتصفح: نجدد مع أول تنقل بين الصفحات
         return tag;
-      } catch (e) { return ""; }
+      } catch (e) { return null; } // ما وصلنا للخادم
     }
     function newVersionBtn() { return `<button type="button" onclick="updatePanel()" class="adm-btn adm-new" style="width:100%;border-color:#E85F12">نزلت نسخة جديدة من اللوحة، اضغط للتحديث${APP_DATA._dirty ? " (تعديلاتك محفوظة)" : ""}</button>`; }
     function updatePanel() {
@@ -6260,7 +6264,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=19");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=20");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6277,6 +6281,7 @@ footer{background:var(--m-bg)!important}
         ["pstats", "إحصائيات اللاعبين"],
         ["cover", "تغطية المباراة"],
         ["opta", "على طريقة أوبتا"],
+        ["halves", "مقارنة الدور الأول"],
         ["absence", "الإصابات والغيابات"],
         ["today", "تغريدات اليوم"],
         ["tweets", "صانع التغريدات"],
@@ -6293,8 +6298,8 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs", "compare", "tweets", "today", "preds", "cover", "absence", "opta"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=1") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
+      if (["pstats", "articles", "clubs", "compare", "tweets", "today", "preds", "cover", "absence", "opta", "halves"].includes(state.dbTab)) {
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=1") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=1") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
@@ -7033,21 +7038,35 @@ footer{background:var(--m-bg)!important}
     }
 
     // التطبيق يبقى مفتوح أيام بدون ما يعيد التحميل، فكل ما يرجع له الزائر نجيب آخر نسخة وآخر بيانات
-    let dataTag = "", freshAt = Date.now(), freshBusy = false;
+    let dataTag = "", freshAt = Date.now(), freshBusy = 0, freshTries = 0;
     function visitorBusy() { // يكتب أو يشاهد مقطع: ما نعيد رسم الصفحة وهو كذا
       const el = document.activeElement;
       return Boolean((el && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(el.tagName)) || document.querySelector("#appRoot iframe") || [...document.querySelectorAll("video")].some(v => !v.paused && !v.muted));
     }
+    // أول ما يرجع التطبيق من الخلفية يكون النت لسا ما رجع أحياناً، فنعيد المحاولة بدل ما ننتظر
+    function refreshAgain() { if (freshTries++ < 4) setTimeout(() => { freshAt = 0; refreshSite(true); }, 3000 * freshTries); }
     async function refreshSite(back) {
-      if (freshBusy || document.hidden || navigator.onLine === false || Date.now() - freshAt < (back ? 15000 : 170000)) return;
-      freshBusy = true; freshAt = Date.now();
+      if (document.hidden || navigator.onLine === false || Date.now() - freshBusy < 30000 || Date.now() - freshAt < (back ? 15000 : 170000)) return;
+      const run = freshBusy = freshAt = Date.now();
       try {
         const tag = state.view === "admin" ? "" : await checkNewVersion(!back || visitorBusy());
+        if (tag === null) return refreshAgain();
         if ((tag && !state.waitTag) || ["admin", "db"].includes(state.view) || visitorBusy()) return;
-        const res = await fetch("./data.json", { cache: "no-cache" }), etag = res.ok ? res.headers.get("etag") || "" : "";
+        const res = await fetch("./data.json", { cache: "no-cache", signal: waitMax(20000) }), etag = res.ok ? res.headers.get("etag") || "" : "";
         if (etag && etag !== dataTag && !visitorBusy()) { window.__liveData = Promise.resolve(res); await loadLiveSiteData(); }
-      } catch (e) {} finally { freshBusy = false; }
+        freshTries = 0;
+      } catch (e) { refreshAgain(); } finally { if (freshBusy === run) freshBusy = 0; }
     }
+    // زر «تحديث التطبيق» في القائمة: يظهر في التطبيق المثبت فقط، لأن ما فيه زر تحديث مثل المتصفح
+    const isApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+    async function updateApp() {
+      if (navigator.onLine === false) return offlineNote();
+      if (APP_DATA._dirty && !storeLocalData()) return showToast("ذاكرة المتصفح ممتلئة، انشر تعديلاتك أول ثم حدّث الصفحة");
+      showToast(tr("جاري التحديث...", "Updating..."));
+      try { const g = await navigator.serviceWorker.getRegistration(); if (g) await Promise.race([g.update(), new Promise(done => setTimeout(done, 3000))]); } catch (e) {}
+      location.reload();
+    }
+    window.addEventListener("DOMContentLoaded", () => { const b = document.getElementById("appUpdateBtn"); if (b && isApp()) b.hidden = false; });
     window.addEventListener("pageshow", e => { if (e.persisted) refreshSite(true); });
     window.addEventListener("focus", () => refreshSite(true));
     window.addEventListener("online", () => refreshSite(true));
@@ -7059,8 +7078,8 @@ footer{background:var(--m-bg)!important}
         window.__liveData = null;
         const res = await (early || fetch("./data.json", { cache: "no-cache" }));
         if (res.ok) {
-          dataTag = res.headers.get("etag") || "";
           const remote = await res.json();
+          dataTag = res.headers.get("etag") || "";
           const parseTs = (v) => {
             if (typeof v === "number" && isFinite(v)) return v;
             if (typeof v === "string") {
