@@ -19343,6 +19343,56 @@
         "period": "1987 - 2001",
         "pos": "مدافع"
       }
+    },
+    {
+      "id": "fm-1904256",
+      "num": "--",
+      "first": "مارلون",
+      "last": "",
+      "firstEn": "Marlon",
+      "lastEn": "",
+      "group": "خط الهجوم",
+      "groupEn": "Forwards",
+      "pos": "الهجوم",
+      "nat": "البرازيل",
+      "photo": "",
+      "bio": "",
+      "fotmobId": 1904256,
+      "joined": "2026/27",
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "appearances": 0,
+      "starts": 0,
+      "subsIn": 0,
+      "benchUnused": 0,
+      "stats": "0 مباراة (0 أساسي)",
+      "statsEn": "0 apps (0 starts)",
+      "age": 21,
+      "dateOfBirth": "2005-03-17",
+      "statsBySeason": {
+        "2026/2027": {
+          "mins_played": 18.0
+        }
+      },
+      "ranksBySeason": {
+        "2026/2027": {
+          "mins_played": 0
+        }
+      },
+      "detailedStats": {
+        "mins_played": 18.0
+      },
+      "minutes": 18,
+      "career": [
+        {
+          "club": "الزلفي",
+          "period": "2026 - الآن"
+        }
+      ],
+      "trophies": [],
+      "rating": ""
     }
   ],
   "videos": [
@@ -61477,7 +61527,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798656077245,
+  "_updatedAt": 1798704238700,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
@@ -61492,6 +61542,7 @@
     "1838550",
     "1854173",
     "1898658",
+    "1904256",
     "1909844",
     "1910785",
     "1911258",
