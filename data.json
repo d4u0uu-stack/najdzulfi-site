@@ -16901,6 +16901,21 @@
   ],
   "news": [
     {
+      "title": "أفضل تشكيلة لنادي الزلفي لعام 2026",
+      "category": "اخبار النادي",
+      "date": "1 يناير 2027",
+      "excerpt": "تحديد أفضل تشكيلة لنادي الزلفي لعام 2026 بناءً على التقييم.",
+      "body": [
+        "أظهر التقييم أفضل تشكيلة لنادي الزلفي لعام 2026."
+      ],
+      "img": "./assets/uploads/ef5e5bc2cfe4de3c.jpg",
+      "tweetId": "2138758496719888673",
+      "tweetUser": "najdzulfi",
+      "ttl": "168",
+      "expiresAt": "2027-01-07T22:50:08.174Z",
+      "id": "n-1798757408186"
+    },
+    {
       "title": "ماجد مدني مع الزلفي موسم 2026/27",
       "category": "اخبار النادي",
       "date": "31 ديسمبر 2026",
@@ -16925,12 +16940,12 @@
       "id": "n-1798748866453"
     },
     {
-      "title": "رســمــياً",
+      "title": "ماجد مدني يغادر نادي الزلفي",
       "category": "اخبار النادي",
       "date": "31 ديسمبر 2026",
-      "excerpt": "ماجد مدني خارج اسوار الزلفي",
+      "excerpt": "إعلان رسمي عن خروج ماجد مدني من نادي الزلفي.",
       "body": [
-        "ماجد مدني خارج اسوار الزلفي"
+        "أعلن نادي الزلفي رسمياً عن خروج ماجد مدني من أسوار النادي."
       ],
       "img": "./assets/uploads/1304d98b93db37d3.jpg",
       "tweetId": "2138706250317611296",
@@ -21075,7 +21090,23 @@
     "الدقائق: 628": "Minutes: 628",
     "متوسط التقييم: 6.67": "Average Rating: 6.67",
     "التسديدات: 17": "Shots: 17",
-    "تسديدات على المرمى: 6": "Shots on target: 6"
+    "تسديدات على المرمى: 6": "Shots on target: 6",
+    "أفضل تشكيلة لنادي الزلفي لعام 2026": "Al-Zulfi Club's best lineup for 2026",
+    "تحديد أفضل تشكيلة لنادي الزلفي لعام 2026 بناءً على التقييم.": "Determining Al-Zulfi Club's best lineup for 2026 based on ratings.",
+    "أظهر التقييم أفضل تشكيلة لنادي الزلفي لعام 2026.": "The ratings showed Al-Zulfi Club's best lineup for 2026.",
+    "الأهداف: 3": "Goals: 3",
+    "التمريرات الحاسمة: 0": "Assists: 0",
+    "دقة التمرير: 73%": "Pass accuracy: 73%",
+    "فرص محققة ضائعة: 1": "Big chances missed: 1",
+    "أخطاء ارتكبها: 18": "Errors committed: 18",
+    "أبرز ملامح الطواحين قبل مواجهة العدالة": "Key features of Al-Tawaheen ahead of the Al-Adalah match",
+    "ماذا يقدم العدالة هذا الموسم؟": "How is Al-Adalah performing this season?",
+    "لا توجد أهداف": "No goals",
+    "هدفان": "Two goals",
+    "ثلاثة أهداف أو أكثر": "Three goals or more",
+    "الأحساء.. حكاية واحةٍ عريقة، احتضنتها الأرض وحفظها التاريخ": "Al-Ahsa.. the story of an ancient oasis, embraced by the land and preserved by history",
+    "مارلون": "Marlon",
+    "إجناسيو": "Ignacio"
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -22896,8 +22927,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798757364308,
-  "_adminAt": 1798757325590,
+  "_updatedAt": 1798757478425,
+  "_adminAt": 1798757454999,
   "squadSeen": [
     "1042272",
     "1197214",
