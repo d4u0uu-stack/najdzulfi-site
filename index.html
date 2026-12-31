@@ -5468,7 +5468,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=26"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=27"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -6412,7 +6412,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=26");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=27");
 
     // يرجع كل قسم لآخر صفحة فُتحت فيه
     function openDbTab(tab, group) { state.dbLast = { ...(state.dbLast || {}), [group]: tab }; state.dbTab = tab; render(); }
@@ -6441,7 +6441,7 @@ footer{background:var(--m-bg)!important}
 
       let body = "";
       if (["pstats", "articles", "clubs", "compare", "tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=2") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=1") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=2") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=2") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=1") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=3") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
