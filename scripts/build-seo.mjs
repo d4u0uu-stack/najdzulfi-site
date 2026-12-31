@@ -125,6 +125,18 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
       .replace("<!--seo--><!--/seo-->", () => `<!--seo-->${head(path)}<!--/seo-->`)
       .replace('<main id="appRoot" class="flex-1 w-full"></main>', () => `<main id="appRoot" class="flex-1 w-full"><div class="nz-pre">${BODY[path]()}${NAV}</div></main>`);
   }
+  // تطبيقا اللوحة والصفحة الخاصة: بيانات التطبيق مكتوبة في الصفحة نفسها، لأن الآيفون يقراها قبل ما يشتغل أي كود
+  const swap = (s, from, to) => { if (!s.includes(from)) throw new Error("ناقص في الصفحة: " + from); return s.replace(from, () => to); };
+  for (const [view, icon, name] of [["admin", "admin", "إدارة الطواحين"], ["db", "studio", "استوديو الطواحين"]]) {
+    let s = swap(raw, 'let pageTag = "",', `let pageTag = "${tag}",`);
+    s = swap(s, "<!--seo--><!--/seo-->", `<title>${name}</title>\n  <meta name="robots" content="noindex, nofollow" />`);
+    s = swap(s, 'rel="manifest" href="/manifest.webmanifest"', `rel="manifest" href="/${view}.webmanifest"`);
+    s = swap(s, 'href="/apple-touch-icon.png?v=2"', `href="/assets/icons/${icon}-180.png"`);
+    s = swap(s, 'href="/assets/icons/icon-192.png?v=2"', `href="/assets/icons/${icon}-192.png"`);
+    s = swap(s, '  <link rel="icon" href="/favicon.ico" sizes="48x48" />\n', "");
+    s = swap(s, 'name="apple-mobile-web-app-title" content="طواحين نجد"', `name="apple-mobile-web-app-title" content="${name}"`);
+    files[view + ".html"] = s.replace(/ *<link rel="apple-touch-startup-image"[^>]*>\n/g, "");
+  }
   files["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(BODY).map(p => `  <url><loc>${h(SITE + p)}</loc></url>`).join("\n")}\n</urlset>\n`;
   files["robots.txt"] = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`;
   files["llms.txt"] = `# طواحين نجد — نادي الزلفي\n\n> منصة جماهيرية مستقلة تتابع نادي الزلفي السعودي (Al-Zulfi SC): الأخبار والمباريات والنتائج والترتيب واللاعبين. ليست الموقع الرسمي للنادي.\n\n${facts().map(([q, t]) => `- ${q} ${t}`).join("\n")}\n\n## الصفحات\n\n${["/news", "/matches", "/results", "/standings", "/team", "/stats", "/videos", "/club"].map(p => { const m = S.meta(d, p); return `- [${m.title.replace(/ \| [^|]*$/, "")}](${m.url}): ${m.description}`; }).join("\n")}\n`;

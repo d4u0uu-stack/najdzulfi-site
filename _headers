@@ -25,3 +25,9 @@
 
 /assets/ext/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+
+/admin
+  X-Robots-Tag: noindex, nofollow
+
+/db
+  X-Robots-Tag: noindex, nofollow

@@ -47,7 +47,11 @@
       document.querySelectorAll('link[href*="/icons/splash/"]').forEach(function (l) { l.rel = own ? "nz-splash" : "apple-touch-startup-image"; });
       if (own) document.title = a[2];
     };
-    (function () { var m = /^\/(admin|db)\/?$/.exec(location.pathname) || /^#\/?(admin|db)\/?$/.exec(location.hash); if (m) nzAppFor(m[1]); })();
+    (function () {
+      var own = /^\/(admin|db)\/?$/.exec(location.pathname), old = /^#\/?(admin|db)\/?$/.exec(location.hash);
+      if (old && (!own || own[1] !== old[1])) location.replace("/" + old[1]); // الرابط القديم يروح لصفحة التطبيق نفسها، وفيها بياناته جاهزة
+      if (own || old) nzAppFor((old || own)[1]);
+    })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
