@@ -7239,18 +7239,20 @@ footer{background:var(--m-bg)!important}
       try { const g = await navigator.serviceWorker.getRegistration(); if (g) await Promise.race([g.update(), new Promise(done => setTimeout(done, 3000))]); } catch (e) {}
       location.reload();
     }
-    // «ثبّت طواحين نجد على جوالك»: بطاقة بعد الأخبار في الجوال، وتختفي إذا كان الموقع مفتوح كتطبيق أو ضغط «لاحقًا» (أسبوع)
+    // «ثبّت طواحين نجد على جوالك»: بطاقة بعد الأخبار في الجوال، وتختفي إذا كان الموقع مفتوح كتطبيق أو ضغط «لاحقًا» (3 دقايق)
     let installEvent = null;
     const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
-    window.addEventListener("appinstalled", () => { installEvent = null; installLater(3650); });
+    window.addEventListener("appinstalled", () => { installEvent = null; installLater(3650 * 864e5); });
     function installCard() {
       let until = 0; try { until = Number(localStorage.getItem("nz_install_later")) || 0; } catch (e) {}
-      if (isApp() || Date.now() < until) return "";
+      const left = until - Date.now();
+      if (isApp() || (left > 0 && (left <= LATER_MS || left > 30 * 864e5))) return ""; // بينهم: مدة الأسبوع القديمة، ما عاد نعتمدها
       return `<section class="nz-install" aria-label="${tr("تثبيت التطبيق", "Install the app")}"><img src="/assets/icons/icon-192.png?v=3" alt="" width="52" height="52" /><div class="min-w-0"><b>${tr("ثبّت طواحين نجد على جوالك", "Add Najd Zulfi to your phone")}</b><p>${tr("تفتحه من شاشتك مثل أي تطبيق.", "Open it from your home screen like any app.")}</p></div>
-        <div class="nz-install-btns"><button type="button" onclick="installApp()" class="btn-nz-solid">${tr("تثبيت", "Install")}</button><button type="button" onclick="installLater(7)" class="btn-nz-outline">${tr("لاحقًا", "Later")}</button></div></section>`;
+        <div class="nz-install-btns"><button type="button" onclick="installApp()" class="btn-nz-solid">${tr("تثبيت", "Install")}</button><button type="button" onclick="installLater()" class="btn-nz-outline">${tr("لاحقًا", "Later")}</button></div></section>`;
     }
-    function installLater(days) { try { localStorage.setItem("nz_install_later", Date.now() + days * 864e5); } catch (e) {} document.querySelectorAll(".nz-install").forEach(c => c.remove()); }
+    const LATER_MS = 3 * 60000; // «لاحقًا» تخفيها 3 دقايق
+    function installLater(ms = LATER_MS) { try { localStorage.setItem("nz_install_later", Date.now() + ms); } catch (e) {} document.querySelectorAll(".nz-install").forEach(c => c.remove()); }
     async function installApp() {
       if (!installEvent) return installSheet(isIOS() ? "ios" : "android");
       const e = installEvent; installEvent = null; // المتصفح يسمح باستخدامها مرة وحدة
