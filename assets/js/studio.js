@@ -891,7 +891,7 @@
     }
     const logo = pic ? await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo) : await inkLogo(INK);
     const top = size === "story" ? 150 : 56;
-    if (logo) c.drawImage(logo, 60, top - 14, 128, 128);
+    if (logo) (c.imageSmoothingQuality = "high", c).drawImage(logo, 60, top - 14, 128, 128);
     return { c, W, H, pic, top };
   }
   function foot(c, W, H, size) {
@@ -1004,10 +1004,10 @@
   }
   const inked = {}; async function inkLogo(color) { // شعار الطواحين بلون غامق على الخلفية الفاتحة
     if (inked[color]) return inked[color]; const g = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo); if (!g) return null;
-    const q = document.createElement("canvas"); q.width = g.width; q.height = g.height; const x = q.getContext("2d"); x.drawImage(g, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, q.width, q.height); return inked[color] = q;
+    const q = document.createElement("canvas"); const k = Math.min(1, 380 / Math.max(g.width, g.height)); q.width = Math.round(g.width * k); q.height = Math.round(g.height * k); const x = q.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(g, 0, 0, q.width, q.height); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, q.width, q.height); return inked[color] = q;
   }
   const crestOf = c => img((tableRow(c) || {}).logo), clubIn = t => / × /.test(t) ? undefined : [ZULFI, ...leagueClubsAll()].find(c => t === c || t.startsWith(c + "،") || t.startsWith(c + " ")), leagueClubsAll = () => (APP_DATA.standings || []).map(r => r.club);
-  const inside = (c, g, cx, cy, s) => { if (!g) return; const k = Math.min(s / g.width, s / g.height); c.drawImage(g, cx - g.width * k / 2, cy - g.height * k / 2, g.width * k, g.height * k); };
+  const inside = (c, g, cx, cy, s) => { if (!g) return; const k = Math.min(s / g.width, s / g.height); c.imageSmoothingQuality = "high"; c.drawImage(g, cx - g.width * k / 2, cy - g.height * k / 2, g.width * k, g.height * k); };
   const personIn = t => squad().find(p => t.includes(nameOf(p)));
   function sides(P) { // اسما الطرفين لأسطر «رقم | رقم»
     const x = P.title.replace(/^بين (?=.+ × )/, "").split(" × "), s = / (\d+)-(\d+) /.exec(P.title), y = /(\d{4}) مقابل (\d{4})/.exec(P.title);

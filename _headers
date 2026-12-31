@@ -12,6 +12,14 @@
 /manifest.webmanifest
   Content-Type: application/manifest+json; charset=utf-8
 
+/admin.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  X-Robots-Tag: noindex
+
+/db.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  X-Robots-Tag: noindex
+
 /assets/vendor/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 

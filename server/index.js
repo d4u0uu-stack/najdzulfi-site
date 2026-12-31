@@ -613,6 +613,12 @@ export default {
       if (!env.ASSETS) return new Response("Not found", { status: 404 });
       // صفحة خبر أو مباراة ما انبنى لها ملف بعد: نفتح الموقع وهو يعرضها
       if (request.method === "GET" && /^\/(news|match|player|fans)\/[^/]+\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(url.origin + "/", request));
+      // تطبيق اللوحة والصفحة الخاصة: نفس الموقع، ومحركات البحث ما تفهرسهم
+      if (request.method === "GET" && /^\/(admin|db)\/?$/.test(url.pathname)) {
+        const page = await env.ASSETS.fetch(new Request(url.origin + "/", request)), headers = new Headers(page.headers);
+        headers.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(page.body, { status: page.status, headers });
+      }
       return env.ASSETS.fetch(request);
     }
     try {
