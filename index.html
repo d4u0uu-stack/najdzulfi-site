@@ -39,7 +39,7 @@
   <script>
     // ثلاثة تطبيقات: الموقع، واللوحة (/admin)، والصفحة الخاصة (/db). لكل واحد أيقونته واسمه عند الإضافة للشاشة الرئيسية
     window.nzAppFor = function (view) {
-      var A = { admin: ["/admin.webmanifest", "/assets/icons/admin-180.png", "إدارة الطواحين", "/assets/icons/admin-192.png"], db: ["/db.webmanifest", "/assets/icons/studio-180.png", "استوديو الطواحين", "/assets/icons/studio-192.png"] };
+      var A = { admin: ["/admin.webmanifest", "/assets/icons/admin-180.png?v=2", "إدارة الطواحين", "/assets/icons/admin-192.png?v=2"], db: ["/db.webmanifest", "/assets/icons/studio-180.png", "استوديو الطواحين", "/assets/icons/studio-192.png"] };
       var a = A[view] || ["/manifest.webmanifest", "/apple-touch-icon.png?v=3", "طواحين نجد", "/assets/icons/icon-192.png?v=3"], own = Boolean(A[view]);
       if (window.nzAppNow === a[2]) return; window.nzAppNow = a[2];
       var el = function (id) { return document.getElementById(id); };

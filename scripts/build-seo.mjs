@@ -131,8 +131,8 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
     let s = swap(raw, 'let pageTag = "",', `let pageTag = "${tag}",`);
     s = swap(s, "<!--seo--><!--/seo-->", `<title>${name}</title>\n  <meta name="robots" content="noindex, nofollow" />`);
     s = swap(s, 'rel="manifest" href="/manifest.webmanifest"', `rel="manifest" href="/${view}.webmanifest"`);
-    s = swap(s, 'href="/apple-touch-icon.png?v=3"', `href="/assets/icons/${icon}-180.png"`);
-    s = swap(s, 'href="/assets/icons/icon-192.png?v=3"', `href="/assets/icons/${icon}-192.png"`);
+    s = swap(s, 'href="/apple-touch-icon.png?v=3"', `href="/assets/icons/${icon}-180.png${view === "admin" ? "?v=2" : ""}"`);
+    s = swap(s, 'href="/assets/icons/icon-192.png?v=3"', `href="/assets/icons/${icon}-192.png${view === "admin" ? "?v=2" : ""}"`);
     s = swap(s, '  <link rel="icon" href="/favicon.ico" sizes="48x48" />\n', "");
     s = swap(s, 'name="apple-mobile-web-app-title" content="طواحين نجد"', `name="apple-mobile-web-app-title" content="${name}"`);
     files[view + ".html"] = s.replace(/ *<link rel="apple-touch-startup-image"[^>]*>\n/g, "");
