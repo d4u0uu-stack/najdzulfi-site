@@ -63,7 +63,7 @@
     {
       "ar": "المقاطع والفيديوهات",
       "en": "Videos & Clips",
-      "img": "./assets/zulfi_media_3.jpg",
+      "img": "./assets/zulfi_stadium_pitch.jpg",
       "action": "navigate('videos')"
     },
     {
