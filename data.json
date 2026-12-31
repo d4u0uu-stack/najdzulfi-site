@@ -15281,14 +15281,14 @@
       "club": "الجبلين",
       "logo": "./assets/ext/c-28905.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 10,
-      "d": 4,
+      "d": 5,
       "l": 2,
       "gf": 22,
       "ga": 12,
       "gd": 10,
-      "pts": 34,
+      "pts": 35,
       "form": [
         "W",
         "W",
@@ -15298,8 +15298,8 @@
       ],
       "clubEn": "Al Jabalain",
       "next": {
-        "club": "ضمك",
-        "logo": "./assets/ext/c-24241.png"
+        "club": "العلا",
+        "logo": "./assets/ext/c-89752.png"
       }
     },
     {
@@ -15385,14 +15385,14 @@
       "club": "ضمك",
       "logo": "./assets/ext/c-24241.png",
       "isZulfi": false,
-      "p": 16,
+      "p": 17,
       "w": 7,
-      "d": 6,
+      "d": 7,
       "l": 3,
       "gf": 26,
       "ga": 19,
       "gd": 7,
-      "pts": 27,
+      "pts": 28,
       "form": [
         "W",
         "D",
@@ -15402,8 +15402,8 @@
       ],
       "clubEn": "Damac FC",
       "next": {
-        "club": "الجبلين",
-        "logo": "./assets/ext/c-28905.png"
+        "club": "الصقر",
+        "logo": "./assets/ext/c-55669.png"
       }
     },
     {
@@ -16086,7 +16086,7 @@
       },
       "ranksBySeason": {
         "2026/2027": {
-          "rating": 59,
+          "rating": 60,
           "mins_played": 71,
           "ontarget_scoring_att": 30,
           "total_scoring_att": 36,
@@ -16978,7 +16978,7 @@
           "goals": 57,
           "goal_assist": 55,
           "_goals_and_goal_assist": 62,
-          "rating": 67,
+          "rating": 68,
           "mins_played": 26,
           "goals_per_90": 86,
           "ontarget_scoring_att": 84,
@@ -17389,7 +17389,7 @@
           "yellow_card": 54
         },
         "2026/2027": {
-          "rating": 77,
+          "rating": 78,
           "mins_played": 51,
           "ontarget_scoring_att": 20,
           "total_scoring_att": 23,
@@ -18010,7 +18010,7 @@
         "2026/2027": {
           "goals": 37,
           "_goals_and_goal_assist": 23,
-          "rating": 85,
+          "rating": 86,
           "mins_played": 99,
           "goals_per_90": 11,
           "ontarget_scoring_att": 20,
@@ -18482,7 +18482,7 @@
         "2026/2027": {
           "goals": 38,
           "_goals_and_goal_assist": 36,
-          "rating": 42,
+          "rating": 44,
           "mins_played": 23,
           "goals_per_90": 71,
           "ontarget_scoring_att": 54,
@@ -18620,7 +18620,7 @@
           "goals": 37,
           "goal_assist": 76,
           "_goals_and_goal_assist": 82,
-          "rating": 84,
+          "rating": 85,
           "mins_played": 72,
           "goals_per_90": 36,
           "ontarget_scoring_att": 20,
@@ -18738,7 +18738,7 @@
       },
       "ranksBySeason": {
         "2026/2027": {
-          "rating": 77,
+          "rating": 78,
           "mins_played": 97,
           "ontarget_scoring_att": 57,
           "total_scoring_att": 79,
@@ -20729,14 +20729,14 @@
         "club": "الجبلين",
         "logo": "./assets/ext/c-28905.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 10,
-        "d": 4,
+        "d": 5,
         "l": 2,
         "gf": 22,
         "ga": 12,
         "gd": 10,
-        "pts": 34,
+        "pts": 35,
         "form": [
           "W",
           "W",
@@ -20746,8 +20746,8 @@
         ],
         "clubEn": "Al Jabalain",
         "next": {
-          "club": "ضمك",
-          "logo": "./assets/ext/c-24241.png"
+          "club": "العلا",
+          "logo": "./assets/ext/c-89752.png"
         }
       },
       {
@@ -20833,14 +20833,14 @@
         "club": "ضمك",
         "logo": "./assets/ext/c-24241.png",
         "isZulfi": false,
-        "p": 16,
+        "p": 17,
         "w": 7,
-        "d": 6,
+        "d": 7,
         "l": 3,
         "gf": 26,
         "ga": 19,
         "gd": 7,
-        "pts": 27,
+        "pts": 28,
         "form": [
           "W",
           "D",
@@ -20850,8 +20850,8 @@
         ],
         "clubEn": "Damac FC",
         "next": {
-          "club": "الجبلين",
-          "logo": "./assets/ext/c-28905.png"
+          "club": "الصقر",
+          "logo": "./assets/ext/c-55669.png"
         }
       },
       {
@@ -61527,7 +61527,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798713831357,
+  "_updatedAt": 1798721120880,
   "_adminAt": 1798384231563,
   "squadSeen": [
     "1042272",
