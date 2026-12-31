@@ -31,7 +31,24 @@ def player_facts(pid, fetch, next_data):
     return born, nat, [[(t.get("startDate") or "")[:4], (t.get("endDate") or "")[:4]] for t in items if t.get("team") in ZULFI_EN and t.get("startDate")]
 
 
-def update_people(ext, fetch, fetch_image, next_data, limit=40):
+def small_squad_photos(data, root):
+    """نسخة خفيفة من صورة كل لاعب عندنا لصفحة التشكيلة: assets/ext/p-<اسم الصورة>.jpg"""
+    for p in data.get("players") or []:
+        src = root / str(p.get("photo") or "").split("?")[0].removeprefix("./").lstrip("/")
+        out = root / "assets" / "ext" / f"p-{src.stem}.jpg"
+        if src.parent.name != "uploads" or not src.is_file() or out.exists():
+            continue
+        try:
+            from PIL import Image
+            im = Image.open(src).convert("RGB")
+            im.thumbnail((300, 375))
+            im.save(out, "JPEG", quality=80, optimize=True)
+        except Exception as exc:
+            print(f"[WARN] صورة مصغرة {src.name}: {exc!r}", file=sys.stderr)
+
+
+def update_people(ext, fetch, fetch_image, next_data, limit=40, extra=()):
+    """extra: أرقام لاعبين ظهروا في تشكيلات مبارياتنا وليسوا في قوائم إحصائيات الدوري."""
     path, now = ext / "people.json", int(time.time())
     try:
         people = json.loads(path.read_text(encoding="utf-8"))
@@ -57,7 +74,8 @@ def update_people(ext, fetch, fetch_image, next_data, limit=40):
             print(f"[WARN] لاعب {pid}: {exc!r}", file=sys.stderr)
         return pid, me
 
-    todo = [p["i"] for p in players if "z" not in people.get(p["i"], {}) or "b" not in people[p["i"]] or (not people[p["i"]].get("ph") and now - people[p["i"]].get("no", 0) > RETRY)][:limit]
+    ids = list(dict.fromkeys([p["i"] for p in players] + list(extra)))
+    todo = [i for i in ids if "z" not in people.get(i, {}) or "b" not in people[i] or (not people[i].get("ph") and now - people[i].get("no", 0) > RETRY)][:limit]
     if not todo:
         return
     with ThreadPoolExecutor(4) as pool:

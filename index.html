@@ -372,7 +372,16 @@ body{background:var(--m-bg)!important}
 footer{background:var(--m-bg)!important}
 :is(button,a,select,input,textarea):focus-visible{outline:2px solid #E85F12;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.pm-open{cursor:pointer}.pm-open:hover{border-color:#7A7A86!important}
+.lu-grid{display:grid;gap:32px}@media(min-width:860px){.lu-grid{grid-template-columns:1fr 1fr;gap:24px}}
+.lu-team{min-width:0}.lu-team header{display:flex;align-items:center;gap:10px;margin-bottom:12px}.lu-team header img{width:38px;height:38px;object-fit:contain;flex:none}.lu-team header div{flex:1;min-width:0}.lu-team h4{font-size:17px;font-weight:900}.lu-team.own h4{color:#E85F12}.lu-team header small{font-size:11px;color:#A9A9B2}.lu-team header>span{font-size:12px;font-weight:900;padding:4px 10px;border-radius:8px;background:var(--m-up);border:1px solid var(--m-line)}.lu-team h5{font-size:12px;font-weight:900;color:#A9A9B2;margin:18px 0 8px}
+.lu-pitch{position:relative;display:flex;flex-direction:column;justify-content:space-around;aspect-ratio:100/134;padding:12px 4px 8px;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(180deg,#17402B 0 10%,#143927 10% 20%);border:1px solid var(--m-line)}.lu-pitch svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.2);stroke-width:1.2px}.lu-pitch svg *{vector-effect:non-scaling-stroke}
+.lu-l{position:relative;display:flex;justify-content:space-around}.lu-l.n2{padding:0 14%}.lu-l.n3{padding:0 3%}
+.lu-p{position:relative;width:20%;min-width:0;display:flex;flex-direction:column;align-items:center;color:#fff}.lu-f{position:relative;display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:50%;overflow:hidden;background:#2B2B33;border:2px solid rgba(255,255,255,.75);font-weight:900;font-size:16px}.own .lu-f{border-color:#E85F12}.lu-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#2B2B33}.lu-f img.own{transform:scale(1.55);transform-origin:50% 12%}
+.lu-n{max-width:100%;margin-top:4px;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.62);font-size:11px;font-weight:800;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lu-l:not(.n5) .lu-p{width:25%}.lu-l.n1 .lu-p,.lu-l.n2 .lu-p{width:34%}.lu-num{position:absolute;top:-5px;right:calc(50% + 12px);min-width:20px;text-align:center;font-size:11px;font-weight:900;line-height:1;padding:3px 4px;border-radius:6px;background:#111116;border:1px solid rgba(255,255,255,.35)}.own .lu-num{background:#E85F12;color:#111;border-color:#E85F12}
+.lu-r{font-size:11px;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;background:#D9D9DE;color:#111}.lu-r.hi{background:#4ADE80}.lu-r.lo{background:#F87171}.lu-p .lu-r{position:absolute;top:-5px;left:calc(50% + 12px)}
+.lu-m{display:flex;align-items:center;gap:2px;font-size:12px;line-height:1}.lu-m i{font-style:normal;flex:none}.lu-p .lu-m{position:absolute;top:33px;right:calc(50% + 12px)}.lu-off{font-style:normal;font-size:10px;font-weight:800;color:#FCA5A5;line-height:1.3}
+.lu-subs{display:grid;gap:8px}.lu-s{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;text-align:start;background:var(--m-up);border:1px solid var(--m-line);color:#fff}.lu-s .lu-f{width:42px;height:42px;font-size:14px}.lu-t{flex:1;min-width:0}.lu-t strong,.lu-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lu-t strong{font-size:13px}.lu-t small{font-size:11px;color:#A9A9B2}button.lu-s:hover{border-color:#7A7A86}
+@media(min-width:400px){.lu-pitch .lu-f{width:54px;height:54px}.lu-n{font-size:12px}}
 #pmSheet{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;color:#fff}
 .pm-card{width:100%;max-width:560px;max-height:90dvh;display:flex;flex-direction:column;background:var(--m-card);border:1px solid var(--m-line);border-radius:22px 22px 0 0;overflow:hidden}.pm-in{animation:pmUp .22s ease-out}
 @keyframes pmUp{from{transform:translateY(40px)}}@media (prefers-reduced-motion:reduce){.pm-in{animation:none}}
@@ -2078,35 +2087,7 @@ footer{background:var(--m-bg)!important}
         `;
       } else if (state.matchDetailTab === "lineup") {
         if (m.matchLineups && ((m.matchLineups.home && m.matchLineups.home.length) || (m.matchLineups.away && m.matchLineups.away.length))) {
-          const pmStats = matchPlayers(m);
-          const renderPlayerRow = (pl, isSub, side) => {
-            const key = side + pl.num, has = pmStats[key], rating = (has && pmRating(has)) || pl.rating;
-            return `
-            <${has ? `button type="button" onclick="openPlayerMatch(${jsArg(m.id)}, '${escAttr(key)}')"` : "div"} class="${has ? 'pm-open ' : ''}w-full text-start flex items-center justify-between p-2.5 ${isSub ? 'bg-[#0E0E10]' : 'bg-[#121212]'} rounded border border-[#262626] text-xs">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-7 h-7 rounded ${isSub ? 'bg-[#26262B] text-[#E5E7EB]' : 'bg-[#E85F12] text-black'} font-black flex items-center justify-center text-[11px] shrink-0">${escAttr(pl.num || '-')}</span>
-                <div class="min-w-0"><div class="font-bold truncate">${escAttr(trPerson(pl.name))}</div><div class="text-[10px] text-[#9CA3AF] truncate">${escAttr(pl.pos || '')}</div></div>
-              </div>
-              <span class="flex items-center gap-1.5 shrink-0">${rating ? `<span class="font-black text-[#E85F12]">${escAttr(rating)}</span>` : ''}${has ? `<i data-lucide="${state.lang === "en" ? "chevron-right" : "chevron-left"}" class="w-4 h-4 text-[#7A7A86]"></i>` : ''}</span>
-            </${has ? "button" : "div"}>`;
-          };
-          const renderSide = (teamName, arr, subs, formation, coach, side) => `
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262626] mb-2">
-                <div>
-                  <h4 class="font-black text-base text-[#E85F12]">${trClub(teamName)}</h4>
-                  ${coach ? `<div class="text-[10px] text-[#9CA3AF]">${tr("المدرب:", "Coach:")} ${escAttr(trPerson(coach))}</div>` : ''}
-                </div>
-                ${formation ? `<span class="px-2 py-0.5 rounded bg-[#1F1F24] border border-[#333] text-[11px] font-black text-white" dir="ltr">${escAttr(formation)}</span>` : ''}
-              </div>
-              ${(arr || []).map(pl => renderPlayerRow(pl, false, side)).join("")}
-              ${(subs && subs.length) ? `
-                <div class="pt-3 mt-2 border-t border-[#222] space-y-2">
-                  <div class="text-[11px] font-black text-[#9CA3AF]">${tr("البدلاء", "Substitutes")}</div>
-                  ${subs.map(pl => renderPlayerRow(pl, true, side)).join("")}
-                </div>` : ''}
-            </div>`;
-          tabBody = `<div class="max-w-4xl mx-auto ittihad-card p-6 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${Object.keys(pmStats).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}</span>` : ""}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderSide(m.home, m.matchLineups.home, m.matchLineups.homeSubs, m.matchLineups.homeFormation, m.matchLineups.homeCoach, 'h')}${renderSide(m.away, m.matchLineups.away, m.matchLineups.awaySubs, m.matchLineups.awayFormation, m.matchLineups.awayCoach, 'a')}</div></div>`;
+          tabBody = renderLineups(m);
         } else {
           const lineupEmptyMsg = m._detailLoading
             ? tr("جاري جلب تشكيلة الفريقين للقاء...", "Loading starting lineups for both teams...")
@@ -2442,6 +2423,66 @@ footer{background:var(--m-bg)!important}
         }).catch(() => { delete PM_FILES[id]; });
       }
       return PM_FILES[id];
+    }
+    // صور لاعبي الدوري المحفوظة عندنا: تُقرأ عند فتح التشكيلة فقط
+    let LEAGUE_FACES = null;
+    function leagueFaces() {
+      if (!LEAGUE_FACES) {
+        LEAGUE_FACES = {};
+        fetch(`/assets/ext/people.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => {
+          if (!d) return;
+          LEAGUE_FACES = d;
+          if (state.view === "match-detail" && state.matchDetailTab === "lineup") render();
+        }).catch(() => {});
+      }
+      return LEAGUE_FACES;
+    }
+    function shortName(name) {
+      const w = String(name || "").replace(/\s*\((كابتن|C)\)$/, "").trim().split(/\s+/);
+      if (w.length < 2) return w[0] || "";
+      const pre = /^(أبو|ابو|بو|آل|ال|بن|ابن|عبد|دا|دي|دوس|al|el|abu|bin|ben|da|de|dos)$/i.test(w[w.length - 2]) && w.length > 2;
+      return w.slice(pre ? -2 : -1).join(" ");
+    }
+    // الزلفي أولاً دائماً، ثم الخصم. الأساسيون على الملعب حسب خطة الفريق، والبدلاء تحته
+    function renderLineups(m) {
+      const lu = m.matchLineups, pm = matchPlayers(m), faces = leagueFaces(), evs = m.matchEvents || [];
+      const sides = m.away === "الزلفي" ? ["away", "home"] : ["home", "away"];
+      const clean = n => String(n || "").replace(/\s*\(كابتن\)$/, "").trim();
+      const team = side => {
+        const own = m[side] === "الزلفي", start = lu[side] || [], subs = lu[side + "Subs"] || [], form = lu[side + "Formation"] || "", coach = lu[side + "Coach"];
+        const squad = own ? (APP_DATA.players || []).filter(p => p.group !== "الجهاز الفني") : [];
+        const face = pl => {
+          const p = squad.find(x => (pl.id && String(x.fotmobId || "") === String(pl.id)) || `${x.first} ${x.last}`.trim() === clean(pl.name));
+          const mini = p && /\/uploads\/([^/?]+)\.\w+$/.exec(p.photo || ""), num = `<span>${escAttr(pl.num || "-")}</span>`;
+          if (p && p.photo) return `${num}<img class="own" src="${escAttr(mini ? `/assets/ext/p-${mini[1]}.jpg` : p.photo)}" data-full="${mini ? escAttr(p.photo) : ""}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=''}else this.remove()" />`;
+          return num + (pl.id && (faces[pl.id] || {}).ph ? `<img src="/assets/ext/f-${escAttr(pl.id)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : "");
+        };
+        const mine = evs.filter(e => e.side === side), is = (e, k, pl) => clean(trPerson(e[k])) === clean(trPerson(pl.name));
+        const marks = pl => {
+          const goals = mine.filter(e => e.type === "goal" && e.note !== "own" && is(e, "name", pl)).length;
+          return (goals ? `<i class="g" title="${tr("هدف", "Goal")}">⚽${goals > 1 ? goals : ""}</i>` : "")
+            + (mine.some(e => e.type === "red" && is(e, "name", pl)) ? `<i class="nz-card-r" title="${tr("بطاقة حمراء", "Red card")}"></i>` : mine.some(e => e.type === "yellow" && is(e, "name", pl)) ? `<i class="nz-card-y" title="${tr("بطاقة صفراء", "Yellow card")}"></i>` : "");
+        };
+        const box = (pl, cls, inner) => {
+          const key = (side === "home" ? "h" : "a") + pl.num;
+          return pm[key] ? `<button type="button" class="${cls}" onclick="openPlayerMatch(${jsArg(m.id)}, '${escAttr(key)}')" aria-label="${escAttr(trPerson(pl.name))}">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
+        };
+        const rate = pl => { const p = pm[(side === "home" ? "h" : "a") + pl.num], r = (p && pmRating(p)) || (pl.rating ? Number(pl.rating).toFixed(1) : ""); return r && r !== "NaN" ? `<b class="lu-r${r >= 7 ? " hi" : r < 6 ? " lo" : ""}" dir="ltr">${r}</b>` : ""; };
+        const off = pl => { const e = mine.find(x => x.type === "sub" && x.out && is(x, "out", pl)); return e ? `<i class="lu-off" dir="ltr" title="${tr("خرج", "Off")}">↓${escAttr(e.min)}'</i>` : ""; };
+        const spot = pl => box(pl, "lu-p", `<span class="lu-f">${face(pl)}</span>${rate(pl)}<span class="lu-m">${marks(pl)}</span><b class="lu-num">${escAttr(pl.num || "")}</b><span class="lu-n">${escAttr(shortName(trPerson(pl.name)))}</span>${off(pl)}`);
+        const row = pl => box(pl, "lu-s", `<span class="lu-f">${face(pl)}</span><span class="lu-t"><strong>${escAttr(trPerson(pl.name))}</strong><small>${escAttr([pl.num, pl.pos].filter(Boolean).join(" · "))}</small></span><span class="lu-m">${marks(pl)}</span>${rate(pl)}`);
+        // ترتيب المصدر: الحارس، ثم كل خط من يمين الفريق إلى يساره
+        const lines = String(form).split("-").map(Number), ok = start.length === 11 && lines.length > 1 && lines.reduce((a, b) => a + b, 0) === 10;
+        let i = 1;
+        const pitch = ok ? `<div class="lu-pitch" dir="rtl"><svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path d="M2 2H98V128H2ZM2 2M26 2V20H74V2M39 2V9H61V2M26 128V110H74V128M39 128V121H61V128M2 65H98M42 20Q50 26 58 20M42 110Q50 104 58 110" /><ellipse cx="50" cy="65" rx="13" ry="13" /></svg>${[[start[0]], ...lines.map(n => start.slice(i, i += n))].reverse().map(l => `<div class="lu-l n${l.length}">${l.map(spot).join("")}</div>`).join("")}</div>`
+          : `<div class="lu-subs">${start.map(row).join("")}</div>`;
+        return `<section class="lu-team${own ? " own" : ""}">
+          <header><img src="${escAttr(m[side + "Logo"] || "")}" alt="" onerror="this.remove()" /><div><h4>${trClub(m[side])}</h4>${coach ? `<small>${tr("المدرب:", "Coach:")} ${escAttr(trPerson(coach))}</small>` : ""}</div>${form ? `<span dir="ltr">${escAttr(form)}</span>` : ""}</header>
+          ${pitch}
+          ${subs.length ? `<h5>${tr("البدلاء", "Substitutes")}</h5><div class="lu-subs">${subs.map(row).join("")}</div>` : ""}
+        </section>`;
+      };
+      return `<div class="max-w-5xl mx-auto ittihad-card p-4 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${Object.keys(pm).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}</span>` : ""}</h3><div class="lu-grid">${sides.map(team).join("")}</div></div>`;
     }
     function matchSquad(m, side) {
       const lu = m.matchLineups || {}, stats = matchPlayers(m);
@@ -7262,6 +7303,6 @@ footer{background:var(--m-bg)!important}
   }
 })();
 </script>
-<script defer src="/assets/js/live.js?v=2"></script>
+<script defer src="/assets/js/live.js?v=3"></script>
 </body>
 </html>

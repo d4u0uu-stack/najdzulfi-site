@@ -184,6 +184,8 @@ def parse_team_lineup(team_obj, id_to_ar_name):
                 "name": name,
                 "pos": pos,
             }
+            if pid:
+                row["id"] = pid  # لصورته في صفحة التشكيلة
             rt = player_rating(pl)
             if rt:
                 row["rating"] = rt

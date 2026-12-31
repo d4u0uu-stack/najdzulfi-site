@@ -33,7 +33,7 @@ from tiktok_clips import pull_clips  # noqa: E402
 from names_ar import known_words, transliterate, update_names  # noqa: E402
 from league_clubs import update_clubs
 from league_extra import update_coach_seasons, update_league  # noqa: E402
-from league_people import update_people  # noqa: E402
+from league_people import small_squad_photos, update_people  # noqa: E402
 from player_career import fill_careers  # noqa: E402
 from match_details import (  # noqa: E402
     extract_half_stats, extract_match_events, extract_match_lineups, extract_match_stats, extract_next_data,
@@ -553,7 +553,10 @@ def refresh_clubs(data, src, payloads, force=False):
     except Exception as exc:
         print(f"[WARN] تعذرت أرقام لاعبي الدوري: {exc!r}", file=sys.stderr)
     try:
-        update_people(ext, fetch_text, fetch_image, extract_next_data)
+        lineups = [r.get("matchLineups") or {} for r in data.get("results") or []]
+        extra = [x["id"] for lu in lineups for k in ("home", "away", "homeSubs", "awaySubs") for x in lu.get(k) or [] if x.get("id")]
+        update_people(ext, fetch_text, fetch_image, extract_next_data, extra=extra)
+        small_squad_photos(data, DATA_PATH.parent)
     except Exception as exc:
         print(f"[WARN] صور لاعبي الدوري: {exc!r}", file=sys.stderr)
     try:
@@ -871,6 +874,7 @@ def main():
     if "--images" in sys.argv:  # بعد كل نشر من اللوحة: تخفيف الملف فقط
         externalize_images(data)
         localize_images(data)
+        small_squad_photos(data, DATA_PATH.parent)
         return save(data, before)
     if "--after-match" in sys.argv and not match_awaiting_result(data):
         print("[INFO] لا توجد مباراة منتهية بانتظار التسجيل")
