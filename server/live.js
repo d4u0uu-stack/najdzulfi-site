@@ -38,12 +38,14 @@ export function phaseOf(status, now) {
   if (!st.started) return { phase: "pre", min: 0 };
   const phase = h.secondHalfStarted ? "2H" : h.firstHalfEnded || /^HT$/i.test(short) ? "HT" : "1H";
   if (phase === "HT") return { phase, min: 45 };
+  // الثواني من لحظة صافرة الشوط، لأن وقت الصفحة نفسه قد يكون قديم دقيقة. وإذا اختلفا كثير نصدق وقت الصفحة
+  const first = clock(h.firstHalfStarted), shift = first ? Math.round((first - Date.parse(st.utcTime)) / 3_600_000) * 3_600_000 : 0, from = clock(phase === "2H" ? h.secondHalfStarted : h.firstHalfStarted) - shift;
+  const run = first && from ? Math.max(0, Math.floor((now - from) / 1000) + (phase === "2H" ? 2700 : 0)) : -1;
+  const mark = /^(\d+):(\d\d)/.exec(String(live.long || "")), shown = mark ? Number(mark[1]) * 60 + Number(mark[2]) : -1;
   let min = parseInt(live.long || short, 10);
-  if (isNaN(min)) {
-    const first = clock(h.firstHalfStarted), shift = first ? Math.round((first - Date.parse(st.utcTime)) / 3_600_000) * 3_600_000 : 0, from = clock(phase === "2H" ? h.secondHalfStarted : h.firstHalfStarted) - shift;
-    min = first ? Math.max(1, Math.floor((now - from) / 60_000) + (phase === "2H" ? 45 : 0)) : 0;
-  }
-  return { phase, min };
+  if (isNaN(min)) min = run >= 0 ? Math.max(1, Math.floor(run / 60)) : 0;
+  const sec = run >= 0 && Math.abs(run - (shown >= 0 ? shown : min * 60)) < 240 ? run : shown;
+  return { phase, min, ...(sec >= 0 ? { sec } : {}) };
 }
 
 function teamStats(period) {

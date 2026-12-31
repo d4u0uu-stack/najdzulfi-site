@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiktok_clips import pull_clips  # noqa: E402
 from names_ar import known_words, transliterate, update_names  # noqa: E402
 from league_clubs import update_clubs
+from league_goals import update_goals
 from league_extra import update_coach_seasons, update_league  # noqa: E402
 from league_people import small_squad_photos, update_people  # noqa: E402
 from player_career import fill_careers  # noqa: E402
@@ -546,6 +547,10 @@ def refresh_clubs(data, src, payloads, force=False):
         update_clubs(data, ext / "clubs.json", src.get("team_categories") or [], payloads, fetch_text, federation_records, force)
     except Exception as exc:
         print(f"[WARN] تعذرت أرقام الأندية: {exc!r}", file=sys.stderr)
+    try:
+        update_goals(data, ext / "goals.json", fetch_text)
+    except Exception as exc:
+        print(f"[WARN] دقائق أهداف الدوري: {exc!r}", file=sys.stderr)
     try:
         update_coach_seasons(data, src.get("coaches"))
         if payloads and (force or stamp() != before or not (ext / "league.json").exists()):  # مع تحديث الأندية فقط، وليس كل ساعة

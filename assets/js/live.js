@@ -40,23 +40,25 @@ window.nzLive = (() => {
     return out;
   }
 
-  // الدقيقة تمشي في الجهاز بين قراءة وقراءة
+  // الوقت يمشي في الجهاز بالثانية بين قراءة وقراءة، ويوقف إذا تأخر المصدر أكثر من 6 دقائق
   function clock(s) {
     if (s.phase === "HT") return tr("بين الشوطين", "Half-time");
     if (s.phase === "FT") return tr("انتهت المباراة", "Full time");
-    const cap = s.phase === "1H" ? 45 : 90, min = s.min + Math.min(3, Math.floor((s.age + Date.now() - got) / 60000)) + 1;
-    return (min > cap ? `${cap}+${min - cap}` : min) + "'";
+    const t = Math.floor((s.sec != null ? s.sec : s.min * 60) + Math.min(360000, s.age + Date.now() - got) / 1000), p = n => String(n).padStart(2, "0");
+    return `${p(Math.floor(t / 60))}:${p(t % 60)}`;
   }
   const part = s => ({ "1H": tr("الشوط الأول", "1st half"), "2H": tr("الشوط الثاني", "2nd half") })[s.phase] || "";
   const badge = s => s.phase === "FT" ? "" : `<span class="nz-live"><i></i>${tr("مباشر", "LIVE")}</span>`;
 
-  // مكان العد التنازلي: الوقت، ثم المسجلون أو آخر الأحداث
+  // فوق النتيجة: الشوط والوقت
+  const time = s => `<div class="nz-live-time">${part(s) ? `<span>${part(s)}</span>` : ""}<b ${part(s) ? 'data-live-clock dir="ltr"' : 'class="is-word"'}>${clock(s)}</b></div>`;
+
+  // مكان العد التنازلي: المسجلون أو آخر الأحداث
   function panel(m, all) {
     const s = m.live, icon = { goal: "⚽", yellow: '<b class="nz-card-y"></b>', red: '<b class="nz-card-r"></b>', sub: '<span class="text-[#22C55E] font-black">⇄</span>' };
     const list = all ? (m.matchEvents || []).slice(-4).reverse() : (m.matchEvents || []).filter(e => e.type === "goal" || e.type === "red");
     const late = s.phase !== "FT" && s.age + Date.now() - got > 6 * 60000;
     return `<div class="space-y-3">
-      <div class="nz-live-time" aria-live="polite">${part(s) ? `<span>${part(s)}</span>` : ""}<b data-live-clock dir="ltr">${clock(s)}</b></div>
       ${list.length ? `<ul class="nz-live-ev">${list.map(e => `<li><b dir="ltr">${escAttr(e.min)}'</b><span class="w-5 text-center shrink-0">${icon[e.type] || ""}</span><span class="flex-1 min-w-0 truncate">${escAttr(trPerson(e.name))}${e.type === "sub" ? ` <small>${tr("بدل", "for")} ${escAttr(trPerson(e.out))}</small>` : e.note === "pen" ? ` <small>${tr("ركلة جزاء", "pen")}</small>` : e.note === "own" ? ` <small>${tr("عكسي", "own goal")}</small>` : ""}</span><small class="shrink-0">${escAttr(trClub(e.side === "home" ? m.home : m.away))}</small></li>`).join("")}</ul>` : all ? `<p class="text-xs text-[#A9A9B2]">${tr("أول ما يصير حدث يطلع هنا.", "Events will show here as they happen.")}</p>` : ""}
       ${late ? `<p class="text-[11px] text-[#A9A9B2]">${tr("التحديث متأخر من المصدر، ونحاول كل دقيقة.", "The source is running late. Retrying every minute.")}</p>` : ""}
     </div>`;
@@ -73,7 +75,7 @@ window.nzLive = (() => {
         const d = await r.json();
         if (d && d.snap) {
           data = d; got = Date.now();
-          const { at, age, min, ...rest } = d.snap, k = JSON.stringify(rest);
+          const { at, age, min, sec, ...rest } = d.snap, k = JSON.stringify(rest);
           if (k !== shape) { shape = k; draw(); }
         }
       }
@@ -86,10 +88,11 @@ window.nzLive = (() => {
   }
   function tick() {
     const s = data && data.snap;
-    if (s) document.querySelectorAll("[data-live-clock]").forEach(el => { const t = clock(s); if (el.textContent !== t) el.textContent = t; });
+    if (s && part(s)) document.querySelectorAll("[data-live-clock]").forEach(el => { const t = clock(s); if (el.textContent !== t) el.textContent = t; });
   }
-  setInterval(() => { tick(); poll(); }, 5000);
+  setInterval(tick, 1000);
+  setInterval(poll, 5000);
   document.addEventListener("visibilitychange", poll);
   poll();
-  return { of, started, playing, merge, panel, badge, _set: (d) => { data = d; got = Date.now(); render(); } };
+  return { of, started, playing, merge, panel, badge, time, _set: (d) => { data = d; got = Date.now(); render(); } };
 })();

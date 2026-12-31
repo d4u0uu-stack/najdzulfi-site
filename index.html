@@ -355,8 +355,9 @@ body{background:var(--m-bg)!important}
 .nz-live i{width:10px;height:10px;border-radius:50%;background:#EF4444;animation:nzLive 1.4s ease-in-out infinite}
 @keyframes nzLive{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.nz-live i{animation:none}}
-.nz-live-time{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:#A9A9B2}
-.nz-live-time b{color:#E85F12;font-size:20px;font-weight:800}
+.nz-live-time{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.5;color:#A9A9B2}
+.nz-live-time b{color:#FF7A2E;font-size:24px;line-height:1.25;font-weight:900;font-variant-numeric:tabular-nums}
+.nz-live-time b.is-word{font-size:14px}
 .nz-live-ev{border:1px solid var(--m-line);border-radius:14px;background:rgba(23,23,28,.72);font-size:13px;font-weight:700;text-align:start}
 .nz-live-ev li{display:flex;align-items:center;gap:8px;padding:9px 12px}
 .nz-live-ev li+li{border-top:1px solid var(--m-line)}
@@ -1281,6 +1282,7 @@ footer{background:var(--m-bg)!important}
       if (view === "player-detail" && itemId) state.selectedPlayerId = itemId;
       if (view === "fan-detail" && itemId) state.selectedFanId = itemId;
       syncRouteHash();
+      if (state.waitTag && !["admin", "db"].includes(view) && (!APP_DATA._dirty || storeLocalData()) && reloadOnce(state.waitTag)) return;
       window.scrollTo({ top: 0, behavior: "smooth" });
       render();
     }
@@ -1316,7 +1318,7 @@ footer{background:var(--m-bg)!important}
     }
 
     // بطاقة المباراة الكبيرة: القادمة، آخر نتيجة، ورأس صفحة المباراة
-    function matchCard({ m, h1, title, score, bg, date, place, countdown, live, buttons }) {
+    function matchCard({ m, h1, title, score, bg, date, place, countdown, live, time, buttons }) {
       const T = h1 ? "h1" : "h2";
       const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2.5">${getTeamCrestOrLogo(name || "", logo, badge, 68)}<span class="font-extrabold text-base sm:text-lg truncate max-w-full">${trClub(name || "")}</span></div>`;
       const tile = (id, label, hot) => `<div class="nz-tile"><div id="${id}" class="text-xl sm:text-2xl font-extrabold leading-tight ${hot ? "text-[#E85F12]" : ""}">00</div><div class="text-[11px] text-[#A9A9B2]">${label}</div></div>`;
@@ -1328,10 +1330,10 @@ footer{background:var(--m-bg)!important}
             <div class="flex items-center justify-between gap-2"><${T} class="text-lg sm:text-xl font-extrabold">${title}</${T}>${getVenueBadgeHTML(m.home, m.away)}</div>
             <div class="flex items-center gap-2">
               ${team(m.home, m.homeLogo, (m.home || "").slice(0, 3))}
-              ${score ? `<div class="nz-score shrink-0"><span>${score[0]}</span><span>-</span><span>${score[1]}</span></div>` : `<span class="text-sm font-bold text-[#A9A9B2] shrink-0">${tr("ضد", "VS")}</span>`}
+              ${score ? `<div class="shrink-0 flex flex-col items-center gap-2">${time || ""}<div class="nz-score"><span>${score[0]}</span><span>-</span><span>${score[1]}</span></div></div>` : `<span class="text-sm font-bold text-[#A9A9B2] shrink-0">${tr("ضد", "VS")}</span>`}
               ${team(m.away, m.awayLogo, m.awayBadge || (m.away || "").slice(0, 3))}
             </div>
-            <div class="text-[13px] sm:text-sm leading-relaxed"><div class="font-bold">${date}</div><div class="text-[#A9A9B2]">${place}</div></div>
+            <div class="text-[13px] sm:text-sm leading-relaxed">${date ? `<div class="font-bold">${date}</div>` : ""}<div class="text-[#A9A9B2]">${place}</div></div>
             ${live || ""}
             ${countdown && !live ? `<div class="grid grid-cols-4 gap-2" dir="ltr">
               ${tile("cdDays", tr("يوم", "Days"))}${tile("cdHours", tr("ساعة", "Hours"))}${tile("cdMins", tr("دقيقة", "Mins"))}${tile("cdSecs", tr("ثانية", "Secs"), 1)}
@@ -1345,8 +1347,8 @@ footer{background:var(--m-bg)!important}
       const isEn = state.lang === "en", L = window.nzLive && nzLive.started(APP_DATA.nextMatch), m = L ? nzLive.merge(APP_DATA.nextMatch) : APP_DATA.nextMatch;
       return matchCard({
         m, title: L ? nzLive.badge(L) || tr("نتيجة المباراة", "Full time") : tr("المباراة القادمة", "Next match"), bg: m.bgImg, countdown: true,
-        score: L ? [L.hs, L.as] : null, live: L ? nzLive.panel(m, 1) : "",
-        date: isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText, place: isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium,
+        score: L ? [L.hs, L.as] : null, live: L ? nzLive.panel(m, 1) : "", time: L ? nzLive.time(L) : "",
+        date: L && L.phase !== "FT" ? "" : isEn ? trDate(m.dateTextEn || m.dateText) : m.dateText, place: isEn ? trStadium(m.stadiumEn || m.stadium) : m.stadium,
         buttons: L ? [[`state.eventsShownFor=''; navigate('match-detail', null, '${m.id}')`, L.phase === "FT" ? tr("أحداث المباراة", "Match events") : tr("تابع الأحداث مباشرة", "Follow live"), 1], [`state.eventsShownFor='${m.id}'; state.matchDetailTab='lineup'; navigate('match-detail', null, '${m.id}')`, tr("التشكيلة", "Lineups")]]
           : [[`navigate('match-detail', null, '${m.id}'); state.matchDetailTab='predictions'; render();`, tr("توقعات الطواحين", "Predictions"), 1], [`navigate('match-detail', null, '${m.id}')`, tr("تفاصيل المباراة", "Match details")]]
       });
@@ -2163,9 +2165,9 @@ footer{background:var(--m-bg)!important}
 
       return `
         <div class="nz-wrap pt-4">${matchCard({
-          m, h1: true, title: (L && nzLive.badge(L)) || (isResult ? tr("نتيجة المباراة", "Full time") : tr("تفاصيل المباراة", "Match details")), live: L ? nzLive.panel(m) : "",
+          m, h1: true, title: (L && nzLive.badge(L)) || (isResult ? tr("نتيجة المباراة", "Full time") : tr("تفاصيل المباراة", "Match details")), live: L ? nzLive.panel(m) : "", time: L ? nzLive.time(L) : "",
           score: isResult ? [m.hs, m.as] : null, bg: m.bgImg, countdown: m.id === (APP_DATA.nextMatch || {}).id,
-          date: trDate(m.date || m.dateText) + (m.time ? " | " + trTime(m.time) : ""), place: trStadium(m.stadium),
+          date: L && L.phase !== "FT" ? "" : trDate(m.date || m.dateText) + (m.time ? " | " + trTime(m.time) : ""), place: trStadium(m.stadium),
           buttons: [[`navigate('matches', '${isResult && !L ? "results" : "fixtures"}')`, isResult && !L ? tr("كل النتائج", "All results") : tr("كل المباريات", "All matches")]]
         })}</div>
 
@@ -2452,7 +2454,7 @@ footer{background:var(--m-bg)!important}
         const own = m[side] === "الزلفي", start = lu[side] || [], subs = lu[side + "Subs"] || [], form = lu[side + "Formation"] || "", coach = lu[side + "Coach"];
         const squad = own ? (APP_DATA.players || []).filter(p => p.group !== "الجهاز الفني") : [];
         const face = pl => {
-          const p = squad.find(x => (pl.id && String(x.fotmobId || "") === String(pl.id)) || `${x.first} ${x.last}`.trim() === clean(pl.name));
+          const p = squad.find(x => (pl.id && String(x.fotmobId || "") === String(pl.id)) || [clean(pl.name), NAMES_AR[clean(pl.name)]].includes(`${x.first} ${x.last}`.trim()));
           const mini = p && /\/uploads\/([^/?]+)\.\w+$/.exec(p.photo || ""), num = `<span>${escAttr(pl.num || "-")}</span>`;
           if (p && p.photo) return `${num}<img class="own" src="${escAttr(mini ? `/assets/ext/p-${mini[1]}.jpg` : p.photo)}" data-full="${mini ? escAttr(p.photo) : ""}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=''}else this.remove()" />`;
           return num + (pl.id && (faces[pl.id] || {}).ph ? `<img src="/assets/ext/f-${escAttr(pl.id)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : "");
@@ -5318,7 +5320,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=18"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=19"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -5600,12 +5602,12 @@ footer{background:var(--m-bg)!important}
 
     // صفحة مفتوحة من زمان تبقى على النسخة القديمة: نجددها إذا رجع لها الزائر ونزلت نسخة جديدة
     let pageTag = "", tagCheckedAt = Date.now();
-    // نجدد الصفحة مرة واحدة لكل نسخة، حتى ما تدور لو وصلتنا صفحة قديمة محفوظة
+    // نجدد مرة كل دقيقتين بالكثير لنفس النسخة، حتى ما تدور لو وصلتنا صفحة قديمة محفوظة
     function reloadOnce(tag) {
-      try { if (sessionStorage.getItem("nz_tag") === tag) return false; sessionStorage.setItem("nz_tag", tag); } catch (e) { return false; }
+      try { const [old, at] = (sessionStorage.getItem("nz_tag") || "").split("|"); if (old === tag && Date.now() - Number(at || 0) < 120000) return false; sessionStorage.setItem("nz_tag", tag + "|" + Date.now()); } catch (e) { return false; }
       location.reload(); return true;
     }
-    async function checkNewVersion() {
+    async function checkNewVersion(later) {
       try {
         const res = await fetch("/version.txt", { cache: "no-store" });
         const tag = res.ok ? (await res.text()).trim() : "";
@@ -5614,7 +5616,7 @@ footer{background:var(--m-bg)!important}
         if (pageTag === tag) return "";
         if (state.view === "admin") {
           if (state.newTag !== tag) { state.newTag = tag; const bar = document.querySelector(".adm-bar"); if (bar && !bar.querySelector(".adm-new")) bar.insertAdjacentHTML("afterbegin", newVersionBtn()); }
-        } else if (!APP_DATA._dirty) reloadOnce(tag);
+        } else if (!APP_DATA._dirty || storeLocalData()) { if (later) state.waitTag = tag; else reloadOnce(tag); } // وهو يتصفح: نجدد مع أول تنقل بين الصفحات
         return tag;
       } catch (e) { return ""; }
     }
@@ -5626,7 +5628,9 @@ footer{background:var(--m-bg)!important}
     setInterval(() => { if (state.view === "admin" && !document.hidden) checkNewVersion(); }, 300000);
     checkNewVersion();
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden || Date.now() - tagCheckedAt < 300000) return;
+      if (document.hidden) return;
+      if (state.view !== "admin") return refreshSite(true);
+      if (Date.now() - tagCheckedAt < 300000) return;
       tagCheckedAt = Date.now();
       checkNewVersion();
     });
@@ -6256,7 +6260,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=18");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=19");
 
     function renderPrivateDbView() {
       ensureDbStores();
@@ -6272,6 +6276,7 @@ footer{background:var(--m-bg)!important}
       const tabs = [
         ["pstats", "إحصائيات اللاعبين"],
         ["cover", "تغطية المباراة"],
+        ["opta", "على طريقة أوبتا"],
         ["absence", "الإصابات والغيابات"],
         ["today", "تغريدات اليوم"],
         ["tweets", "صانع التغريدات"],
@@ -6288,8 +6293,8 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs", "compare", "tweets", "today", "preds", "cover", "absence"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
+      if (["pstats", "articles", "clubs", "compare", "tweets", "today", "preds", "cover", "absence", "opta"].includes(state.dbTab)) {
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=1") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
@@ -7027,12 +7032,34 @@ footer{background:var(--m-bg)!important}
       }
     }
 
+    // التطبيق يبقى مفتوح أيام بدون ما يعيد التحميل، فكل ما يرجع له الزائر نجيب آخر نسخة وآخر بيانات
+    let dataTag = "", freshAt = Date.now(), freshBusy = false;
+    function visitorBusy() { // يكتب أو يشاهد مقطع: ما نعيد رسم الصفحة وهو كذا
+      const el = document.activeElement;
+      return Boolean((el && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(el.tagName)) || document.querySelector("#appRoot iframe") || [...document.querySelectorAll("video")].some(v => !v.paused && !v.muted));
+    }
+    async function refreshSite(back) {
+      if (freshBusy || document.hidden || navigator.onLine === false || Date.now() - freshAt < (back ? 15000 : 170000)) return;
+      freshBusy = true; freshAt = Date.now();
+      try {
+        const tag = state.view === "admin" ? "" : await checkNewVersion(!back || visitorBusy());
+        if ((tag && !state.waitTag) || ["admin", "db"].includes(state.view) || visitorBusy()) return;
+        const res = await fetch("./data.json", { cache: "no-cache" }), etag = res.ok ? res.headers.get("etag") || "" : "";
+        if (etag && etag !== dataTag && !visitorBusy()) { window.__liveData = Promise.resolve(res); await loadLiveSiteData(); }
+      } catch (e) {} finally { freshBusy = false; }
+    }
+    window.addEventListener("pageshow", e => { if (e.persisted) refreshSite(true); });
+    window.addEventListener("focus", () => refreshSite(true));
+    window.addEventListener("online", () => refreshSite(true));
+    setInterval(() => refreshSite(false), 180000);
+
     async function loadLiveSiteData() {
       try {
         const early = window.__liveData;
         window.__liveData = null;
         const res = await (early || fetch("./data.json", { cache: "no-cache" }));
         if (res.ok) {
+          dataTag = res.headers.get("etag") || "";
           const remote = await res.json();
           const parseTs = (v) => {
             if (typeof v === "number" && isFinite(v)) return v;
@@ -7097,6 +7124,7 @@ footer{background:var(--m-bg)!important}
     // التطبيق (PWA): يفتح بدون نت على آخر نسخة محفوظة
     if ("serviceWorker" in navigator) window.addEventListener("load", () => {
       navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(g => g && g.update()).catch(() => {}); });
     });
     const offlineNote = () => showToast(tr("ما فيه إنترنت، تشوف آخر نسخة محفوظة", "You're offline, showing the last saved version"));
     window.addEventListener("offline", offlineNote);
@@ -7303,6 +7331,6 @@ footer{background:var(--m-bg)!important}
   }
 })();
 </script>
-<script defer src="/assets/js/live.js?v=3"></script>
+<script defer src="/assets/js/live.js?v=4"></script>
 </body>
 </html>

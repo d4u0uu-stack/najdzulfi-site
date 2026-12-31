@@ -945,10 +945,11 @@
   }
   // ---------- أشكال الصور مثل تصاميم الحساب: «بطاقة الأرقام» البيج، و«ماقبل المواجهة» على صورة، و«زجاجي»
   const LOOKS = [["card", "بطاقة الأرقام"], ["photo", "على صورة"], ["glass", "زجاجي"]];
-  const look = () => (S().looks || {})[state.dbTab] || "card";
+  const ART = () => state.dbTab === "opta" ? window.nzOpta && nzOpta.art() && "تصميم جاهز" : state.dbTab === "compare" ? "وجه لوجه" : "";
+  const look = () => { const k = (S().looks || {})[state.dbTab], a = ART(); return k === "art" ? a ? k : "card" : k || (a && state.dbTab === "opta" ? "art" : "card"); };
   const INK = "#17130F", BEIGE = "#EEE4D9", CREAM = "#F8F1E7", GREEN = "#1E8A4E", ORANGE = "#F28C28", isTags = l => /^[\s|\u200f]*(#\S+[\s|]*)+$/.test(l);
   const plainText = t => { const l = t.replace(/\u200f/g, "").trim().split("\n"); while (l.length > 1 && (!l[l.length - 1].trim() || isTags(l[l.length - 1]))) l.pop(); return l.join("\n").replace(/#/g, "").replace(/(\p{L})_(?=\p{L})/gu, "$1 "); };
-  const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : state.dbTab === "preds" ? nzPreds.text() : state.dbTab === "cover" ? nzCover.text() : state.dbTab === "absence" ? nzAbsence.text() : ["tweets", "today"].includes(state.dbTab) ? imageText() : statsText();
+  const lookText = () => state.dbTab === "articles" ? articleText() : state.dbTab === "clubs" ? cmpText() : state.dbTab === "compare" ? pairText() : state.dbTab === "preds" ? nzPreds.text() : state.dbTab === "cover" ? nzCover.text() : state.dbTab === "opta" ? nzOpta.text() : state.dbTab === "absence" ? nzAbsence.text() : ["tweets", "today"].includes(state.dbTab) ? imageText() : statsText();
   const dirFix = t => t.replace(/([A-Za-z]+)(?=[^A-Za-z]*\d)/g, "$1\u200f"); // رقم بعد اسم إنجليزي يبقى في مكانه
   // صور المشاركين في دوري التوقعات: نترك فراغًا يمين الاسم داخل النص، وبعد الكتابة نرسم فيه الصورة الدائرية
   let CAST = null, CASTRE = null;
@@ -993,7 +994,7 @@
   }
   async function drawCard(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", [W, H] = SIZES[size], c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic"; paintLight(c, W, H);
-    const P = parse(lookText()), who = state.dbTab === "cover" ? nzCover.who() : state.dbTab === "absence" ? nzAbsence.who() : state.dbTab === "articles" || !["tweets", "today", "clubs", "compare", "preds"].includes(state.dbTab) ? (state.dbTab === "articles" && st.art !== "player" ? personIn(P.title) : player()) : personIn(P.title), top = story ? 150 : 48, X = W - 64, pair = sides(P);
+    const P = parse(lookText()), who = state.dbTab === "cover" ? nzCover.who() : state.dbTab === "opta" ? nzOpta.who() : state.dbTab === "absence" ? nzAbsence.who() : state.dbTab === "articles" || !["tweets", "today", "clubs", "compare", "preds"].includes(state.dbTab) ? (state.dbTab === "articles" && st.art !== "player" ? personIn(P.title) : player()) : personIn(P.title), top = story ? 150 : 48, X = W - 64, pair = sides(P);
     const one = CAST && CAST.one, F = t => spot(c, t, 1.75), F2 = t => spot(c, t, 1.5), pic = st.photo ? await img(st.photo) : one && one.face ? await img(one.face) : who && who.photo && !pair ? await img(who.photo) : null, logo = await inkLogo(INK); let y = top, room = W - 64 - 64 - 150, headH = 150;
     if (pic) { // صورة اللاعب أو المدرب في الجهة اليسار واسمه تحتها
       const ph = wide ? 220 : story ? 340 : 280, pw = ph; c.save(); rr(c, 64, top, pw, ph, 40); c.clip(); c.fillStyle = "#D9CBB8"; c.fillRect(64, top, pw, ph); cover(c, pic, 64, top, pw, ph, 0); c.restore(); rr(c, 64, top, pw, ph, 40); c.lineWidth = 6; c.strokeStyle = GREEN; c.stroke();
@@ -1073,7 +1074,7 @@
     const no = ++drawNo, off = document.createElement("canvas");
     try { await Promise.all([600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين نجد 123"))); } catch (e) {}
     await loadCast(); const lk = look(), chart = state.dbTab === "today" ? (dayTweets(S().day || 0)[S().dayPick || 0] || {}).chart : isTable();
-    await (lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "today", "preds", "cover", "absence"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
+    await (lk === "art" ? state.dbTab === "opta" ? nzOpta.draw(off) : loadOpta().then(() => nzOpta.duel(off, kit())) : lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "today", "preds", "cover", "absence", "opta"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
     if (no !== drawNo || !cv.isConnected) return;
     cv.width = off.width; cv.height = off.height; cv.getContext("2d").drawImage(off, 0, 0);
   }
@@ -1363,6 +1364,7 @@
       <div class="space-y-2"><div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">${P.map((p, i) => `<div class="min-w-0 flex flex-col items-center">${faceTag(facePhoto(p), p.c, 84)}<b class="block text-sm break-words mt-2">${esc(p.n)}</b><span class="text-xs text-[#A9A9B2]">${esc(p.c)}، ${POS_AR[p.g] || ""}</span></div>${i ? "" : `<span class="text-[#A9A9B2] font-black">×</span>`}`).join("")}</div>
       ${d.rows.map(r => `<div class="grid grid-cols-[1fr_1.6fr_1fr] items-center gap-2 text-center p-3 rounded-xl bg-[#212127] border border-[#34343D]"><span class="font-black text-sm ${r[4] > 0 ? "text-[#FF7A2E]" : "text-white"}" dir="ltr">${r[2]}</span><span class="text-xs text-[#C9C9D1]">${r[1]}</span><span class="font-black text-sm ${r[4] < 0 ? "text-[#FF7A2E]" : "text-white"}" dir="ltr">${r[3]}</span></div>`).join("")}</div>
       ${P.map(p => { const l = leagueRank(p).slice(0, 4); return l.length ? `<p class="text-xs text-[#C9C9D1] leading-relaxed"><b class="text-white">${esc(p.n)}</b> بين لاعبي مركزه: ${l.map(q => `${q[0]} (${q[1]})`).join("، ")}</p>` : ""; }).join("")}
+      ${look() === "art" ? `<div>${lab("صور اللاعبين في التصميم")}<div class="flex flex-wrap gap-2">${P.map((p, i) => { const k = i ? "duB" : "duA", on = st[k]; return `<label class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold border border-[#34343D] bg-[#212127] text-[#D1D5DB] flex items-center cursor-pointer">${on ? "تغيير" : "ارفع"} صورة ${esc(p.n)}<input type="file" accept="image/*" class="hidden" onchange="nzStudio.photo(this, '${k}')" /></label>${on ? chip(false, `nzStudio.set('${k}','')`, "حذفها") : ""}`; }).join("")}</div><p class="text-xs text-[#A9A9B2] mt-2 leading-relaxed">صور لاعبي الأندية الثانية صغيرة عندنا، فارفع صورة كبيرة خلفيتها غامقة عشان تطلع واضحة.</p></div>` : ""}
       <div>${lab(`الأرقام في المقارنة (${d.rows.length})`)}<div class="flex flex-wrap gap-2">${d.all.map(r => chip(d.rows.includes(r), `nzStudio.cmpKey('lg:${r[0]}', ${!d.rows.includes(r)})`, r[1])).join("")}</div></div>
       <div>${lab("النص")}<textarea id="studioText" rows="10" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(pairText())}</textarea><button type="button" onclick="nzStudio.copy()" class="mt-2 w-full min-h-[44px] btn-nz-outline text-sm">نسخ النص</button></div>
       <p class="text-xs text-[#A9A9B2]">الأرقام من مباريات الدوري هذا الموسم وتتحدث لحالها. علامة - تعني أن المصدر ما ذكر الرقم للاعب.</p></div>${preview()}</div>`;
@@ -1518,6 +1520,7 @@
       ["former", "لاعبينا اللي واجهوا الخصم", () => { const o = rival(), l = squad().filter(p => (appearances().byId[p.id] || []).some(r => r.played && r.x.opp === o)); return l.length ? `🟠 | لاعبون سبق أن واجهوا ${tag(o)} بقميص الزلفي\n\n${l.map(p => `▪️ ${nameOf(p)}`).join("\n")}${END}` : ""; }, "محسوبة من مباريات موسمي 2025/26 و2026/27، لأن تشكيلات 2024/25 ما هي متوفرة."],
       ["exclub", "لاعبونا السابقون في الخصم", () => { const o = rival(), l = squad().map(p => [p, (p.career || []).filter(c => c.club === o)]).filter(q => q[1].length); return l.length ? `🔁 لاعبون في الزلفي سبق لهم تمثيل ${tag(o)}\n\n${l.map(([p, c]) => `▪️ ${nameOf(p)} (${c.map(x => x.period).join("، ")})`).join("\n")}${END}` : ""; }],
       ["zex", "لاعبون بالخصم مثلوا الزلفي", () => { const o = rival(), l = exZulfi(o); return l.length ? `🔁 لاعبون في ${tag(o)} سبق لهم تمثيل #الزلفي\n\n${l.map(p => `▪️ ${p.n} (${spell(past_(p))})`).join("\n")}${END}` : ""; }, "من سجل انتقالات اللاعبين في المصدر، ويشمل من لعب في الدوري هذا الموسم."],
+      ["tableall", "جدول الترتيب كامل", () => { const L = APP_DATA.standings || [], z = tableRow(ZULFI); return `${RIGHT}📊 ترتيب دوري الأولى\n\n${L.slice(0, 6).map(r => `${r.pos}- ${r.club} (${r.pts})`).join("\n")}${Number(z.pos) > 6 ? `\n${z.pos}- ${ZULFI} (${z.pts})` : ""}${END}`; }, "الصورة جدول الدوري كامل وعلامة الزلفي فقط."],
       ["table", "الترتيب قبل اللقاء", () => { const i = nextInfo(), L = APP_DATA.standings || [], a = L.filter(r => [ZULFI, i.o].includes(r.club)); return `${RIGHT}📊 ترتيب دوري الأولى قبل لقاء ${i.home ? `الزلفي x ${i.o}` : `${i.o} x الزلفي`}\n\n${a.map(r => `▪️ ${r.club}: المركز ${ord(r.pos)}، ${r.pts} نقطة من ${N.match(Number(r.p))}`).join("\n")}${END}`; }, "الصورة اللي تحت فيها جدول الترتيب كامل."],
       ["when", "موعد المباراة", () => { const i = nextInfo(); return i.real ? `🗓️ المباراة القادمة\n\n${tag(i.n.home)} × ${tag(i.n.away)}\n🏆 ${String(i.n.stadium || "").replace(/\s*—\s*/g, "، ")}\n⏰ ${String(i.n.dateText || "").replace(/\s*\|\s*/g, "\n📍 ")}${END}`.replace("📍 الساعة", "🕘 الساعة") : (f => f ? `🗓️ موعد المباراة\n\n${tag(f.home)} × ${tag(f.away)}\n⏰ ${f.date}${END}` : "")((APP_DATA.fixtures || []).find(f => (f.home === ZULFI && f.away === i.o) || (f.away === ZULFI && f.home === i.o))); }],
       ["gains", "مكاسب الفوز", () => `${RIGHT}🟠 المكاسب التي سوف يحصل عليها الزلفي في حال فاز على ${rival()}:\n\n${gains().map(g => `${RIGHT}• ${g}`).join("\n")}${END}`, "المقارنة بالتاريخ محسوبة من موسم 2024/25 لأن المواسم الأقدم ما هي متوفرة في المصادر."],
@@ -1860,14 +1863,14 @@
     return out;
   }
   async function drawBars(c, W, H, size, top, bottom, X, g) { // أعمدة أفقية: الزلفي برتقالي والبقية رمادي، والرقم بجانب كل عمود
-    const wide = size === "wide", rows = g.rows, logos = await Promise.all(rows.map(r => { const t = tableRow(r[0]); return t && img(t.logo); })), anyLogo = logos.some(Boolean);
-    c.textAlign = "right"; fit(c, g.title, wide ? 42 : 50, 900, W - 128, 24); c.fillStyle = c.K.ink; c.fillText(g.title, X, top); font(c, 24, 700); c.fillStyle = c.K.soft; c.fillText(g.sub, X, top + 42);
+    const wide = size === "wide", rows = g.rows, logos = g.logos || g.faces || await Promise.all(rows.map(r => { const t = tableRow(r[0]); return t && img(t.logo); })), anyLogo = logos.some(Boolean);
+    c.textAlign = "right"; fit(c, g.title, wide ? 42 : 50, 900, wide ? W - 280 : W - 128, 24); c.fillStyle = c.K.ink; c.fillText(g.title, X, top); font(c, 24, 700); c.fillStyle = c.K.soft; c.fillText(g.sub, X, top + 42);
     const y0 = top + 76, end = bottom - (g.note ? 62 : 0), h = Math.min(rows.length < 6 ? 150 : 84, (end - y0) / rows.length), px = Math.min(34, Math.max(17, h * .5)), max = Math.max(...rows.map(r => r[1])) || 1;
     font(c, px, 800); const nameW = Math.min(W * .34, Math.max(...rows.map(r => c.measureText(r[0]).width))), numW = Math.max(...rows.map(r => c.measureText(r[2]).width)), base_ = X - (anyLogo ? px * 1.7 : 0) - nameW - 22, len = base_ - 64 - numW - 16;
     const y1 = y0 + Math.max(0, (end - y0 - h * rows.length) / 2) * (rows.length < 6 ? .4 : 0);
     rows.forEach((r, i) => {
       const m = y1 + i * h + h / 2, hot = g.hot ? r[0] === g.hot : r[0] === ZULFI || !anyLogo, bh = Math.min(44, h * .62), w = Math.max(6, len * r[1] / max), l = logos[i], s = px * 1.35;
-      if (l) { const q = Math.min(s / l.width, s / l.height); c.drawImage(l, X - s / 2 - l.width * q / 2, m - l.height * q / 2, l.width * q, l.height * q); }
+      if (l && g.faces) { c.save(); c.beginPath(); c.arc(X - s / 2, m, s / 2, 0, 7); c.clip(); const d = s * 1.9; c.drawImage(l, X - s / 2 - d / 2, m - s / 2 - d * .04, d, d * l.height / l.width); c.restore(); } else if (l) { const q = Math.min(s / l.width, s / l.height); c.drawImage(l, X - s / 2 - l.width * q / 2, m - l.height * q / 2, l.width * q, l.height * q); }
       c.textAlign = "right"; c.fillStyle = hot ? c.K.ink : c.K.soft; fit(c, r[0], Math.round(px), hot ? 900 : 700, nameW, 14); c.fillText(r[0], X - (anyLogo ? px * 1.7 : 0), m + px * .36);
       c.fillStyle = hot ? c.K.bar : c.K.dim; c.beginPath(); c.roundRect(base_ - w, m - bh / 2, w, bh, [6, 0, 0, 6]); c.fill();
       font(c, px, hot ? 900 : 700); c.fillStyle = hot ? c.K.ink : c.K.soft; c.textAlign = "right"; c.direction = "ltr"; c.fillText(r[2], base_ - w - 14, m + px * .36); c.direction = "rtl";
@@ -1909,14 +1912,14 @@
   }
   const imageText = () => { if (state.dbTab !== "today") return tweetText(); const l = dayTweets(S().day || 0), i = S().dayPick || 0; return l[i] ? dayText(l[i], i) : ""; };
   // جدول الدوري كامل: من صانع التغريدات، ومن تغطية المباراة للخصم القادم
-  const isTable = () => state.dbTab === "tweets" ? tweet()[0] === "table" : state.dbTab === "cover" && nzCover.table();
+  const isTable = () => state.dbTab === "tweets" ? ["table", "tableall"].includes(tweet()[0]) : state.dbTab === "cover" && nzCover.table();
   async function drawTweet(cv) {
     const st = S(), size = st.size, wide = size === "wide", story = size === "story", { c, W, H } = await base(cv, size, st.photo, H0(size)); if (st.photo) { c.fillStyle = "rgba(11,11,14,.8)"; c.fillRect(0, 0, W, H); }
     const X = W - 64, top = story ? 340 : wide ? 60 : 210, bottom = H - (story ? 240 : 104);
     if (isTable()) {
-      const L = APP_DATA.standings || [], logos = await Promise.all(L.map(r => img(r.logo))), y0 = top + (wide ? 96 : 50), h = Math.min(84, (bottom - y0 - 44) / L.length), o = state.dbTab === "cover" ? nzCover.table() : rival(), cx = wide ? [70, 180, 290, 390, 490, 590, 690, 800] : [92, 196, 292, 374, 456, 538, 620, 708];
-      font(c, wide ? 38 : 46, 900); c.fillStyle = c.K.ink; fit(c, `ترتيب دوري الأولى قبل لقاء ${o}`, wide ? 38 : 46, 900, W - 128, 20); c.fillText(`ترتيب دوري الأولى قبل لقاء ${o}`, X, top); font(c, 22, 700); c.fillStyle = c.K.soft; c.textAlign = "center"; ["نقاط", "فارق", "عليه", "له", "خ", "ت", "ف", "لعب"].forEach((t, i) => c.fillText(t, cx[i], y0 + 14));
-      L.forEach((r, i) => { const y = y0 + 32 + i * h, m = y + h / 2, hot = r.club === ZULFI, k = Math.min(1, h / 56); const mark = hot || r.club === o; if (mark) { rr(c, 40, y + 2, W - 80, h - 4, 14); c.fillStyle = hot ? ORANGE : GREEN; c.fill(); const a = Math.min(17, h * .42); c.beginPath(); c.moveTo(W - 35, m); c.lineTo(W - 7, m - a); c.lineTo(W - 7, m + a); c.closePath(); c.fill(); } c.fillStyle = hot ? INK : mark ? "#fff" : c.K.ink; c.textAlign = "center"; font(c, 28 * k, 900); c.fillText(String(r.pos), X - 6, m + 10 * k); const g = logos[i], s = h * .72; if (g) { const q = Math.min(s / g.width, s / g.height); c.drawImage(g, X - 70 - g.width * q / 2, m - g.height * q / 2, g.width * q, g.height * q); } c.textAlign = "right"; fit(c, r.club, Math.round(28 * k), 800, X - 110 - cx[7] - 34, 14); c.fillText(r.club, X - 110, m + 10 * k); c.textAlign = "center"; c.direction = "ltr"; [r.pts, r.gd, r.ga, r.gf, r.l, r.d, r.w, r.p].forEach((v, j) => { font(c, 26 * k, j ? 600 : 900); c.fillText(String(v), cx[j], m + 9 * k); }); c.direction = "rtl"; });
+      const L = APP_DATA.standings || [], logos = await Promise.all(L.map(r => img(r.logo))), y0 = top + (wide ? 96 : 50), h = Math.min(84, (bottom - y0 - 44) / L.length), o = state.dbTab === "cover" ? nzCover.table() : tweet()[0] === "tableall" ? ZULFI : rival(), solo = o === ZULFI, title = solo ? "ترتيب دوري الأولى" : `ترتيب دوري الأولى قبل لقاء ${o}`, cx = wide ? [70, 180, 290, 390, 490, 590, 690, 800] : [92, 196, 292, 374, 456, 538, 620, 708];
+      font(c, wide ? 38 : 46, 900); c.fillStyle = c.K.ink; fit(c, title, wide ? 38 : 46, 900, W - 128, 20); c.fillText(title, X, top); font(c, 22, 700); c.fillStyle = c.K.soft; c.textAlign = "center"; ["نقاط", "فارق", "عليه", "له", "خ", "ت", "ف", "لعب"].forEach((t, i) => c.fillText(t, cx[i], y0 + 14));
+      L.forEach((r, i) => { const y = y0 + 32 + i * h, m = y + h / 2, hot = r.club === ZULFI, k = Math.min(1, h / 56); const mark = hot || r.club === o; if (mark) { rr(c, 40, y + 2, W - 80, h - 4, 14); c.fillStyle = hot && !solo ? ORANGE : GREEN; c.fill(); if (!solo) { const a = Math.min(17, h * .42); c.beginPath(); c.moveTo(W - 35, m); c.lineTo(W - 7, m - a); c.lineTo(W - 7, m + a); c.closePath(); c.fill(); } } c.fillStyle = hot && !solo ? INK : mark ? "#fff" : c.K.ink; c.textAlign = "center"; font(c, 28 * k, 900); c.fillText(String(r.pos), X - 6, m + 10 * k); const g = logos[i], s = h * .72; if (g) { const q = Math.min(s / g.width, s / g.height); c.drawImage(g, X - 70 - g.width * q / 2, m - g.height * q / 2, g.width * q, g.height * q); } c.textAlign = "right"; fit(c, r.club, Math.round(28 * k), 800, X - 110 - cx[7] - 34, 14); c.fillText(r.club, X - 110, m + 10 * k); c.textAlign = "center"; c.direction = "ltr"; [r.pts, r.gd, r.ga, r.gf, r.l, r.d, r.w, r.p].forEach((v, j) => { font(c, 26 * k, j ? 600 : 900); c.fillText(String(v), cx[j], m + 9 * k); }); c.direction = "rtl"; });
       c.textAlign = "right"; foot(c, W, H, size); return;
     }
     const pick = state.dbTab === "today" && dayTweets(st.day || 0)[st.dayPick || 0]; if (pick && pick.chart) return drawBars(c, W, H, size, top, bottom, X, pick.chart);
@@ -1938,7 +1941,7 @@
   function preview() {
     const st = S();
     return `<div class="ittihad-card p-4 sm:p-5 space-y-4">
-      <div>${lab("شكل الصورة")}<div class="flex flex-wrap gap-2">${LOOKS.map(([k, t]) => chip(look() === k, `nzStudio.look('${k}')`, t)).join("")}</div></div>
+      <div>${lab("شكل الصورة")}<div class="flex flex-wrap gap-2">${(ART() ? [["art", ART()], ...LOOKS] : LOOKS).map(([k, t]) => chip(look() === k, `nzStudio.look('${k}')`, t)).join("")}</div></div>
       <div class="flex flex-wrap gap-2">${Object.entries(SIZES).map(([k, v]) => chip(st.size === k, `nzStudio.set('size','${k}')`, v[2])).join("")}
         <label class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold border border-[#34343D] bg-[#212127] text-[#D1D5DB] flex items-center cursor-pointer">${st.photo ? "تغيير صورة الخلفية" : "صورة خلفية من جهازك"}<input type="file" accept="image/*" class="hidden" onchange="nzStudio.photo(this)" /></label>
         ${st.photo ? chip(false, "nzStudio.set('photo','')", "حذف الصورة") : ""}</div>
@@ -1985,6 +1988,11 @@
   }
 
   let typing = 0;
+  // الأدوات المشتركة للصفحات اللي بملفات مستقلة
+  const kit = () => ({ chip, lab, sel, opt, esc, preview, S, N, SEASON, METRICS, ROLE_KEYS, GK_ONLY, sum, role, squad, nameOf, sameName, appearances, evs, statLine, tweetLen, PM,
+    count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars });
+  let optaJs = null;
+  const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=1"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
   window.nzStudio = {
     glass,
     view(tab) {
@@ -2002,8 +2010,7 @@
       }
       if (!squad().length) return `<div class="ittihad-card p-8 text-center text-sm">ما فيه لاعبين مسجلين.</div>`;
       setTimeout(draw, 0);
-      const kit = { chip, lab, sel, opt, esc, preview, S, N, SEASON, METRICS, ROLE_KEYS, GK_ONLY, sum, role, squad, nameOf, sameName, appearances, evs, statLine, tweetLen, PM };
-      return tab === "cover" ? nzCover.view(kit) : tab === "absence" ? nzAbsence.view(kit) : tab === "preds" ? nzPreds.view({ chip, lab, sel, opt, esc, preview, S, N }) : tab === "articles" ? viewArticles() : tab === "clubs" ? viewClubs() : tab === "compare" ? viewPair() : tab === "today" ? viewToday() : tab === "tweets" ? viewTweets() : viewStats();
+      return tab === "opta" ? nzOpta.view(kit()) : tab === "cover" ? nzCover.view(kit()) : tab === "absence" ? nzAbsence.view(kit()) : tab === "preds" ? nzPreds.view({ chip, lab, sel, opt, esc, preview, S, N }) : tab === "articles" ? viewArticles() : tab === "clubs" ? viewClubs() : tab === "compare" ? viewPair() : tab === "today" ? viewToday() : tab === "tweets" ? viewTweets() : viewStats();
     },
     set(k, v) {
       const st = S(); st[k] = v;
@@ -2030,9 +2037,9 @@
     dayTyped(i, v) { const st = S(), q = dayTweets(st.day || 0)[i]; (st.dayEdit = st.dayEdit || {})[`${dayNo(st.day || 0)}:${q.key}`] = v; const l = document.getElementById("dayLen" + i); if (l) { l.textContent = tweetLen(v) + " من 280"; l.style.color = tweetLen(v) > 280 ? "#F87171" : ""; } if (st.dayPick === i) { clearTimeout(typing); typing = setTimeout(draw, 400); } },
     dayImage(i) { S().dayPick = i; const l = document.getElementById("dayPicked"); if (l) l.textContent = `صورة التغريدة ${i + 1}`; draw(); const b = document.getElementById("dayPreview"); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); },
     post(id) { const el = document.getElementById(id || "studioText"); if (el) window.open("https://x.com/intent/post?text=" + encodeURIComponent(el.value.replace(/\u200c/g, "")), "_blank", "noopener"); },
-    photo(input) {
+    photo(input, key) {
       const f = input.files && input.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { S().photo = r.result; render(); }; r.readAsDataURL(f);
+      const r = new FileReader(); r.onload = () => { S()[key || "photo"] = r.result; render(); }; r.readAsDataURL(f);
     },
     async copy(id) {
       const el = document.getElementById(id || "studioText"); if (!el) return;
@@ -2042,7 +2049,7 @@
     async download() {
       await draw();
       const cv = document.getElementById("studioCanvas"), st = S(); if (!cv) return;
-      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : state.dbTab === "compare" ? `players-${st.pa}-${st.pb}` : state.dbTab === "absence" ? `absences-${nzAbsence.name()}` : state.dbTab === "cover" ? `match-${nzCover.name()}` : state.dbTab === "preds" ? `predictions-${st.pr || "lead"}` : state.dbTab === "today" ? `today-${(st.dayPick || 0) + 1}` : state.dbTab === "tweets" ? `tweet-${tweet()[0]}` : state.dbTab === "clubs" ? "zulfi-vs-" + ((tableRow(st.club) || {}).clubEn || "club").replace(/\s+/g, "-").toLowerCase() : st.player}-${st.size}.png`;
+      const name = `najdzulfi-${state.dbTab === "articles" ? st.art : state.dbTab === "compare" ? `players-${st.pa}-${st.pb}` : state.dbTab === "opta" ? `opta-${nzOpta.name()}` : state.dbTab === "absence" ? `absences-${nzAbsence.name()}` : state.dbTab === "cover" ? `match-${nzCover.name()}` : state.dbTab === "preds" ? `predictions-${st.pr || "lead"}` : state.dbTab === "today" ? `today-${(st.dayPick || 0) + 1}` : state.dbTab === "tweets" ? `tweet-${tweet()[0]}` : state.dbTab === "clubs" ? "zulfi-vs-" + ((tableRow(st.club) || {}).clubEn || "club").replace(/\s+/g, "-").toLowerCase() : st.player}-${st.size}.png`;
       try {
         cv.toBlob(b => {
           if (!b) { showToast("تعذر تجهيز الصورة"); return; }
