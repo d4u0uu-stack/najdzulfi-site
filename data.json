@@ -16931,30 +16931,6 @@
       "id": "n-1798757408186"
     },
     {
-      "title": "ماجد مدني مع الزلفي موسم 2026/27",
-      "category": "اخبار النادي",
-      "date": "31 ديسمبر 2026",
-      "excerpt": "المباريات: 16",
-      "body": [
-        "المباريات: 16",
-        "الدقائق: 628",
-        "متوسط التقييم: 6.67",
-        "التسديدات: 17",
-        "تسديدات على المرمى: 6",
-        "الأهداف: 3",
-        "التمريرات الحاسمة: 0",
-        "دقة التمرير: 73%",
-        "فرص محققة ضائعة: 1",
-        "أخطاء ارتكبها: 18"
-      ],
-      "img": "./assets/uploads/e01191776e65570d.jpg",
-      "tweetId": "2138708226040324547",
-      "tweetUser": "najdzulfi",
-      "ttl": "24",
-      "expiresAt": "2027-01-01T20:27:46.450Z",
-      "id": "n-1798748866453"
-    },
-    {
       "title": "ماجد مدني يغادر نادي الزلفي",
       "category": "اخبار النادي",
       "date": "31 ديسمبر 2026",
@@ -17039,9 +17015,9 @@
       "redCards": 0,
       "injury": null,
       "detailedStats": {
-        "mins_played": 1530.0,
+        "mins_played": 1530,
         "ball_recovery": 10.8,
-        "clean_sheet": 10.0,
+        "clean_sheet": 10,
         "_save_percentage": 79.6,
         "saves": 2.3,
         "goals_conceded": 0.6,
@@ -17061,13 +17037,13 @@
       "statsBySeason": {
         "2026/2027": {
           "rating": 7.14,
-          "mins_played": 1530.0,
+          "mins_played": 1530,
           "accurate_pass": 15.5,
           "won_contest": 0.1,
           "defensive_contributions": 1.4,
           "effective_clearance": 1.4,
           "ball_recovery": 10.8,
-          "clean_sheet": 10.0,
+          "clean_sheet": 10,
           "_save_percentage": 79.6,
           "saves": 2.3,
           "goals_conceded": 0.6,
@@ -17196,22 +17172,22 @@
         "total_tackle": 2.7,
         "interception": 1.1,
         "outfielder_block": 0.6,
-        "error_lead_to_shot": 1.0,
+        "error_lead_to_shot": 1,
         "rating": 7.07,
-        "mins_played": 1256.0,
+        "mins_played": 1256,
         "ontarget_scoring_att": 0.3,
         "total_scoring_att": 1.2,
         "touches_in_opp_box": 0.9,
         "accurate_pass": 33.2,
-        "big_chance_created": 1.0,
-        "total_att_assist": 10.0,
+        "big_chance_created": 1,
+        "total_att_assist": 10,
         "won_contest": 0.2,
-        "defensive_contributions": 6.0,
+        "defensive_contributions": 6,
         "effective_clearance": 1.6,
         "ball_recovery": 5.3,
         "poss_won_att_3rd": 0.1,
         "fouls": 1.4,
-        "yellow_card": 2.0
+        "yellow_card": 2
       },
       "starts": 14,
       "subsIn": 0,
@@ -17222,25 +17198,25 @@
       "statsBySeason": {
         "2026/2027": {
           "rating": 7.07,
-          "mins_played": 1256.0,
+          "mins_played": 1256,
           "ontarget_scoring_att": 0.3,
           "total_scoring_att": 1.2,
           "touches_in_opp_box": 0.9,
           "accurate_pass": 33.2,
-          "big_chance_created": 1.0,
-          "total_att_assist": 10.0,
+          "big_chance_created": 1,
+          "total_att_assist": 10,
           "accurate_long_balls": 3.8,
           "won_contest": 0.2,
-          "defensive_contributions": 6.0,
+          "defensive_contributions": 6,
           "total_tackle": 2.7,
           "interception": 1.1,
           "effective_clearance": 1.6,
           "outfielder_block": 0.6,
           "ball_recovery": 5.3,
-          "error_lead_to_shot": 1.0,
+          "error_lead_to_shot": 1,
           "poss_won_att_3rd": 0.1,
           "fouls": 1.4,
-          "yellow_card": 2.0
+          "yellow_card": 2
         }
       },
       "ranksBySeason": {
@@ -17362,15 +17338,15 @@
       "redCards": 0,
       "injury": null,
       "detailedStats": {
-        "goal_assist": 4.0,
-        "_goals_and_goal_assist": 5.0,
+        "goal_assist": 4,
+        "_goals_and_goal_assist": 5,
         "rating": 7.29,
-        "accurate_pass": 39.0,
-        "big_chance_created": 6.0,
-        "total_att_assist": 25.0,
-        "penalty_conceded": 1.0,
-        "goals": 1.0,
-        "mins_played": 1403.0,
+        "accurate_pass": 39,
+        "big_chance_created": 6,
+        "total_att_assist": 25,
+        "penalty_conceded": 1,
+        "goals": 1,
+        "mins_played": 1403,
         "goals_per_90": 0.06,
         "ontarget_scoring_att": 0.3,
         "total_scoring_att": 1.3,
@@ -17394,18 +17370,18 @@
       "minutes": 1403,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 1.0,
-          "goal_assist": 4.0,
-          "_goals_and_goal_assist": 5.0,
+          "goals": 1,
+          "goal_assist": 4,
+          "_goals_and_goal_assist": 5,
           "rating": 7.29,
-          "mins_played": 1403.0,
+          "mins_played": 1403,
           "goals_per_90": 0.06,
           "ontarget_scoring_att": 0.3,
           "total_scoring_att": 1.3,
           "touches_in_opp_box": 1.3,
-          "accurate_pass": 39.0,
-          "big_chance_created": 6.0,
-          "total_att_assist": 25.0,
+          "accurate_pass": 39,
+          "big_chance_created": 6,
+          "total_att_assist": 25,
           "accurate_long_balls": 2.6,
           "won_contest": 0.4,
           "defensive_contributions": 2.9,
@@ -17414,7 +17390,7 @@
           "effective_clearance": 0.4,
           "outfielder_block": 0.2,
           "ball_recovery": 4.7,
-          "penalty_conceded": 1.0,
+          "penalty_conceded": 1,
           "poss_won_att_3rd": 0.1,
           "fouls": 1.5
         },
@@ -17591,44 +17567,44 @@
       "redCards": 0,
       "statsEn": "Age: 29 | 10 apps (3 starts) | Rating 6.43",
       "detailedStats": {
-        "goal_assist": 1.0,
-        "_goals_and_goal_assist": 1.0,
-        "mins_played": 276.0,
-        "ontarget_scoring_att": 1.0,
-        "total_scoring_att": 2.0,
+        "goal_assist": 1,
+        "_goals_and_goal_assist": 1,
+        "mins_played": 276,
+        "ontarget_scoring_att": 1,
+        "total_scoring_att": 2,
         "touches_in_opp_box": 4.6,
         "accurate_pass": 7.8,
-        "total_att_assist": 3.0,
+        "total_att_assist": 3,
         "won_contest": 0.3,
-        "big_chance_missed": 3.0,
+        "big_chance_missed": 3,
         "defensive_contributions": 2.6,
-        "total_tackle": 1.0,
+        "total_tackle": 1,
         "effective_clearance": 1.6,
-        "ball_recovery": 1.0,
+        "ball_recovery": 1,
         "poss_won_att_3rd": 0.3,
-        "fouls": 2.0
+        "fouls": 2
       },
       "assists": 1,
       "minutes": 276,
       "goals": 0,
       "statsBySeason": {
         "2026/2027": {
-          "goal_assist": 1.0,
-          "_goals_and_goal_assist": 1.0,
-          "mins_played": 276.0,
-          "ontarget_scoring_att": 1.0,
-          "total_scoring_att": 2.0,
+          "goal_assist": 1,
+          "_goals_and_goal_assist": 1,
+          "mins_played": 276,
+          "ontarget_scoring_att": 1,
+          "total_scoring_att": 2,
           "touches_in_opp_box": 4.6,
           "accurate_pass": 7.8,
-          "total_att_assist": 3.0,
+          "total_att_assist": 3,
           "won_contest": 0.3,
-          "big_chance_missed": 3.0,
+          "big_chance_missed": 3,
           "defensive_contributions": 2.6,
-          "total_tackle": 1.0,
+          "total_tackle": 1,
           "effective_clearance": 1.6,
-          "ball_recovery": 1.0,
+          "ball_recovery": 1,
           "poss_won_att_3rd": 0.3,
-          "fouls": 2.0
+          "fouls": 2
         }
       },
       "ranksBySeason": {
@@ -17732,14 +17708,14 @@
       "appearances": 9,
       "statsEn": "Age: 27 | 9 apps (0 starts)",
       "detailedStats": {
-        "mins_played": 72.0,
-        "total_att_assist": 2.0
+        "mins_played": 72,
+        "total_att_assist": 2
       },
       "minutes": 72,
       "statsBySeason": {
         "2026/2027": {
-          "mins_played": 72.0,
-          "total_att_assist": 2.0
+          "mins_played": 72,
+          "total_att_assist": 2
         },
         "2025/2026": {
           "goals": 1,
@@ -17863,20 +17839,20 @@
       "redCards": 0,
       "injury": null,
       "detailedStats": {
-        "goals": 4.0,
+        "goals": 4,
         "goals_per_90": 0.58,
         "ontarget_scoring_att": 1.3,
         "total_scoring_att": 4.2,
         "touches_in_opp_box": 6.9,
-        "big_chance_missed": 4.0,
+        "big_chance_missed": 4,
         "fouls": 2.2,
-        "goal_assist": 2.0,
-        "_goals_and_goal_assist": 6.0,
+        "goal_assist": 2,
+        "_goals_and_goal_assist": 6,
         "rating": 7.07,
-        "mins_played": 626.0,
+        "mins_played": 626,
         "accurate_pass": 11.4,
-        "big_chance_created": 4.0,
-        "total_att_assist": 7.0,
+        "big_chance_created": 4,
+        "total_att_assist": 7,
         "defensive_contributions": 2.2,
         "total_tackle": 0.6,
         "interception": 0.3,
@@ -17884,7 +17860,7 @@
         "outfielder_block": 0.1,
         "ball_recovery": 1.2,
         "poss_won_att_3rd": 0.4,
-        "yellow_card": 1.0
+        "yellow_card": 1
       },
       "starts": 8,
       "subsIn": 2,
@@ -17894,19 +17870,19 @@
       "minutes": 626,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 4.0,
-          "goal_assist": 2.0,
-          "_goals_and_goal_assist": 6.0,
+          "goals": 4,
+          "goal_assist": 2,
+          "_goals_and_goal_assist": 6,
           "rating": 7.07,
-          "mins_played": 626.0,
+          "mins_played": 626,
           "goals_per_90": 0.58,
           "ontarget_scoring_att": 1.3,
           "total_scoring_att": 4.2,
           "touches_in_opp_box": 6.9,
           "accurate_pass": 11.4,
-          "big_chance_created": 4.0,
-          "total_att_assist": 7.0,
-          "big_chance_missed": 4.0,
+          "big_chance_created": 4,
+          "total_att_assist": 7,
+          "big_chance_missed": 4,
           "defensive_contributions": 2.2,
           "total_tackle": 0.6,
           "interception": 0.3,
@@ -17915,7 +17891,7 @@
           "ball_recovery": 1.2,
           "poss_won_att_3rd": 0.4,
           "fouls": 2.2,
-          "yellow_card": 1.0
+          "yellow_card": 1
         },
         "2025/2026": {
           "goals": 9,
@@ -18055,30 +18031,30 @@
       "redCards": 0,
       "injury": null,
       "detailedStats": {
-        "goal_assist": 4.0,
-        "_goals_and_goal_assist": 7.0,
+        "goal_assist": 4,
+        "_goals_and_goal_assist": 7,
         "rating": 7.62,
-        "mins_played": 1490.0,
+        "mins_played": 1490,
         "accurate_pass": 33.5,
-        "big_chance_created": 4.0,
-        "total_att_assist": 37.0,
+        "big_chance_created": 4,
+        "total_att_assist": 37,
         "won_contest": 1.6,
         "outfielder_block": 0.4,
         "ball_recovery": 6.5,
         "poss_won_att_3rd": 0.6,
-        "goals": 3.0,
+        "goals": 3,
         "goals_per_90": 0.18,
         "ontarget_scoring_att": 0.4,
         "total_scoring_att": 1.3,
         "touches_in_opp_box": 1.9,
-        "accurate_long_balls": 3.0,
-        "big_chance_missed": 1.0,
+        "accurate_long_balls": 3,
+        "big_chance_missed": 1,
         "defensive_contributions": 3.6,
         "total_tackle": 1.8,
         "interception": 0.5,
         "effective_clearance": 0.8,
         "fouls": 1.3,
-        "yellow_card": 2.0
+        "yellow_card": 2
       },
       "starts": 17,
       "subsIn": 0,
@@ -18087,21 +18063,21 @@
       "statsEn": "Age: 32 | 17 apps (17 starts) | Rating 7.63",
       "statsBySeason": {
         "2026/2027": {
-          "goals": 3.0,
-          "goal_assist": 4.0,
-          "_goals_and_goal_assist": 7.0,
+          "goals": 3,
+          "goal_assist": 4,
+          "_goals_and_goal_assist": 7,
           "rating": 7.62,
-          "mins_played": 1490.0,
+          "mins_played": 1490,
           "goals_per_90": 0.18,
           "ontarget_scoring_att": 0.4,
           "total_scoring_att": 1.3,
           "touches_in_opp_box": 1.9,
           "accurate_pass": 33.5,
-          "big_chance_created": 4.0,
-          "total_att_assist": 37.0,
-          "accurate_long_balls": 3.0,
+          "big_chance_created": 4,
+          "total_att_assist": 37,
+          "accurate_long_balls": 3,
           "won_contest": 1.6,
-          "big_chance_missed": 1.0,
+          "big_chance_missed": 1,
           "defensive_contributions": 3.6,
           "total_tackle": 1.8,
           "interception": 0.5,
@@ -18110,7 +18086,7 @@
           "ball_recovery": 6.5,
           "poss_won_att_3rd": 0.6,
           "fouls": 1.3,
-          "yellow_card": 2.0
+          "yellow_card": 2
         },
         "2025/2026": {
           "goals": 1,
@@ -18322,14 +18298,14 @@
         "defensive_contributions": 6.8,
         "effective_clearance": 4.4,
         "outfielder_block": 0.7,
-        "yellow_card": 3.0,
+        "yellow_card": 3,
         "rating": 7.12,
-        "mins_played": 1078.0,
+        "mins_played": 1078,
         "ontarget_scoring_att": 0.1,
         "total_scoring_att": 0.3,
         "touches_in_opp_box": 0.5,
         "accurate_pass": 27.9,
-        "total_att_assist": 1.0,
+        "total_att_assist": 1,
         "won_contest": 0.1,
         "total_tackle": 1.3,
         "interception": 0.4,
@@ -18346,12 +18322,12 @@
       "statsBySeason": {
         "2026/2027": {
           "rating": 7.12,
-          "mins_played": 1078.0,
+          "mins_played": 1078,
           "ontarget_scoring_att": 0.1,
           "total_scoring_att": 0.3,
           "touches_in_opp_box": 0.5,
           "accurate_pass": 27.9,
-          "total_att_assist": 1.0,
+          "total_att_assist": 1,
           "accurate_long_balls": 2.8,
           "won_contest": 0.1,
           "defensive_contributions": 6.8,
@@ -18362,7 +18338,7 @@
           "ball_recovery": 3.8,
           "poss_won_att_3rd": 0.1,
           "fouls": 0.6,
-          "yellow_card": 3.0
+          "yellow_card": 3
         },
         "2025/2026": {
           "goals": 2,
@@ -18578,9 +18554,9 @@
       "detailedStats": {
         "defensive_contributions": 7.3,
         "effective_clearance": 5.9,
-        "red_card": 1.0,
+        "red_card": 1,
         "rating": 6.57,
-        "mins_played": 580.0,
+        "mins_played": 580,
         "ontarget_scoring_att": 0.2,
         "total_scoring_att": 0.6,
         "touches_in_opp_box": 0.6,
@@ -18593,7 +18569,7 @@
         "ball_recovery": 2.3,
         "poss_won_att_3rd": 0.2,
         "fouls": 1.2,
-        "yellow_card": 1.0
+        "yellow_card": 1
       },
       "starts": 6,
       "subsIn": 4,
@@ -18604,7 +18580,7 @@
       "statsBySeason": {
         "2026/2027": {
           "rating": 6.57,
-          "mins_played": 580.0,
+          "mins_played": 580,
           "ontarget_scoring_att": 0.2,
           "total_scoring_att": 0.6,
           "touches_in_opp_box": 0.6,
@@ -18619,8 +18595,8 @@
           "ball_recovery": 2.3,
           "poss_won_att_3rd": 0.2,
           "fouls": 1.2,
-          "yellow_card": 1.0,
-          "red_card": 1.0
+          "yellow_card": 1,
+          "red_card": 1
         },
         "2025/2026": {
           "goal_assist": 1,
@@ -18803,28 +18779,28 @@
       "redCards": 0,
       "statsEn": "Age: 31 | 15 apps (13 starts) | Rating 7.24",
       "detailedStats": {
-        "goals": 5.0,
-        "goal_assist": 1.0,
-        "_goals_and_goal_assist": 6.0,
+        "goals": 5,
+        "goal_assist": 1,
+        "_goals_and_goal_assist": 6,
         "rating": 7.21,
-        "mins_played": 1030.0,
+        "mins_played": 1030,
         "goals_per_90": 0.44,
         "ontarget_scoring_att": 1.2,
         "total_scoring_att": 3.5,
         "touches_in_opp_box": 3.4,
         "accurate_pass": 21.5,
-        "big_chance_created": 3.0,
-        "total_att_assist": 22.0,
+        "big_chance_created": 3,
+        "total_att_assist": 22,
         "accurate_long_balls": 1.1,
         "won_contest": 0.7,
-        "big_chance_missed": 3.0,
+        "big_chance_missed": 3,
         "defensive_contributions": 1.6,
-        "total_tackle": 1.0,
+        "total_tackle": 1,
         "interception": 0.1,
         "effective_clearance": 0.3,
         "outfielder_block": 0.1,
         "ball_recovery": 2.8,
-        "error_lead_to_shot": 1.0,
+        "error_lead_to_shot": 1,
         "poss_won_att_3rd": 0.4,
         "fouls": 0.4
       },
@@ -18832,28 +18808,28 @@
       "minutes": 1030,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 5.0,
-          "goal_assist": 1.0,
-          "_goals_and_goal_assist": 6.0,
+          "goals": 5,
+          "goal_assist": 1,
+          "_goals_and_goal_assist": 6,
           "rating": 7.21,
-          "mins_played": 1030.0,
+          "mins_played": 1030,
           "goals_per_90": 0.44,
           "ontarget_scoring_att": 1.2,
           "total_scoring_att": 3.5,
           "touches_in_opp_box": 3.4,
           "accurate_pass": 21.5,
-          "big_chance_created": 3.0,
-          "total_att_assist": 22.0,
+          "big_chance_created": 3,
+          "total_att_assist": 22,
           "accurate_long_balls": 1.1,
           "won_contest": 0.7,
-          "big_chance_missed": 3.0,
+          "big_chance_missed": 3,
           "defensive_contributions": 1.6,
-          "total_tackle": 1.0,
+          "total_tackle": 1,
           "interception": 0.1,
           "effective_clearance": 0.3,
           "outfielder_block": 0.1,
           "ball_recovery": 2.8,
-          "error_lead_to_shot": 1.0,
+          "error_lead_to_shot": 1,
           "poss_won_att_3rd": 0.4,
           "fouls": 0.4
         }
@@ -18996,7 +18972,7 @@
       "natEn": "Brazil",
       "statsBySeason": {
         "2026/2027": {
-          "mins_played": 18.0
+          "mins_played": 18
         }
       },
       "ranksBySeason": {
@@ -19005,7 +18981,7 @@
         }
       },
       "detailedStats": {
-        "mins_played": 18.0
+        "mins_played": 18
       },
       "minutes": 18,
       "starts": 0,
@@ -19111,21 +19087,21 @@
       "statsEn": "13 apps (4 starts) | Rating 6.51",
       "fotmobId": 2510026,
       "detailedStats": {
-        "mins_played": 321.0,
+        "mins_played": 321,
         "ontarget_scoring_att": 0.3,
         "total_scoring_att": 0.6,
         "touches_in_opp_box": 1.7,
         "accurate_pass": 17.4,
-        "total_att_assist": 1.0,
+        "total_att_assist": 1,
         "won_contest": 0.6,
         "defensive_contributions": 7.6,
         "total_tackle": 3.9,
-        "interception": 2.0,
+        "interception": 2,
         "effective_clearance": 1.7,
         "ball_recovery": 4.5,
         "poss_won_att_3rd": 0.8,
-        "fouls": 2.0,
-        "yellow_card": 2.0,
+        "fouls": 2,
+        "yellow_card": 2,
         "accurate_long_balls": 0.3
       },
       "minutes": 321,
@@ -19133,21 +19109,21 @@
       "assists": 0,
       "statsBySeason": {
         "2026/2027": {
-          "mins_played": 321.0,
+          "mins_played": 321,
           "ontarget_scoring_att": 0.3,
           "total_scoring_att": 0.6,
           "touches_in_opp_box": 1.7,
           "accurate_pass": 17.4,
-          "total_att_assist": 1.0,
+          "total_att_assist": 1,
           "won_contest": 0.6,
           "defensive_contributions": 7.6,
           "total_tackle": 3.9,
-          "interception": 2.0,
+          "interception": 2,
           "effective_clearance": 1.7,
           "ball_recovery": 4.5,
           "poss_won_att_3rd": 0.8,
-          "fouls": 2.0,
-          "yellow_card": 2.0,
+          "fouls": 2,
+          "yellow_card": 2,
           "accurate_long_balls": 0.3
         }
       },
@@ -19217,22 +19193,22 @@
       "redCards": 0,
       "injury": null,
       "detailedStats": {
-        "goals": 5.0,
-        "goal_assist": 4.0,
-        "_goals_and_goal_assist": 9.0,
+        "goals": 5,
+        "goal_assist": 4,
+        "_goals_and_goal_assist": 9,
         "goals_per_90": 0.36,
         "ontarget_scoring_att": 1.2,
-        "touches_in_opp_box": 6.0,
-        "big_chance_created": 6.0,
+        "touches_in_opp_box": 6,
+        "big_chance_created": 6,
         "won_contest": 1.3,
-        "penalty_won": 1.0,
+        "penalty_won": 1,
         "rating": 7.25,
-        "mins_played": 1265.0,
+        "mins_played": 1265,
         "total_scoring_att": 2.3,
         "accurate_pass": 15.2,
-        "total_att_assist": 24.0,
+        "total_att_assist": 24,
         "accurate_long_balls": 0.6,
-        "big_chance_missed": 2.0,
+        "big_chance_missed": 2,
         "defensive_contributions": 0.8,
         "total_tackle": 0.6,
         "interception": 0.2,
@@ -19248,22 +19224,22 @@
       "minutes": 1265,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 5.0,
-          "goal_assist": 4.0,
-          "_goals_and_goal_assist": 9.0,
+          "goals": 5,
+          "goal_assist": 4,
+          "_goals_and_goal_assist": 9,
           "rating": 7.25,
-          "mins_played": 1265.0,
+          "mins_played": 1265,
           "goals_per_90": 0.36,
           "ontarget_scoring_att": 1.2,
           "total_scoring_att": 2.3,
-          "touches_in_opp_box": 6.0,
+          "touches_in_opp_box": 6,
           "accurate_pass": 15.2,
-          "big_chance_created": 6.0,
-          "total_att_assist": 24.0,
+          "big_chance_created": 6,
+          "total_att_assist": 24,
           "accurate_long_balls": 0.6,
           "won_contest": 1.3,
-          "big_chance_missed": 2.0,
-          "penalty_won": 1.0,
+          "big_chance_missed": 2,
+          "penalty_won": 1,
           "defensive_contributions": 0.8,
           "total_tackle": 0.6,
           "interception": 0.2,
@@ -19367,24 +19343,24 @@
         "won_contest": 1.3,
         "poss_won_att_3rd": 0.7,
         "fouls": 2.6,
-        "goals": 3.0,
-        "_goals_and_goal_assist": 3.0,
+        "goals": 3,
+        "_goals_and_goal_assist": 3,
         "rating": 6.73,
-        "mins_played": 616.0,
+        "mins_played": 616,
         "ontarget_scoring_att": 0.9,
         "total_scoring_att": 2.5,
         "touches_in_opp_box": 5.8,
         "accurate_pass": 14.2,
-        "big_chance_created": 2.0,
-        "total_att_assist": 8.0,
+        "big_chance_created": 2,
+        "total_att_assist": 8,
         "accurate_long_balls": 0.4,
-        "big_chance_missed": 2.0,
+        "big_chance_missed": 2,
         "defensive_contributions": 2.5,
         "total_tackle": 1.5,
         "interception": 0.4,
         "effective_clearance": 0.6,
         "ball_recovery": 4.7,
-        "yellow_card": 3.0
+        "yellow_card": 3
       },
       "starts": 6,
       "subsIn": 9,
@@ -19394,20 +19370,20 @@
       "minutes": 616,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 3.0,
-          "_goals_and_goal_assist": 3.0,
+          "goals": 3,
+          "_goals_and_goal_assist": 3,
           "rating": 6.73,
-          "mins_played": 616.0,
+          "mins_played": 616,
           "goals_per_90": 0.44,
           "ontarget_scoring_att": 0.9,
           "total_scoring_att": 2.5,
           "touches_in_opp_box": 5.8,
           "accurate_pass": 14.2,
-          "big_chance_created": 2.0,
-          "total_att_assist": 8.0,
+          "big_chance_created": 2,
+          "total_att_assist": 8,
           "accurate_long_balls": 0.4,
           "won_contest": 1.3,
-          "big_chance_missed": 2.0,
+          "big_chance_missed": 2,
           "defensive_contributions": 2.5,
           "total_tackle": 1.5,
           "interception": 0.4,
@@ -19415,7 +19391,7 @@
           "ball_recovery": 4.7,
           "poss_won_att_3rd": 0.7,
           "fouls": 2.6,
-          "yellow_card": 3.0
+          "yellow_card": 3
         },
         "2025/2026": {
           "mins_played": 4
@@ -19500,26 +19476,26 @@
       "redCards": 0,
       "injury": null,
       "detailedStats": {
-        "penalty_won": 1.0,
+        "penalty_won": 1,
         "defensive_contributions": 6.8,
         "total_tackle": 2.7,
         "effective_clearance": 2.7,
-        "yellow_card": 4.0,
-        "goals": 1.0,
-        "goal_assist": 2.0,
-        "_goals_and_goal_assist": 3.0,
+        "yellow_card": 4,
+        "goals": 1,
+        "goal_assist": 2,
+        "_goals_and_goal_assist": 3,
         "rating": 7.23,
-        "mins_played": 1316.0,
+        "mins_played": 1316,
         "goals_per_90": 0.07,
         "ontarget_scoring_att": 0.1,
         "total_scoring_att": 0.6,
         "touches_in_opp_box": 1.6,
         "accurate_pass": 18.1,
-        "big_chance_created": 1.0,
-        "total_att_assist": 6.0,
+        "big_chance_created": 1,
+        "total_att_assist": 6,
         "accurate_long_balls": 1.4,
         "won_contest": 0.1,
-        "big_chance_missed": 2.0,
+        "big_chance_missed": 2,
         "interception": 1.2,
         "outfielder_block": 0.2,
         "ball_recovery": 3.4,
@@ -19534,22 +19510,22 @@
       "minutes": 1316,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 1.0,
-          "goal_assist": 2.0,
-          "_goals_and_goal_assist": 3.0,
+          "goals": 1,
+          "goal_assist": 2,
+          "_goals_and_goal_assist": 3,
           "rating": 7.23,
-          "mins_played": 1316.0,
+          "mins_played": 1316,
           "goals_per_90": 0.07,
           "ontarget_scoring_att": 0.1,
           "total_scoring_att": 0.6,
           "touches_in_opp_box": 1.6,
           "accurate_pass": 18.1,
-          "big_chance_created": 1.0,
-          "total_att_assist": 6.0,
+          "big_chance_created": 1,
+          "total_att_assist": 6,
           "accurate_long_balls": 1.4,
           "won_contest": 0.1,
-          "big_chance_missed": 2.0,
-          "penalty_won": 1.0,
+          "big_chance_missed": 2,
+          "penalty_won": 1,
           "defensive_contributions": 6.8,
           "total_tackle": 2.7,
           "interception": 1.2,
@@ -19558,7 +19534,7 @@
           "ball_recovery": 3.4,
           "poss_won_att_3rd": 0.1,
           "fouls": 1.8,
-          "yellow_card": 4.0
+          "yellow_card": 4
         }
       },
       "ranksBySeason": {
@@ -19631,27 +19607,27 @@
       "fotmobId": 2510017,
       "detailedStats": {
         "rating": 7.12,
-        "mins_played": 1527.0,
+        "mins_played": 1527,
         "ontarget_scoring_att": 0.2,
         "total_scoring_att": 0.8,
         "touches_in_opp_box": 0.4,
         "accurate_pass": 31.8,
-        "big_chance_created": 1.0,
-        "total_att_assist": 6.0,
+        "big_chance_created": 1,
+        "total_att_assist": 6,
         "accurate_long_balls": 4.5,
         "won_contest": 0.5,
-        "big_chance_missed": 1.0,
+        "big_chance_missed": 1,
         "defensive_contributions": 6.5,
         "total_tackle": 1.4,
         "interception": 0.9,
         "effective_clearance": 3.7,
         "outfielder_block": 0.5,
         "ball_recovery": 3.3,
-        "error_lead_to_shot": 1.0,
+        "error_lead_to_shot": 1,
         "poss_won_att_3rd": 0.1,
         "fouls": 0.7,
-        "yellow_card": 2.0,
-        "penalty_conceded": 1.0
+        "yellow_card": 2,
+        "penalty_conceded": 1
       },
       "minutes": 1527,
       "goals": 0,
@@ -19659,27 +19635,27 @@
       "statsBySeason": {
         "2026/2027": {
           "rating": 7.12,
-          "mins_played": 1527.0,
+          "mins_played": 1527,
           "ontarget_scoring_att": 0.2,
           "total_scoring_att": 0.8,
           "touches_in_opp_box": 0.4,
           "accurate_pass": 31.8,
-          "big_chance_created": 1.0,
-          "total_att_assist": 6.0,
+          "big_chance_created": 1,
+          "total_att_assist": 6,
           "accurate_long_balls": 4.5,
           "won_contest": 0.5,
-          "big_chance_missed": 1.0,
+          "big_chance_missed": 1,
           "defensive_contributions": 6.5,
           "total_tackle": 1.4,
           "interception": 0.9,
           "effective_clearance": 3.7,
           "outfielder_block": 0.5,
           "ball_recovery": 3.3,
-          "error_lead_to_shot": 1.0,
+          "error_lead_to_shot": 1,
           "poss_won_att_3rd": 0.1,
           "fouls": 0.7,
-          "yellow_card": 2.0,
-          "penalty_conceded": 1.0
+          "yellow_card": 2,
+          "penalty_conceded": 1
         }
       },
       "ranksBySeason": {
@@ -19758,9 +19734,9 @@
       "fotmobId": 2526399,
       "statsBySeason": {
         "2026/2027": {
-          "mins_played": 27.0,
-          "total_att_assist": 2.0,
-          "yellow_card": 1.0
+          "mins_played": 27,
+          "total_att_assist": 2,
+          "yellow_card": 1
         }
       },
       "ranksBySeason": {
@@ -19771,9 +19747,9 @@
         }
       },
       "detailedStats": {
-        "mins_played": 27.0,
-        "total_att_assist": 2.0,
-        "yellow_card": 1.0
+        "mins_played": 27,
+        "total_att_assist": 2,
+        "yellow_card": 1
       }
     },
     {
@@ -19809,16 +19785,16 @@
       "redCards": 0,
       "statsEn": "Age: 25 | 17 apps (17 starts) | Rating 7.21",
       "detailedStats": {
-        "goals": 1.0,
-        "_goals_and_goal_assist": 1.0,
+        "goals": 1,
+        "_goals_and_goal_assist": 1,
         "rating": 7.27,
-        "mins_played": 1529.0,
+        "mins_played": 1529,
         "goals_per_90": 0.06,
         "ontarget_scoring_att": 0.1,
         "total_scoring_att": 0.3,
         "touches_in_opp_box": 0.3,
         "accurate_pass": 25.2,
-        "total_att_assist": 13.0,
+        "total_att_assist": 13,
         "accurate_long_balls": 1.4,
         "won_contest": 0.4,
         "defensive_contributions": 6.2,
@@ -19829,22 +19805,22 @@
         "ball_recovery": 3.1,
         "poss_won_att_3rd": 0.2,
         "fouls": 0.6,
-        "yellow_card": 2.0
+        "yellow_card": 2
       },
       "minutes": 1529,
       "assists": 0,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 1.0,
-          "_goals_and_goal_assist": 1.0,
+          "goals": 1,
+          "_goals_and_goal_assist": 1,
           "rating": 7.27,
-          "mins_played": 1529.0,
+          "mins_played": 1529,
           "goals_per_90": 0.06,
           "ontarget_scoring_att": 0.1,
           "total_scoring_att": 0.3,
           "touches_in_opp_box": 0.3,
           "accurate_pass": 25.2,
-          "total_att_assist": 13.0,
+          "total_att_assist": 13,
           "accurate_long_balls": 1.4,
           "won_contest": 0.4,
           "defensive_contributions": 6.2,
@@ -19855,7 +19831,7 @@
           "ball_recovery": 3.1,
           "poss_won_att_3rd": 0.2,
           "fouls": 0.6,
-          "yellow_card": 2.0
+          "yellow_card": 2
         }
       },
       "ranksBySeason": {
@@ -19978,12 +19954,12 @@
       "appearances": 1,
       "statsEn": "1 apps (0 starts)",
       "detailedStats": {
-        "mins_played": 1.0
+        "mins_played": 1
       },
       "minutes": 1,
       "statsBySeason": {
         "2026/2027": {
-          "mins_played": 1.0
+          "mins_played": 1
         }
       },
       "ranksBySeason": {
@@ -20028,16 +20004,16 @@
       "redCards": 0,
       "statsEn": "Age: 22 | 3 apps (0 starts)",
       "detailedStats": {
-        "mins_played": 71.0,
-        "big_chance_missed": 1.0
+        "mins_played": 71,
+        "big_chance_missed": 1
       },
       "minutes": 71,
       "goals": 0,
       "assists": 0,
       "statsBySeason": {
         "2026/2027": {
-          "mins_played": 71.0,
-          "big_chance_missed": 1.0
+          "mins_played": 71,
+          "big_chance_missed": 1
         },
         "2025/2026": {
           "goals": 1,
@@ -20104,12 +20080,12 @@
       "detailedStats": {
         "accurate_pass": 34.5,
         "accurate_long_balls": 2.9,
-        "ball_recovery": 6.0,
+        "ball_recovery": 6,
         "poss_won_att_3rd": 0.4,
-        "yellow_card": 2.0,
-        "goals": 1.0,
-        "_goals_and_goal_assist": 1.0,
-        "mins_played": 491.0,
+        "yellow_card": 2,
+        "goals": 1,
+        "_goals_and_goal_assist": 1,
+        "mins_played": 491,
         "goals_per_90": 0.18,
         "ontarget_scoring_att": 0.4,
         "total_scoring_att": 1.5,
@@ -20129,9 +20105,9 @@
       "minutes": 491,
       "statsBySeason": {
         "2026/2027": {
-          "goals": 1.0,
-          "_goals_and_goal_assist": 1.0,
-          "mins_played": 491.0,
+          "goals": 1,
+          "_goals_and_goal_assist": 1,
+          "mins_played": 491,
           "goals_per_90": 0.18,
           "ontarget_scoring_att": 0.4,
           "total_scoring_att": 1.5,
@@ -20143,10 +20119,10 @@
           "total_tackle": 1.1,
           "interception": 0.9,
           "effective_clearance": 0.5,
-          "ball_recovery": 6.0,
+          "ball_recovery": 6,
           "poss_won_att_3rd": 0.4,
           "fouls": 1.5,
-          "yellow_card": 2.0
+          "yellow_card": 2
         },
         "2025/2026": {
           "goal_assist": 1,
@@ -20298,14 +20274,14 @@
       "redCards": 0,
       "statsEn": "Age: 21 | 2 apps (0 starts)",
       "detailedStats": {
-        "mins_played": 29.0
+        "mins_played": 29
       },
       "minutes": 29,
       "goals": 0,
       "assists": 0,
       "statsBySeason": {
         "2026/2027": {
-          "mins_played": 29.0
+          "mins_played": 29
         }
       },
       "ranksBySeason": {
@@ -65470,8 +65446,171 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798835429228,
-  "_adminAt": 1798834626195,
+  "_updatedAt": 1798842607667,
+  "_adminAt": 1798842607667,
+  "manualLineups": {
+    "r365-4908539": {
+      "home_": "العدالة",
+      "away_": "الزلفي",
+      "cup": false,
+      "away": {
+        "formation": "4-2-3-1",
+        "coach": "الحبيب بن رمضان",
+        "start": [
+          {
+            "num": "22",
+            "name": "سعد الصالح",
+            "pos": "حارس مرمى",
+            "id": "618573",
+            "rating": "6.20",
+            "nz": "6.2"
+          },
+          {
+            "num": "27",
+            "name": "علي دقرشاوي",
+            "pos": "أساسي",
+            "id": "1911258",
+            "rating": "7.00",
+            "nz": "7.1"
+          },
+          {
+            "num": "17",
+            "name": "علي أبو شاهين",
+            "pos": "أساسي",
+            "id": "2510017",
+            "rating": "7.30",
+            "nz": "7.4"
+          },
+          {
+            "num": "6",
+            "name": "عبدالرحمن الهاجري",
+            "pos": "أساسي",
+            "id": "1410501",
+            "rating": "6.70",
+            "nz": "7.0"
+          },
+          {
+            "num": "66",
+            "name": "بدر فلاتة",
+            "pos": "أساسي",
+            "id": "2510026",
+            "rating": "6.40",
+            "nz": "6.5"
+          },
+          {
+            "num": "34",
+            "name": "عبدالعزيز الشريد",
+            "pos": "أساسي",
+            "id": "749860",
+            "rating": "6.70",
+            "nz": "6.9"
+          },
+          {
+            "num": "25",
+            "name": "ريكاردو رايلر",
+            "pos": "أساسي",
+            "id": "660215",
+            "rating": "7.00",
+            "nz": "7.0"
+          },
+          {
+            "num": "15",
+            "name": "مطير الزهراني",
+            "pos": "أساسي",
+            "id": "1197214",
+            "rating": "7.20",
+            "nz": "7.3"
+          },
+          {
+            "num": "10",
+            "name": "ديفي بريغو",
+            "pos": "أساسي",
+            "id": "535059",
+            "rating": "5.80",
+            "nz": "6.1"
+          },
+          {
+            "num": "21",
+            "name": "ديمبا ديالو",
+            "pos": "أساسي",
+            "id": "1226132",
+            "rating": "6.60",
+            "nz": "6.7"
+          },
+          {
+            "num": "28",
+            "name": "بين مالانجو",
+            "pos": "أساسي",
+            "id": "938678",
+            "rating": "6.40",
+            "nz": "6.6"
+          }
+        ],
+        "subs": [
+          {
+            "num": "7",
+            "name": "ماهر المطيري",
+            "pos": "دخل 13'",
+            "id": "959052",
+            "rating": "6.40",
+            "nz": "6.5"
+          },
+          {
+            "num": "24",
+            "name": "Talal Al Jumah",
+            "pos": "دخل 71'",
+            "rating": "6.10",
+            "nz": "6.2"
+          },
+          {
+            "num": "67",
+            "name": "محمد بكر",
+            "pos": "دخل 72'",
+            "id": "1909844",
+            "rating": "6.30",
+            "nz": "6.4"
+          },
+          {
+            "num": "48",
+            "name": "مارلون إجناسيو",
+            "pos": "دخل 72'",
+            "id": "1904256",
+            "rating": "6.30",
+            "nz": "6.5"
+          },
+          {
+            "num": "91",
+            "name": "نواف بوعامر",
+            "pos": "دخل 82'",
+            "id": "1910785"
+          },
+          {
+            "num": "44",
+            "name": "عقبة المشوح",
+            "pos": "حارس مرمى",
+            "id": "1524244"
+          },
+          {
+            "num": "87",
+            "name": "سعود التمبكتي",
+            "pos": "بديل",
+            "id": "1714409"
+          },
+          {
+            "num": "5",
+            "name": "سويلم المنهالي",
+            "pos": "بديل",
+            "id": "1402078"
+          },
+          {
+            "num": "18",
+            "name": "Al Waleed Zayed",
+            "pos": "بديل"
+          }
+        ]
+      }
+    }
+  },
   "squadSeen": [
     "1042272",
     "1197214",
