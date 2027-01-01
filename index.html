@@ -4062,7 +4062,7 @@ footer{background:var(--m-bg)!important}
         { label: tr("الجداول", "Standings"), target: "matches:standings", active: state.view === "matches" && state.matchesTab === "standings" },
         { label: tr("الإحصائيات", "Stats"), target: "team-stats", active: ["stats", "team-stats"].includes(state.view) },
         { label: tr("الفريق", "Squad"), target: "team", active: state.view === "team" || state.view === "player-detail" },
-        { label: tr("فرق الزلفي", "All teams"), target: "teams", active: state.view === "teams" },
+        { label: tr("ألعاب الزلفي", "Club games"), target: "teams", active: state.view === "teams" },
         { label: tr("الإصابات والغيابات", "Absences"), target: "absences", active: state.view === "absences" },
         { label: tr("الحكام", "Referees"), target: "referees", active: state.view === "referees" },
         { label: tr("الأخبار", "News"), target: "news", active: state.view === "news" || state.view === "article-detail" },
@@ -4086,7 +4086,7 @@ footer{background:var(--m-bg)!important}
       { label: "النتائج", en: "Results", target: "matches:results", highlight: false },
       { label: "جدول الترتيب", en: "Standings", target: "matches:standings", highlight: false },
       { label: "الفريق الأول", en: "First Team", target: "team", highlight: false },
-      { label: "فرق الزلفي", en: "All Teams", target: "teams", highlight: false },
+      { label: "ألعاب الزلفي", en: "Club Games", target: "teams", highlight: false },
       { label: "الإحصائيات", en: "Stats", target: "team-stats", highlight: false },
       { label: "الإصابات والغيابات", en: "Injuries & Absences", target: "absences", highlight: false },
       { label: "حكام مباريات الزلفي", en: "Referees", target: "referees", highlight: false },
@@ -6842,7 +6842,7 @@ footer{background:var(--m-bg)!important}
         else if (state.view === "team") root.innerHTML = renderTeamView();
         else if (["stats", "team-stats"].includes(state.view)) root.innerHTML = renderStatsView();
         else if (state.view === "absences") root.innerHTML = window.nzAbsencesPage ? nzAbsencesPage.view() : loadPart("absencesPageJs", "/assets/js/absences-page.js?v=3");
-        else if (state.view === "teams" || state.view === "referees") root.innerHTML = window.nzTeams ? nzTeams.view() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=1");
+        else if (state.view === "teams" || state.view === "referees") root.innerHTML = window.nzTeams ? nzTeams.view() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=2");
         else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
         else if (state.view === "club") root.innerHTML = renderClubView();
         else if (state.view === "contact") root.innerHTML = renderContactView();

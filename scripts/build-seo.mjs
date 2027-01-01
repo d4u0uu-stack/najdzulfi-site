@@ -74,8 +74,8 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
   };
   const LD = {}, gameText = g => h(g.hs === undefined ? `${g.h} ضد ${g.a}، ${g.d}` : `${g.h} ${g.hs} - ${g.as} ${g.a}، ${g.d}`);
   const teamIds = Object.keys(teams).filter(k => S.TEAMS[k]);
-  BODY["/teams"] = () => `<h1>فرق نادي الزلفي: كل الفئات والرياضات</h1>${list(teamIds.map(k => a("/teams/" + k, "الزلفي " + S.TEAMS[k])))}`;
-  for (const k of teamIds) BODY["/teams/" + k] = () => `<h1>الزلفي ${h(S.TEAMS[k])}</h1>${teams[k].map(t => `<h2>${h(t.name)}</h2>${list(t.games.map(gameText))}${t.table.length ? `<table><caption>ترتيب المجموعة</caption><tbody>${t.table.map((r, i) => `<tr><td>${i + 1}</td><td>${h(r.c)}</td><td>${r.p}</td><td>${r.pts}</td></tr>`).join("")}</tbody></table>` : ""}`).join("")}${a("/teams", "كل فرق الزلفي")}`;
+  BODY["/teams"] = () => `<h1>ألعاب نادي الزلفي: كل الفئات والرياضات</h1>${list(teamIds.map(k => a("/teams/" + k, "الزلفي " + S.TEAMS[k])))}`;
+  for (const k of teamIds) BODY["/teams/" + k] = () => `<h1>الزلفي ${h(S.TEAMS[k])}</h1>${teams[k].map(t => `<h2>${h(t.name)}</h2>${list(t.games.map(gameText))}${t.table.length ? `<table><caption>ترتيب المجموعة</caption><tbody>${t.table.map((r, i) => `<tr><td>${i + 1}</td><td>${h(r.c)}</td><td>${r.p}</td><td>${r.pts}</td></tr>`).join("")}</tbody></table>` : ""}`).join("")}${a("/teams", "كل ألعاب الزلفي")}`;
   // صفحة مستقلة لحكام الساحة في مباريات الفريق الأول، والبقية يفتحها الموقع نفسه
   const mainRefs = Object.entries(refs).filter(([, r]) => r.games.some(g => g.team === "f1" && g.as_ === "main"));
   BODY["/referees"] = () => `<h1>حكام مباريات نادي الزلفي</h1>${list(mainRefs.map(([k, r]) => a("/referees/" + k, r.name)))}`;
@@ -111,7 +111,7 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
   }
   for (const f of fans) BODY["/fans/" + encodeURIComponent(f.id)] = () => `<h1>${h(f.title)}</h1>${paras(f.body).map(t => `<p>${h(t)}</p>`).join("")}${a("/fans", "كل برامج الجمهور")}`;
 
-  const NAV = `<nav>${[["/", "الرئيسية"], ["/news", "الأخبار"], ["/articles", "مقالات الطواحين"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "اللاعبين"], ["/teams", "فرق الزلفي"], ["/referees", "الحكام"], ["/stats", "الإحصائيات"], ["/videos", "المقاطع"], ["/club", "النادي"], ["/predictions", "التوقعات"], ["/fans", "برامج الجمهور"], ["/contact", "تواصل"]].map(x => a(...x)).join(" ")}</nav>`;
+  const NAV = `<nav>${[["/", "الرئيسية"], ["/news", "الأخبار"], ["/articles", "مقالات الطواحين"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "اللاعبين"], ["/teams", "ألعاب الزلفي"], ["/referees", "الحكام"], ["/stats", "الإحصائيات"], ["/videos", "المقاطع"], ["/club", "النادي"], ["/predictions", "التوقعات"], ["/fans", "برامج الجمهور"], ["/contact", "تواصل"]].map(x => a(...x)).join(" ")}</nav>`;
   const head = path => {
     const m = S.meta(d, path), img = abs(m.image);
     const graph = [{ "@type": "WebSite", "@id": SITE + "/#site", url: SITE + "/", name: "طواحين نجد", alternateName: ["Najd Zulfi", "najdzulfi.com"], inLanguage: "ar", publisher: { "@id": SITE + "/#org" }, about: { "@id": SITE + "/club#team" } }, org, team, ...(LD[path] || [])];

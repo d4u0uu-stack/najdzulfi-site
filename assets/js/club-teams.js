@@ -1,4 +1,4 @@
-/* صفحتا «فرق الزلفي» (كل الفئات والرياضات) و«حكام مباريات الزلفي». تُحمَّل عند فتحها فقط.
+/* صفحتا «ألعاب الزلفي» (كل الفئات والرياضات) و«حكام مباريات الزلفي». تُحمَّل عند فتحها فقط.
    البيانات: assets/ext/teams.json وreferees.json، يكتبها scripts/club_teams.py من مسابقات الاتحاد السعودي */
 (function () {
   const Z = "الزلفي", SPORTS = [
@@ -33,6 +33,13 @@
   const box = rows => `<div class="ittihad-card rounded-2xl overflow-hidden divide-y divide-[#2C2C34]">${rows.join("")}</div>`;
   const tabs = (list, cur, fn) => `<div class="flex gap-2 mb-5" role="group">${list.map(([k, t]) => `<button type="button" aria-pressed="${k === cur}" onclick="nzTeams.${fn}('${k}')" class="flex-1 min-h-[44px] rounded-xl text-sm font-extrabold border ${k === cur ? "bg-[#E85F12] border-[#E85F12] text-[#111]" : "bg-[#1D1D23] border-[#2C2C34] text-[#C9C9D1]"}">${t}</button>`).join("")}</div>`;
 
+  // قائمتان فوق اسم الفئة: اللعبة، ثم فئاتها
+  const listed = s => s[2].filter(t => !t[3] || T.teams[t[0]]), go = id => `navigate('teams', null, ${id})`;
+  function menus(id) {
+    const cur = SPORTS.findIndex(s => s[2].some(t => t[0] === id)), box = (t, act, opts, off) => `<label class="block flex-1 min-w-0"><span class="block text-xs font-bold text-[#A9A9B2] mb-1.5">${t}</span><select onchange="${act}" ${off ? "disabled" : ""} class="w-full min-h-[48px] rounded-xl bg-[#1D1D23] border border-[#2C2C34] px-3 text-sm font-extrabold text-white disabled:opacity-50">${opts}</select></label>`;
+    const opt = (v, t, on) => `<option value="${v}" ${on ? "selected" : ""}>${t}</option>`;
+    return `<div class="flex gap-3 mb-6">${box(tr("اللعبة", "Game"), "nzTeams.sport(this.value)", opt("", tr("كل الألعاب", "All games"), cur < 0) + SPORTS.map((s, i) => opt(i, tr(s[0], s[1]), i === cur)).join(""))}${box(tr("الفئة", "Team"), go("this.value"), cur < 0 ? opt("", tr("اختر اللعبة أول", "Pick a game first"), 1) : listed(SPORTS[cur]).map(t => opt(t[0], tr(t[1], t[2]), t[0] === id)).join(""), cur < 0)}</div>`;
+  }
   function home() {
     if (!T) return wait();
     const card = ([id]) => {
@@ -42,7 +49,7 @@
         <span class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-sm font-bold"><span>${s.p} ${tr("لعب", "P")}</span><span>${s.w} ${tr("فوز", "W")}</span><span>${s.d} ${tr("تعادل", "D")}</span><span>${s.l} ${tr("خسارة", "L")}</span></span>
         ${g ? `<span class="flex items-center gap-2 mt-3 text-xs text-[#C9C9D1]">${crest(opp, 22)}<span>${last ? tr("آخر مباراة ضد", "Last match vs") : tr("القادمة ضد", "Next vs")} ${cName(opp)}</span>${last ? `<b class="ms-auto px-2 py-0.5 rounded-md text-white flex gap-1" style="background:${COLOR[mark(g)]}"><span>${g.hs}</span><span>-</span><span>${g.as}</span></b>` : `<span class="ms-auto">${day(g.d)}</span>`}</span>` : ""}</button>`;
     };
-    return wrap(`<h1 class="text-2xl sm:text-4xl font-black mb-1">${tr("فرق الزلفي", "Al-Zulfi teams")}</h1><p class="text-sm text-[#A9A9B2] mb-6">${tr(`كل الفئات والرياضات، موسم ${T.season}. اضغط على الفريق وشوف نتائجه ومبارياته وترتيبه.`, `All age groups and sports, ${T.season}. Tap a team for results, fixtures and table.`)}</p>
+    return wrap(`${menus("")}<h1 class="text-2xl sm:text-4xl font-black mb-1">${tr("ألعاب الزلفي", "Al-Zulfi club games")}</h1><p class="text-sm text-[#A9A9B2] mb-6">${tr(`كل الفئات والرياضات، موسم ${T.season}. اضغط على الفريق وشوف نتائجه ومبارياته وترتيبه.`, `All age groups and sports, ${T.season}. Tap a team for results, fixtures and table.`)}</p>
       ${SPORTS.map(([a, e, L]) => { const on = L.filter(t => T.teams[t[0]]), off = L.filter(t => !T.teams[t[0]] && !t[3]); return `<h2 class="text-lg sm:text-xl font-black mt-8 mb-3">${tr(a, e)}</h2>${on.length ? `<div class="grid sm:grid-cols-2 gap-3">${on.map(card).join("")}</div>` : ""}${off.length ? `<div class="ittihad-card rounded-2xl px-4 py-3 ${on.length ? "mt-3" : ""} text-sm"><span class="text-[#A9A9B2]">${tr("ما له مباريات معلنة هذا الموسم:", "No announced matches this season:")}</span> <b>${off.map(t => tr(t[1], t[2])).join(tr("، ", ", "))}</b></div>` : ""}`; }).join("")}`);
   }
 
@@ -53,13 +60,12 @@
 
   function team() {
     if (!T) return wait();
-    const id = state.selectedTeamId, C = T.teams[id]; if (!C) return home();
+    const id = state.selectedTeamId, C = T.teams[id]; if (!C) return ALL.some(t => t[0] === id) ? wrap(`${menus(id)}<h1 class="text-2xl sm:text-4xl font-black mb-5">${tr("الزلفي", "Al-Zulfi")} ${label(id)}</h1><div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">${tr("ما له مباريات معلنة هذا الموسم. أول ما تنزل تظهر هنا.", "No announced matches this season. They will appear here once announced.")}</div>`) : home();
     const games = C.flatMap(c => c.games.map(g => ({ ...g, c }))), done = games.filter(g => g.done).sort((a, b) => a.d < b.d ? 1 : -1), next = games.filter(g => !g.done).sort((a, b) => a.d < b.d ? -1 : 1), lg = C.filter(c => c.table.length), many = C.length > 1;
     const list = [["results", tr("النتائج", "Results"), done.length], ["fixtures", tr("المباريات", "Fixtures"), next.length], ["table", tr("الترتيب", "Table"), lg.length]], cur = list.some(t => t[0] === state.teamTab) ? state.teamTab : done.length ? "results" : "fixtures";
     const top = g => [many ? escAttr(tr(g.c.name, g.c.en)) : "", escAttr(round(g.r))].filter(Boolean).join("، "), none = t => `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">${t}</div>`;
     const body = cur === "table" ? (lg.length ? lg.map(table).join("") : none(tr("ما فيه جدول لهذي البطولة.", "No table for this competition."))) : cur === "results" ? (done.length ? box(done.map(g => row(g, top(g)))) : none(tr("ما لعب إلى الآن.", "No matches played yet."))) : next.length ? box(next.map(g => row(g, top(g), g.st ? `<div class="text-center text-[11px] text-[#A9A9B2] mt-2">${escAttr(g.st)}</div>` : ""))) : none(tr("ما فيه مباريات قادمة معلنة.", "No announced fixtures."));
-    setTimeout(() => { const n = document.getElementById("teamPills"), c = n && n.querySelector("[aria-current]"); if (c) { const a = c.getBoundingClientRect(), b = n.getBoundingClientRect(); n.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } });
-    return wrap(`<nav id="teamPills" class="flex gap-2 overflow-x-auto mb-5" style="scrollbar-width:none" aria-label="${tr("الفئات", "Teams")}">${ALL.filter(t => T.teams[t[0]]).map(([k]) => `<button type="button" ${k === id ? 'aria-current="true"' : ""} onclick="navigate('teams', null, '${k}')" class="shrink-0 min-h-[40px] px-4 rounded-full text-xs font-extrabold border ${k === id ? "bg-white text-black border-white" : "border-[#2C2C34] text-[#C9C9D1]"}">${label(k)}</button>`).join("")}</nav>
+    return wrap(`${menus(id)}
       <h1 class="text-2xl sm:text-4xl font-black mb-1">${tr("الزلفي", "Al-Zulfi")} ${label(id)}</h1><p class="text-sm text-[#A9A9B2] mb-5">${C.map(c => escAttr(tr(c.name, c.en))).join(tr("، و", ", "))}، ${T.season}</p>
       ${tiles(sum(done))}${tabs(list, cur, "tab")}${body}`);
   }
@@ -86,5 +92,5 @@
       ${C.length ? `<h2 class="text-base font-black mb-2">${tr(`البطاقات وهو حكم الساحة${C.length > 1 ? `، في ${C.length === 2 ? "مباراتين" : C.length + " مباريات"} للفريق الأول` : "، في مباراة واحدة للفريق الأول"}`, `Cards as referee, ${C.length} first-team match${C.length > 1 ? "es" : ""}`)}</h2><div class="ittihad-card rounded-2xl p-4 mb-5 grid grid-cols-2 gap-4 text-sm">${[[Z, "y", "r"], [tr("الخصوم", "Opponents"), "oy", "or"]].map(([t, y, x]) => `<div><div class="font-black mb-2">${t === Z ? trClub(Z) : t}</div><div class="flex gap-4"><span class="flex items-center gap-1.5"><i class="nz-card-y"></i>${add(y)}</span><span class="flex items-center gap-1.5"><i class="nz-card-r"></i>${add(x)}</span></div></div>`).join("")}</div>` : ""}
       <h2 class="text-base font-black mb-2">${tr("المباريات", "Matches")}</h2>${box(r.games.map(g => { const c = cards(g); return row(g, `${label(g.team)}، ${escAttr(round(g.r))}`, `<div class="flex items-center justify-between gap-3 mt-2 text-xs"><span class="text-[#FF8A45] font-bold">${tr(...ROLE[g.as_])}</span>${c ? `<button type="button" onclick="navigate('match-detail', null, ${jsArg(c.m.id)})" class="underline underline-offset-4 min-h-[32px]">${tr("صفحة المباراة", "Match page")}</button>` : ""}</div>`); }))}`);
   }
-  window.nzTeams = { view: () => state.view === "teams" ? (state.selectedTeamId ? team() : home()) : state.selectedRefId ? referee() : refs(), tab(k) { state.teamTab = k; render(); }, scope(k) { state.refScope = k; render(); }, role(k) { state.refRole = k; render(); } };
+  window.nzTeams = { view: () => state.view === "teams" ? (state.selectedTeamId ? team() : home()) : state.selectedRefId ? referee() : refs(), tab(k) { state.teamTab = k; render(); }, sport(i) { const L = i === "" ? [] : listed(SPORTS[i]); navigate("teams", null, L.length ? (L.find(t => T.teams[t[0]]) || L[0])[0] : ""); }, scope(k) { state.refScope = k; render(); }, role(k) { state.refRole = k; render(); } };
 })();
