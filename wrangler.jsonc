@@ -8,6 +8,13 @@
   "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true },
   "assets": { "directory": ".", "binding": "ASSETS" },
+  // حد الطلبات لكل شبكة في الدقيقة، قبل التخزين (نفس أرقام LIMITS في server/index.js)
+  "ratelimits": [
+    { "name": "TRACK_LIMIT", "namespace_id": "8101", "simple": { "limit": 120, "period": 60 } },
+    { "name": "LOGIN_LIMIT", "namespace_id": "8102", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CONTACT_LIMIT", "namespace_id": "8103", "simple": { "limit": 10, "period": 60 } },
+    { "name": "API_LIMIT", "namespace_id": "8104", "simple": { "limit": 120, "period": 60 } }
+  ],
   // ترجمة نصوص اللوحة إلى الإنجليزية
   "ai": { "binding": "AI" },
   // تخزين رسائل الزوار ورمز الدخول. يُنشأ تلقائياً مع أول رفع.

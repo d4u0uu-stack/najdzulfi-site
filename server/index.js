@@ -15,6 +15,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha256 = async (text) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+const SESSION = /^[0-9a-f]{64}$/;
 const bearer = (req) => ((req.headers.get("Authorization") || "").match(/^Bearer (.+)$/) || [])[1] || "";
 
 async function hashPasscode(code, salt) {
@@ -30,12 +31,33 @@ function sameText(a, b) {
 }
 
 async function readJSON(request, maxBytes) {
+  if (Number(request.headers.get("Content-Length")) > maxBytes * 4) return null; // الحرف العربي أكثر من بايت
   const text = await request.text();
   if (text.length > maxBytes) return null;
   try {
     const data = JSON.parse(text);
     return data && typeof data === "object" ? data : null;
   } catch { return null; }
+}
+
+// ---- حصة اليوم المجانية في Cloudflare: 100 ألف طلب للخادم، و100 ألف طلب و100 ألف كتابة و5 ملايين قراءة للتخزين، وتتجدد 12 الليل UTC.
+// الزايد ينرفض هنا من ذاكرة الخادم: ما يوصل للتخزين ولا يكتب فيه شي
+const TRACK_DAY = { rows: 65_000, reads: 2_000_000, calls: 40_000 }; // نصيب عدّاد الزوار، والباقي للدخول والنشر والرسائل والمباراة
+const utcDay = () => new Date().toISOString().slice(0, 10);
+const LIMITS = { track: 120, login: 10, contact: 10, api: 120 }; // لكل شبكة في الدقيقة
+const gate = { minute: 0, used: new Map() };
+let trackOff = ""; // اليوم اللي خلصت فيه حصة العدّاد
+
+async function tooMany(env, kind, net) {
+  const minute = Math.floor(Date.now() / MINUTE);
+  if (gate.minute !== minute) { gate.minute = minute; gate.used.clear(); }
+  const key = kind + ":" + net, n = (gate.used.get(key) || 0) + 1;
+  if (gate.used.size < 20_000 || n > 1) gate.used.set(key, n);
+  if (n > LIMITS[kind]) return true;
+  // كل نسخة من الخادم لها ذاكرتها، وهذا عدّاد Cloudflare المشترك بينها في نفس المدينة
+  const shared = env[kind.toUpperCase() + "_LIMIT"];
+  if (!shared) return false;
+  try { return !(await shared.limit({ key })).success; } catch { return false; }
 }
 
 // صاحب المستودع أو من يملك صلاحية الكتابة عليه فقط
@@ -67,7 +89,7 @@ async function openToken(sealed, store) {
   const m = /^([\w-]+)\.([\w-]+)$/.exec(sealed || "");
   if (!m) return "";
   try {
-    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(m[1]) }, await aesKey(await store.cookieKey()), fromB64(m[2]));
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(m[1]) }, await aesKey(cookieKey = cookieKey || await store.cookieKey()), fromB64(m[2]));
     return new TextDecoder().decode(plain);
   } catch { return ""; }
 }
@@ -199,11 +221,14 @@ function readHit(request, data) {
   if (!ua || /bot|crawl|spider|slurp|preview|lighthouse|headless|facebookexternalhit|whatsapp|curl|wget|python/i.test(ua)) return null;
   if (!data || !/^[0-9a-f]{32}$/.test(data.v) || !Array.isArray(data.e) || !data.e.length || data.e.length > 60) return null;
   const events = [];
+  const same = new Map(); // الحركة المكررة في نفس الطلب تنكتب مرة وحدة بمجموعها
   for (const e of data.e) {
     if (!Array.isArray(e) || !["view", "secs", "video", "click", "ping"].includes(e[0])) return null;
     const key = String(e[1] || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
     const n = e[0] === "secs" ? Math.min(3600, Math.max(0, Math.round(Number(e[2]) || 0))) : 1;
-    if (e[0] === "ping" || (key && n)) events.push([e[0], key, n]);
+    const id = e[0] + "|" + key, old = same.get(id);
+    if (old) old[2] = Math.min(3600, old[2] + n);
+    else if ((e[0] === "ping" || (key && n)) && events.length < 30) { const row = [e[0], key, n]; same.set(id, row); events.push(row); }
   }
   if (!events.length) return null;
   const cf = request.cf || {};
@@ -234,30 +259,49 @@ export class SiteStore extends DurableObject {
 
   // ---- إحصائيات الزوار: أعداد مجمّعة باليوم، بدون أسماء ولا عناوين IP
   bump(day, kind, key, n = 1) {
-    if (this.sql.exec("UPDATE stat SET n = n + ? WHERE day = ? AND kind = ? AND key = ? RETURNING n", n, day, kind, key).toArray().length) return;
-    // حد لعدد الأسماء المختلفة في اليوم، فلا يملأ أحد القاعدة بأسماء عشوائية
-    if (this.sql.exec("SELECT COUNT(*) AS c FROM stat WHERE day = ? AND kind = ?", day, kind).one().c >= 400) key = "أخرى";
-    this.sql.exec("INSERT INTO stat (day, kind, key, n) VALUES (?, ?, ?, ?) ON CONFLICT (day, kind, key) DO UPDATE SET n = n + excluded.n", day, kind, key, n);
+    if (this.trackSql("UPDATE stat SET n = n + ? WHERE day = ? AND kind = ? AND key = ? RETURNING n", n, day, kind, key).length) return;
+    // حد لعدد الأسماء المختلفة في اليوم، فلا يملأ أحد القاعدة بأسماء عشوائية. العدد في الذاكرة حتى ما نعدّها كل مرة
+    if (!this.names || this.names.day !== day) this.names = { day };
+    if (this.names[kind] == null) this.names[kind] = this.trackSql("SELECT COUNT(*) AS c FROM stat WHERE day = ? AND kind = ?", day, kind)[0].c;
+    if (this.names[kind] >= 400) key = "أخرى"; else this.names[kind]++;
+    this.trackSql("INSERT INTO stat (day, kind, key, n) VALUES (?, ?, ?, ?) ON CONFLICT (day, kind, key) DO UPDATE SET n = n + excluded.n", day, kind, key, n);
   }
 
-  track(net, hit) {
-    const now = Date.now(), day = dayOf(now);
-    // حماية في الذاكرة فقط: الحد عالٍ لأن شبكات الجوال يشترك فيها ناس كثير
-    const minute = Math.floor(now / MINUTE);
-    if (this.minute !== minute) { this.minute = minute; this.perNet = new Map(); }
-    const used = (this.perNet.get(net) || 0) + 1;
-    this.perNet.set(net, used);
-    if (used > 600) return;
+  // كل أوامر العدّاد تمر من هنا، فنعرف كم استهلك من حصة اليوم
+  trackSql(query, ...args) {
+    const cur = this.sql.exec(query, ...args), rows = cur.toArray();
+    this.use.rows += cur.rowsWritten; this.use.reads += cur.rowsRead;
+    return rows;
+  }
 
-    const row = this.sql.exec("SELECT last FROM visit WHERE day = ? AND id = ?", day, hit.id).toArray()[0]
-      || this.sql.exec("SELECT last FROM visit WHERE day = ? AND id = ?", dayOf(now - DAY), hit.id).toArray()[0];
+  // يرجع false إذا خلصت حصة العدّاد لليوم، وبدون أي كتابة
+  track(hit) {
+    const today = utcDay();
+    if (!this.use || this.use.day !== today) {
+      const saved = this.readConfig("track_use");
+      this.use = saved && saved.day === today ? saved : { day: today, rows: 0, reads: 0, calls: 0 };
+      this.useSaved = this.use.calls;
+    }
+    const u = this.use, left = () => u.rows < TRACK_DAY.rows && u.reads < TRACK_DAY.reads && u.calls < TRACK_DAY.calls;
+    if (!left()) return false;
+    u.calls++;
+    this.count(hit);
+    // نحفظ المجموع كل 25 طلب وعند النهاية، حتى ما يرجع من الصفر لو أعاد Cloudflare تشغيل التخزين
+    if (u.calls - this.useSaved >= 25 || !left()) { u.rows++; this.useSaved = u.calls; this.saveConfig("track_use", u); }
+    return left();
+  }
+
+  count(hit) {
+    const now = Date.now(), day = dayOf(now);
+    const row = this.trackSql("SELECT last FROM visit WHERE day = ? AND id = ?", day, hit.id)[0]
+      || this.trackSql("SELECT last FROM visit WHERE day = ? AND id = ?", dayOf(now - DAY), hit.id)[0];
     const isVisit = !row || now - row.last > 30 * MINUTE; // زيارة جديدة بعد نصف ساعة من آخر حركة
-    const views = hit.events.filter(e => e[0] === "view").length;
+    const views = hit.events.reduce((t, e) => t + (e[0] === "view" ? e[2] : 0), 0);
     const secs = Math.min(3600, hit.events.reduce((t, e) => t + (e[0] === "secs" ? e[2] : 0), 0));
-    this.sql.exec("INSERT INTO visit (day, id, last, visits, views, secs) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (day, id) DO UPDATE SET last = excluded.last, visits = visits + excluded.visits, views = views + excluded.views, secs = secs + excluded.secs",
+    this.trackSql("INSERT INTO visit (day, id, last, visits, views, secs) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (day, id) DO UPDATE SET last = excluded.last, visits = visits + excluded.visits, views = views + excluded.views, secs = secs + excluded.secs",
       day, hit.id, now, isVisit ? 1 : 0, views, secs);
     if (isVisit) {
-      this.sql.exec("INSERT OR IGNORE INTO visitor (id, first) VALUES (?, ?)", hit.id, day);
+      this.trackSql("INSERT OR IGNORE INTO visitor (id, first) VALUES (?, ?)", hit.id, day);
       for (const [kind, key] of Object.entries(hit.about)) if (key) this.bump(day, kind, key);
       this.bump(day, "hour", String(new Date(now + KSA).getUTCHours()));
     }
@@ -373,8 +417,8 @@ export class SiteStore extends DurableObject {
   // يحسب المحاولة ويرجع false إذا تجاوزت الحد
   allow(key, limit, windowMs) {
     const now = Date.now();
-    this.sql.exec("DELETE FROM hits WHERE at < ?", now - DAY);
     if (this.used(key, windowMs) >= limit) return false;
+    if (now - (this.cleaned || 0) > HOUR) { this.cleaned = now; this.sql.exec("DELETE FROM hits WHERE at < ?", now - DAY); }
     this.sql.exec("INSERT INTO hits (key, at) VALUES (?, ?)", key, now);
     return true;
   }
@@ -391,10 +435,11 @@ export class SiteStore extends DurableObject {
   }
 
   async addMessage(ip, msg) {
+    if (this.used("msg:all", DAY) >= 1000) return false; // قبل أي كتابة
     // الحد على كل مرسل وشبكته، والحد العام عالٍ حتى لا يوقف شخص واحد رسائل الناس
     if (!await this.allowVisitor("msg", ip, 5, HOUR) || !await this.allowVisitor("msgday", ip, 10, DAY)) return false;
     if (ip.includes(":") && !this.allow("msgnet:" + await this.visitorKey(networkOf(ip, 3)), 40, DAY)) return false;
-    if (!this.allow("msg:all", 3000, DAY)) return false;
+    if (!this.allow("msg:all", 1000, DAY)) return false;
     // نفس الرسالة من نفس الشخص ما تنحفظ مرتين
     if (this.sql.exec("SELECT 1 FROM messages WHERE body = ? AND contact = ? AND at > ? LIMIT 1", msg.body, msg.contact, Date.now() - DAY).toArray().length) return true;
     this.sql.exec("INSERT INTO messages (at, name, contact, body) VALUES (?, ?, ?, ?)", Date.now(), msg.name, msg.contact, msg.body);
@@ -421,8 +466,9 @@ export class SiteStore extends DurableObject {
   async login(ip, code, trusted) {
     const saved = this.config("passcode");
     if (!saved) return { error: "no_passcode" };
-    if (!await this.allowVisitor("login", ip, 6, 15 * MINUTE) || !await this.allowVisitor("loginday", ip, 30, DAY)) return { error: "locked" };
+    // القفل العام أول، لأنه قراءة فقط
     if (!trusted && (this.used("login:fail", HOUR) >= 40 || this.used("login:fail", DAY) >= 150)) return { error: "locked" };
+    if (!await this.allowVisitor("login", ip, 6, 15 * MINUTE) || !await this.allowVisitor("loginday", ip, 30, DAY)) return { error: "locked" };
     const [salt, hash] = saved.split(":");
     if (!sameText(await hashPasscode(code, salt), hash)) {
       if (!trusted) this.allow("login:fail", Infinity, DAY);
@@ -439,7 +485,7 @@ export class SiteStore extends DurableObject {
   }
 
   async validSession(session) {
-    if (!/^[0-9a-f]{64}$/.test(session)) return false;
+    if (!SESSION.test(session)) return false;
     return this.sql.exec("SELECT 1 FROM sessions WHERE hash = ? AND expires > ?", await sha256(session), Date.now()).toArray().length > 0;
   }
 
@@ -466,13 +512,30 @@ async function readTweet(user, id) {
   return { id, user, name: String(d.author_name || ""), text: text.slice(0, 5000) };
 }
 
-let liveCache = { t: 0, d: null };
+let liveCache = { t: 0, d: null }, marksCache = { t: 0, d: null }, absCache = { t: 0, d: null }, hasCode = false, cookieKey = "";
+const strikes = { day: "", n: new Map() }; // شبكات ترسل جلسات مزورة: بعد 100 في اليوم ما نسأل التخزين عنها
 async function handleApi(request, env, url) {
   const store = env.STORE.get(env.STORE.idFromName("site"));
   const ip = request.headers.get("CF-Connecting-IP") || "local";
   const route = request.method + " " + url.pathname;
 
   if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) return json({ error: "origin" }, 403);
+
+  const net = networkOf(ip), kind = { "POST /api/track": "track", "POST /api/login": "login", "POST /api/token": "login", "POST /api/passcode": "login", "POST /api/contact": "contact" }[route] || "api";
+  const inside = async () => {
+    const session = bearer(request);
+    if (!SESSION.test(session)) return false;
+    if (strikes.day !== utcDay()) { strikes.day = utcDay(); strikes.n.clear(); }
+    const bad = strikes.n.get(net) || 0;
+    if (bad >= 100) return false;
+    if (await store.validSession(session)) return true;
+    if (strikes.n.size < 20_000 || bad) strikes.n.set(net, bad + 1);
+    return false;
+  };
+  const noContent = () => new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  if (kind === "track" && trackOff === utcDay()) return noContent();
+  // /api/live/now من الذاكرة، ويفتحه جمهور كثير من نفس شبكة الجوال وقت المباراة
+  if (route !== "GET /api/live/now" && await tooMany(env, kind, net)) return kind === "track" ? noContent() : json({ error: kind === "login" ? "locked" : "too_many" }, 429);
 
   if (route === "POST /api/contact") {
     const data = await readJSON(request, 20_000);
@@ -486,14 +549,14 @@ async function handleApi(request, env, url) {
 
   if (route === "POST /api/track") {
     const hit = readHit(request, await readJSON(request, 12_000));
-    if (hit) await store.track(networkOf(ip), hit);
-    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    if (hit && !await store.track(hit)) trackOff = utcDay();
+    return noContent();
   }
 
-  // المباراة المباشرة في الرئيسية وصفحة المباراة. النسخة تبقى في الذاكرة 10 ثوان حتى ما يضغط الزحام على التخزين
+  // المباراة المباشرة في الرئيسية وصفحة المباراة. النسخة تبقى في الذاكرة 20 ثانية حتى ما يضغط الزحام على التخزين
   if (route === "GET /api/live/now") {
     const now = Date.now();
-    if (now - liveCache.t > 10_000) liveCache = { t: now, d: await store.liveNow() };
+    if (now - liveCache.t > 20_000) liveCache = { t: now, d: await store.liveNow() };
     const d = liveCache.d;
     return json(d.snap ? { ...d, snap: { ...d.snap, age: Math.max(0, now - d.snap.at) } } : d);
   }
@@ -502,12 +565,19 @@ async function handleApi(request, env, url) {
   if (route === "GET /api/live") {
     const id = url.searchParams.get("m") || "";
     if (id && !/^\d{1,15}$/.test(id)) return json({ error: "invalid" }, 400);
-    return json(await store.liveReport(id, await store.validSession(bearer(request))));
+    if (await inside()) return json(await store.liveReport(id, true));
+    if (id) return json({ error: "login" }, 401);
+    if (Date.now() - marksCache.t > 20_000) marksCache = { t: Date.now(), d: await store.liveReport("", false) };
+    return json(marksCache.d);
   }
 
   // أسباب الغياب تظهر للجمهور في صفحة «الإصابات والغيابات»، والتعديل عليها لمن دخل
-  if (route === "GET /api/absences") return json({ list: await store.readConfig("absences") || {} });
-  if (route === "GET /api/login") return json({ ready: await store.hasPasscode() });
+  if (route === "GET /api/absences") {
+    // اللي دخل اللوحة يقرأ الأحدث دائماً، والجمهور من نسخة عمرها دقيقة
+    if (bearer(request) || Date.now() - absCache.t > MINUTE) absCache = { t: Date.now(), d: await store.readConfig("absences") || {} };
+    return json({ list: absCache.d });
+  }
+  if (route === "GET /api/login") return json({ ready: hasCode = hasCode || await store.hasPasscode() });
 
   if (route === "POST /api/login") {
     const data = await readJSON(request, 1000);
@@ -516,12 +586,17 @@ async function handleApi(request, env, url) {
     return json(result, status);
   }
 
+  // باقي الطلبات لمن دخل: رمز جلسة شكله غلط ينرفض بدون ما نسأل التخزين
+  const logged = SESSION.test(bearer(request));
+  if (!logged && route !== "POST /api/token" && route !== "POST /api/passcode" && route !== "GET /api/token") return json({ error: "login" }, 401);
+
   if (route === "GET /api/token") {
+    if (!logged && !/nz_gh=/.test(request.headers.get("Cookie") || "")) return json({ device: false, saved: false });
     const device = Boolean(await cookieToken(request, store)); // هذا الجهاز نفسه لُصق فيه الرمز
-    return json({ device, saved: await store.validSession(bearer(request)) ? Boolean(await publishToken(request, store)) : device });
+    return json({ device, saved: await inside() ? Boolean(await publishToken(request, store)) : device });
   }
   if (route === "DELETE /api/token") {
-    if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+    if (!await inside()) return json({ error: "login" }, 401);
     await store.setConfig("gh_token", "");
     return withCookie(json({ ok: true }), "", 0);
   }
@@ -532,13 +607,13 @@ async function handleApi(request, env, url) {
     if (!await store.allowVisitor("token", ip, 10, HOUR)) return json({ error: "too_many" }, 429);
     if (!await canPublish(token)) return json({ error: "denied" }, 403);
     const sealed = await sealToken(token, await store.cookieKey());
-    if (await store.validSession(bearer(request))) await store.setConfig("gh_token", sealed);
+    if (await inside()) await store.setConfig("gh_token", sealed);
     return withCookie(json({ ok: true }), sealed, TOKEN_DAYS * 86400);
   }
 
   // النشر يحتاج دخول اللوحة، ورمز النشر المحفوظ في الخادم
   if (GH_ROUTES[route]) {
-    if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+    if (!await inside()) return json({ error: "login" }, 401);
     // صفحات اللوحة المفتوحة من قبل دمج التعديلات ترسل نسختها القديمة كاملة وتمسح شغل غيرها
     if (request.method === "PUT" && request.headers.get("X-NZ-Merge") !== "2") return json({ message: "صفحة اللوحة قديمة — حدّث الصفحة وانشر مرة ثانية" }, 409);
     const token = await publishToken(request, store);
@@ -559,7 +634,7 @@ async function handleApi(request, env, url) {
 
   // الترجمة لمن دخل اللوحة
   if (route === "POST /api/translate") {
-    if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+    if (!await inside()) return json({ error: "login" }, 401);
     const data = await readJSON(request, 40_000);
     const texts = data && Array.isArray(data.texts) ? data.texts : [];
     if (!texts.length || texts.length > 10 || texts.some(t => typeof t !== "string" || !t || t.length > 4000)) return json({ error: "invalid" }, 400);
@@ -568,7 +643,7 @@ async function handleApi(request, env, url) {
     return out ? json({ texts: out }) : json({ error: "unavailable" }, 503);
   }
 
-  if (!await store.validSession(bearer(request))) return json({ error: "login" }, 401);
+  if (!await inside()) return json({ error: "login" }, 401);
   if (route === "POST /api/absences") {
     const data = await readJSON(request, 40_000), list = data && Array.isArray(data.list) ? data.list : [], id = /^[\w-]{1,40}$/;
     const ok = (e) => e && typeof e === "object" && id.test(e.m) && id.test(e.p) && ["", "inj", "sus", "out", "fit", "own", "abs", "new", "in"].includes(e.s) && (e.name == null || (typeof e.name === "string" && e.name.length <= 40)) && (e.note == null || (typeof e.note === "string" && e.note.length <= 60)) && (!e.back || /^\d{4}-\d\d-\d\d$/.test(e.back));
