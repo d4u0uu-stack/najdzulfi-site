@@ -2118,7 +2118,7 @@ footer{background:var(--m-bg)!important}
                     };
                     return `
                     <div class="flex items-center justify-between gap-2 text-xs bg-[#121212] px-3 py-2 rounded border border-[#222]">
-                      <span class="font-bold truncate">${p.name}</span>
+                      <span class="font-bold truncate">${escAttr(p.name)}</span>
                       <div class="flex items-center gap-2 shrink-0" dir="ltr">
                         <div class="flex items-center gap-1" title="${escAttr(trClub(pm.homeName || ''))}">
                           ${getTeamCrestOrLogo(pm.homeName || '', pm.homeLogo, (pm.homeName || '').slice(0,2), 20)}
