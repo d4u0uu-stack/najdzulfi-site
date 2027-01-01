@@ -1829,7 +1829,7 @@ footer{background:var(--m-bg)!important}
         </div>
       `;
 
-      if (OLD_SEASONS.includes(state.season)) return subNav + (window.nzArchive ? nzArchive.view(state.season, state.matchesTab) : loadPart("archiveJs", "/assets/js/archive.js?v=3"));
+      if (OLD_SEASONS.includes(state.season)) return subNav + (window.nzArchive ? nzArchive.view(state.season, state.matchesTab) : loadPart("archiveJs", "/assets/js/archive.js?v=4"));
       if (state.matchesTab === "standings") {
         const R = window.nzRounds; // الترتيب بعد كل جولة
         if (!R) loadPart("roundsJs", "/assets/js/rounds.js?v=1");
