@@ -21890,7 +21890,11 @@
         }
       }
     ],
-    "countedThrough": "r365-4908544"
+    "countedThrough": "r365-4908544",
+    "winter": {
+      "id": "pp-1",
+      "pts": 17
+    }
   },
   "playerSeasonLogs": {},
   "matchArchiveLogs": [],

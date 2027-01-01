@@ -3453,11 +3453,17 @@ footer{background:var(--m-bg)!important}
       const done = predLeague().rounds.some(x => predResult(x)), before = done ? predTable(true) : [], n = Math.max(...rows.map(r => r.played));
       const jump = rows.map((r, i) => { const j = before.findIndex(q => q.p.id === r.p.id); return { r, now: i + 1, was: j + 1, up: j - i, got: j < 0 ? 0 : r.pts - before[j].pts }; }).filter(x => x.was && x.up > 0).sort((a, b) => b.up - a.up || b.got - a.got)[0];
       const card = (title, r, big, small) => `<div class="ittihad-card p-4 sm:p-5 flex items-center gap-3.5 min-w-0">${predAvatar(r.p, 56)}<div class="min-w-0 flex-1"><p class="text-xs font-bold text-[#E85F12]">${title}</p><p class="font-black text-lg leading-snug break-words">${escAttr(r.p.name)}</p><p class="text-xs text-[#9CA3AF] mt-0.5">${small}</p></div><b dir="ltr" class="text-2xl sm:text-3xl font-black shrink-0 tabular-nums">${big}</b></div>`;
-      return `<p class="text-xs sm:text-sm text-[#9CA3AF] mb-3">${tr(`الترتيب بعد ${n} جولة${n <= 14 ? " من 14" : ""}`, `Table after ${n} rounds${n <= 14 ? " of 14" : ""}`)}</p>
+      return `<p class="text-xs sm:text-sm text-[#9CA3AF] mb-3">${tr(`الترتيب بعد ${n} جولة، والدوري مستمر حتى نهاية الموسم`, `Table after ${n} rounds. The league runs to the end of the season`)}</p>
           <div class="grid ${jump ? "sm:grid-cols-2" : ""} gap-3 mb-6">
             ${card(tr("المتصدر", "Leader"), rows[0], rows[0].pts, tr(`${rows[0].exact} توقع دقيق، ${rows[0].partial} جزئي، ${rows[0].quiz} إجابة صحيحة`, `${rows[0].exact} exact, ${rows[0].partial} partial, ${rows[0].quiz} quiz`))}
             ${jump ? card(tr("أكبر قفزة في آخر جولة", "Biggest climber"), jump.r, `+${jump.up}`, tr(`من المركز ${jump.was} إلى ${jump.now}`, `From ${jump.was} to ${jump.now}`)) : ""}
           </div>`;
+    }
+    // بطل الشتاء: متصدر نهاية الدور الأول، محفوظ باسمه ورصيده وقتها فما يتغير مع الجولات الجاية
+    const predWinter = () => { const w = predLeague().winter, p = w && predLeague().players.find(x => x.id === w.id); return p ? { ...w, p } : null; };
+    function renderPredWinter() {
+      const w = predWinter();
+      return w ? `<div class="rounded-2xl border border-[#E85F12] bg-[#1A0D05] p-4 sm:p-5 flex items-center gap-4 mb-3">${predAvatar(w.p, 68)}<div class="min-w-0 flex-1"><p class="text-sm font-black text-[#FF7A2E]">${tr("بطل الشتاء", "Winter champion")}</p><p class="font-black text-2xl leading-snug break-words">${escAttr(w.p.name)}</p><p class="text-xs text-[#B9B9C2] mt-0.5">${tr("متصدر نهاية الدور الأول", "Leader at the halfway stage")}</p></div><div class="text-center shrink-0"><b class="block text-3xl font-black tabular-nums leading-none">${Number(w.pts) || 0}</b><span class="text-xs text-[#B9B9C2]">${tr("نقطة", "pts")}</span></div></div>` : "";
     }
     const PRED_COLORS = { exact: "#22C55E", partial: "#C07A3A", wrong: "#EF4444" };
     function predAvatar(p, size) {
@@ -3489,7 +3495,7 @@ footer{background:var(--m-bg)!important}
     // نصوص «نظام البطولة»: تتعدل من اللوحة وتُحفظ في predLeague.rules. {عدد} يصير عدد المشاركين
     const PRED_RULES = [
       ["title", "عنوان البطاقة", "نظام البطولة", "How it works"],
-      ["intro", "المقدمة", "منافسة جماهيرية يقدمها حساب «طواحين نجد»، {عدد} مشاركًا على مدار 14 جولة من مباريات الزلفي في دوري الأولى. قبل كل مباراة يكتب المشارك نتيجتها بالأرقام، مثل 2-1، ويجيب عن سؤال الجولة.", "A fan competition run by Tawaheen Najd: {عدد} participants over 14 rounds of Al-Zulfi league matches. Before each match they predict the score, such as 2-1, and answer the round question."],
+      ["intro", "المقدمة", "منافسة جماهيرية يقدمها حساب «طواحين نجد»، {عدد} مشاركًا في مباريات الزلفي بدوري الأولى حتى نهاية الموسم. قبل كل مباراة يكتب المشارك نتيجتها بالأرقام، مثل 2-1، ويجيب عن سؤال الجولة.", "A fan competition run by Tawaheen Najd: {عدد} participants predict Al-Zulfi league matches until the end of the season. Before each match they predict the score, such as 2-1, and answer the round question."],
       ["exact", "التوقع الدقيق", "الفائز والنتيجة صح، ولا تُضاف معها نقطة التوقع الجزئي", "Right winner and right score, with no extra partial point"],
       ["partial", "التوقع الجزئي", "الفائز صح والنتيجة غلط", "Right winner, wrong score"],
       ["quiz", "نقطة سؤال الجولة", "إجابة صحيحة", "Correct answer"],
@@ -3499,7 +3505,7 @@ footer{background:var(--m-bg)!important}
       ["t2", "العنوان الثاني", "سؤال الجولة", "Round question"],
       ["b2", "نص العنوان الثاني", "سؤال متعدد الخيارات عن أحداث المباراة أو تفاصيلها الفنية، والمشارك يختار إجابة واحدة.", "A multiple-choice question about the match. Pick one answer."],
       ["t3", "العنوان الثالث", "الترتيب والتتويج", "Table and winner"],
-      ["b3", "نص العنوان الثالث", "الرصيد تراكمي، وبعد كل جولة يصدر الجدول ومعه المتصدر وصاحب أكبر قفزة في الترتيب. صاحب أعلى رصيد بعد آخر جولة هو البطل.", "Points add up. After every round we publish the table, the leader and the biggest climber. The highest total after the last round wins."]
+      ["b3", "نص العنوان الثالث", "الرصيد تراكمي، وبعد كل جولة يصدر الجدول ومعه المتصدر وصاحب أكبر قفزة في الترتيب. صاحب أعلى رصيد في نهاية الدور الأول هو بطل الشتاء، وصاحب أعلى رصيد بعد آخر جولة في الموسم هو البطل.", "Points add up. After every round we publish the table, the leader and the biggest climber. The leader at the halfway stage is the winter champion, and the highest total after the last round of the season wins."]
     ];
     function predRule(key) {
       const [, , ar, en] = PRED_RULES.find(x => x[0] === key), own = (predLeague().rules || {})[key];
@@ -3535,6 +3541,7 @@ footer{background:var(--m-bg)!important}
       return `
         <section data-admin-sec="predictions" class="max-w-[1000px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
           <h1 class="text-2xl sm:text-4xl font-black mb-6">${tr("دوري توقعات الطواحين", "AL-TAWAHEEN PREDICTIONS LEAGUE")}</h1>
+          ${renderPredWinter()}
           ${renderPredLeaders(rows)}
           ${rows.length ? `<table class="nz-pred w-full border-collapse text-center">
             <thead><tr><th>${tr("الترتيب", "Pos")}</th><th class="nz-pred-name">${tr("الاسم", "Name")}</th>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
