@@ -969,8 +969,8 @@
   }
   // ---------- أشكال الصور مثل تصاميم الحساب: «بطاقة الأرقام» البيج، و«ماقبل المواجهة» على صورة، و«زجاجي»
   const LOOKS = [["card", "بطاقة الأرقام"], ["photo", "على صورة"], ["glass", "زجاجي"]];
-  const PLUG = () => ({ opta: window.nzOpta, halves: window.nzHalves, year: window.nzYear, month: window.nzMonth })[state.dbTab]; // صفحات لها ملفها ورسمها الخاص
-  const ART = () => ["opta", "halves", "year", "month"].includes(state.dbTab) ? PLUG() && PLUG().art() && "تصميم جاهز" : state.dbTab === "compare" ? "وجه لوجه" : "";
+  const PLUG = () => ({ opta: window.nzOpta, halves: window.nzHalves, year: window.nzYear, month: window.nzMonth, moplayer: window.nzMonth, mosum: window.nzMonth })[state.dbTab]; // صفحات لها ملفها ورسمها الخاص
+  const ART = () => ["opta", "halves", "year", "month", "moplayer", "mosum"].includes(state.dbTab) ? PLUG() && PLUG().art() && "تصميم جاهز" : state.dbTab === "compare" ? "وجه لوجه" : "";
   const look = () => { const k = (S().looks || {})[state.dbTab] || (state.dbTab === "prematch" ? "photo" : ""), a = ART(); return k === "art" ? a ? k : "card" : k || (a && PLUG() ? "art" : "card"); };
   const INK = "#17130F", BEIGE = "#EEE4D9", CREAM = "#F8F1E7", GREEN = "#1E8A4E", ORANGE = "#F28C28", isTags = l => /^[\s|\u200f]*(#\S+[\s|]*)+$/.test(l);
   const isTw = () => ["tweets", "prematch"].includes(state.dbTab);
@@ -2160,7 +2160,7 @@
   }
   // الأدوات المشتركة للصفحات اللي بملفات مستقلة
   const kit = () => ({ chip, lab, sel, opt, esc, preview, S, N, SEASON, METRICS, ROLE_KEYS, GK_ONLY, sum, role, squad, nameOf, sameName, appearances, evs, statLine, tweetLen, PM,
-    count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, faceByName, faceOf, AR, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars });
+    count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, faceByName, faceOf, AR, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars, glass, redraw: draw });
   let optaJs = null;
   const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=3"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
   window.nzStudio = {

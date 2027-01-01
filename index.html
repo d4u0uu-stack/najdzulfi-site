@@ -372,7 +372,8 @@ body{background:var(--m-bg)!important}
 #quickNavInner{scrollbar-width:none}#quickNavInner::-webkit-scrollbar{display:none}
 .nz-wrap{max-width:1320px;margin-inline:auto;padding-inline:12px}@media(min-width:640px){.nz-wrap{padding-inline:16px}}
 .nz-install{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(232,95,18,.24),rgba(232,95,18,.08)),var(--m-card);border:1px solid rgba(232,95,18,.4)}.nz-install img{border-radius:13px}.nz-install b{display:block;font-size:16px;font-weight:800;color:#fff;line-height:1.5}.nz-install p{font-size:13px;color:#C9C9D0}.nz-install-btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.nz-install-btns button,.nz-sheet>button{min-height:46px;font-size:15px;width:100%}@media(min-width:1024px){.nz-install{display:none}}
-#installSheet{position:fixed;inset:auto 0 0;width:100%;max-width:520px;margin:0 auto;padding:0;border:0;background:none;color:#fff;max-height:90dvh}#installSheet::backdrop{background:rgba(0,0,0,.7)}.nz-sheet{background:#151519;border:1px solid #2C2C34;border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}.nz-sheet>i{width:44px;height:4px;border-radius:4px;background:#45454F;margin:0 auto 4px}.nz-sheet h2{font-size:19px;font-weight:800;text-align:center}.nz-sheet-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#202026}.nz-sheet-tabs button{min-height:44px;border-radius:11px;font-weight:700;color:#A9A9B2}.nz-sheet-tabs button[aria-pressed=true]{background:#35353E;color:#fff}.nz-sheet ol{display:grid;gap:12px;margin:4px 0 6px;font-size:15px;line-height:1.7}.nz-sheet li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}.nz-sheet li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(232,95,18,.2);color:#FF8A45;font-weight:800;font-size:14px}
+.nz-push-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 14px;border-radius:14px;background:#202026;cursor:pointer;text-align:start}.nz-push-row b{display:block;font-size:15px;font-weight:800}.nz-push-row small{display:block;font-size:13px;color:#B9B9C2;line-height:1.6}.nz-push-row input{appearance:none;flex:none;width:50px;height:30px;border-radius:30px;background:#45454F;position:relative;cursor:pointer;transition:background .15s}.nz-push-row input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.nz-push-row input:checked{background:#E85F12}.nz-push-row input:checked::after{inset-inline-start:23px}.nz-push-row input:focus-visible{outline:2px solid #fff;outline-offset:2px}.nz-push-note{font-size:14px;line-height:1.8;color:#C9C9D0;text-align:center}
+#installSheet,#pushSheet{position:fixed;inset:auto 0 0;width:100%;max-width:520px;margin:0 auto;padding:0;border:0;background:none;color:#fff;max-height:90dvh}#installSheet::backdrop,#pushSheet::backdrop{background:rgba(0,0,0,.7)}.nz-sheet{background:#151519;border:1px solid #2C2C34;border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}.nz-sheet>i{width:44px;height:4px;border-radius:4px;background:#45454F;margin:0 auto 4px}.nz-sheet h2{font-size:19px;font-weight:800;text-align:center}.nz-sheet-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#202026}.nz-sheet-tabs button{min-height:44px;border-radius:11px;font-weight:700;color:#A9A9B2}.nz-sheet-tabs button[aria-pressed=true]{background:#35353E;color:#fff}.nz-sheet ol{display:grid;gap:12px;margin:4px 0 6px;font-size:15px;line-height:1.7}.nz-sheet li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}.nz-sheet li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(232,95,18,.2);color:#FF8A45;font-weight:800;font-size:14px}
 .nz-top{display:grid;gap:12px;padding-top:12px}@media(min-width:1024px){.nz-top{gap:16px;padding-top:16px}.nz-top.is-two{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
 .nz-hero{position:relative;overflow:hidden;border-radius:22px;min-height:360px;border:1px solid var(--m-line);isolation:isolate}@media(min-width:1024px){.nz-hero{min-height:540px}}
 .nz-dots{display:flex;gap:6px}.nz-dots button{padding:12px 0}.nz-dots i{display:block;height:4px;width:26px;border-radius:4px;background:rgba(255,255,255,.35)}.nz-dots [aria-current] i{width:46px;background:var(--nz-orange)}
@@ -519,6 +520,7 @@ footer{background:var(--m-bg)!important}
         </nav>
       </div>
       <div class="pt-6 border-t border-[#222] text-xs text-[#9CA3AF] space-y-2">
+        <button type="button" id="pushBtn" onclick="toggleDrawer(false); pushSheet()" class="w-full py-3 px-3 mb-2 rounded-lg border border-[#E85F12] text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-[#E85F12]"></i><span data-i18n="push_open">إشعارات الأخبار والأهداف</span></button>
         <button type="button" id="appUpdateBtn" hidden onclick="updateApp()" class="w-full py-3 px-3 mb-2 rounded-lg border border-[#333] text-white font-bold text-sm" data-i18n="app_update">تحديث التطبيق</button>
         <p id="drawerLine1El">الموقع لـطواحين نجد</p>
         <p id="drawerLine2El" class="text-[#E85F12] font-bold">طواحين نجد · NajdZulfi.com</p>
@@ -1170,6 +1172,7 @@ footer{background:var(--m-bg)!important}
       nav_team: ["فريق", "Squad"],
       nav_team_full: ["الفريق الأول", "First Team"],
       app_update: ["تحديث التطبيق", "Update app"],
+      push_open: ["إشعارات الأخبار والأهداف", "News and goal alerts"],
       nav_contact: ["تواصل معنا", "Contact Us"]
     };
 
@@ -4753,6 +4756,7 @@ footer{background:var(--m-bg)!important}
       ["fanPages", "برامج الجمهور", "megaphone"],
       ["images", "صور الموقع", "image"],
       ["messages", "الرسائل", "mail"],
+      ["push", "الإشعارات", "bell"],
       ["players", "اللاعبين", "users"],
       ["partners", "الرعاة", "award"],
       ["matches", "المباريات", "calendar"],
@@ -4782,7 +4786,7 @@ footer{background:var(--m-bg)!important}
 
     function openAdminPage(id) {
       if (!confirmDropDraft()) return;
-      const own = ["home", "lineup", "images", "media", "messages", "predictions", "sections", "settings", "themes", "translate", "visitors"].includes(id);
+      const own = ["home", "lineup", "images", "media", "messages", "predictions", "push", "sections", "settings", "themes", "translate", "visitors"].includes(id);
       state.adminTab = own ? id : "insert";
       if (!own) state.adminInsertSection = id;
       if (ADMIN_PREVIEW_FOR[id]) state.adminPreviewPage = ADMIN_PREVIEW_FOR[id];
@@ -5384,6 +5388,56 @@ footer{background:var(--m-bg)!important}
         </form>`;
     }
 
+    // ---- إرسال الإشعارات
+    const PUSH_LINKS = [["/", "الرئيسية"], ["/news", "الأخبار"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "الفريق"], ["/videos", "برامج الطواحين"], ["/predictions", "توقعات الطواحين"], ["/articles", "المقالات"], ["/absences", "الإصابات والغيابات"]];
+    const PUSH_AR = { news: "الأخبار والإعلانات", goals: "أهداف الزلفي", match: "بداية المباراة ونهايتها" };
+    async function loadAdminPush() {
+      const box = state.adminPush = { loading: true };
+      let res; try { res = await siteApi("push/report"); } catch (e) { res = { status: 0 }; }
+      if (state.adminPush !== box) return;
+      if (res.status === 401) { lockPrivateDb(); showToast("انتهت الجلسة — ادخل من جديد"); return; }
+      state.adminPush = res.ok ? res.data : { error: true };
+      if (state.view === "admin" && adminPage() === "push") render();
+    }
+    const pushDraft = () => state.pushDraft = state.pushDraft || { title: "", body: "", url: "/" };
+    async function sendAdminPush(test) {
+      const d = pushDraft(), total = ((state.adminPush || {}).topics || {}).news || 0;
+      if (!d.title.trim()) return showToast("اكتب عنوان الإشعار أول");
+      if (test) {
+        let sub = null; try { sub = pushCan() && await (await swReady()).pushManager.getSubscription(); } catch (e) {}
+        if (!sub) { showToast("فعّل الإشعارات في هذا الجهاز أول"); return pushSheet(); }
+        const r = await siteApi("push/test", { method: "POST", body: { ...d, endpoint: sub.endpoint } }).catch(() => ({}));
+        return showToast(r.ok && r.data.result === "ok" ? "انرسلت التجربة لجهازك" : "ما انرسلت، جرّب مرة ثانية");
+      }
+      if (!confirm(`ترسل الإشعار لكل المشتركين في الأخبار والإعلانات (${total})؟ ما ينسحب بعد الإرسال.`)) return;
+      const r = await siteApi("push/send", { method: "POST", body: d }).catch(() => ({}));
+      if (!r.ok) return showToast(r.status === 429 ? "وصلت حد الإرسال اليوم (20 إشعار)" : r.status === 401 ? "انتهت الجلسة — ادخل من جديد" : "ما انرسل، جرّب مرة ثانية");
+      state.pushDraft = null; showToast("بدأ الإرسال"); setTimeout(loadAdminPush, 2500);
+    }
+    async function setPushAuto(k, on) {
+      const auto = { ...state.adminPush.auto, [k]: on }, r = await siteApi("push/auto", { method: "POST", body: auto }).catch(() => ({}));
+      if (r.ok) state.adminPush.auto = auto;
+      showToast(r.ok ? "انحفظ" : "ما انحفظ، جرّب مرة ثانية"); render();
+    }
+    function renderAdminPush() {
+      const head = (a) => admHead("الإشعارات", "رسالة توصل جوالات اللي فعّلوا الإشعارات، مثل إشعارات التطبيقات.", a || "");
+      if (!adminSession()) return head() + renderPasscodeCard("عيّن رمز دخول جديد أول", "الإرسال ما ينفتح إلا بالرمز الجديد.");
+      const box = state.adminPush, refresh = `<button type="button" class="adm-btn" onclick="state.adminPush=null; render();"><i data-lucide="refresh-cw"></i>تحديث</button>`;
+      if (!box) setTimeout(loadAdminPush, 0);
+      if (!box || box.loading) return head() + `<p class="adm-note">نجيب الأعداد...</p>`;
+      if (box.error) return head(refresh) + `<p class="adm-note">تعذر جلب الأعداد. اضغط تحديث.</p>`;
+      const d = pushDraft();
+      return head(refresh) + `
+        <div class="adm-card"><div><h2>المشتركين: ${box.total}</h2><p>${Object.entries(PUSH_AR).map(([k, t]) => `${t}: ${box.topics[k]}`).join("، ")}</p></div></div>
+        <div class="adm-card"><div><h2>إرسال إعلان</h2><p>يوصل لمشتركي «الأخبار والإعلانات». الأخبار اللي تنشرها ينرسل لها إشعار لحالها، فما تحتاج تكتبها هنا.</p></div>
+          <label class="adm-field"><span>العنوان</span><input maxlength="80" value="${escAttr(d.title)}" oninput="pushDraft().title=this.value" placeholder="مثال: التذاكر متوفرة الآن" /></label>
+          <label class="adm-field"><span>الكلام</span><textarea rows="3" maxlength="240" oninput="pushDraft().body=this.value">${escAttr(d.body)}</textarea></label>
+          <label class="adm-field"><span>وين يفتح إذا ضغطه</span><select onchange="pushDraft().url=this.value">${PUSH_LINKS.map(([u, t]) => `<option value="${u}" ${d.url === u ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          <div class="adm-row"><button type="button" class="adm-btn" onclick="sendAdminPush(true)">جرّبه على جهازي</button><button type="button" class="adm-btn adm-primary adm-grow" onclick="sendAdminPush()">أرسل للكل</button></div></div>
+        <div class="adm-card"><div><h2>الإشعارات التلقائية</h2><p>تنرسل لحالها بدون ما تسوي شي.</p></div>${Object.entries({ news: "عند نشر خبر جديد", goals: "عند هدف للزلفي", match: "عند بداية المباراة ونهايتها" }).map(([k, t]) => `<label class="nz-push-row"><b>${t}</b><input type="checkbox" role="switch" ${box.auto[k] ? "checked" : ""} onchange="setPushAuto('${k}', this.checked)" /></label>`).join("")}</div>
+        <div class="adm-card"><h2>آخر الإشعارات</h2>${box.jobs.length ? box.jobs.map(j => `<div class="nz-push-row" style="cursor:default"><span><b>${escAttr(j.title)}</b><small>${escAttr(j.body)}</small><small>${new Date(j.at).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "medium", timeStyle: "short" })}، ${j.done ? `وصل لخدمة الإشعارات: ${j.sent}${j.failed ? `، ما انرسل: ${j.failed}` : ""}` : "جاري الإرسال"}</small></span></div>`).join("") : `<p>ما انرسل شي للحين.</p>`}</div>`;
+    }
+
     function renderAdminMessages() {
       const head = (action) => admHead("الرسائل", "اللي يرسله الزوار من صفحة \"تواصل معنا\".", action || "");
       if (!adminSession()) return head() + renderPasscodeCard("عيّن رمز دخول جديد أول", "رسائل الزوار فيها أرقامهم وإيميلاتهم، فما تنفتح إلا بالرمز الجديد. والرمز القديم يوقف بعدها.");
@@ -5522,7 +5576,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=31"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=32"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -5852,6 +5906,7 @@ footer{background:var(--m-bg)!important}
       if (page === "media") return renderAdminMedia();
       if (page === "fanPages") return renderAdminFan();
       if (page === "messages") return renderAdminMessages();
+      if (page === "push") return renderAdminPush();
       if (page === "translate") return renderAdminTranslate();
       const title = (ADMIN_NAV.find(n => n[0] === page) || ["", ""])[1];
       const auto = page === "matches" || page === "standings";
@@ -6050,7 +6105,7 @@ footer{background:var(--m-bg)!important}
     function openPanelSession(session) {
       state.adminUnlocked = true;
       state.dbUnlocked = true;
-      state.adminMessages = null;
+      state.adminMessages = null; state.adminPush = null;
       try {
         localStorage.setItem(SEC_SESSION_KEY, String(Date.now()));
         if (session) localStorage.setItem(ADMIN_SESSION_KEY, session);
@@ -6101,7 +6156,7 @@ footer{background:var(--m-bg)!important}
       state.dbUnlocked = false;
       state.adminUnlocked = false;
       try { if (typeof localStorage !== "undefined") { localStorage.removeItem(SEC_SESSION_KEY); localStorage.removeItem(ADMIN_SESSION_KEY); } } catch (e) {}
-      state.adminMessages = null;
+      state.adminMessages = null; state.adminPush = null;
       render();
     }
     function changePrivateDbPin() { return setLoginPasscode("dbNewPin"); }
@@ -6385,7 +6440,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=31");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=32");
 
     // يرجع كل قسم لآخر صفحة فُتحت فيه
     function openDbTab(tab, group) { state.dbLast = { ...(state.dbLast || {}), [group]: tab }; state.dbTab = tab; render(); }
@@ -6402,7 +6457,8 @@ footer{background:var(--m-bg)!important}
 
       // خمسة أقسام بحسب المهمة، وتحت كل قسم صفحاته مع سطر يشرحها
       const groups = [
-        ["match", "المباراة", "swords", [["prematch", "ما قبل المواجهة", "أفكار عن الزلفي وخصمه القادم، ونص حلقة ما قبل الـ90"], ["month", "مباريات الشهر", "صورة مواعيد الشهر كامل، وتتحدث لحالها"], ["cover", "تغطية المباراة", "أثناء المباراة وبعدها: التشكيلة والأهداف والإحصائيات"], ["absence", "الإصابات والغيابات", "تعديل الغائبين وصورهم لكل جولة"]]],
+        ["match", "المباراة", "swords", [["prematch", "ما قبل المواجهة", "أفكار عن الزلفي وخصمه القادم، ونص حلقة ما قبل الـ90"], ["cover", "تغطية المباراة", "أثناء المباراة وبعدها: التشكيلة والأهداف والإحصائيات"], ["absence", "الإصابات والغيابات", "تعديل الغائبين وصورهم لكل جولة"]]],
+        ["month", "الشهر", "calendar", [["month", "مباريات الشهر", "صورة مواعيد الشهر كامل، وتتحدث لحالها"], ["moplayer", "لاعب الشهر", "الأفضل تقييمًا في الشهر، وتقدر تختار غيره"], ["mosum", "تفاصيل الشهر", "حصاد الشهر الماضي وبرنامج الشهر الجديد"]]],
         ["people", "اللاعبين", "users", [["pstats", "بطاقة لاعب", "صورة بأرقام أي لاعب، لمباراة أو موسم"], ["compare", "مقارنة لاعبين", "لاعب ضد لاعب"], ["players", "ملفات اللاعبين", "كل أرقام اللاعب في مكان واحد"]]],
         ["team", "الفريق والدوري", "trophy", [["year", "إحصائيات عام 2026", "من يناير إلى ديسمبر 2026 فقط"], ["clubs", "مقارنة الأندية", "الزلفي ضد أي نادي في الدوري"], ["halves", "مقارنة الدور الأول", "هذا الموسم مع الموسمين الماضيين"], ["opta", "أرقام متقدمة", "احتمالات الصعود والسلاسل والمحطات"], ["seasons", "إحصائيات المواسم", "حصيلة كل موسم"], ["matches", "أرشيف المباريات", "كل المباريات وتفاصيلها"]]],
         ["write", "تغريدات ومقالات", "pencil", [["today", "خطة اليوم", "30 تغريدة بأوقاتها، وتتجدد كل يوم"], ["tweets", "صانع التغريدات", "اختر الموضوع ويكتبها لك"], ["articles", "المقالات", "مقال كامل من الأرقام"], ["preds", "تحليل التوقعات", "أرقام دوري توقعات الطواحين"]]],
@@ -6413,8 +6469,8 @@ footer{background:var(--m-bg)!important}
       const allPlayers = APP_DATA.players || [];
 
       let body = "";
-      if (["pstats", "articles", "clubs", "compare", "tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year", "month"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=4") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=3") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=2") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=5") : state.dbTab === "month" && !window.nzMonth ? loadPart("monthJs", "/assets/js/month.js?v=1") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
+      if (["pstats", "articles", "clubs", "compare", "tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year", "month", "moplayer", "mosum"].includes(state.dbTab)) {
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=4") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=3") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=2") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=5") : ["month", "moplayer", "mosum"].includes(state.dbTab) && !window.nzMonth ? loadPart("monthJs", "/assets/js/month.js?v=2") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
@@ -7193,7 +7249,8 @@ footer{background:var(--m-bg)!important}
     function installCard() {
       let until = 0; try { until = Number(localStorage.getItem("nz_install_later")) || 0; } catch (e) {}
       const left = until - Date.now();
-      if (isApp() || (left > 0 && (left <= LATER_MS || left > 30 * 864e5))) return ""; // بينهم: مدة الأسبوع القديمة، ما عاد نعتمدها
+      if (isApp()) return pushCard();
+      if (left > 0 && (left <= LATER_MS || left > 30 * 864e5)) return pushCard(); // بينهم: مدة الأسبوع القديمة، ما عاد نعتمدها
       return `<section class="nz-install" aria-label="${tr("تثبيت التطبيق", "Install the app")}"><img src="/assets/icons/icon-192.png?v=3" alt="" width="52" height="52" /><div class="min-w-0"><b>${tr("ثبّت طواحين نجد على جوالك", "Add Najd Zulfi to your phone")}</b><p>${tr("تفتحه من شاشتك مثل أي تطبيق.", "Open it from your home screen like any app.")}</p></div>
         <div class="nz-install-btns"><button type="button" onclick="installApp()" class="btn-nz-solid">${tr("تثبيت", "Install")}</button><button type="button" onclick="installLater()" class="btn-nz-outline">${tr("لاحقًا", "Later")}</button></div></section>`;
     }
@@ -7219,6 +7276,71 @@ footer{background:var(--m-bg)!important}
     // آيفون ما يسمح لأي موقع يثبت نفسه، فأقرب شي نفتح له قائمة المشاركة
     function installShare() { navigator.share({ title: "طواحين نجد", url: location.origin + "/" }).catch(e => { if (e && e.name !== "AbortError") showToast(tr("اضغط زر المشاركة في سفاري", "Tap Safari's share button")); }); }
     window.addEventListener("DOMContentLoaded", () => { const b = document.getElementById("appUpdateBtn"); if (b && isApp()) b.hidden = false; });
+
+    // ---- إشعارات الجوال: خبر جديد، هدف للزلفي، بداية المباراة ونهايتها. كل شخص يختار اللي يبيه
+    const PUSH_KEY = "nz_push", PUSH_LATER = "nz_push_later";
+    const PUSH_KINDS = [["news", "الأخبار والإعلانات", "News and announcements", "أول ما ينزل خبر في الموقع", "As soon as a story is published"], ["goals", "أهداف الزلفي", "Zulfi goals", "يوصلك خلال دقايق من الهدف", "Within minutes of the goal"], ["match", "بداية المباراة ونهايتها", "Kick-off and full time", "مع النتيجة النهائية", "With the final score"]];
+    const pushCan = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const pushSaved = () => { try { const l = JSON.parse(localStorage.getItem(PUSH_KEY)); return Array.isArray(l) ? l : null; } catch (e) { return null; } };
+    const pushOn = () => pushCan() && Notification.permission === "granted" && (pushSaved() || []).length > 0;
+    let pushBusy = false;
+    function pushCard() {
+      let until = 0; try { until = Number(localStorage.getItem(PUSH_LATER)) || 0; } catch (e) {}
+      if (!pushCan() || Notification.permission === "denied" || pushOn() || until > Date.now()) return "";
+      return `<section class="nz-install nz-push-card" aria-label="${tr("الإشعارات", "Notifications")}"><img src="/assets/icons/icon-192.png?v=3" alt="" width="52" height="52" /><div class="min-w-0"><b>${tr("خلك أول من يدري", "Be the first to know")}</b><p>${tr("إشعار مع كل خبر وكل هدف للزلفي.", "An alert for every story and every Zulfi goal.")}</p></div>
+        <div class="nz-install-btns"><button type="button" onclick="pushSheet()" class="btn-nz-solid">${tr("فعّل الإشعارات", "Turn on")}</button><button type="button" onclick="pushLater()" class="btn-nz-outline">${tr("لاحقًا", "Later")}</button></div></section>`;
+    }
+    function pushLater(ms = 3 * 864e5) { try { localStorage.setItem(PUSH_LATER, Date.now() + ms); } catch (e) {} document.querySelectorAll(".nz-push-card").forEach(c => c.remove()); }
+    function pushSheet() {
+      let d = document.getElementById("pushSheet");
+      if (!d) { d = document.createElement("dialog"); d.id = "pushSheet"; d.setAttribute("aria-labelledby", "pushTitle"); d.addEventListener("click", e => { if (e.target === d) d.close(); }); document.body.append(d); }
+      const on = pushOn(), list = pushSaved() || PUSH_KINDS.map(k => k[0]), close = `<button type="button" onclick="document.getElementById('pushSheet').close()" class="btn-nz-outline">${tr("إغلاق", "Close")}</button>`, note = t => `<p class="nz-push-note">${t}</p>`;
+      const rows = PUSH_KINDS.map(([k, ar, en, a2, e2]) => `<label class="nz-push-row"><span><b>${tr(ar, en)}</b><small>${tr(a2, e2)}</small></span><input type="checkbox" role="switch" value="${k}" ${list.includes(k) ? "checked" : ""} ${on ? 'onchange="savePush()"' : ""} /></label>`).join("");
+      // آيفون يسمح بالإشعارات للتطبيق المثبت فقط
+      const body = isIOS() && !isApp() ? note(tr("في آيفون الإشعارات تشتغل من التطبيق فقط: ثبّت الموقع على شاشتك، وافتحه منها، ثم فعّلها من القائمة.", "On iPhone, alerts work from the installed app only: add the site to your home screen, open it from there, then turn them on from the menu.")) + `<button type="button" onclick="document.getElementById('pushSheet').close(); installSheet('ios')" class="btn-nz-solid">${tr("طريقة التثبيت", "How to install")}</button>`
+        : !pushCan() ? note(tr("متصفحك ما يدعم الإشعارات. جرّب كروم في أندرويد، أو حدّث الآيفون وثبّت التطبيق.", "This browser doesn't support alerts. Try Chrome on Android, or update iOS and install the app."))
+        : Notification.permission === "denied" ? note(tr("الإشعارات مقفولة من إعدادات جهازك. افتح إعدادات الإشعارات لطواحين نجد واسمح بها، ثم ارجع هنا.", "Alerts are blocked in your device settings. Allow notifications for Najd Zulfi, then come back here."))
+        : rows + (on ? `<button type="button" onclick="stopPush()" class="btn-nz-outline">${tr("أوقف كل الإشعارات", "Turn all off")}</button>` : `<button type="button" id="pushGo" onclick="savePush()" class="btn-nz-solid">${tr("تفعيل الإشعارات", "Turn on alerts")}</button>`);
+      d.innerHTML = `<div class="nz-sheet" dir="${state.lang === "en" ? "ltr" : "rtl"}"><i></i><h2 id="pushTitle">${tr("إشعارات طواحين نجد", "Najd Zulfi alerts")}</h2>${body}${close}</div>`;
+      if (!d.open) d.showModal();
+    }
+    const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((ok, no) => setTimeout(() => no(new Error("sw")), 10000))]);
+    async function pushSubscribe(topics) {
+      const reg = await swReady(), { key } = (await siteApi("push")).data;
+      if (!key) throw new Error("key");
+      let sub = await reg.pushManager.getSubscription();
+      const same = sub && sub.options && sub.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") === key;
+      if (sub && !same) { await sub.unsubscribe(); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)) });
+      const res = await siteApi("push", { method: "POST", body: { sub, topics } });
+      if (!res.ok) throw new Error("save " + res.status);
+      try { localStorage.setItem(PUSH_KEY, JSON.stringify(topics)); localStorage.setItem("nz_push_at", Date.now()); } catch (e) {}
+      return reg;
+    }
+    async function savePush() {
+      const d = document.getElementById("pushSheet"), topics = [...d.querySelectorAll("input:checked")].map(i => i.value), first = !pushOn();
+      if (!topics.length) return first ? showToast(tr("اختر نوع واحد على الأقل", "Choose at least one")) : stopPush();
+      if (pushBusy) return; pushBusy = true;
+      const all = d.querySelectorAll("input,#pushGo"); all.forEach(i => { i.disabled = true; });
+      try {
+        // طلب الإذن لازم يكون مع الضغطة نفسها
+        if (await Notification.requestPermission() !== "granted") { pushSheet(); return showToast(tr("ما تفعّلت، لأن الإشعارات ما انسمح لها", "Not turned on: permission wasn't given")); }
+        const reg = await pushSubscribe(topics);
+        if (first) reg.showNotification(tr("تفعّلت الإشعارات", "Alerts are on"), { body: tr("يوصلك الجديد من طواحين نجد أول بأول.", "You'll hear from Najd Zulfi as things happen."), icon: "/assets/icons/icon-192.png?v=3", badge: "/assets/icons/badge-96.png", tag: "welcome", dir: state.lang === "en" ? "ltr" : "rtl" }).catch(() => {});
+        document.querySelectorAll(".nz-push-card").forEach(c => c.remove());
+        showToast(first ? tr("تفعّلت الإشعارات", "Alerts are on") : tr("انحفظ اختيارك", "Saved"));
+      } catch (e) { showToast(tr("ما تفعّلت، جرّب مرة ثانية", "Couldn't turn on, try again")); } finally { pushBusy = false; if (d.open) pushSheet(); }
+    }
+    async function stopPush() {
+      if (pushBusy) return; pushBusy = true;
+      try {
+        const sub = await (await swReady()).pushManager.getSubscription();
+        if (sub) { await siteApi("push/off", { method: "POST", body: { endpoint: sub.endpoint } }); await sub.unsubscribe(); }
+        localStorage.removeItem(PUSH_KEY); pushLater(3650 * 864e5); showToast(tr("وقفت الإشعارات", "Alerts are off"));
+      } catch (e) { showToast(tr("ما وقفت، جرّب مرة ثانية", "Couldn't turn off, try again")); } finally { pushBusy = false; const d = document.getElementById("pushSheet"); if (d && d.open) pushSheet(); }
+    }
+    // كل أسبوع نتأكد أن اشتراك الجهاز باقي، لأن بعض الأجهزة تبدله
+    window.addEventListener("load", () => setTimeout(() => { let at = 0; try { at = Number(localStorage.getItem("nz_push_at")) || 0; } catch (e) {} if (pushOn() && Date.now() - at > 7 * 864e5) pushSubscribe(pushSaved()).catch(() => {}); }, 8000));
     window.addEventListener("pageshow", e => { if (e.persisted) refreshSite(true); });
     window.addEventListener("focus", () => refreshSite(true));
     window.addEventListener("online", () => refreshSite(true));

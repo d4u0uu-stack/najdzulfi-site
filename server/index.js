@@ -2,11 +2,15 @@
 // الملفات الثابتة تقدمها Cloudflare مباشرة، ولا يصل هنا إلا ما لا يطابق ملفاً.
 import { DurableObject } from "cloudflare:workers";
 import { everyMin, marksFor, readMatch, snapshot } from "./live.js";
+import { TOPICS, freshNews, goodSub, liveEvents, maskOf, newVapid, sendPush, vapidHeader } from "./push.js";
 
 const REPO_API = "https://api.github.com/repos/d4u0uu-stack/najdzulfi-site";
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 const SESSION_MS = 12 * HOUR;
 const MIN_PASSCODE = 8;
+const SITE = "https://najdzulfi.com";
+// 40 جهاز في كل دفعة، لأن الخطة المجانية تسمح بـ50 طلب خارجي في التشغيلة الواحدة، وكل دفعة تشغيلة مستقلة
+const PUSH_BATCH = 40, PUSH_MAX = 20_000, PUSH_AUTO = { news: true, goals: true, match: true };
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -272,6 +276,8 @@ export class SiteStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS stat (day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind, key)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS visit (day TEXT NOT NULL, id TEXT NOT NULL, last INTEGER NOT NULL, visits INTEGER NOT NULL, views INTEGER NOT NULL, secs INTEGER NOT NULL, PRIMARY KEY (day, id)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS live (match TEXT NOT NULL, mark TEXT NOT NULL, at INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (match, mark)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS push (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, topics INTEGER NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS push_job (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, mask INTEGER NOT NULL, data TEXT NOT NULL, upto INTEGER NOT NULL, last INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS visitor (id TEXT PRIMARY KEY, first TEXT NOT NULL) WITHOUT ROWID;
     `);
   }
@@ -358,10 +364,12 @@ export class SiteStore extends DurableObject {
     const old = this.readConfig("live_plan"), busy = old && !old.done && now > old.ko - 5 * MINUTE && now < old.ko + 5.5 * HOUR;
     if (busy || (old && now - old.seen < 20 * MINUTE)) return old;
     const res = await this.env.ASSETS.fetch(new Request("https://site/data.json"));
-    const n = res.ok ? (await res.json()).nextMatch || {} : {}, ko = Date.parse(n.targetIso), id = String(n.fotmobId || "");
+    const data = res.ok ? await res.json() : {}, n = data.nextMatch || {}, ko = Date.parse(n.targetIso), id = String(n.fotmobId || "");
     // نفس المباراة بنفس الموعد: نكمل عليها، ولو تأجلت نبدأ من جديد
     const plan = !/^\d+$/.test(id) || isNaN(ko) ? { ...(old || { id: "", ko: 0, done: true }), seen: now }
       : old && old.id === id && old.ko === ko ? { ...old, seen: now } : { id, ko, home: n.home, away: n.away, seen: now };
+    // أسماء لاعبينا بالعربي لإشعار الهدف، لأن المصدر يعطيها بالإنجليزي
+    if (data.players) plan.who = Object.fromEntries(data.players.filter(p => p.fotmobId).map(p => [String(p.fotmobId), `${p.first || ""} ${p.last || ""}`.trim()]));
     this.saveConfig("live_plan", plan);
     return plan;
   }
@@ -380,7 +388,7 @@ export class SiteStore extends DurableObject {
       for (const r of this.sql.exec("SELECT mark, data FROM live WHERE match = ?", plan.id)) saved[r.mark] = JSON.parse(r.data);
       const put = (mark, d) => this.sql.exec("INSERT INTO live (match, mark, at, data) VALUES (?, ?, ?, ?) ON CONFLICT (match, mark) DO UPDATE SET at = excluded.at, data = excluded.data", plan.id, mark, now, JSON.stringify(d));
       for (const mark of marksFor(snap, saved)) put(mark, mark === "HT" && snap.phase !== "HT" ? { ...snap, late: 1 } : snap);
-      if (gap) put("now", snap);
+      if (gap) { put("now", snap); await this.matchPush(snap, plan).catch(err => console.error(err)); }
       if (snap.phase === "FT" && !plan.ended) this.saveConfig("live_plan", { ...plan, ended: now });
       if (snap.phase === "off") this.saveConfig("live_plan", { ...plan, done: true });
       this.saveConfig("live_state", { tried: now, ok: now, match: plan.id, phase: snap.phase, min: snap.min, hs: snap.hs, as: snap.as, stats: snap.stats.length, players: Object.keys(snap.players).length, ...(snap.lite ? { lite: 1 } : {}) });
@@ -393,7 +401,7 @@ export class SiteStore extends DurableObject {
   }
 
   liveReport(match, full) {
-    const plan = this.readConfig("live_plan") || {}, id = match || plan.id || "", out = { plan, state: this.readConfig("live_state") || {}, match: id };
+    const { who, ...plan } = this.readConfig("live_plan") || {}, id = match || plan.id || "", out = { plan, state: this.readConfig("live_state") || {}, match: id };
     const rows = this.sql.exec("SELECT mark, at, data FROM live WHERE match = ? ORDER BY at", id).toArray();
     out.marks = rows.map(r => r.mark);
     if (full) out.snaps = Object.fromEntries(rows.map(r => [r.mark, JSON.parse(r.data)]));
@@ -406,6 +414,95 @@ export class SiteStore extends DurableObject {
     if (!row) return { snap: null };
     const { players, ...snap } = JSON.parse(row.data);
     return { home: plan.home, away: plan.away, ko: plan.ko, snap };
+  }
+
+  // ---- إشعارات التطبيق
+  async vapid() {
+    let v = this.readConfig("vapid");
+    if (v) return v;
+    const made = await newVapid();
+    v = this.readConfig("vapid"); // طلبان في نفس اللحظة: الأول هو المعتمد
+    if (!v) this.saveConfig("vapid", v = made);
+    return v;
+  }
+
+  async pushKey() { return (await this.vapid()).pub; }
+  pushAuto() { return { ...PUSH_AUTO, ...(this.readConfig("push_auto") || {}) }; }
+
+  // old: عنوان الجهاز القديم إذا بدّله المتصفح، فتبقى اختياراته
+  async savePush(ip, sub, mask, old) {
+    const has = (e) => e && this.sql.exec("SELECT id, topics FROM push WHERE endpoint = ?", e).toArray()[0];
+    const now = has(sub.endpoint), before = old && old !== sub.endpoint ? has(old) : null, topics = mask || (before || now || {}).topics;
+    if (!topics) return "invalid";
+    if (now && now.topics === topics) return "ok";
+    if (!await this.allowVisitor("push", ip, 300, DAY)) return "too_many";
+    if (before) this.sql.exec("DELETE FROM push WHERE id = ?", before.id);
+    if (!now && this.sql.exec("SELECT COUNT(*) AS n FROM push").one().n >= PUSH_MAX) return "full";
+    this.sql.exec("INSERT INTO push (endpoint, p256dh, auth, topics, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, topics = excluded.topics", sub.endpoint, sub.p256dh, sub.auth, topics, Date.now());
+    return "ok";
+  }
+
+  dropPush(endpoint) { this.sql.exec("DELETE FROM push WHERE endpoint = ?", endpoint); }
+
+  // يحط الإشعار في الطابور، والإرسال يبدأ فورًا على دفعات
+  async queuePush(msg) {
+    const mask = TOPICS[msg.topic], upto = this.sql.exec("SELECT COALESCE(MAX(id), 0) AS n FROM push").one().n;
+    const any = this.sql.exec("SELECT 1 FROM push WHERE topics & ? LIMIT 1", mask).toArray().length;
+    this.sql.exec("INSERT INTO push_job (at, mask, data, upto, done) VALUES (?, ?, ?, ?, ?)", Date.now(), mask, JSON.stringify(msg), upto, any ? 0 : 1);
+    this.sql.exec("DELETE FROM push_job WHERE id <= (SELECT MAX(id) FROM push_job) - 60 AND done = 1");
+    if (any) await this.ctx.storage.setAlarm(Date.now());
+  }
+
+  async pushTo(rows, msg, ttl) {
+    const v = await this.vapid(), heads = this.heads = this.heads || new Map(), text = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || "/", ...(msg.img ? { img: msg.img } : {}), tag: msg.tag || "nz" });
+    const auth = async (endpoint) => { const o = new URL(endpoint).origin, h = heads.get(o); if (h && Date.now() - h.t < 6 * HOUR) return h.v; const made = await vapidHeader(endpoint, v, SITE); if (heads.size > 50) heads.clear(); heads.set(o, { t: Date.now(), v: made }); return made; };
+    return Promise.all(rows.map(async r => [r, await sendPush(r, await auth(r.endpoint), text, { ttl, urgent: msg.topic !== "news" })]));
+  }
+
+  async alarm() {
+    const now = Date.now(), job = this.sql.exec("SELECT * FROM push_job WHERE done = 0 ORDER BY (mask = ?) , id LIMIT 1", TOPICS.news).toArray()[0];
+    if (!job) return;
+    // إشعار الهدف بعد 20 دقيقة ما له فايدة، والخبر يبقى يوم
+    const msg = JSON.parse(job.data), ttl = Math.floor(((msg.topic === "news" ? DAY : 20 * MINUTE) - (now - job.at)) / 1000);
+    const rows = ttl > 0 ? this.sql.exec("SELECT id, endpoint, p256dh, auth FROM push WHERE id > ? AND id <= ? AND topics & ? ORDER BY id LIMIT ?", job.last, job.upto, job.mask, PUSH_BATCH).toArray() : [];
+    // نحفظ مكاننا قبل الإرسال: لو انقطع التشغيل ما يوصل الإشعار مرتين لنفس الشخص
+    const done = rows.length < PUSH_BATCH;
+    this.sql.exec("UPDATE push_job SET last = ?, done = ? WHERE id = ?", rows.length ? rows[rows.length - 1].id : job.last, done ? 1 : 0, job.id);
+    if (!done || this.sql.exec("SELECT 1 FROM push_job WHERE done = 0 LIMIT 1").toArray().length) await this.ctx.storage.setAlarm(now + 100);
+    if (!rows.length) return;
+    const res = await this.pushTo(rows, msg, ttl), n = (k) => res.filter(x => x[1] === k).length;
+    for (const [r, out] of res) if (out === "gone") this.sql.exec("DELETE FROM push WHERE id = ?", r.id);
+    this.sql.exec("UPDATE push_job SET sent = sent + ?, failed = failed + ? WHERE id = ?", n("ok"), n("fail"), job.id);
+  }
+
+  async matchPush(snap, plan) {
+    const old = this.readConfig("push_live"), { st, out } = liveEvents(old, snap, plan), auto = this.pushAuto();
+    if (JSON.stringify(st) !== JSON.stringify(old)) this.saveConfig("push_live", st);
+    for (const m of out) if (auto[m.topic]) await this.queuePush({ ...m, url: "/" });
+  }
+
+  // كل دقيقة: ملف صغير يُبنى مع كل رفع وفيه آخر الأخبار، فالإشعار يوصل بعد ما ينفتح الخبر في الموقع
+  async newsTick() {
+    const res = await this.env.ASSETS.fetch(new Request("https://site/news-latest.json"));
+    if (!res.ok) { if (res.body) await res.body.cancel(); return; }
+    const text = await res.text();
+    if (text === this.newsText) return;
+    const list = JSON.parse(text), old = this.readConfig("push_seen"), { seen, out } = freshNews(old, list);
+    if (seen !== old) this.saveConfig("push_seen", seen);
+    this.newsText = text;
+    if (this.pushAuto().news) for (const m of out) await this.queuePush(m);
+  }
+
+  pushReport() {
+    const n = (m) => this.sql.exec("SELECT COUNT(*) AS n FROM push WHERE topics & ?", m).one().n;
+    return { total: n(7), topics: Object.fromEntries(Object.entries(TOPICS).map(([k, m]) => [k, n(m)])), auto: this.pushAuto(),
+      jobs: this.sql.exec("SELECT at, data, sent, failed, done FROM push_job ORDER BY id DESC LIMIT 20").toArray().map(({ data, ...j }) => { const { title, body, topic } = JSON.parse(data); return { ...j, title, body, topic }; }) };
+  }
+
+  // تجربة على جهاز واحد فقط
+  async pushTest(endpoint, msg) {
+    const row = this.sql.exec("SELECT id, endpoint, p256dh, auth FROM push WHERE endpoint = ?", endpoint).toArray()[0];
+    return row ? (await this.pushTo([row], msg, 300))[0][1] : "none";
   }
 
   // ---- أسباب غياب اللاعبين: { رقم المباراة: { اللاعب: { s, note, back } } }
@@ -531,7 +628,7 @@ async function readTweet(user, id) {
   return { id, user, name: String(d.author_name || ""), text: text.slice(0, 5000) };
 }
 
-let liveCache = { t: 0, d: null }, marksCache = { t: 0, d: null }, absCache = { t: 0, d: null }, hasCode = false, cookieKey = "";
+let liveCache = { t: 0, d: null }, marksCache = { t: 0, d: null }, absCache = { t: 0, d: null }, hasCode = false, cookieKey = "", pushKey = "";
 const strikes = { day: "", n: new Map() }; // شبكات ترسل جلسات مزورة: بعد 100 في اليوم ما نسأل التخزين عنها
 async function handleApi(request, env, url) {
   const store = env.STORE.get(env.STORE.idFromName("site"));
@@ -595,6 +692,20 @@ async function handleApi(request, env, url) {
     // اللي دخل اللوحة يقرأ الأحدث دائماً، والجمهور من نسخة عمرها دقيقة
     if (bearer(request) || Date.now() - absCache.t > MINUTE) absCache = { t: Date.now(), d: await store.readConfig("absences") || {} };
     return json({ list: absCache.d });
+  }
+  // إشعارات التطبيق: المفتاح العام، والاشتراك، والإلغاء
+  if (route === "GET /api/push") return json({ key: pushKey = pushKey || await store.pushKey() });
+  if (route === "POST /api/push") {
+    const data = await readJSON(request, 5000), sub = goodSub(data && data.sub), old = data && typeof data.old === "string" ? data.old.slice(0, 1000) : "";
+    if (!sub) return json({ error: "invalid" }, 400);
+    const out = await store.savePush(ip, sub, maskOf(data.topics), old);
+    return out === "ok" ? json({ ok: true }) : json({ error: out }, { invalid: 400, too_many: 429 }[out] || 503);
+  }
+  if (route === "POST /api/push/off") {
+    const data = await readJSON(request, 2000);
+    if (!data || typeof data.endpoint !== "string") return json({ error: "invalid" }, 400);
+    await store.dropPush(data.endpoint.slice(0, 1000));
+    return json({ ok: true });
   }
   if (route === "GET /api/login") return json({ ready: hasCode = hasCode || await store.hasPasscode() });
 
@@ -669,6 +780,21 @@ async function handleApi(request, env, url) {
     if (!list.length || list.length > 80 || !list.every(ok)) return json({ error: "invalid" }, 400);
     return await store.saveAbsences(list) ? json({ ok: true }) : json({ error: "full" }, 507);
   }
+  if (route === "GET /api/push/report") return json(await store.pushReport());
+  if (route === "POST /api/push/auto") {
+    const data = await readJSON(request, 500) || {};
+    await store.saveConfig("push_auto", Object.fromEntries(Object.keys(TOPICS).map(k => [k, data[k] !== false])));
+    return json({ ok: true });
+  }
+  if (route === "POST /api/push/send" || route === "POST /api/push/test") {
+    const data = await readJSON(request, 5000) || {}, t = (v, n) => String(v || "").trim().slice(0, n), title = t(data.title, 80), body = t(data.body, 240), url = t(data.url, 200) || "/";
+    if (!title || !/^\/(?![\/\\])[^\s]*$/.test(url)) return json({ error: "invalid" }, 400);
+    const msg = { topic: "news", title, body, url, tag: "say-" + Date.now() };
+    if (route === "POST /api/push/test") return json({ result: await store.pushTest(t(data.endpoint, 1000), msg) });
+    if (!await store.allow("pushsend", 20, DAY)) return json({ error: "too_many" }, 429);
+    await store.queuePush(msg);
+    return json({ ok: true });
+  }
   // نص التغريدة من خدمة التضمين الرسمية في X
   if (route === "POST /api/tweet") {
     const data = await readJSON(request, 2000);
@@ -699,7 +825,8 @@ async function handleApi(request, env, url) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(env.STORE.get(env.STORE.idFromName("site")).liveTick());
+    const store = env.STORE.get(env.STORE.idFromName("site"));
+    ctx.waitUntil(Promise.allSettled([store.liveTick(), store.newsTick()]));
   },
   async fetch(request, env) {
     const url = new URL(request.url);

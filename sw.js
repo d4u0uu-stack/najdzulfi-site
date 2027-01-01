@@ -68,3 +68,30 @@ self.addEventListener("fetch", e => {
   if (req.destination === "image") return e.respondWith(image(e));
   if (/\.(js|json)$/.test(url.pathname)) e.respondWith(networkFirst(e, url.pathname));
 });
+
+// ---- الإشعارات
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json(); } catch (err) {}
+  e.waitUntil(self.registration.showNotification(d.title || "طواحين نجد", {
+    body: d.body || "", tag: d.tag || "nz", renotify: true, dir: "rtl", lang: "ar", icon: "/assets/icons/icon-192.png?v=3", badge: "/assets/icons/badge-96.png",
+    ...(d.img ? { image: d.img } : {}), data: { url: d.url || "/" }
+  }));
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data || {}).url || "/", location.origin);
+  if (url.origin !== location.origin) return;
+  e.waitUntil((async () => {
+    // نفتح في صفحة الموقع المفتوحة، ولا نلمس اللوحة أو الصفحة الخاصة لأن فيها شغل ما انحفظ
+    const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => !/^\/(admin|db)\b|^\/#\/(admin|db)\b/.test(c.url.slice(location.origin.length)));
+    if (open) { try { await open.focus(); await open.navigate(url.href); return; } catch (err) {} }
+    await self.clients.openWindow(url.href);
+  })());
+});
+
+// المتصفح بدّل عنوان الجهاز: نسجل الجديد بنفس الاختيارات
+self.addEventListener("pushsubscriptionchange", e => e.waitUntil((async () => {
+  const old = e.oldSubscription, key = (await (await fetch("/api/push")).json()).key, sub = e.newSubscription || await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub, old: old ? old.endpoint : "" }) });
+})().catch(() => {})));

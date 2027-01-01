@@ -150,6 +150,8 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
   files["robots.txt"] = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`;
   files["llms.txt"] = `# طواحين نجد — نادي الزلفي\n\n> منصة جماهيرية مستقلة تتابع نادي الزلفي السعودي (Al-Zulfi SC): الأخبار والمباريات والنتائج والترتيب واللاعبين. ليست الموقع الرسمي للنادي.\n\n${facts().map(([q, t]) => `- ${q} ${t}`).join("\n")}\n\n## الصفحات\n\n${["/news", "/matches", "/results", "/standings", "/team", "/stats", "/videos", "/club"].map(p => { const m = S.meta(d, p); return `- [${m.title.replace(/ \| [^|]*$/, "")}](${m.url}): ${m.description}`; }).join("\n")}\n`;
   files["version.txt"] = tag + "\n";
+  // آخر الأخبار للإشعارات: الخادم يقارنها كل دقيقة ويرسل عن الجديد
+  files["news-latest.json"] = JSON.stringify((d.news || []).filter(n => n.id && n.title && !(Date.parse(n.expiresAt) < Date.now())).slice(0, 40).map(n => ({ id: n.id, title: String(n.title).slice(0, 100), text: String(n.excerpt || "").slice(0, 160), url: "/news/" + encodeURIComponent(n.id), ...(abs(n.img) ? { img: abs(n.img) } : {}) })));
   // الصفحات كلها جاهزة في الذاكرة قبل كتابة أول ملف، فما يُنشر نصف شغل
   for (const [name, text] of Object.entries(files)) {
     const to = join(OUT, name);
