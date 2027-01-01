@@ -56,6 +56,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script>window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.nzInstall = e; });</script>
   <script>window.__liveData = fetch("./data.json", { cache: "no-cache" }); window.__liveData.catch(() => {});</script>
   <script>document.documentElement.classList.add("js");</script>
   <script src="./assets/js/seo.js"></script>
@@ -385,6 +386,7 @@ body{background:var(--m-bg)!important}
 .nz-toast[data-kind=bad] .nz-toast-state{background:#D33A2C}.nz-toast[data-kind=note] .nz-toast-state{background:#E85F12}.nz-toast:is([data-kind=bad],[data-kind=note]) .nz-toast-state::before{content:"!"}
 .nz-toast[data-kind=busy] .nz-toast-state{border:3px solid rgba(255,255,255,.18);border-top-color:#FF6A1A;animation:nzToastSpin .8s linear infinite}@keyframes nzToastSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.nz-toast{transition:opacity .2s;transform:none}.nz-toast[data-kind=busy] .nz-toast-state{animation-duration:2.4s}}
+.nz-key{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;margin:1px 0;border-radius:8px;background:#2C2C34;color:#fff;font-weight:800;vertical-align:middle;line-height:1.7}.nz-sheet-note{font-size:12.5px;line-height:1.8;color:#B9B9C2;margin:0 0 14px}.nz-sheet-url{width:100%;min-height:46px;border-radius:12px;background:#0A0A0C;border:1px solid #2C2C34;color:#fff;text-align:center;font-size:16px}
 #installSheet,#pushSheet{position:fixed;inset:auto 0 0;width:100%;max-width:520px;margin:0 auto;padding:0;border:0;background:none;color:#fff;max-height:90dvh}#installSheet::backdrop,#pushSheet::backdrop{background:rgba(0,0,0,.7)}.nz-sheet{background:#151519;border:1px solid #2C2C34;border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}.nz-sheet>i{width:44px;height:4px;border-radius:4px;background:#45454F;margin:0 auto 4px}.nz-sheet h2{font-size:19px;font-weight:800;text-align:center}.nz-sheet-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#202026}.nz-sheet-tabs button{min-height:44px;border-radius:11px;font-weight:700;color:#A9A9B2}.nz-sheet-tabs button[aria-pressed=true]{background:#35353E;color:#fff}.nz-sheet ol{display:grid;gap:12px;margin:4px 0 6px;font-size:15px;line-height:1.7}.nz-sheet li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}.nz-sheet li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(232,95,18,.2);color:#FF8A45;font-weight:800;font-size:14px}
 .nz-top{display:grid;gap:12px;padding-top:12px}@media(min-width:1024px){.nz-top{gap:16px;padding-top:16px}.nz-top.is-two{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
 .nz-hero{position:relative;overflow:hidden;border-radius:22px;min-height:360px;border:1px solid var(--m-line);isolation:isolate}@media(min-width:1024px){.nz-hero{min-height:540px}}
@@ -7335,10 +7337,11 @@ footer{background:var(--m-bg)!important}
       location.reload();
     }
     // «ثبّت طواحين نجد على جوالك»: بطاقة بعد الأخبار في الجوال، وتختفي إذا كان الموقع مفتوح كتطبيق أو ضغط «لاحقًا» (3 دقايق)
-    let installEvent = null;
+    // الحدث يلتقطه سكربت أول الصفحة (nzInstall)، لأن المتصفح قد يرسله قبل ما يوصل التحميل هنا
     const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
-    window.addEventListener("appinstalled", () => { installEvent = null; installLater(3650 * 864e5); });
+    window.addEventListener("appinstalled", () => { window.nzInstall = null; installLater(3650 * 864e5); const d = document.getElementById("installSheet"); if (d && d.open) d.close(); showToast(tr("تم التثبيت، تلقى طواحين نجد مع تطبيقاتك", "Installed. Najd Zulfi is now with your apps")); });
+    // متصفح داخل تطبيق (X، انستقرام، سناب…): ما يسمح بالتثبيت، فنوجّه الزائر لسفاري أو كروم
+    const inAppBrowser = () => /Twitter|Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|GSA\/|; wv\)/i.test(navigator.userAgent) || (/iPhone|iPad|iPod/.test(navigator.userAgent) && !/Safari\//.test(navigator.userAgent));
     function installCard() {
       let until = 0; try { until = Number(localStorage.getItem("nz_install_later")) || 0; } catch (e) {}
       const left = until - Date.now();
@@ -7350,24 +7353,36 @@ footer{background:var(--m-bg)!important}
     const LATER_MS = 3 * 60000; // «لاحقًا» تخفيها 3 دقايق
     function installLater(ms = LATER_MS) { try { localStorage.setItem("nz_install_later", Date.now() + ms); } catch (e) {} document.querySelectorAll(".nz-install").forEach(c => c.remove()); }
     async function installApp() {
-      if (!installEvent) return installSheet(isIOS() ? "ios" : "android");
-      const e = installEvent; installEvent = null; // المتصفح يسمح باستخدامها مرة وحدة
-      try { await e.prompt(); await e.userChoice; } catch (err) { installSheet("android"); }
+      if (isIOS()) return installSheet("ios");
+      for (let i = 0; i < 10 && !window.nzInstall && !inAppBrowser() && "onbeforeinstallprompt" in window; i++) await new Promise(done => setTimeout(done, 100)); // المتصفح يجهّز التثبيت بعد التحميل بلحظات
+      const e = window.nzInstall; window.nzInstall = null; // المتصفح يسمح باستخدامها مرة وحدة
+      if (!e) return installSheet("android");
+      try { await e.prompt(); if ((await e.userChoice).outcome === "accepted") showToast(tr("جاري التثبيت، ويطلع لك مع تطبيقاتك بعد لحظات", "Installing. It will appear with your apps shortly")); } catch (err) { installSheet("android"); }
     }
+    // آيفون ما يسمح لأي موقع يثبت نفسه، وقائمة navigator.share ما فيها «إضافة إلى الشاشة الرئيسية»، فالطريق من أزرار سفاري نفسه
+    const SHARE_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="مشاركة"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M8 11H6v10h12V11h-2"/></svg>`;
     function installSheet(os) {
       let d = document.getElementById("installSheet");
       if (!d) { d = document.createElement("dialog"); d.id = "installSheet"; d.setAttribute("aria-labelledby", "installTitle"); d.addEventListener("click", e => { if (e.target === d) d.close(); }); document.body.append(d); }
-      const ios = os === "ios", share = ios && isIOS() && navigator.share;
-      const steps = ios ? [tr("افتح الموقع في سفاري.", "Open the site in Safari."), share ? tr("اضغط «افتح المشاركة» تحت، أو زر المشاركة في سفاري.", "Tap “Open share” below, or Safari's share button.") : tr("اضغط زر المشاركة في سفاري.", "Tap Safari's share button."), tr("انزل واختر «إضافة إلى الشاشة الرئيسية».", "Scroll and choose “Add to Home Screen”."), tr("اضغط «إضافة»، ويطلع لك مع تطبيقاتك.", "Tap “Add” and it appears with your apps.")]
-        : [tr("افتح الموقع في كروم.", "Open the site in Chrome."), tr("من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "From the ⋮ menu choose “Install app” or “Add to Home screen”."), tr("اضغط «تثبيت»، ويطلع لك مع تطبيقاتك.", "Tap “Install” and it appears with your apps.")];
+      const ios = os === "ios", mine = ios === isIOS(), chrome = ios && /CriOS\//.test(navigator.userAgent), key = t => `<b class="nz-key">${t}</b>`, name = ios ? tr("سفاري", "Safari") : tr("كروم", "Chrome");
+      const inside = mine && inAppBrowser();
+      const steps = inside ? [tr(`أنت داخل متصفح تطبيق ثاني، والتثبيت يشتغل من ${name} فقط.`, `You are in another app's browser. Installing works from ${name} only.`), tr(`انسخ الرابط من الزر تحت، وافتحه في ${name}.`, `Copy the link below and open it in ${name}.`), tr("اضغط «تثبيت» من هناك.", "Tap “Install” there.")]
+        : ios ? [chrome ? tr(`اضغط ${key(SHARE_ICON)} فوق جنب الرابط.`, `Tap ${key(SHARE_ICON)} next to the address.`) : tr(`اضغط ${key("•••")} جنب الرابط، ثم ${key(SHARE_ICON + "مشاركة")}. إذا ما عندك النقاط، اضغط ${key(SHARE_ICON)} على طول.`, `Tap ${key("•••")} next to the address, then ${key(SHARE_ICON + "Share")}. No dots? Tap ${key(SHARE_ICON)} directly.`),
+          tr(`انزل تحت واختر ${key("إضافة إلى الشاشة الرئيسية")}. إذا ما لقيتها، اضغط «تعديل الإجراءات» آخر القائمة وأضفها.`, `Scroll down and choose ${key("Add to Home Screen")}. If it is missing, tap “Edit Actions” at the end and add it.`),
+          tr(`خل «فتح كتطبيق ويب» مفعّل، واضغط ${key("إضافة")}.`, `Keep “Open as Web App” on and tap ${key("Add")}.`)]
+        : [tr("افتح الموقع في كروم.", "Open the site in Chrome."), tr(`اضغط ${key("⋮")} فوق، واختر ${key("إضافة إلى الشاشة الرئيسية")} أو ${key("تثبيت التطبيق")}.`, `Tap ${key("⋮")} and choose ${key("Add to Home screen")} or ${key("Install app")}.`), tr(`اضغط ${key("تثبيت")}، وانتظر لحظات لين يطلع مع تطبيقاتك. إذا مثبّته من قبل تلقاه هناك.`, `Tap ${key("Install")} and give it a moment to appear with your apps. If it is already installed, look for it there.`)];
       const tab = (k, t) => `<button type="button" aria-pressed="${k === os}" onclick="installSheet('${k}')">${t}</button>`;
       d.innerHTML = `<div class="nz-sheet" dir="${state.lang === "en" ? "ltr" : "rtl"}"><i></i><h2 id="installTitle">${tr("ثبّت طواحين نجد على جوالك", "Add Najd Zulfi to your phone")}</h2><div class="nz-sheet-tabs">${tab("ios", tr("آيفون", "iPhone"))}${tab("android", tr("أندرويد", "Android"))}</div>
-        <ol>${steps.map((t, i) => `<li><span>${i + 1}</span>${t}</li>`).join("")}</ol>
-        ${share ? `<button type="button" onclick="installShare()" class="btn-nz-solid">${tr("افتح المشاركة", "Open share")}</button>` : ""}<button type="button" onclick="document.getElementById('installSheet').close()" class="${share ? "btn-nz-outline" : "btn-nz-solid"}">${tr("فهمت", "Got it")}</button></div>`;
+        <ol>${steps.map((t, i) => `<li><span>${i + 1}</span><div>${t}</div></li>`).join("")}</ol>
+        ${ios && !inside ? `<p class="nz-sheet-note">${tr("فتحت الموقع من رابط داخل تطبيق مثل X أو واتساب؟ انسخ الرابط وافتحه في سفاري أول.", "Opened from a link inside an app like X or WhatsApp? Copy the link and open it in Safari first.")}</p>` : ""}
+        <button type="button" onclick="document.getElementById('installSheet').close()" class="${inside ? "btn-nz-outline" : "btn-nz-solid"}">${tr("فهمت", "Got it")}</button><button type="button" onclick="installCopy(this)" class="${inside ? "btn-nz-solid" : "btn-nz-outline"}">${tr("نسخ الرابط", "Copy link")}</button></div>`;
       if (!d.open) d.showModal();
     }
-    // آيفون ما يسمح لأي موقع يثبت نفسه، فأقرب شي نفتح له قائمة المشاركة
-    function installShare() { navigator.share({ title: "طواحين نجد", url: location.origin + "/" }).catch(e => { if (e && e.name !== "AbortError") showToast(tr("اضغط زر المشاركة في سفاري", "Tap Safari's share button")); }); }
+    async function installCopy(b) {
+      const url = location.origin + "/";
+      try { await navigator.clipboard.writeText(url); b.textContent = tr("انتسخ الرابط", "Link copied"); }
+      catch (e) { b.outerHTML = `<input readonly dir="ltr" value="${escAttr(url)}" onfocus="this.select()" aria-label="${tr("رابط الموقع", "Site link")}" class="nz-sheet-url" />`; } // بعض التطبيقات تمنع النسخ: نعرض الرابط للنسخ باليد
+    }
     window.addEventListener("DOMContentLoaded", () => { const b = document.getElementById("appUpdateBtn"); if (b && isApp()) b.hidden = false; });
 
     // ---- إشعارات الجوال: خبر جديد، هدف للزلفي، بداية المباراة ونهايتها. كل شخص يختار اللي يبيه
