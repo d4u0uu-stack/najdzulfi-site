@@ -68,18 +68,26 @@ export const maskOf = (list) => Array.isArray(list) ? list.reduce((m, t) => m | 
 const Z = "الزلفي";
 const LAG = 6 * 60_000, AGAIN = 4 * 60_000;
 const sides = (plan, z, o) => plan.home === Z ? [z, o] : [o, z];
-const scoreOf = (plan, st) => { const [h, a] = sides(plan, st.z, st.o); return `${plan.home} ${h} - ${a} ${plan.away}`; };
+// hot: الفريق اللي سجل، ونتيجته بين قوسين
+const scoreOf = (plan, st, hot) => { const [h, a] = sides(plan, hot === "z" ? `[${st.z}]` : st.z, hot === "o" ? `[${st.o}]` : st.o); return `${plan.home} ${h} - ${a} ${plan.away}`; };
 const rival = (plan) => plan.home === Z ? plan.away : plan.home;
-const startMsg = (plan) => ({ mark: "start", topic: "match", title: "بدأت المباراة", body: `${plan.home} ضد ${plan.away}، تابعها في الموقع.`, tag: "match" });
-const goalMsg = (plan, st, more) => ({ mark: "goal", topic: "goals", title: "هدف للزلفي ⚽️", body: [scoreOf(plan, st), more].filter(Boolean).join("\n"), tag: "goal" });
-const voidMsg = (plan, st) => ({ mark: "void", topic: "goals", title: "ألغي هدف الزلفي", body: `النتيجة الآن: ${scoreOf(plan, st)}`, tag: "goal" });
-const endMsg = (plan, st) => ({ mark: "end", topic: "match", title: st.z > st.o ? "فاز الزلفي" : st.z < st.o ? `انتهت المباراة بفوز ${rival(plan)}` : "انتهت المباراة بالتعادل", body: scoreOf(plan, st), tag: "match" });
-const oppMsg = (plan, st, more) => ({ mark: "opp", topic: "goals", title: `هدف لفريق ${rival(plan)}`, body: [scoreOf(plan, st), more].filter(Boolean).join("\n"), tag: "goal" });
-const voidoMsg = (plan, st) => ({ mark: "voido", topic: "goals", title: `ألغي هدف ${rival(plan)}`, body: `النتيجة الآن: ${scoreOf(plan, st)}`, tag: "goal" });
-const halfMsg = (plan, st, mark) => ({ mark, topic: "match", title: mark === "ht" ? "نهاية الشوط الأول" : "بداية الشوط الثاني", body: scoreOf(plan, st), tag: "match" });
+// سطر الحدث: الدقيقة ثم الاسم. والدقيقة معزولة الاتجاه حتى ما تنقلب في النص العربي
+const minOf = (e) => /^\d+(\+\d+)?$/.test(e.min) ? `\u2066${e.min}'\u2069` : "";
+// names: {الاسم بالإنجليزي: بالعربي}، people: من له صورة وجه، pics: صور لاعبينا من الموقع
+const nameOf = (plan, e) => (plan.who || {})[e.id] || (plan.names || {})[e.name] || e.name || "";
+const lineOf = (plan, e) => [minOf(e), nameOf(plan, e), e.note === "own" ? "(هدف عكسي)" : e.note === "pen" ? "(ضربة جزاء)" : ""].filter(Boolean).join(" ");
+const faceOf = (plan, id) => { const u = ((plan.people || {})[id] || {}).ph ? `/assets/ext/f-${id}.webp` : (plan.pics || {})[id]; return u ? { icon: u } : {}; };
+const byName = (plan, name) => name ? Object.keys(plan.who || {}).find(id => plan.who[id] === name) : "";
+const startMsg = (plan) => ({ mark: "start", topic: "match", title: "بدأت المباراة", body: `${plan.home} - ${plan.away}`, tag: "match-start" });
+const goalMsg = (plan, st, more, id) => ({ mark: "goal", topic: "goals", title: "هدف للزلفي ⚽️", body: [more, scoreOf(plan, st, "z")].filter(Boolean).join("\n"), tag: `goal-z-${st.z}`, ...faceOf(plan, id) });
+const voidMsg = (plan, st) => ({ mark: "void", topic: "goals", title: "ألغي هدف الزلفي", body: scoreOf(plan, st), tag: `goal-z-${st.z + 1}` });
+const endMsg = (plan, st) => ({ mark: "end", topic: "match", title: st.z > st.o ? "انتهت المباراة بفوز الزلفي" : st.z < st.o ? `انتهت المباراة بفوز ${rival(plan)}` : "انتهت المباراة بالتعادل", body: scoreOf(plan, st), tag: "match-end" });
+const oppMsg = (plan, st, more, id) => ({ mark: "opp", topic: "goals", title: `هدف لفريق ${rival(plan)}`, body: [more, scoreOf(plan, st, "o")].filter(Boolean).join("\n"), tag: `goal-o-${st.o}`, ...faceOf(plan, id) });
+const voidoMsg = (plan, st) => ({ mark: "voido", topic: "goals", title: `ألغي هدف ${rival(plan)}`, body: scoreOf(plan, st), tag: `goal-o-${st.o + 1}` });
+const halfMsg = (plan, st, mark) => ({ mark, topic: "match", title: mark === "ht" ? "نهاية الشوط الأول" : "بداية الشوط الثاني", body: scoreOf(plan, st), tag: "match-" + mark });
 // البطاقات: yz صفراء للزلفي، yo صفراء للخصم، rz وro الحمراء
 const CARDS = { yz: ["yellow", 1], yo: ["yellow", 0], rz: ["red", 1], ro: ["red", 0] };
-const cardMsg = (plan, st, k, who) => { const [type, mine] = CARDS[k]; return { card: k, topic: "match", title: `${type === "red" ? "🟥 بطاقة حمراء" : "🟨 بطاقة صفراء"} ${mine ? "للزلفي" : `لفريق ${rival(plan)}`}`, body: [who, scoreOf(plan, st)].filter(Boolean).join("\n"), tag: `card-${k}-${st.c[k].n}` }; };
+const cardMsg = (plan, st, k, who, id) => { const [type, mine] = CARDS[k]; return { card: k, topic: "match", title: `${type === "red" ? "🟥 بطاقة حمراء" : "🟨 بطاقة صفراء"} ${mine ? "للزلفي" : `لفريق ${rival(plan)}`}`, body: [who, scoreOf(plan, st)].filter(Boolean).join("\n"), tag: `card-${k}-${st.c[k].n}`, ...faceOf(plan, id) }; };
 const countCards = (snap, plan) => { const zs = plan.home === Z ? "home" : "away", out = {}; for (const [k, [type, mine]] of Object.entries(CARDS)) out[k] = (snap.events || []).filter(e => e.type === type && (e.side === zs) === Boolean(mine)); return out; };
 const CARD_LAG = 12 * 60_000;
 const fill = (st) => ({ ...st, o: st.o ?? 0, zs: st.zs ?? st.z, os: st.os ?? st.o ?? 0, tz: st.tz ?? st.z, to: st.to ?? st.o ?? 0, said: { ...(st.said || {}) }, c: Object.fromEntries(Object.keys(CARDS).map(k => [k, { n: 0, ...((st.c || {})[k] || {}) }])) });
@@ -100,27 +108,26 @@ export function liveEvents(old, snap, plan, now = Date.now()) {
   if (!old || old.match !== plan.id) { const z = snap.phase === "pre" ? 0 : mine, o = snap.phase === "pre" ? 0 : theirs; const st = fill({ match: plan.id, z, o, low: 0, start: snap.phase !== "pre", ht: ["HT", "2H", "FT"].includes(snap.phase), sh: ["2H", "FT"].includes(snap.phase), end: snap.phase === "FT", xi: snap.phase !== "pre", c: Object.fromEntries(Object.entries(countCards(snap, plan)).map(([k, l]) => [k, { n: l.length }])) }); return snap.phase === "pre" ? liveEvents(st, snap, plan, now) : { st, out }; }
   const st = fill({ ...old, o: old.o ?? (snap.phase === "pre" ? 0 : theirs) });
   // التشكيلة الرسمية قبل المباراة: 11 للزلفي
-  if (!st.xi && snap.phase === "pre" && plan.ko - now < 100 * 60_000 && (((snap.xi || {})[home ? "home" : "away"]) || []).length === 11) { st.xi = true; out.push({ mark: "xi", topic: "match", title: "تشكيلة الزلفي", body: `نزلت تشكيلة مباراة ${plan.home} ضد ${plan.away}.`, tag: "match" }); }
+  if (!st.xi && snap.phase === "pre" && plan.ko - now < 100 * 60_000 && (((snap.xi || {})[home ? "home" : "away"]) || []).length === 11) { st.xi = true; out.push({ mark: "xi", topic: "match", title: "تشكيلة الزلفي", body: `${plan.home} - ${plan.away}`, tag: "match-xi" }); }
   if (!st.start && snap.phase !== "pre") {
     st.start = true;
     if (snap.phase === "1H" && snap.min <= 15) out.push(startMsg(plan));
   }
-  // المسجل والدقيقة، إذا كانت أحداث المصدر مطابقة للنتيجة
+  // المسجل والدقيقة وصورته، إذا كانت أحداث المصدر مطابقة للنتيجة
   const detail = (k, n) => {
     const goals = (snap.events || []).filter(e => e.type === "goal" && (e.side === (home ? "home" : "away")) === (k === "z")), last = goals.length === n ? goals[n - 1] : null;
-    if (!last) return "";
-    return [k === "z" && last.note !== "own" && (plan.who || {})[last.id], last.note === "own" ? "هدف عكسي" : last.note === "pen" ? "من ضربة جزاء" : "", /^\d+(\+\d+)?$/.test(last.min) ? `الدقيقة ${last.min}` : ""].filter(Boolean).join("، ");
+    return last ? [lineOf(plan, last), last.note === "own" ? "" : last.id] : [""];
   };
   // هدف ألغاه المشرف والمصدر لسا يعرضه: ما نعلنه من جديد
   if (st.no && ((!st.no.until && mine <= st.z) || (st.no.until && now > st.no.until) || mine > st.no.v)) delete st.no;
   if (snap.phase !== "pre") {
-    if (theirs > st.o && !(st.noo && theirs <= st.noo.v && (!st.noo.until || now < st.noo.until))) { st.o = theirs; st.os = theirs; st.oAt = now; delete st.noo; out.push(oppMsg(plan, st, detail("o", theirs))); }
+    if (theirs > st.o && !(st.noo && theirs <= st.noo.v && (!st.noo.until || now < st.noo.until))) { st.o = theirs; st.os = theirs; st.oAt = now; delete st.noo; out.push(oppMsg(plan, st, ...detail("o", theirs))); }
     else if (theirs === st.o) { st.os = theirs; st.olow = 0; if (st.noo && !st.noo.until) delete st.noo; }
     else if (theirs < st.o && st.os >= st.o) { st.olow = (st.olow || 0) + 1; if (st.olow >= 3) { const told = st.to > theirs; st.o = st.os = theirs; st.olow = 0; if (on && told) out.push(voidoMsg(plan, st)); } }
   }
   if (mine > st.z && snap.phase !== "pre" && !st.no) {
     st.z = st.zs = mine; st.zAt = now; st.low = 0;
-    out.push(goalMsg(plan, st, detail("z", mine)));
+    out.push(goalMsg(plan, st, ...detail("z", mine)));
   } else if (mine === st.z) { st.zs = mine; st.low = 0; }
   else if (mine < st.z && st.zs >= st.z) {
     // نتيجة أقل: إما هدف ملغي أو قراءة قديمة من المصدر، فننتظر ثلاث قراءات قبل التصحيح.
@@ -131,7 +138,7 @@ export function liveEvents(old, snap, plan, now = Date.now()) {
   // البطاقات: نعد اللي في المصدر، والزايد عن اللي أعلناه جديد
   if (snap.phase !== "pre") for (const [k, list] of Object.entries(countCards(snap, plan))) {
     const c = st.c[k];
-    if (list.length > c.n) for (const e of list.slice(c.n)) { c.n++; c.at = now; out.push(cardMsg(plan, st, k, [CARDS[k][1] ? (plan.who || {})[e.id] : "", /^\d+(\+\d+)?$/.test(e.min) ? `الدقيقة ${e.min}` : ""].filter(Boolean).join("، "))); }
+    if (list.length > c.n) for (const e of list.slice(c.n)) { c.n++; c.at = now; out.push(cardMsg(plan, st, k, lineOf(plan, e), e.id)); }
     else if (list.length < c.n && now - (c.ago || c.at || 0) > CARD_LAG) c.n = list.length; // ضغطة بالغلط أو بطاقة ألغيت
   }
   if (snap.phase === "HT" && !st.ht) { st.ht = true; out.push(halfMsg(plan, st, "ht")); }
@@ -153,7 +160,7 @@ export function handEvent(old, plan, kind, { who = "", force = false } = {}, now
     // المصدر سبقنا بنفس الهدف وما انرسل عنه إشعار: نعلنه بدون ما نزيد النتيجة
     if (!(st.tz < st.z && now - (st.zAt || 0) < LAG)) st.z++;
     st.low = 0; st.start = true; delete st.no;
-    return done(goalMsg(plan, st, who));
+    return done(goalMsg(plan, st, who, byName(plan, who)));
   }
   if (kind === "opp") {
     if (!force && st.oAgo && now - st.oAgo < AGAIN) return { error: "recent", ago: now - st.oAgo };
@@ -173,7 +180,7 @@ export function handEvent(old, plan, kind, { who = "", force = false } = {}, now
     if (!force && c.ago && now - c.ago < AGAIN) return { error: "recent", ago: now - c.ago };
     // المصدر سبقنا بنفس البطاقة وما انرسلت
     if (!(c.at && now - c.at < LAG && (c.ago || 0) < c.at)) c.n++;
-    return done(cardMsg(plan, st, kind, CARDS[kind][1] ? who : ""));
+    return done(cardMsg(plan, st, kind, CARDS[kind][1] ? who : "", CARDS[kind][1] ? byName(plan, who) : ""));
   }
   if (["pen", "peno", "miss", "misso"].includes(kind)) {
     const mine = kind === "pen" || kind === "miss", lost = kind.startsWith("miss");

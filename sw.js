@@ -73,7 +73,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (err) {}
   e.waitUntil(self.registration.showNotification(d.title || "طواحين نجد", {
-    body: d.body || "", tag: d.tag || "nz", renotify: true, dir: "rtl", lang: "ar", icon: "/assets/icons/icon-192.png?v=3", badge: "/assets/icons/badge-96.png",
+    body: d.body || "", tag: d.tag || "nz", renotify: true, dir: "rtl", lang: "ar", icon: /^\/assets\/[\w./-]+$/.test(d.icon || "") ? d.icon : "/assets/icons/icon-192.png?v=3", badge: "/assets/icons/badge-96.png",
     ...(d.img ? { image: d.img } : {}), data: { url: d.url || "/" }
   }));
 });

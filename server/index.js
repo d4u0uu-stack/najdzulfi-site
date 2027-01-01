@@ -373,6 +373,7 @@ export class SiteStore extends DurableObject {
       : old && old.id === id && old.ko === ko ? { ...old, seen: now } : { id, ko, home: n.home, away: n.away, seen: now };
     // أسماء لاعبينا بالعربي لإشعار الهدف، لأن المصدر يعطيها بالإنجليزي
     if (data.players) plan.who = Object.fromEntries(data.players.filter(p => p.fotmobId).map(p => [String(p.fotmobId), `${p.first || ""} ${p.last || ""}`.trim()]));
+    if (data.players) plan.pics = Object.fromEntries(data.players.filter(p => p.fotmobId && /^\.\/assets\/[\w./-]+$/.test(p.photo || "")).map(p => [String(p.fotmobId), p.photo.slice(1)]));
     this.saveConfig("live_plan", plan);
     return plan;
   }
@@ -404,7 +405,7 @@ export class SiteStore extends DurableObject {
   }
 
   liveReport(match, full) {
-    const { who, ...plan } = this.readConfig("live_plan") || {}, id = match || plan.id || "", out = { plan, state: this.readConfig("live_state") || {}, match: id };
+    const { who, pics, ...plan } = this.readConfig("live_plan") || {}, id = match || plan.id || "", out = { plan, state: this.readConfig("live_state") || {}, match: id };
     const rows = this.sql.exec("SELECT mark, at, data FROM live WHERE match = ? ORDER BY at", id).toArray();
     out.marks = rows.map(r => r.mark);
     if (full) out.snaps = Object.fromEntries(rows.map(r => [r.mark, JSON.parse(r.data)]));
@@ -459,7 +460,7 @@ export class SiteStore extends DurableObject {
   }
 
   async pushTo(rows, msg, ttl) {
-    const v = await this.vapid(), heads = this.heads = this.heads || new Map(), text = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || "/", ...(msg.img ? { img: msg.img } : {}), tag: msg.tag || "nz" });
+    const v = await this.vapid(), heads = this.heads = this.heads || new Map(), text = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || "/", ...(msg.img ? { img: msg.img } : {}), ...(msg.icon ? { icon: msg.icon } : {}), tag: msg.tag || "nz" });
     const auth = async (endpoint) => { const o = new URL(endpoint).origin, h = heads.get(o); if (h && Date.now() - h.t < 6 * HOUR) return h.v; const made = await vapidHeader(endpoint, v, SITE); if (heads.size > 50) heads.clear(); heads.set(o, { t: Date.now(), v: made }); return made; };
     return Promise.all(rows.map(async r => [r, await sendPush(r, await auth(r.endpoint), text, { ttl, urgent: msg.topic !== "news" })]));
   }
@@ -480,7 +481,19 @@ export class SiteStore extends DurableObject {
     this.sql.exec("UPDATE push_job SET sent = sent + ?, failed = failed + ? WHERE id = ?", n("ok"), n("fail"), job.id);
   }
 
-  async matchPush(snap, plan) {
+  // أسماء لاعبي الفريقين بالعربي ومن له صورة وجه، من ملفات الموقع. تبقى في الذاكرة، ولو ما انفتحت يطلع الإشعار بدونها
+  async withPeople(plan) {
+    if (!this.folk || Date.now() - this.folk.t > 6 * HOUR) {
+      const get = async (p) => { try { const r = await this.env.ASSETS.fetch(new Request("https://site/" + p)); return r.ok ? await r.json() : null; } catch { return null; } };
+      const [names, people] = await Promise.all([get("names.json"), get("assets/ext/people.json")]);
+      if (names && people) this.folk = { t: Date.now(), names, people };
+      else return { ...plan, names: names || {}, people: people || {} };
+    }
+    return { ...plan, names: this.folk.names, people: this.folk.people };
+  }
+
+  async matchPush(snap, base) {
+    const plan = await this.withPeople(base);
     const now = Date.now(), old = this.readConfig("push_live"), { st, out } = liveEvents(old, snap, plan, now), auto = this.pushAuto(), send = out.filter(m => auto[m.topic]);
     if (st) for (const m of send) markSaid(st, m, now);
     if (JSON.stringify(st) !== JSON.stringify(old)) this.saveConfig("push_live", st);
@@ -495,8 +508,9 @@ export class SiteStore extends DurableObject {
     return { home: plan.home, away: plan.away, ko: plan.ko, open: now > plan.ko - 2 * HOUR && now < plan.ko + 5 * HOUR, z: st.z || 0, o: st.o || 0, cards: Object.fromEntries(Object.entries(st.c || {}).map(([k, c]) => [k, c.n])), said: st.said || {}, ended: Boolean(st.end) };
   }
   async handPush(kind, opts) {
-    const plan = this.readConfig("live_plan"), now = this.handState();
+    const now = this.handState();
     if (!now || !now.open) return { error: "closed" };
+    const plan = await this.withPeople(this.readConfig("live_plan"));
     const res = handEvent(this.readConfig("push_live"), plan, kind, opts);
     if (res.error) return { error: res.error, ago: res.ago };
     this.saveConfig("push_live", res.st);
