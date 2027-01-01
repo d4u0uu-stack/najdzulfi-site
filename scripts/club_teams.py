@@ -162,7 +162,11 @@ def keep_old_seasons(path, refs, season):
     except (OSError, ValueError, KeyError):
         return
     start = season[:4] + "-07-01"
+    plain = lambda n: re.sub("[أإآ]", "ا", n).replace("ى", "ي").replace("ة", "ه")
+    first = {plain(r["name"]): rid for rid, r in refs.items() if any(g["team"] == "f1" for g in r["games"])}
     for rid, r in old.items():
+        if rid.startswith("r-"):  # حكم أخذناه من إعلانات الاتحاد بلا رقم: نضمه لرقمه أول ما يدير مباراة للفريق الأول
+            rid = first.get(plain(r["name"]), rid)
         past = [g for g in r["games"] if g["d"] < start]
         if past:
             refs.setdefault(rid, {**r, "games": []})["games"] += past

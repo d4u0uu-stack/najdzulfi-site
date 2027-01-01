@@ -5988,7 +5988,7 @@ footer{background:var(--m-bg)!important}
     function renderAdminPageBody(page, settingsHTML) {
       if (page === "home") return renderAdminHome();
       if (page === "news") return renderAdminNews();
-      if (page === "refs") return window.nzTeams ? nzTeams.admin() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=3");
+      if (page === "refs") return window.nzTeams ? nzTeams.admin() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=4");
       if (page === "lineup") return window.nzLineupAdmin ? nzLineupAdmin.view() : loadPart("lineupAdminJs", "/assets/js/lineup-admin.js?v=3");
       if (page === "videos") return renderAdminVideos();
       if (page === "players") return renderAdminPlayers();
@@ -6910,7 +6910,7 @@ footer{background:var(--m-bg)!important}
         else if (state.view === "team") root.innerHTML = renderTeamView();
         else if (["stats", "team-stats"].includes(state.view)) root.innerHTML = renderStatsView();
         else if (state.view === "absences") root.innerHTML = window.nzAbsencesPage ? nzAbsencesPage.view() : loadPart("absencesPageJs", "/assets/js/absences-page.js?v=3");
-        else if (state.view === "teams" || state.view === "referees") root.innerHTML = window.nzTeams ? nzTeams.view() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=3");
+        else if (state.view === "teams" || state.view === "referees") root.innerHTML = window.nzTeams ? nzTeams.view() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=4");
         else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
         else if (state.view === "club") root.innerHTML = renderClubView();
         else if (state.view === "contact") root.innerHTML = renderContactView();

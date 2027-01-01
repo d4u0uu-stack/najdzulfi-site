@@ -12,10 +12,35 @@ PHOTO = "https://images.fotmob.com/image_resources/playerimages/{}.png"
 RETRY = 45 * 86400  # من لا صورة له نعيد السؤال عنه بعد شهر ونصف
 
 
-def small(raw):
+def clear_white(px, w, h):
+    """يفرّغ الخلفية البيضاء المتصلة بأعلى الصورة وجانبيها. px قائمة (r,g,b,a)، ويرجع None إذا ما فيه خلفية بيضاء أو وصل التفريغ لجسم اللاعب."""
+    white = lambda i: px[i][3] > 250 and min(px[i][:3]) >= 244
+    if not all(white(i) for i in (2 * w + 2, 3 * w - 3, h // 3 * w + 2, h // 3 * w + w - 3)):
+        return None
+    todo = [i for i in [*range(w), *(y * w + x for y in range(h * 2 // 3) for x in (0, w - 1))] if white(i)]
+    gone = set(todo)
+    while todo:
+        i = todo.pop()
+        for j in ((i - 1) if i % w else -1, (i + 1) if (i + 1) % w else -1, i - w, i + w):
+            if 0 <= j < w * h and j not in gone and white(j):
+                gone.add(j)
+                todo.append(j)
+    if any(y * w + w // 2 in gone for y in range(h // 2, h)) or len(gone) > w * h * .7:
+        return None
+    out = [(*p[:3], 0) if i in gone else p for i, p in enumerate(px)]
+    for i in range(w * h):  # الحافة الفاتحة حول اللاعب تخف تدريجيًا بدل خط أبيض
+        if i not in gone and any(j in gone for j in (i - 1, i + 1, i - w, i + w)):
+            out[i] = (*px[i][:3], max(0, min(255, (255 - min(px[i][:3])) * 3)))
+    return out
+
+
+def small(raw, player=False):
     from PIL import Image
     im = Image.open(io.BytesIO(raw)).convert("RGBA")
     im.thumbnail((192, 192))
+    px = player and clear_white(list(im.getdata()), *im.size)
+    if px:
+        im.putdata(px)
     out = io.BytesIO()
     im.save(out, "WEBP", quality=82, method=6)
     return out.getvalue()
@@ -99,7 +124,7 @@ def update_people(ext, fetch, fetch_image, next_data, limit=40, extra=()):
             if not me.get("ph"):
                 try:
                     raw, _ = fetch_image(PHOTO.format(pid))
-                    (ext / f"f-{pid}.webp").write_bytes(small(raw))
+                    (ext / f"f-{pid}.webp").write_bytes(small(raw, True))
                     me["ph"] = 1
                 except urllib.error.HTTPError as exc:
                     if exc.code not in (403, 404):

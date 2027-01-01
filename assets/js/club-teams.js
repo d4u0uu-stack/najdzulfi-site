@@ -76,15 +76,17 @@
   const oldMatches = () => Object.values(APP_DATA.resultsBySeason || {}).flat();
   function people() {
     const out = Object.fromEntries(Object.entries(R).map(([id, r]) => [id, { ...r, games: [...r.games] }])), by = {}, own = APP_DATA.refMatches || {};
-    Object.entries(out).forEach(([id, r]) => { by[plain(r.name)] = id; });
+    Object.entries(out).forEach(([id, r]) => { const k = plain(r.name); if (!by[k] || r.games.some(g => g.team === "f1")) by[k] = id; });
     oldMatches().forEach(m => {
       const name = String(own[m.id] || "").trim(); if (!name) return;
       const key = plain(name), id = by[key] = by[key] || "m-" + key.replace(/ /g, "-"); out[id] = out[id] || { name, en: "", nat: "", natEn: "", games: [] };
       const d = new Date(parseArDateMs(m.date) + 12 * 36e5), iso = isNaN(d) ? "" : d.toISOString().slice(0, 10);
       if (out[id].games.some(g => g.d === iso && g.h === m.home && g.as_ === MAIN)) return;
+      Object.values(out).forEach(r => { r.games = r.games.filter(g => !(g.id === m.id && g.as_ === MAIN)); }); // اختيار المشرف يغلب المحفوظ
       out[id].games.push({ id: m.id, d: iso, h: m.home, a: m.away, hs: Number(m.hs), as: Number(m.as), r: (/الجولة \d+/.exec(m.stadium || "") || [""])[0], team: "f1", as_: MAIN });
     });
     Object.values(out).forEach(r => r.games.sort((a, b) => a.d < b.d ? 1 : -1));
+    Object.keys(out).forEach(k => { if (!out[k].games.length) delete out[k]; });
     window.nzRefNames = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.name]));
     return out;
   }
@@ -126,11 +128,12 @@
   function admin() {
     const head = admHead("الحكام", "حكام هذا الموسم ينزلون تلقائيًا. أضف صورهم، واختر حكم كل مباراة من المواسم السابقة والإحصائيات تنحسب لحالها.");
     if (!T) { if (!asked) load(); return head + `<p class="adm-note">${failed ? "تعذر التحميل، حدّث الصفحة." : "لحظات..."}</p>`; }
-    const A = Object.values(people()), main = A.filter(r => r.games.some(g => g.as_ === MAIN && g.team === "f1")).sort((a, b) => a.name.localeCompare(b.name, "ar")), S = Object.keys(APP_DATA.resultsBySeason || {}).sort().reverse(), cur = S.includes(state.admRefSeason) ? state.admRefSeason : S[0], list = (APP_DATA.resultsBySeason || {})[cur] || [], own = APP_DATA.refMatches || {}, done = list.filter(m => own[m.id]).length, pics = APP_DATA.refPhotos || {};
+    const have = {}; Object.values(R).forEach(r => r.games.forEach(g => { if (g.as_ === MAIN) have[g.id] = r.name; }));
+    const A = Object.values(people()), main = A.filter(r => r.games.some(g => g.as_ === MAIN && g.team === "f1")).sort((a, b) => a.name.localeCompare(b.name, "ar")), S = Object.keys(APP_DATA.resultsBySeason || {}).sort().reverse(), cur = S.includes(state.admRefSeason) ? state.admRefSeason : S[0], list = (APP_DATA.resultsBySeason || {})[cur] || [], own = APP_DATA.refMatches || {}, done = list.filter(m => own[m.id] || have[m.id]).length, pics = APP_DATA.refPhotos || {};
     return head + `<datalist id="admRefNames">${[...new Set(A.filter(r => r.games.some(g => g.as_ === MAIN)).map(r => r.name))].sort().map(n => `<option value="${escAttr(n)}"></option>`).join("")}</datalist>
       <div class="adm-card"><div><h2>حكم كل مباراة</h2><p>اكتب الاسم أو اختره. كمّلت ${done} من ${list.length} مباراة في هذا الموسم.</p></div>
         <label class="adm-field"><span>الموسم</span><select onchange="state.admRefSeason=this.value; render()">${S.map(x => `<option ${x === cur ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-        ${list.map(m => `<label class="adm-field"><span>${escAttr(m.home)} ${m.hs} - ${m.as} ${escAttr(m.away)}، ${escAttr(m.date)}</span><input list="admRefNames" maxlength="40" value="${escAttr(own[m.id] || "")}" placeholder="اسم حكم الساحة" onchange="nzTeams.setRef(${jsArg(m.id)}, this.value)" /></label>`).join("")}</div>
+        ${list.map(m => `<label class="adm-field"><span>${escAttr(m.home)} ${m.hs} - ${m.as} ${escAttr(m.away)}، ${escAttr(m.date)}</span><input list="admRefNames" maxlength="40" value="${escAttr(own[m.id] || have[m.id] || "")}" placeholder="اسم حكم الساحة" onchange="nzTeams.setRef(${jsArg(m.id)}, this.value)" /></label>`).join("")}</div>
       <div class="adm-card"><div><h2>صور حكام الساحة</h2><p>معهم صورة: ${main.filter(r => pics[plain(r.name)]).length} من ${main.length}.</p></div>
         ${main.map(r => { const k = plain(r.name); return `<div class="adm-row" style="align-items:center"><span class="flex items-center gap-3 min-w-0">${face(r, 48)}<b>${escAttr(r.name)}</b></span><span class="flex gap-2"><label class="adm-btn">${pics[k] ? "تغيير" : "إضافة صورة"}<input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, url => nzTeams.setFace(${jsArg(k)}, url), { maxDim: 400 })" /></label>${pics[k] ? `<button type="button" class="adm-btn adm-danger" onclick="nzTeams.setFace(${jsArg(k)}, '')">حذف</button>` : ""}</span></div>`; }).join("")}</div>`;
   }
