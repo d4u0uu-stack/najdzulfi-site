@@ -34,7 +34,7 @@
   function bestXI() {
     const L = all(); if (xiMemo && xiMemo.L === L) return xiMemo;
     const starts = {}, by = {}, mates = U.squadTop(L, a => a.rating, MIN);
-    L.forEach(x => { const lu = x.m.matchLineups || {}, own = x.team.filter(q => q.start), sl = SLOT[lu[x.side + "Formation"]]; if (own.length !== 11 || !sl) return; ["GK", "RB", "CB", "CB", "LB", ...sl.split(" ")].forEach((g, i) => { const n = own[i].name, o = starts[n] = starts[n] || {}; o[g] = (o[g] || 0) + 1; }); });
+    L.forEach(x => { const lu = trueLineups(x.m) || {}, own = x.team.filter(q => q.start), sl = SLOT[lu[x.side + "Formation"]]; if (own.length !== 11 || !sl) return; ["GK", "RB", "CB", "CB", "LB", ...sl.split(" ")].forEach((g, i) => { const n = own[i].name, o = starts[n] = starts[n] || {}; o[g] = (o[g] || 0) + 1; }); });
     mates.forEach(([n, v]) => Object.entries(starts[n] || {}).forEach(([g, c]) => { if (c >= 3) (by[g] = by[g] || []).push([n, v]); }));
     const slots = NEED.flatMap(([g, k]) => Array.from({ length: k }, () => g)), used = new Set(); let best = { v: -1, l: [] };
     const cap = slots.map((_, i) => slots.slice(i).reduce((a, g) => a + ((by[g] || [[0, 0]])[0][1]), 0)); // أعلى ما يمكن جمعه من بقية المراكز

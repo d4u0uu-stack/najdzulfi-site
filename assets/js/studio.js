@@ -80,7 +80,7 @@
     if (CACHE && CACHE.src === APP_DATA.results && CACHE.ps === APP_DATA.players) return CACHE;
     const find = resolver(), byId = {}, alias = {}, matches = official(allMatches());
     matches.forEach(x => {
-      const lu = x.m.matchLineups || {}, stats = PM[pmOf(x.m)] || {};
+      const lu = trueLineups(x.m) || {}, stats = PM[pmOf(x.m)] || {};
       x.hasStats = Object.keys(stats).length > 0;
       x.team = [];
       [...(lu[x.side] || []).map(p => [p, true]), ...(lu[x.side + "Subs"] || []).map(p => [p, false])].forEach(([pl, start]) => {
@@ -398,9 +398,9 @@
   }
 
   function artLines() {
-    const L = appearances().matches.filter(x => x.season === SEASON && x.m.matchLineups), map = new Map();
+    const L = appearances().matches.filter(x => x.season === SEASON && trueLineups(x.m)), map = new Map();
     L.slice().reverse().forEach(x => {
-      const n = Number(String(x.m.matchLineups[x.side + "Formation"] || "").split("-")[0]); if (!(n >= 3 && n <= 5)) return;
+      const n = Number(String(trueLineups(x.m)[x.side + "Formation"] || "").split("-")[0]); if (!(n >= 3 && n <= 5)) return;
       const k = x.team.filter(r => r.start).slice(1, n + 1).map(r => lastName(r.name)).join(" – ");
       map.set(k, [...(map.get(k) || []), x]);
     });
@@ -412,13 +412,13 @@
   }
   // خط الوسط والهجوم من الرسم: قدام مهاجم واحد نحسب جناحيه معه (4-1-4-1، 4-2-3-1)، والباقي وسط
   function bandsOf(x) {
-    const f = String(x.m.matchLineups[x.side + "Formation"] || "").split("-").map(Number), S11 = x.team.filter(r => r.start); if (f.length < 3 || f.reduce((a, b) => a + b, 0) !== 10 || S11.length !== 11) return null;
+    const f = String(trueLineups(x.m)[x.side + "Formation"] || "").split("-").map(Number), S11 = x.team.filter(r => r.start); if (f.length < 3 || f.reduce((a, b) => a + b, 0) !== 10 || S11.length !== 11) return null;
     let i = 1; const b = f.map(n => S11.slice(i, i += n)), last = b[b.length - 1], prev = b[b.length - 2]; let mid = b.slice(1, -2).flat(), att = last;
     if (last.length === 1 && prev.length > 1) { att = [prev[0], last[0], prev[prev.length - 1]]; mid = mid.concat(prev.slice(1, -1)); } else mid = mid.concat(prev);
     return { mid, att };
   }
   function artBand(kind) { // نفس الأسماء خط واحد ولو تبادلوا المراكز
-    const L = appearances().matches.filter(x => x.season === SEASON && x.m.matchLineups), map = new Map(), at = kind === "att", ch = APP_DATA.coach && APP_DATA.coach.name;
+    const L = appearances().matches.filter(x => x.season === SEASON && trueLineups(x.m)), map = new Map(), at = kind === "att", ch = APP_DATA.coach && APP_DATA.coach.name;
     L.forEach(x => { const b = bandsOf(x), rows = b && b[kind]; if (!rows || !rows.length) return; const k = rows.map(r => r.name).sort().join("|"), q = map.get(k) || { name: rows.map(r => lastName(r.name)).join(" – "), xs: [], rows: [] }; q.xs.push(x); q.rows.push(...rows.filter(r => r.played)); map.set(k, q); });
     if (!map.size) return [["none", "ما فيه تشكيلات مسجلة"]];
     const list = [...map.values()].sort((a, b) => b.xs.length - a.xs.length), tot = list.reduce((s, q) => s + q.xs.length, 0), top = list[0], r = rec(top.xs), a = sum(top.rows), n = list.length, show = list.slice(0, 5), one = list.filter(q => q.xs.length === 1).length, w = at ? "هجوم" : "وسط", gs = l => l.reduce((s, x) => s + x.gf, 0) / l.length;
@@ -2156,13 +2156,13 @@
   let typing = 0;
   // تقييم الطواحين (nz) مكان تقييم المصدر في مباريات هذا الموسم، حتى يتفق مع صفحة التشكيلة
   function ownRatings() {
-    allMatches().forEach(({ m }) => { const pm = PM[pmOf(m)], lu = m.matchLineups || {}; if (pm) ["home", "away"].forEach(d => (lu[d] || []).concat(lu[d + "Subs"] || []).forEach(l => { const r = l.nz && pm[d[0] + l.num]; if (r && r.s && r.s.rating_title) r.s.rating_title = Number(l.nz); })); });
+    allMatches().forEach(({ m }) => { const pm = PM[pmOf(m)], lu = trueLineups(m) || {}; if (pm) ["home", "away"].forEach(d => (lu[d] || []).concat(lu[d + "Subs"] || []).forEach(l => { const r = l.nz && pm[d[0] + l.num]; if (r && r.s && r.s.rating_title) r.s.rating_title = Number(l.nz); })); });
   }
   // الأدوات المشتركة للصفحات اللي بملفات مستقلة
   const kit = () => ({ chip, lab, sel, opt, esc, preview, S, N, SEASON, METRICS, ROLE_KEYS, GK_ONLY, sum, role, squad, nameOf, sameName, appearances, evs, statLine, tweetLen, PM,
     count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, faceByName, faceOf, AR, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars });
   let optaJs = null;
-  const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=2"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
+  const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=3"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
   window.nzStudio = {
     glass,
     view(tab) {

@@ -16,13 +16,13 @@
   async function draw(m, side) {
     const lu = shownLineups(m) || {}, own = m[side] === Z, start = lu[side] || [], subs = lu[side + "Subs"] || [], form = lu[side + "Formation"] || "", coach = lu[side + "Coach"], opp = side === "home" ? "away" : "home";
     try { await Promise.all([700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين 123"))); } catch (e) {}
-    const cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "alphabetic";
+    const cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "alphabetic"; c.imageSmoothingQuality = "high";
     const [logo, crest, other, faces] = await Promise.all([img((APP_DATA.siteConfig || {}).customLogo), img(m[side + "Logo"]), img(m[opp + "Logo"]), Promise.all(start.map(p => faceOf(p, own)))]);
     c.fillStyle = "#EEE4D9"; c.fillRect(0, 0, W, H); const g = c.createRadialGradient(W, 0, 0, W, 0, W); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // الرأس
-    inside(c, crest, W - 112, 108, 124); c.textAlign = "right"; c.fillStyle = INK; const title = tr(`تشكيلة ${trClub(m[side])}`, `${trClub(m[side])} lineup`); fit(c, title, 56, 900, 640); c.fillText(title, W - 196, 102);
+    inside(c, crest, W - 112, 108, 124); c.textAlign = "right"; c.fillStyle = INK; const exp = (lu.exp || {})[side], title = exp ? tr(`تشكيلة ${trClub(m[side])} المتوقعة`, `${trClub(m[side])} expected lineup`) : tr(`تشكيلة ${trClub(m[side])}`, `${trClub(m[side])} lineup`); fit(c, title, 56, 900, 640); c.fillText(title, W - 196, 102);
     const d = String(m.date || m.dateText || "").split("|")[0].trim(), sub = `${tr("أمام", "vs")} ${trClub(m[opp])}${d ? `، ${trDate(d)}` : ""}`; c.fillStyle = "#C2560A"; fit(c, sub, 30, 800, 640); c.fillText(sub, W - 196, 150);
-    if (logo) inside(c, tint(logo, INK), 124, 104, 128);
+    if (logo) inside(c, tint(logo, INK), 128, 106, 148);
     // الملعب
     const px = 48, py = 200, pw = W - 96, foot = 92, subH = subs.length ? (subs.length > 9 ? 158 : 122) : coach ? 74 : 0, ph = H - py - foot - subH; c.save(); rr(c, px, py, pw, ph, 34); c.clip(); for (let i = 0; i < 10; i++) { c.fillStyle = i % 2 ? "#1A7A45" : GREEN; c.fillRect(px, py + ph / 10 * i, pw, ph / 10 + 1); }
     c.strokeStyle = "rgba(255,255,255,.38)"; c.lineWidth = 3; c.strokeRect(px + 18, py + 18, pw - 36, ph - 36); c.beginPath(); c.moveTo(px + 18, py + ph / 2); c.lineTo(px + pw - 18, py + ph / 2); c.stroke(); c.beginPath(); c.arc(W / 2, py + ph / 2, 92, 0, 7); c.stroke(); [[py + 18, 1], [py + ph - 18, -1]].forEach(([y, s]) => { c.strokeRect(W / 2 - 200, Math.min(y, y + s * 118), 400, 118); c.strokeRect(W / 2 - 92, Math.min(y, y + s * 48), 184, 48); }); c.restore();
@@ -35,14 +35,14 @@
       if (f.g) { c.save(); c.clip(); const s = Math.max(2 * R / f.g.width, 2 * R / f.g.height) * f.zoom; c.drawImage(f.g, cx - f.g.width * s / 2, cy - R - (f.zoom > 1 ? f.g.height * s * .02 : 0), f.g.width * s, f.g.height * s); c.restore(); } else { c.textAlign = "center"; c.fillStyle = INK; font(c, R * .85, 900); c.fillText(pl.num || "", cx, cy + R * .3); }
       c.beginPath(); c.arc(cx, cy, R, 0, 7); c.lineWidth = 5; c.strokeStyle = own ? ORANGE : CREAM; c.stroke();
       const chip = (t, x, bg) => { c.direction = "ltr"; font(c, 22, 900); const w = Math.max(40, c.measureText(t).width + 16); rr(c, x - w / 2, cy - R - 6, w, 34, 10); c.fillStyle = bg; c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.fillText(t, x, cy - R + 19); c.direction = "rtl"; };
-      if (f.g && pl.num) chip(String(pl.num), cx + R * .92, own ? ORANGE : CREAM); const r = lineupRating(m, side, pl); if (r) chip(r, cx - R * .92, r >= 7 ? "#7BE3A0" : r < 6 ? "#F6A5A5" : "#fff");
+      if (f.g && pl.num) chip(String(pl.num), cx + R * .92, own ? ORANGE : CREAM); const r = (lu.exp || {})[side] ? "" : lineupRating(m, side, pl); if (r) chip(r, cx - R * .92, r >= 7 ? "#7BE3A0" : r < 6 ? "#F6A5A5" : "#fff");
       const name = shortName(trPerson(pl.name)) + (/\((كابتن|C)\)/.test(pl.name) ? " ©" : ""); const fs = fit(c, name, 28, 900, room - 24, 15), w = c.measureText(name).width + 26; rr(c, cx - w / 2, cy + R + 8, w, fs + 18, 13); c.fillStyle = CREAM; c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.fillText(name, cx, cy + R + 11 + fs);
     }));
     // البدلاء والمدرب
     let y = py + ph + 40; c.textAlign = "right"; const X = W - 60;
     if (coach) { font(c, 25, 900); c.fillStyle = INK; const t = `${tr("المدرب:", "Coach:")} ${trPerson(coach)}`; c.fillText(t, X, y); y += 38; }
     if (subs.length) { const list = `${tr("البدلاء:", "Subs:")} ${subs.map(p => shortName(trPerson(p.name))).join(tr("، ", ", "))}`; let fs = 25, L; do { font(c, fs, 700); L = []; let cur = ""; list.split(" ").forEach(w => { const t = cur ? cur + " " + w : w; if (c.measureText(t).width > W - 120 && cur) { L.push(cur); cur = w; } else cur = t; }); L.push(cur); } while (L.length > 3 && --fs > 15); c.fillStyle = "#4A3F35"; L.forEach(l => { c.fillText(l, X, y); y += fs * 1.45; }); }
-    c.fillStyle = INK; c.fillRect(0, H - 66, W, 66); if (logo) inside(c, tint(logo, "#ffffff"), W - 84, H - 33, 46); font(c, 26, 800); c.fillStyle = "#fff"; c.textAlign = "right"; c.fillText("طواحين نجد", W - 120, H - 24); c.direction = "ltr"; c.textAlign = "left"; c.fillText("@najdzulfi", 60, H - 24);
+    c.fillStyle = INK; c.fillRect(0, H - 66, W, 66); c.fillStyle = ORANGE; c.fillRect(0, H - 72, W, 6); if (logo) inside(c, tint(logo, "#ffffff"), W - 84, H - 33, 54); c.fillStyle = "#fff"; c.textAlign = "right"; c.direction = "ltr"; font(c, 30, 800); c.fillText("@najdzulfi", W - 124, H - 23); c.direction = "rtl"; c.textAlign = "left"; font(c, 26, 800); c.fillText(tr("طواحين نجد", "Najd Zulfi"), 60, H - 24);
     return cv;
   }
   async function save(m, side) {

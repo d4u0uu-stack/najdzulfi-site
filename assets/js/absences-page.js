@@ -23,7 +23,7 @@
   function matches() {
     const S = squad(), out = [];
     (APP_DATA.results || []).forEach(m => {
-      const side = m.home === ZULFI ? "home" : m.away === ZULFI ? "away" : "", lu = m.matchLineups || {}, round = roundOf(m); if (!side || (!round && !/كأس/.test(m.stadium || ""))) return;
+      const side = m.home === ZULFI ? "home" : m.away === ZULFI ? "away" : "", lu = trueLineups(m) || {}, round = roundOf(m); if (!side || (!round && !/كأس/.test(m.stadium || ""))) return;
       const list = [...(lu[side] || []), ...(lu[side + "Subs"] || [])]; if (list.length < 12) return; // بدون دكة ما نعرف الغائبين
       const why = DB[String(m.fotmobId || m.id)] || {};
       out.push({ m, round, abs: S.filter(p => !there(p, list) || KIND[(why[p.id] || {}).s]).map(p => ({ p, s: "abs", ...(why[p.id] || {}) })).filter(r => KIND[r.s]).concat(extras(why)) });

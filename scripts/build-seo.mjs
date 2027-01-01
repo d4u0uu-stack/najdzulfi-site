@@ -21,6 +21,8 @@ function build() {
     .replace(/<div class="nz-pre">[\s\S]*?<\/div><\/main>/, "</main>");
   const d = JSON.parse(readFileSync(join(ROOT, "data.json"), "utf8"));
 d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "utf8"));
+  const opt = f => { try { return JSON.parse(readFileSync(join(ROOT, "assets/ext", f), "utf8")); } catch (e) { return {}; } }, teams = opt("teams.json").teams || {}, refs = opt("referees.json").refs || {};
+  d.refNames = Object.fromEntries(Object.entries(refs).map(([k, r]) => [k, r.name]));
   if (!raw.includes("<!--seo--><!--/seo-->") || !raw.includes('<main id="appRoot" class="flex-1 w-full"></main>')) throw new Error("علامات الصفحة ناقصة");
 
   const abs = u => /^https?:/.test(u || "") ? u : u && !u.startsWith("data:") ? SITE + "/" + u.replace(/^\.?\//, "") : "";
@@ -70,7 +72,14 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
     "/predictions": () => `<h1>دوري توقعات الطواحين</h1><p>مسابقة جماهيرية ينظمها حساب طواحين نجد لتوقع نتائج مباريات الزلفي. التوقع الدقيق نقطتين، والتوقع الجزئي نقطة، وسؤال الجولة نقطة، والتوقع الخاطئ صفر.</p>`,
     "/fans": () => `<h1>برامج جمهور نادي الزلفي</h1>${list(fans.map(f => a("/fans/" + encodeURIComponent(f.id), f.title)))}`
   };
-  const LD = {};
+  const LD = {}, gameText = g => h(g.hs === undefined ? `${g.h} ضد ${g.a}، ${g.d}` : `${g.h} ${g.hs} - ${g.as} ${g.a}، ${g.d}`);
+  const teamIds = Object.keys(teams).filter(k => S.TEAMS[k]);
+  BODY["/teams"] = () => `<h1>فرق نادي الزلفي: كل الفئات والرياضات</h1>${list(teamIds.map(k => a("/teams/" + k, "الزلفي " + S.TEAMS[k])))}`;
+  for (const k of teamIds) BODY["/teams/" + k] = () => `<h1>الزلفي ${h(S.TEAMS[k])}</h1>${teams[k].map(t => `<h2>${h(t.name)}</h2>${list(t.games.map(gameText))}${t.table.length ? `<table><caption>ترتيب المجموعة</caption><tbody>${t.table.map((r, i) => `<tr><td>${i + 1}</td><td>${h(r.c)}</td><td>${r.p}</td><td>${r.pts}</td></tr>`).join("")}</tbody></table>` : ""}`).join("")}${a("/teams", "كل فرق الزلفي")}`;
+  // صفحة مستقلة لحكام الساحة في مباريات الفريق الأول، والبقية يفتحها الموقع نفسه
+  const mainRefs = Object.entries(refs).filter(([, r]) => r.games.some(g => g.team === "f1" && g.as_ === "main"));
+  BODY["/referees"] = () => `<h1>حكام مباريات نادي الزلفي</h1>${list(mainRefs.map(([k, r]) => a("/referees/" + k, r.name)))}`;
+  for (const [k, r] of mainRefs) BODY["/referees/" + k] = () => `<h1>الحكم ${h(r.name)} ومباريات الزلفي</h1>${list(r.games.map(gameText))}${a("/referees", "كل الحكام")}`;
   const isoDate = m => { // "30 ديسمبر 2026" + "الساعة 05:40 م"
     const MON = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     const x = /(\d{1,2})\s+(\S+)\s+(\d{4})/.exec(m.date || ""), mon = x ? MON.indexOf(x[2]) + 1 : 0;
@@ -102,7 +111,7 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
   }
   for (const f of fans) BODY["/fans/" + encodeURIComponent(f.id)] = () => `<h1>${h(f.title)}</h1>${paras(f.body).map(t => `<p>${h(t)}</p>`).join("")}${a("/fans", "كل برامج الجمهور")}`;
 
-  const NAV = `<nav>${[["/", "الرئيسية"], ["/news", "الأخبار"], ["/articles", "مقالات الطواحين"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "اللاعبين"], ["/stats", "الإحصائيات"], ["/videos", "المقاطع"], ["/club", "النادي"], ["/predictions", "التوقعات"], ["/fans", "برامج الجمهور"], ["/contact", "تواصل"]].map(x => a(...x)).join(" ")}</nav>`;
+  const NAV = `<nav>${[["/", "الرئيسية"], ["/news", "الأخبار"], ["/articles", "مقالات الطواحين"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "اللاعبين"], ["/teams", "فرق الزلفي"], ["/referees", "الحكام"], ["/stats", "الإحصائيات"], ["/videos", "المقاطع"], ["/club", "النادي"], ["/predictions", "التوقعات"], ["/fans", "برامج الجمهور"], ["/contact", "تواصل"]].map(x => a(...x)).join(" ")}</nav>`;
   const head = path => {
     const m = S.meta(d, path), img = abs(m.image);
     const graph = [{ "@type": "WebSite", "@id": SITE + "/#site", url: SITE + "/", name: "طواحين نجد", alternateName: ["Najd Zulfi", "najdzulfi.com"], inLanguage: "ar", publisher: { "@id": SITE + "/#org" }, about: { "@id": SITE + "/club#team" } }, org, team, ...(LD[path] || [])];

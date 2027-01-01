@@ -21188,6 +21188,12 @@
       "highlight": false
     },
     {
+      "label": "فرق الزلفي",
+      "en": "All Teams",
+      "target": "teams",
+      "highlight": false
+    },
+    {
       "label": "الإحصائيات",
       "en": "Stats",
       "target": "team-stats",
@@ -21197,6 +21203,12 @@
       "label": "الإصابات والغيابات",
       "en": "Injuries & Absences",
       "target": "absences",
+      "highlight": false
+    },
+    {
+      "label": "حكام مباريات الزلفي",
+      "en": "Referees",
+      "target": "referees",
       "highlight": false
     },
     {

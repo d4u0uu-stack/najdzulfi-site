@@ -87,7 +87,7 @@
   // ---------- لاعبو الفترة: صف لكل لاعب لعب فيها
   function rowsOf(x, f, side) {
     if (!f.P) return [];
-    const us = side === x.side, pre = side === "home" ? "h" : "a", lu = x.m.matchLineups || {}, ga = side === "home" ? f.as : f.hs;
+    const us = side === x.side, pre = side === "home" ? "h" : "a", lu = trueLineups(x.m) || {}, ga = side === "home" ? f.as : f.hs;
     return Object.entries(f.P).filter(([k, r]) => k[0] === pre && r.s && r.s.minutes_played).map(([k, r]) => {
       const num = k.slice(1), first = (lu[side] || []).find(q => String(q.num) === num), l = first || (lu[side + "Subs"] || []).find(q => String(q.num) === num), t = us && !x.live && x.team.find(q => q.s === (U.PM[x.m.fotmobId] || {})[k] && q.s);
       const p = us ? byId(r.id) || (t && t.p) || U.squad().find(q => l && U.nameOf(q) === U.sameName(l.name)) || null : null;

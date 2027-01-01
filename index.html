@@ -405,7 +405,8 @@ footer{background:var(--m-bg)!important}
 .lu-p{position:relative;width:20%;min-width:0;display:flex;flex-direction:column;align-items:center;color:#fff}.lu-f{position:relative;display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:50%;overflow:hidden;background:#2B2B33;border:2px solid rgba(255,255,255,.75);font-weight:900;font-size:16px}.own .lu-f{border-color:#E85F12}.lu-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#2B2B33}.lu-f img.own{transform:scale(1.55);transform-origin:50% 12%}
 .lu-n{max-width:100%;margin-top:4px;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.62);font-size:11px;font-weight:800;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lu-l:not(.n5) .lu-p{width:25%}.lu-l.n1 .lu-p,.lu-l.n2 .lu-p{width:34%}.lu-num{position:absolute;top:-5px;right:calc(50% + 12px);min-width:20px;text-align:center;font-size:11px;font-weight:900;line-height:1;padding:3px 4px;border-radius:6px;background:#111116;border:1px solid rgba(255,255,255,.35)}.own .lu-num{background:#E85F12;color:#111;border-color:#E85F12}
 .lu-r{font-size:11px;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;background:#D9D9DE;color:#111}.lu-r.hi{background:#4ADE80}.lu-r.lo{background:#F87171}.lu-p .lu-r{position:absolute;top:-5px;left:calc(50% + 12px)}
-.lu-brand{position:absolute;bottom:8px;left:10px;display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.9);pointer-events:none}.lu-brand img{width:26px;height:26px;object-fit:contain}.lu-brand b{font-size:11px;font-weight:800}
+.lu-brand{position:absolute;bottom:10px;right:10px;display:flex;align-items:center;gap:6px;color:#fff;pointer-events:none}.lu-brand img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}.lu-brand b{font-size:11px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lu-exp{display:block;width:fit-content;margin:3px 0;font-style:normal;font-size:11px;font-weight:800;color:#111;background:#F5B544;border-radius:6px;padding:1px 8px}.lu-kind{display:flex;gap:6px;margin-top:12px}.lu-kind button{flex:1;max-width:180px;min-height:44px;border-radius:12px;font-size:14px;font-weight:800;color:#C9C9D1;background:var(--m-up);border:1px solid var(--m-line)}.lu-kind button[aria-pressed=true]{background:#E85F12;border-color:#E85F12;color:#111}
 .lu-m{display:flex;align-items:center;gap:2px;font-size:12px;line-height:1}.lu-m i{font-style:normal;flex:none}.lu-p .lu-m{position:absolute;top:33px;right:calc(50% + 12px)}.lu-off{font-style:normal;font-size:10px;font-weight:800;color:#FCA5A5;line-height:1.3}
 .lu-subs{display:grid;gap:8px}.lu-s{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;text-align:start;background:var(--m-up);border:1px solid var(--m-line);color:#fff}.lu-s .lu-f{width:42px;height:42px;font-size:14px}.lu-t{flex:1;min-width:0}.lu-t strong,.lu-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lu-t strong{font-size:13px}.lu-t small{font-size:11px;color:#A9A9B2}button.lu-s:hover{border-color:#7A7A86}
 @media(min-width:400px){.lu-pitch .lu-f{width:54px;height:54px}.lu-n{font-size:12px}}
@@ -1294,6 +1295,8 @@ footer{background:var(--m-bg)!important}
     // زر الرجوع فوق: يرجع للصفحة السابقة داخل الموقع، واللي داخل من رابط مباشر يروح للقسم نفسه
     const BACK_TO = { "player-detail": ["team"], "match-detail": ["matches"], "article-detail": ["news"], "fan-detail": ["fan"], "story-detail": ["articles"] };
     function goBack() {
+      const up = { teams: state.selectedTeamId, referees: state.selectedRefId }[state.view];
+      if (up && !(history.state && history.state.depth > 0)) return navigate(state.view);
       if (history.state && history.state.depth > 0) history.back(); else navigate(...(BACK_TO[state.view] || ["home"]));
     }
 
@@ -1315,6 +1318,8 @@ footer{background:var(--m-bg)!important}
       if (view === "player-detail" && itemId) state.selectedPlayerId = itemId;
       if (view === "fan-detail" && itemId) state.selectedFanId = itemId;
       if (view === "story-detail" && itemId) state.selectedStoryId = itemId;
+      if (view === "teams") state.selectedTeamId = itemId || "";
+      if (view === "referees") state.selectedRefId = itemId || "";
       syncRouteHash();
       if (state.waitTag && !["admin", "db"].includes(view) && (!APP_DATA._dirty || storeLocalData()) && reloadOnce(state.waitTag)) return;
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2492,7 +2497,7 @@ footer{background:var(--m-bg)!important}
       return w.slice(pre ? -2 : -1).join(" ");
     }
     // الزلفي أولاً دائماً، ثم الخصم. الأساسيون على الملعب حسب خطة الفريق، والبدلاء تحته
-    // التشكيلة المعروضة: تشكيلة المصدر، واللي كتبها المشرف تظهر إلى أن ينشر المصدر تشكيلة ذاك الفريق (أو دايماً إذا اختار «ثبّت تشكيلتي»)
+    // المعتمدة: اللي عدلها المشرف، وإلا تشكيلة المصدر. والمتوقعة (homeExp/awayExp) يكتبها المشرف قبل المباراة وتظهر إلى أن تنزل المعتمدة
     // رقم المباراة يتغير بعد نهايتها، فنطابق الفريقين أيضاً ضمن مباريات هذا الموسم
     function manualLineup(m) {
       const all = APP_DATA.manualLineups || {}, cup = x => /كأس/.test(x.stadium || "");
@@ -2500,15 +2505,23 @@ footer{background:var(--m-bg)!important}
       const now = [APP_DATA.nextMatch, ...(APP_DATA.fixtures || []), ...(APP_DATA.results || [])].some(x => x && x.id === m.id);
       return now && Object.values(all).find(x => x && x.home_ === m.home && x.away_ === m.away && Boolean(x.cup) === cup(m)) || null;
     }
-    function shownLineups(m) {
+    function trueLineups(m) {
       const man = manualLineup(m), src = m.matchLineups;
       if (!man) return src;
       const out = { ...(src || {}) };
-      ["home", "away"].forEach(side => {
-        const x = man[side];
-        if (!x || !(x.start || []).length || (!x.keep && ((src || {})[side] || []).length >= 11)) return;
-        Object.assign(out, { [side]: x.start, [side + "Subs"]: x.subs || [], [side + "Formation"]: x.formation || "", [side + "Coach"]: x.coach || "" });
-      });
+      ["home", "away"].forEach(side => putLineup(out, side, man[side]));
+      return out;
+    }
+    function putLineup(out, side, x) {
+      if (x && (x.start || []).length) Object.assign(out, { [side]: x.start, [side + "Subs"]: x.subs || [], [side + "Formation"]: x.formation || "", [side + "Coach"]: x.coach || "" });
+    }
+    const expectedSides = m => { const man = manualLineup(m) || {}; return ["home", "away"].filter(s => ((man[s + "Exp"] || {}).start || []).length); };
+    const showExpected = m => state.lineupKind === "exp:" + m.id && expectedSides(m).length > 0;
+    function shownLineups(m) {
+      const real = trueLineups(m), exp = expectedSides(m), only = showExpected(m);
+      if (!exp.length || (m.hs !== undefined && !only)) return real;
+      const out = only ? { exp: {} } : { ...(real || {}), exp: {} }, man = manualLineup(m);
+      exp.forEach(s => { if (!(out[s] || []).length) { putLineup(out, s, man[s + "Exp"]); out.exp[s] = true; } });
       return out;
     }
     // التقييم: اللي كتبه المشرف، ثم تقييم الطواحين (نصفه من المصدر ونصفه بمعاييرنا، scripts/ratings.py)، ثم المصدر
@@ -2520,13 +2533,22 @@ footer{background:var(--m-bg)!important}
     function saveLineupImage(id, side) {
       const go = () => nzLineupImage.save(findMatchById(id) || APP_DATA.nextMatch, side);
       if (window.nzLineupImage) return go();
-      showToast(tr("نجهز الصورة...", "Preparing the image..."));
-      const s = document.createElement("script"); s.src = "/assets/js/lineup-image.js?v=1"; s.onload = go;
-      s.onerror = () => { s.remove(); showToast(tr("تعذر تجهيز الصورة، حاول مرة ثانية", "Could not prepare the image, try again")); };
-      document.head.appendChild(s);
+      lineupImageJs(go, () => showToast(tr("تعذر تجهيز الصورة، حاول مرة ثانية", "Could not prepare the image, try again")));
+    }
+    // يتحمل مع فتح التشكيلة، فتنزل الصورة أول ما يضغط الزائر
+    function lineupImageJs(done, fail) {
+      let s = document.getElementById("lineupImageJs");
+      if (!s) {
+        s = document.createElement("script"); s.id = "lineupImageJs"; s.src = "/assets/js/lineup-image.js?v=2";
+        s.addEventListener("error", () => s.remove());
+        document.head.appendChild(s);
+      }
+      if (done) s.addEventListener("load", done);
+      if (fail) s.addEventListener("error", fail);
     }
     function renderLineups(m) {
-      const lu = shownLineups(m), pm = matchPlayers(m), faces = leagueFaces(), evs = m.matchEvents || [];
+      const lu = shownLineups(m), both = expectedSides(m).some(s => ((trueLineups(m) || {})[s] || []).length), onlyExp = showExpected(m), pm = onlyExp ? {} : matchPlayers(m), faces = leagueFaces(), evs = onlyExp ? [] : m.matchEvents || [];
+      if (!window.nzLineupImage) lineupImageJs();
       const sides = m.away === "الزلفي" ? ["away", "home"] : ["home", "away"], logo = (APP_DATA.siteConfig || {}).customLogo, rated = sides.some(q => (lu[q] || []).some(pl => pl.nz));
       const clean = n => String(n || "").replace(/\s*\(كابتن\)$/, "").trim();
       const team = side => {
@@ -2548,24 +2570,24 @@ footer{background:var(--m-bg)!important}
           const key = (side === "home" ? "h" : "a") + pl.num;
           return pm[key] ? `<button type="button" class="${cls}" onclick="openPlayerMatch(${jsArg(m.id)}, '${escAttr(key)}')" aria-label="${escAttr(trPerson(pl.name))}">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
         };
-        const rate = pl => { const r = lineupRating(m, side, pl); return r ? `<b class="lu-r${r >= 7 ? " hi" : r < 6 ? " lo" : ""}" dir="ltr">${r}</b>` : ""; };
+        const rate = pl => { const r = (lu.exp || {})[side] ? "" : lineupRating(m, side, pl); return r ? `<b class="lu-r${r >= 7 ? " hi" : r < 6 ? " lo" : ""}" dir="ltr">${r}</b>` : ""; };
         const off = pl => { const e = mine.find(x => x.type === "sub" && x.out && is(x, "out", pl)); return e ? `<i class="lu-off" dir="ltr" title="${tr("خرج", "Off")}">↓${escAttr(e.min)}'</i>` : ""; };
         const spot = pl => box(pl, "lu-p", `<span class="lu-f">${face(pl)}</span>${rate(pl)}<span class="lu-m">${marks(pl)}</span><b class="lu-num">${escAttr(pl.num || "")}</b><span class="lu-n">${escAttr(shortName(trPerson(pl.name)))}</span>${off(pl)}`);
         const row = pl => box(pl, "lu-s", `<span class="lu-f">${face(pl)}</span><span class="lu-t"><strong>${escAttr(trPerson(pl.name))}</strong><small>${escAttr([pl.num, pl.pos].filter(Boolean).join(" · "))}</small></span><span class="lu-m">${marks(pl)}</span>${rate(pl)}`);
         // ترتيب المصدر: الحارس، ثم كل خط من يمين الفريق إلى يساره
         const lines = String(form).split("-").map(Number), ok = start.length === 11 && lines.length > 1 && lines.reduce((a, b) => a + b, 0) === 10;
         let i = 1;
-        const pitch = ok ? `<div class="lu-pitch" dir="rtl"><svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path d="M2 2H98V128H2ZM2 2M26 2V20H74V2M39 2V9H61V2M26 128V110H74V128M39 128V121H61V128M2 65H98M42 20Q50 26 58 20M42 110Q50 104 58 110" /><ellipse cx="50" cy="65" rx="13" ry="13" /></svg>${[[start[0]], ...lines.map(n => start.slice(i, i += n))].reverse().map(l => `<div class="lu-l n${l.length}">${l.map(spot).join("")}</div>`).join("")}<div class="lu-brand" dir="ltr">${logo ? `<img src="${escAttr(logo)}" alt="" />` : ""}<b>@najdzulfi</b></div></div>`
+        const pitch = ok ? `<div class="lu-pitch" dir="rtl"><svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path d="M2 2H98V128H2ZM2 2M26 2V20H74V2M39 2V9H61V2M26 128V110H74V128M39 128V121H61V128M2 65H98M42 20Q50 26 58 20M42 110Q50 104 58 110" /><ellipse cx="50" cy="65" rx="13" ry="13" /></svg>${[[start[0]], ...lines.map(n => start.slice(i, i += n))].reverse().map(l => `<div class="lu-l n${l.length}">${l.map(spot).join("")}</div>`).join("")}<div class="lu-brand" dir="ltr"><b>@najdzulfi</b>${logo ? `<img src="${escAttr(logo)}" alt="" />` : ""}</div></div>`
           : `<div class="lu-subs">${start.map(row).join("")}</div>`;
         if (!start.length) return `<section class="lu-team"><header><img src="${escAttr(m[side + "Logo"] || "")}" alt="" onerror="this.remove()" /><div><h4>${trClub(m[side])}</h4></div></header><p class="text-sm text-[#A9A9B2] py-6 text-center">${tr("تشكيلته ما أُعلنت إلى الآن", "Lineup not announced yet")}</p></section>`;
         return `<section class="lu-team${own ? " own" : ""}">
-          <header><img src="${escAttr(m[side + "Logo"] || "")}" alt="" onerror="this.remove()" /><div><h4>${trClub(m[side])}</h4>${coach ? `<small>${tr("المدرب:", "Coach:")} ${escAttr(trPerson(coach))}</small>` : ""}</div>${form ? `<span dir="ltr">${escAttr(form)}</span>` : ""}</header>
+          <header><img src="${escAttr(m[side + "Logo"] || "")}" alt="" onerror="this.remove()" /><div><h4>${trClub(m[side])}</h4>${(lu.exp || {})[side] ? `<em class="lu-exp">${tr("تشكيلة متوقعة", "Expected lineup")}</em>` : ""}${coach ? `<small>${tr("المدرب:", "Coach:")} ${escAttr(trPerson(coach))}</small>` : ""}</div>${form ? `<span dir="ltr">${escAttr(form)}</span>` : ""}</header>
           ${pitch}
           <button type="button" onclick="saveLineupImage(${jsArg(m.id)}, '${side}')" class="w-full min-h-[46px] mt-3 btn-nz-outline text-sm">${tr("حفظ التشكيلة كصورة", "Save lineup as image")}</button>
           ${subs.length ? `<h5>${tr("البدلاء", "Substitutes")}</h5><div class="lu-subs">${subs.map(row).join("")}</div>` : ""}
         </section>`;
       };
-      return `<div class="max-w-5xl mx-auto ittihad-card p-4 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${Object.keys(pm).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}${rated ? `<br>${tr("تقييم الطواحين: نصفه من تقييم المصدر، ونصفه محسوب من أرقام اللاعب في المباراة", "Najd Zulfi rating: half from the data source, half computed from the player's match numbers")}` : ""}</span>` : ""}</h3><div class="lu-grid">${sides.map(team).join("")}</div></div>`;
+      return `<div class="max-w-5xl mx-auto ittihad-card p-4 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${both ? `<span class="lu-kind" role="group">${[["", "المعتمدة", "Confirmed"], ["exp:" + m.id, "المتوقعة", "Expected"]].map(([k, a, e]) => `<button type="button" aria-pressed="${(k !== "") === onlyExp}" onclick="state.lineupKind='${escAttr(k)}'; render()">${tr(a, e)}</button>`).join("")}</span>` : ""}${Object.keys(pm).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}${rated ? `<br>${tr("تقييم الطواحين: نصفه من تقييم المصدر، ونصفه محسوب من أرقام اللاعب في المباراة", "Najd Zulfi rating: half from the data source, half computed from the player's match numbers")}` : ""}</span>` : ""}</h3><div class="lu-grid">${sides.map(team).join("")}</div></div>`;
     }
     function matchSquad(m, side) {
       const lu = shownLineups(m) || {}, stats = matchPlayers(m);
@@ -4040,7 +4062,9 @@ footer{background:var(--m-bg)!important}
         { label: tr("الجداول", "Standings"), target: "matches:standings", active: state.view === "matches" && state.matchesTab === "standings" },
         { label: tr("الإحصائيات", "Stats"), target: "team-stats", active: ["stats", "team-stats"].includes(state.view) },
         { label: tr("الفريق", "Squad"), target: "team", active: state.view === "team" || state.view === "player-detail" },
+        { label: tr("فرق الزلفي", "All teams"), target: "teams", active: state.view === "teams" },
         { label: tr("الإصابات والغيابات", "Absences"), target: "absences", active: state.view === "absences" },
+        { label: tr("الحكام", "Referees"), target: "referees", active: state.view === "referees" },
         { label: tr("الأخبار", "News"), target: "news", active: state.view === "news" || state.view === "article-detail" },
         { label: tr("مقالات الطواحين", "Articles"), target: "articles", active: state.view === "articles" || state.view === "story-detail" },
         { label: tr("برامج الطواحين", "Shows"), target: "videos", active: state.view === "videos" },
@@ -4062,8 +4086,10 @@ footer{background:var(--m-bg)!important}
       { label: "النتائج", en: "Results", target: "matches:results", highlight: false },
       { label: "جدول الترتيب", en: "Standings", target: "matches:standings", highlight: false },
       { label: "الفريق الأول", en: "First Team", target: "team", highlight: false },
+      { label: "فرق الزلفي", en: "All Teams", target: "teams", highlight: false },
       { label: "الإحصائيات", en: "Stats", target: "team-stats", highlight: false },
       { label: "الإصابات والغيابات", en: "Injuries & Absences", target: "absences", highlight: false },
+      { label: "حكام مباريات الزلفي", en: "Referees", target: "referees", highlight: false },
       { label: "الأخبار", en: "News", target: "news", highlight: false },
       { label: "مقالات الطواحين", en: "Articles", target: "articles", highlight: false },
       { label: "برامج الطواحين", en: "Najd Zulfi Shows", target: "videos", highlight: false },
@@ -5496,7 +5522,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=30"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=31"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -5816,7 +5842,7 @@ footer{background:var(--m-bg)!important}
     function renderAdminPageBody(page, settingsHTML) {
       if (page === "home") return renderAdminHome();
       if (page === "news") return renderAdminNews();
-      if (page === "lineup") return window.nzLineupAdmin ? nzLineupAdmin.view() : loadPart("lineupAdminJs", "/assets/js/lineup-admin.js?v=1");
+      if (page === "lineup") return window.nzLineupAdmin ? nzLineupAdmin.view() : loadPart("lineupAdminJs", "/assets/js/lineup-admin.js?v=2");
       if (page === "videos") return renderAdminVideos();
       if (page === "players") return renderAdminPlayers();
       if (page === "images") return renderAdminImages();
@@ -6440,7 +6466,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=30");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=31");
 
     // يرجع كل قسم لآخر صفحة فُتحت فيه
     function openDbTab(tab, group) { state.dbLast = { ...(state.dbLast || {}), [group]: tab }; state.dbTab = tab; render(); }
@@ -6469,7 +6495,7 @@ footer{background:var(--m-bg)!important}
 
       let body = "";
       if (["pstats", "articles", "clubs", "compare", "tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year", "month"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=3") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=2") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=2") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=4") : state.dbTab === "month" && !window.nzMonth ? loadPart("monthJs", "/assets/js/month.js?v=1") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=4") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=3") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=2") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=5") : state.dbTab === "month" && !window.nzMonth ? loadPart("monthJs", "/assets/js/month.js?v=1") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
@@ -6815,7 +6841,8 @@ footer{background:var(--m-bg)!important}
         else if (state.view === "article-detail") root.innerHTML = renderArticleDetailView();
         else if (state.view === "team") root.innerHTML = renderTeamView();
         else if (["stats", "team-stats"].includes(state.view)) root.innerHTML = renderStatsView();
-        else if (state.view === "absences") root.innerHTML = window.nzAbsencesPage ? nzAbsencesPage.view() : loadPart("absencesPageJs", "/assets/js/absences-page.js?v=2");
+        else if (state.view === "absences") root.innerHTML = window.nzAbsencesPage ? nzAbsencesPage.view() : loadPart("absencesPageJs", "/assets/js/absences-page.js?v=3");
+        else if (state.view === "teams" || state.view === "referees") root.innerHTML = window.nzTeams ? nzTeams.view() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=1");
         else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
         else if (state.view === "club") root.innerHTML = renderClubView();
         else if (state.view === "contact") root.innerHTML = renderContactView();

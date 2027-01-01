@@ -34,6 +34,7 @@ from names_ar import known_words, transliterate, update_names  # noqa: E402
 from league_clubs import update_clubs
 from league_goals import update_goals
 from league_extra import update_coach_seasons, update_league  # noqa: E402
+from club_teams import safe_update
 from league_people import small_squad_photos, update_people  # noqa: E402
 from player_career import fill_careers  # noqa: E402
 from ratings import match_ratings  # noqa: E402
@@ -961,6 +962,7 @@ def main():
     fix_videos(data)
     pull_clips(data, fetch_text, cover_image)
     update_names(data, fetch_text, parse_ar_date)
+    safe_update(DATA_PATH.parent / "assets" / "ext", SAFF_API, fetch_text, fetch_image, build_logos(data))
     externalize_images(data)
     localize_images(data)
 
