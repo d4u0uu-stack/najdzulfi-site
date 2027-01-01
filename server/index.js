@@ -121,6 +121,23 @@ const GH_ROUTES = {
 const SYNC_PARTS = ["full", "players", "standings", "stats", "videos"];
 const MAX_PUBLISH_BYTES = 30_000_000;
 
+// ملف النشر قبل ما يروح لـGitHub: على main فقط، وكامل من أوله لآخره، وفيه أقسام الموقع الأساسية.
+// نفحص شكل الملف بدون قراءته كله، لأن قراءته كاملة تتجاوز وقت المعالج في الخطة المجانية
+const NEED_LISTS = ["hubCards", "fixtures", "results", "standings", "news", "players", "videos", "navItems"], NEED_OBJECTS = ["siteConfig", "nextMatch"];
+function publishProblem(bytes) {
+  const text = new TextDecoder("latin1").decode(bytes);
+  const head = /^\{"message":"[\w .-]{1,80}","content":"/.exec(text.slice(0, 200)), tail = /","branch":"main"(?:,"sha":"[0-9a-f]{40}")?\}$/.exec(text.slice(-120));
+  if (!head || !tail) return "shape";
+  const content = text.slice(head[0].length, text.length - tail[0].length);
+  let data;
+  try { data = atob(content); } catch { return "base64"; }
+  // المسافتان في أول السطر تعني قسماً رئيسياً، والسطر الجديد داخل النصوص ينكتب \n فما يختلط معها
+  if (!data.startsWith("{\n  \"") || !data.endsWith("\n}")) return "incomplete";
+  const miss = NEED_LISTS.filter(k => !data.includes(`\n  "${k}": [`)).concat(NEED_OBJECTS.filter(k => !data.includes(`\n  "${k}": {`)));
+  if (miss.length) return "missing " + miss.join(", ");
+  return data.includes('\n  "players": []') ? "players empty" : "";
+}
+
 async function callGitHub(route, request, token) {
   const [method, path, accept] = GH_ROUTES[route];
   const headers = { "Authorization": "Bearer " + token, "Accept": accept, "User-Agent": "najdzulfi-site" };
@@ -135,6 +152,8 @@ async function callGitHub(route, request, token) {
   } else if (method === "PUT") {
     body = await request.arrayBuffer();
     if (body.byteLength > MAX_PUBLISH_BYTES) return json({ message: "too large" }, 413);
+    const problem = publishProblem(body);
+    if (problem) return json({ message: "ملف النشر ناقص أو خربان، وما تغيّر شي في الموقع (" + problem + ")" }, 422);
   }
   if (body) headers["Content-Type"] = "application/json";
   const res = await fetch(REPO_API + path, { method, headers, body });
