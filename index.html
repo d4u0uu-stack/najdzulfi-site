@@ -6030,76 +6030,16 @@ footer{background:var(--m-bg)!important}
     // =========================================================================
     // PRIVATE HIDDEN DATABASE & CONTENT STUDIO (#/db)
     // =========================================================================
-    const SEC_CUSTOM_HASH_KEY = "nz_sec_custom_hash_v2";
     const SEC_SESSION_KEY = "nz_sec_session_v2";
-    const SEC_LOCK_KEY = "nz_sec_lock_v2";
     const DB_LOCAL_KEY = "nz_private_db_data_v1";
     const SEC_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
     const ADMIN_SESSION_KEY = "nz_admin_session";
-    const SEC_MAX_ATTEMPTS = 5;
-    const SEC_LOCKOUT_MS = 5 * 60 * 1000;
-    const SEC_DEFAULT_SALT = "aa1a98d50a51d08f2dd354722bfcee7b";
-    const SEC_DEFAULT_ITER = 100000;
-    const SEC_DEFAULT_HASH = "302332612b1d052edf6d8224b4db161f5e8f17e441b86f352b5a23a156492c7a";
 
     function sanitizeUrl(url) {
       const s = String(url || "").trim();
       if (!s) return "";
       if (/^(https?:\/\/|\/|#|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(s)) return s;
       return "";
-    }
-    function _hexToBytes(hex) {
-      const out = new Uint8Array(hex.length / 2);
-      for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-      return out;
-    }
-    function _bytesToHex(buf) {
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-    function _randSaltHex() {
-      const arr = new Uint8Array(16);
-      if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(arr);
-      else for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
-      return _bytesToHex(arr);
-    }
-    async function hashPinPBKDF2(pin, saltHex, iterations) {
-      const enc = new TextEncoder();
-      const keyMat = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
-      const bits = await crypto.subtle.deriveBits(
-        { name: "PBKDF2", salt: _hexToBytes(saltHex), iterations: iterations, hash: "SHA-256" },
-        keyMat, 256
-      );
-      return _bytesToHex(bits);
-    }
-    function getStoredAuthRecord() {
-      try {
-        const raw = localStorage.getItem(SEC_CUSTOM_HASH_KEY);
-        if (raw) {
-          const obj = JSON.parse(raw);
-          if (obj && obj.salt && obj.hash && obj.iter) return obj;
-        }
-      } catch (e) {}
-      return { salt: SEC_DEFAULT_SALT, iter: SEC_DEFAULT_ITER, hash: SEC_DEFAULT_HASH };
-    }
-    function getLockState() {
-      try {
-        const obj = JSON.parse(localStorage.getItem(SEC_LOCK_KEY) || "{}");
-        if (obj.until && Date.now() >= obj.until) {
-          localStorage.removeItem(SEC_LOCK_KEY);
-          return { fails: 0, until: 0 };
-        }
-        return { fails: Number(obj.fails || 0), until: Number(obj.until || 0) };
-      } catch (e) { return { fails: 0, until: 0 }; }
-    }
-    function recordAuthFailure() {
-      const st = getLockState();
-      const fails = st.fails + 1;
-      const until = fails >= SEC_MAX_ATTEMPTS ? (Date.now() + SEC_LOCKOUT_MS) : 0;
-      try { localStorage.setItem(SEC_LOCK_KEY, JSON.stringify({ fails, until })); } catch (e) {}
-      return { fails, until };
-    }
-    function clearAuthFailures() {
-      try { localStorage.removeItem(SEC_LOCK_KEY); } catch (e) {}
     }
     function sessionFresh() {
       try { return Date.now() - Number(localStorage.getItem(SEC_SESSION_KEY) || 0) < SEC_SESSION_TTL_MS; } catch (e) { return false; }
@@ -6115,6 +6055,7 @@ footer{background:var(--m-bg)!important}
         localStorage.setItem(SEC_SESSION_KEY, String(Date.now()));
         if (session) localStorage.setItem(ADMIN_SESSION_KEY, session);
         else localStorage.removeItem(ADMIN_SESSION_KEY);
+        ["nz_sec_custom_hash_v2", "nz_sec_lock_v2"].forEach(k => localStorage.removeItem(k)); // بقايا الفحص المحلي القديم
       } catch (e) {}
     }
     function isPanelUnlocked() {
@@ -6126,23 +6067,17 @@ footer{background:var(--m-bg)!important}
     }
     function isDbUnlocked() { return isPanelUnlocked(); }
     async function verifyAndUnlockPanel(inputId, successMsg) {
-      const ls = getLockState();
-      if (ls.until && Date.now() < ls.until) {
-        const secs = Math.ceil((ls.until - Date.now()) / 1000);
-        showToast("تم قفل الدخول مؤقتاً للحماية — حاول بعد " + secs + " ثانية");
-        return;
-      }
       const inp = document.getElementById(inputId);
       const val = inp ? inp.value.trim() : "";
       if (!val) { showToast("أدخل رمز الدخول"); return; }
-      if (typeof crypto === "undefined" || !crypto.subtle) {
-        showToast("المتصفح لا يدعم التشفير الآمن — افتح الموقع عبر HTTPS");
+      if (!window.isSecureContext) {
+        showToast("افتح الموقع برابط https أول، ثم أدخل الرمز");
         return;
       }
       const btn = document.getElementById(inputId + "Btn");
       if (btn) btn.disabled = true;
       try {
-        // الخادم هو من يتحقق من الرمز. الفحص المحلي القديم يعمل فقط إلى أن يُعيَّن رمز جديد
+        // الخادم وحده يتحقق من الرمز
         let server;
         try { server = await siteApi("login", { method: "POST", body: { code: val } }); } catch (e) { showToast("تعذر الاتصال — تأكد من النت وحاول مرة ثانية"); return; }
         if (server.ok && server.data.session) {
@@ -6154,20 +6089,7 @@ footer{background:var(--m-bg)!important}
         }
         if (server.status === 401) { showToast("رمز الدخول غير صحيح"); return; }
         if (server.status === 429) { showToast("محاولات كثيرة — حاول بعد ربع ساعة"); return; }
-        if (![404, 405, 409, 501].includes(server.status)) { showToast("تعذر التحقق حالياً — حاول بعد شوي"); return; }
-        const rec = getStoredAuthRecord();
-        const derived = await hashPinPBKDF2(val, rec.salt, rec.iter);
-        if (derived.length === rec.hash.length && derived === rec.hash) {
-          clearAuthFailures();
-          openPanelSession("");
-          if (inp) inp.value = "";
-          showToast(successMsg || "تم التحقق بنجاح");
-          render();
-        } else {
-          const r = recordAuthFailure();
-          if (r.until) showToast("تم قفل الدخول 5 دقائق بعد 5 محاولات خاطئة");
-          else showToast("رمز الدخول غير صحيح — متبقي " + (SEC_MAX_ATTEMPTS - r.fails) + " محاولات");
-        }
+        showToast(server.status === 409 ? "ما فيه رمز دخول محفوظ في الموقع" : "تعذر التحقق حالياً — حاول بعد شوي");
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -6200,15 +6122,12 @@ footer{background:var(--m-bg)!important}
       }
     }
     function renderLockedGateHTML(title, subtitle, inputId, fnName) {
-      const ls = getLockState();
-      const lockedSecs = (ls.until && Date.now() < ls.until) ? Math.ceil((ls.until - Date.now()) / 1000) : 0;
       return `
         <section class="min-h-[75vh] flex items-center justify-center px-4 py-12" dir="rtl" lang="ar">
           <div class="w-full max-w-md ittihad-card p-7 sm:p-9 text-center space-y-5">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E85F12]/15 border border-[#E85F12]/40 flex items-center justify-center text-[#E85F12] text-2xl font-black">🔒</div>
             <h1 class="text-2xl font-black text-white">${title}</h1>
             <p class="text-xs text-[#9CA3AF] leading-relaxed">${subtitle}</p>
-            ${lockedSecs > 0 ? `<div class="text-xs font-black text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg p-3">تم قفل الدخول مؤقتاً للحماية — حاول بعد ${lockedSecs} ثانية</div>` : ''}
             <input id="${inputId}" type="password" autocomplete="current-password" placeholder="أدخل رمز الدخول السري" onkeydown="if(event.key==='Enter') ${fnName}();" class="w-full bg-[#0B0B0B] border border-[#333] focus:border-[#E85F12] rounded-lg px-4 py-3 text-center text-white font-black tracking-widest outline-none" />
             <button id="${inputId}Btn" type="button" onclick="${fnName}()" class="w-full btn-nz-solid py-3 text-sm font-black">تحقق ودخول</button>
             <button type="button" onclick="navigate('home')" class="text-xs text-[#9CA3AF] hover:text-white">العودة للموقع العام</button>
