@@ -19739,7 +19739,8 @@
       ],
       "trophies": [],
       "minutes": 27,
-      "minutesFromMatches": true
+      "minutesFromMatches": true,
+      "fotmobId": 2526399
     },
     {
       "id": "p365-201843",
@@ -22967,7 +22968,7 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798779192532,
+  "_updatedAt": 1798790883308,
   "_adminAt": 1798757454999,
   "squadSeen": [
     "1042272",
@@ -22991,6 +22992,7 @@
     "2354868",
     "2510017",
     "2510026",
+    "2526399",
     "535059",
     "618573",
     "660215",
