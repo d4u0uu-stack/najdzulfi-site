@@ -21157,7 +21157,13 @@
     "ثلاثة أهداف أو أكثر": "Three goals or more",
     "الأحساء.. حكاية واحةٍ عريقة، احتضنتها الأرض وحفظها التاريخ": "Al-Ahsa.. the story of an ancient oasis, embraced by the land and preserved by history",
     "مارلون": "Marlon",
-    "إجناسيو": "Ignacio"
+    "إجناسيو": "Ignacio",
+    "غياب لاعبي الزلفي عن فريق الجولة السابعة عشرة من دوري الأولى": "Al-Zulfi players absent from the First Division League Team of the Week for Round 17",
+    "خلو تشكيلة فريق الجولة السابعة عشرة من دوري الأولى من أي لاعب يمثل نادي الزلفي.": "The First Division League Team of the Week for Round 17 features no players representing Al-Zulfi Club.",
+    "شهد اختيار فريق الجولة السابعة عشرة من دوري الأولى عدم تواجد أي لاعب من نادي الزلفي ضمن التشكيلة المختارة.": "The selection for the First Division League Team of the Week for Round 17 saw no players from Al-Zulfi Club included in the lineup.",
+    "ماجد مدني يغادر نادي الزلفي": "Majed Madani leaves Al-Zulfi Club",
+    "إعلان رسمي عن خروج ماجد مدني من نادي الزلفي.": "Official announcement regarding Majed Madani's departure from Al-Zulfi Club.",
+    "أعلن نادي الزلفي رسمياً عن خروج ماجد مدني من أسوار النادي.": "Al-Zulfi Club has officially announced the departure of Majed Madani."
   },
   "videoSections": [
     "#ماقبل_الـ90",
@@ -21844,7 +21850,8 @@
           "o1": "لا توجد أهداف",
           "o2": "هدف واحد",
           "o3": "هدفان",
-          "o4": "ثلاثة أهداف أو أكثر", "answer": "1"
+          "o4": "ثلاثة أهداف أو أكثر",
+          "answer": "1"
         },
         "answers": {
           "pp-6": "1",
@@ -65446,8 +65453,8 @@
     ]
   },
   "playerAppsThrough": "2026-12-30",
-  "_updatedAt": 1798842607667,
-  "_adminAt": 1798842607667,
+  "_updatedAt": 1798842686277,
+  "_adminAt": 1798842686277,
   "manualLineups": {
     "r365-4908539": {
       "home_": "العدالة",
