@@ -63,35 +63,130 @@ export async function sendPush(sub, auth, text, { ttl, urgent, topic }) {
 export const TOPICS = { news: 1, goals: 2, match: 4 };
 export const maskOf = (list) => Array.isArray(list) ? list.reduce((m, t) => m | (TOPICS[t] || 0), 0) : 0;
 
-// ---- أحداث المباراة: نقارن اللقطة الجديدة بآخر حالة أرسلنا عنها
+// ---- أحداث المباراة: من مصدرين، قراءة المصدر كل دقيقة، وضغطة المشرف من اللوحة. والحالة وحدة، فالحدث ينرسل مرة
+// z أهداف الزلفي، o أهداف الخصم، zs وos آخر رقم أكده المصدر، tz وto آخر رقم أعلناه، said الأحداث اللي انرسلت
 const Z = "الزلفي";
-export function liveEvents(old, snap, plan) {
-  const home = plan.home === Z, mine = home ? snap.hs : snap.as, side = home ? "home" : "away", out = [];
-  const score = `${plan.home} ${snap.hs} - ${snap.as} ${plan.away}`, opp = home ? plan.away : plan.home, on = ["1H", "HT", "2H"].includes(snap.phase);
+const LAG = 6 * 60_000, AGAIN = 4 * 60_000;
+const sides = (plan, z, o) => plan.home === Z ? [z, o] : [o, z];
+const scoreOf = (plan, st) => { const [h, a] = sides(plan, st.z, st.o); return `${plan.home} ${h} - ${a} ${plan.away}`; };
+const rival = (plan) => plan.home === Z ? plan.away : plan.home;
+const startMsg = (plan) => ({ mark: "start", topic: "match", title: "بدأت المباراة", body: `${plan.home} ضد ${plan.away}، تابعها في الموقع.`, tag: "match" });
+const goalMsg = (plan, st, more) => ({ mark: "goal", topic: "goals", title: "هدف للزلفي ⚽️", body: [scoreOf(plan, st), more].filter(Boolean).join("\n"), tag: "goal" });
+const voidMsg = (plan, st) => ({ mark: "void", topic: "goals", title: "ألغي هدف الزلفي", body: `النتيجة الآن: ${scoreOf(plan, st)}`, tag: "goal" });
+const endMsg = (plan, st) => ({ mark: "end", topic: "match", title: st.z > st.o ? "فاز الزلفي" : st.z < st.o ? `انتهت المباراة بفوز ${rival(plan)}` : "انتهت المباراة بالتعادل", body: scoreOf(plan, st), tag: "match" });
+const oppMsg = (plan, st, more) => ({ mark: "opp", topic: "goals", title: `هدف لفريق ${rival(plan)}`, body: [scoreOf(plan, st), more].filter(Boolean).join("\n"), tag: "goal" });
+const voidoMsg = (plan, st) => ({ mark: "voido", topic: "goals", title: `ألغي هدف ${rival(plan)}`, body: `النتيجة الآن: ${scoreOf(plan, st)}`, tag: "goal" });
+const halfMsg = (plan, st, mark) => ({ mark, topic: "match", title: mark === "ht" ? "نهاية الشوط الأول" : "بداية الشوط الثاني", body: scoreOf(plan, st), tag: "match" });
+// البطاقات: yz صفراء للزلفي، yo صفراء للخصم، rz وro الحمراء
+const CARDS = { yz: ["yellow", 1], yo: ["yellow", 0], rz: ["red", 1], ro: ["red", 0] };
+const cardMsg = (plan, st, k, who) => { const [type, mine] = CARDS[k]; return { card: k, topic: "match", title: `${type === "red" ? "🟥 بطاقة حمراء" : "🟨 بطاقة صفراء"} ${mine ? "للزلفي" : `لفريق ${rival(plan)}`}`, body: [who, scoreOf(plan, st)].filter(Boolean).join("\n"), tag: `card-${k}-${st.c[k].n}` }; };
+const countCards = (snap, plan) => { const zs = plan.home === Z ? "home" : "away", out = {}; for (const [k, [type, mine]] of Object.entries(CARDS)) out[k] = (snap.events || []).filter(e => e.type === type && (e.side === zs) === Boolean(mine)); return out; };
+const CARD_LAG = 12 * 60_000;
+const fill = (st) => ({ ...st, o: st.o ?? 0, zs: st.zs ?? st.z, os: st.os ?? st.o ?? 0, tz: st.tz ?? st.z, to: st.to ?? st.o ?? 0, said: { ...(st.said || {}) }, c: Object.fromEntries(Object.keys(CARDS).map(k => [k, { n: 0, ...((st.c || {})[k] || {}) }])) });
+
+// نكتب في الحالة وش انرسل فعلًا، لأن التلقائي ممكن يكون مقفول
+export function markSaid(st, m, now) {
+  if (m.mark === "goal" || m.mark === "void") { st.tz = st.z; st.zAgo = m.mark === "goal" ? now : 0; }
+  else if (m.mark === "opp" || m.mark === "voido") { st.to = st.o; st.oAgo = m.mark === "opp" ? now : 0; }
+  else if (m.card) st.c[m.card] = { ...st.c[m.card], ago: now };
+  else if (m.mark) st.said = { ...st.said, [m.mark]: 1 };
+  return st;
+}
+
+export function liveEvents(old, snap, plan, now = Date.now()) {
+  const home = plan.home === Z, mine = home ? snap.hs : snap.as, theirs = home ? snap.as : snap.hs, out = [], on = ["1H", "HT", "2H"].includes(snap.phase);
   if (snap.phase === "off") return { st: old, out };
   // أول قراءة للمباراة وهي شغالة أو منتهية: نبدأ من وضعها الحالي بدون إشعارات عن اللي فات
-  if (!old || old.match !== plan.id) return { st: { match: plan.id, z: snap.phase === "pre" ? 0 : mine, low: 0, start: snap.phase !== "pre", end: snap.phase === "FT" }, out };
-  const st = { ...old };
+  if (!old || old.match !== plan.id) { const z = snap.phase === "pre" ? 0 : mine, o = snap.phase === "pre" ? 0 : theirs; const st = fill({ match: plan.id, z, o, low: 0, start: snap.phase !== "pre", ht: ["HT", "2H", "FT"].includes(snap.phase), sh: ["2H", "FT"].includes(snap.phase), end: snap.phase === "FT", xi: snap.phase !== "pre", c: Object.fromEntries(Object.entries(countCards(snap, plan)).map(([k, l]) => [k, { n: l.length }])) }); return snap.phase === "pre" ? liveEvents(st, snap, plan, now) : { st, out }; }
+  const st = fill({ ...old, o: old.o ?? (snap.phase === "pre" ? 0 : theirs) });
+  // التشكيلة الرسمية قبل المباراة: 11 للزلفي
+  if (!st.xi && snap.phase === "pre" && plan.ko - now < 100 * 60_000 && (((snap.xi || {})[home ? "home" : "away"]) || []).length === 11) { st.xi = true; out.push({ mark: "xi", topic: "match", title: "تشكيلة الزلفي", body: `نزلت تشكيلة مباراة ${plan.home} ضد ${plan.away}.`, tag: "match" }); }
   if (!st.start && snap.phase !== "pre") {
     st.start = true;
-    if (snap.phase === "1H" && snap.min <= 15) out.push({ topic: "match", title: "بدأت المباراة", body: `${plan.home} ضد ${plan.away}، تابعها في الموقع.`, tag: "match" });
+    if (snap.phase === "1H" && snap.min <= 15) out.push(startMsg(plan));
   }
-  if (mine > st.z && snap.phase !== "pre") {
-    const goals = (snap.events || []).filter(e => e.type === "goal" && e.side === side), last = goals.length === mine ? goals[goals.length - 1] : null;
-    const who = last && last.note !== "own" && (plan.who || {})[last.id], min = last && /^\d+(\+\d+)?$/.test(last.min) ? `الدقيقة ${last.min}` : "";
-    out.push({ topic: "goals", title: "هدف للزلفي ⚽️", body: [score, [who, min].filter(Boolean).join("، ")].filter(Boolean).join("\n"), tag: "goal" });
-    st.z = mine; st.low = 0;
-  } else if (mine < st.z) {
-    // نتيجة أقل: إما هدف ملغي أو قراءة قديمة من المصدر، فننتظر ثلاث قراءات قبل التصحيح
+  // المسجل والدقيقة، إذا كانت أحداث المصدر مطابقة للنتيجة
+  const detail = (k, n) => {
+    const goals = (snap.events || []).filter(e => e.type === "goal" && (e.side === (home ? "home" : "away")) === (k === "z")), last = goals.length === n ? goals[n - 1] : null;
+    if (!last) return "";
+    return [k === "z" && last.note !== "own" && (plan.who || {})[last.id], last.note === "own" ? "هدف عكسي" : last.note === "pen" ? "من ضربة جزاء" : "", /^\d+(\+\d+)?$/.test(last.min) ? `الدقيقة ${last.min}` : ""].filter(Boolean).join("، ");
+  };
+  // هدف ألغاه المشرف والمصدر لسا يعرضه: ما نعلنه من جديد
+  if (st.no && ((!st.no.until && mine <= st.z) || (st.no.until && now > st.no.until) || mine > st.no.v)) delete st.no;
+  if (snap.phase !== "pre") {
+    if (theirs > st.o && !(st.noo && theirs <= st.noo.v && (!st.noo.until || now < st.noo.until))) { st.o = theirs; st.os = theirs; st.oAt = now; delete st.noo; out.push(oppMsg(plan, st, detail("o", theirs))); }
+    else if (theirs === st.o) { st.os = theirs; st.olow = 0; if (st.noo && !st.noo.until) delete st.noo; }
+    else if (theirs < st.o && st.os >= st.o) { st.olow = (st.olow || 0) + 1; if (st.olow >= 3) { const told = st.to > theirs; st.o = st.os = theirs; st.olow = 0; if (on && told) out.push(voidoMsg(plan, st)); } }
+  }
+  if (mine > st.z && snap.phase !== "pre" && !st.no) {
+    st.z = st.zs = mine; st.zAt = now; st.low = 0;
+    out.push(goalMsg(plan, st, detail("z", mine)));
+  } else if (mine === st.z) { st.zs = mine; st.low = 0; }
+  else if (mine < st.z && st.zs >= st.z) {
+    // نتيجة أقل: إما هدف ملغي أو قراءة قديمة من المصدر، فننتظر ثلاث قراءات قبل التصحيح.
+    // ولو المصدر ما وصله الهدف أصلًا (أعلنه المشرف قبله) ما نلغي شي
     st.low = (st.low || 0) + 1;
-    if (st.low >= 3) { st.z = mine; st.low = 0; if (on) out.push({ topic: "goals", title: "ألغي هدف الزلفي", body: `النتيجة الآن: ${score}`, tag: "goal" }); }
-  } else st.low = 0;
+    if (st.low >= 3) { const told = st.tz > mine; st.z = st.zs = mine; st.low = 0; if (on && told) out.push(voidMsg(plan, st)); }
+  }
+  // البطاقات: نعد اللي في المصدر، والزايد عن اللي أعلناه جديد
+  if (snap.phase !== "pre") for (const [k, list] of Object.entries(countCards(snap, plan))) {
+    const c = st.c[k];
+    if (list.length > c.n) for (const e of list.slice(c.n)) { c.n++; c.at = now; out.push(cardMsg(plan, st, k, [CARDS[k][1] ? (plan.who || {})[e.id] : "", /^\d+(\+\d+)?$/.test(e.min) ? `الدقيقة ${e.min}` : ""].filter(Boolean).join("، "))); }
+    else if (list.length < c.n && now - (c.ago || c.at || 0) > CARD_LAG) c.n = list.length; // ضغطة بالغلط أو بطاقة ألغيت
+  }
+  if (snap.phase === "HT" && !st.ht) { st.ht = true; out.push(halfMsg(plan, st, "ht")); }
+  if (snap.phase === "2H" && !st.sh) { st.ht = st.sh = true; if (snap.min <= 60) out.push(halfMsg(plan, st, "sh")); }
   if (snap.phase === "FT" && !st.end) {
-    st.end = true;
-    const theirs = home ? snap.as : snap.hs;
-    out.push({ topic: "match", title: mine > theirs ? "فاز الزلفي" : mine < theirs ? `انتهت المباراة بفوز ${opp}` : "انتهت المباراة بالتعادل", body: score, tag: "match" });
+    st.end = true; st.z = mine; st.o = theirs;
+    out.push(endMsg(plan, st));
   }
   return { st, out };
+}
+
+// ضغطة المشرف: الإشعار يطلع فورًا، والمصدر إذا وصله الحدث بعدها ما يعيده
+export const HAND = ["start", "goal", "opp", "void", "voido", "ht", "sh", "yz", "yo", "rz", "ro", "pen", "peno", "miss", "misso", "end"];
+export function handEvent(old, plan, kind, { who = "", force = false } = {}, now = Date.now()) {
+  const st = fill(old && old.match === plan.id ? { ...old } : { match: plan.id, z: 0, o: 0, low: 0, start: false, end: false }), opp = rival(plan), body = () => [who, scoreOf(plan, st)].filter(Boolean).join("\n");
+  const done = (m) => { st.hand = 1; markSaid(st, m, now); return { st, out: [m] }; };
+  if (kind === "goal") {
+    if (!force && st.zAgo && now - st.zAgo < AGAIN) return { error: "recent", ago: now - st.zAgo };
+    // المصدر سبقنا بنفس الهدف وما انرسل عنه إشعار: نعلنه بدون ما نزيد النتيجة
+    if (!(st.tz < st.z && now - (st.zAt || 0) < LAG)) st.z++;
+    st.low = 0; st.start = true; delete st.no;
+    return done(goalMsg(plan, st, who));
+  }
+  if (kind === "opp") {
+    if (!force && st.oAgo && now - st.oAgo < AGAIN) return { error: "recent", ago: now - st.oAgo };
+    if (!(st.to < st.o && now - (st.oAt || 0) < LAG)) st.o++;
+    st.start = true; delete st.noo;
+    return done(oppMsg(plan, st));
+  }
+  if (kind === "void" || kind === "voido") {
+    const mine = kind === "void", k = mine ? "z" : "o", src = mine ? "zs" : "os";
+    if (!st[k]) return { error: "none" };
+    st[mine ? "no" : "noo"] = { v: st[k], ...(st[src] >= st[k] ? {} : { until: now + LAG }) };
+    st[k]--; st[src] = Math.min(st[src], st[k]); st.low = 0;
+    return done(mine ? voidMsg(plan, st) : voidoMsg(plan, st));
+  }
+  if (CARDS[kind]) {
+    const c = st.c[kind];
+    if (!force && c.ago && now - c.ago < AGAIN) return { error: "recent", ago: now - c.ago };
+    // المصدر سبقنا بنفس البطاقة وما انرسلت
+    if (!(c.at && now - c.at < LAG && (c.ago || 0) < c.at)) c.n++;
+    return done(cardMsg(plan, st, kind, CARDS[kind][1] ? who : ""));
+  }
+  if (["pen", "peno", "miss", "misso"].includes(kind)) {
+    const mine = kind === "pen" || kind === "miss", lost = kind.startsWith("miss");
+    return done({ topic: "match", title: lost ? (mine ? "ضاعت ضربة جزاء الزلفي" : `ضاعت ضربة جزاء ${opp}`) : mine ? "ضربة جزاء للزلفي" : `ضربة جزاء لفريق ${opp}`, body: mine && lost ? body() : scoreOf(plan, st), tag: "pen" });
+  }
+  if (!["start", "ht", "sh", "end"].includes(kind)) return { error: "invalid" };
+  if (st.said[kind]) return { error: "said" };
+  st.start = true;
+  if (kind === "start") return done(startMsg(plan));
+  if (kind === "ht" || kind === "sh") st.ht = true;
+  if (kind === "sh") st.sh = true;
+  if (kind === "end") { st.end = true; return done(endMsg(plan, st)); }
+  return done(halfMsg(plan, st, kind));
 }
 
 // ---- الأخبار الجديدة: أي خبر ما شفناه من قبل

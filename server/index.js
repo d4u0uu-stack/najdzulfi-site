@@ -2,7 +2,7 @@
 // الملفات الثابتة تقدمها Cloudflare مباشرة، ولا يصل هنا إلا ما لا يطابق ملفاً.
 import { DurableObject } from "cloudflare:workers";
 import { everyMin, marksFor, readMatch, snapshot } from "./live.js";
-import { TOPICS, freshNews, goodSub, liveEvents, maskOf, newVapid, sendPush, vapidHeader } from "./push.js";
+import { HAND, TOPICS, freshNews, goodSub, handEvent, liveEvents, markSaid, maskOf, newVapid, sendPush, vapidHeader } from "./push.js";
 
 const REPO_API = "https://api.github.com/repos/d4u0uu-stack/najdzulfi-site";
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -278,6 +278,8 @@ export class SiteStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS live (match TEXT NOT NULL, mark TEXT NOT NULL, at INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (match, mark)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS push (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, topics INTEGER NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS push_job (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, mask INTEGER NOT NULL, data TEXT NOT NULL, upto INTEGER NOT NULL, last INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS vote (match TEXT NOT NULL, who TEXT NOT NULL, pick INTEGER NOT NULL, PRIMARY KEY (match, who)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS vote_sum (match TEXT NOT NULL, pick INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (match, pick)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS visitor (id TEXT PRIMARY KEY, first TEXT NOT NULL) WITHOUT ROWID;
     `);
   }
@@ -365,6 +367,7 @@ export class SiteStore extends DurableObject {
     if (busy || (old && now - old.seen < 20 * MINUTE)) return old;
     const res = await this.env.ASSETS.fetch(new Request("https://site/data.json"));
     const data = res.ok ? await res.json() : {}, n = data.nextMatch || {}, ko = Date.parse(n.targetIso), id = String(n.fotmobId || "");
+    if (n.home && n.away && !isNaN(ko)) this.saveConfig("vote_match", { id: /^\d+$/.test(id) ? id : `${n.home}|${n.away}`, home: n.home, away: n.away, ko });
     // نفس المباراة بنفس الموعد: نكمل عليها، ولو تأجلت نبدأ من جديد
     const plan = !/^\d+$/.test(id) || isNaN(ko) ? { ...(old || { id: "", ko: 0, done: true }), seen: now }
       : old && old.id === id && old.ko === ko ? { ...old, seen: now } : { id, ko, home: n.home, away: n.away, seen: now };
@@ -412,7 +415,9 @@ export class SiteStore extends DurableObject {
   liveNow() {
     const plan = this.readConfig("live_plan") || {}, row = plan.id && this.sql.exec("SELECT data FROM live WHERE match = ? AND mark = 'now'", plan.id).toArray()[0];
     if (!row) return { snap: null };
-    const { players, ...snap } = JSON.parse(row.data);
+    const { players, ...snap } = JSON.parse(row.data), st = this.readConfig("push_live");
+    // المشرف أعلن هدف والمصدر لسا ما وصله: النتيجة في الموقع تمشي مع الإشعار
+    if (st && st.hand && st.match === plan.id && ["1H", "HT", "2H"].includes(snap.phase)) [snap.hs, snap.as] = plan.home === "الزلفي" ? [st.z, st.o] : [st.o, st.z];
     return { home: plan.home, away: plan.away, ko: plan.ko, snap };
   }
 
@@ -476,9 +481,57 @@ export class SiteStore extends DurableObject {
   }
 
   async matchPush(snap, plan) {
-    const old = this.readConfig("push_live"), { st, out } = liveEvents(old, snap, plan), auto = this.pushAuto();
+    const now = Date.now(), old = this.readConfig("push_live"), { st, out } = liveEvents(old, snap, plan, now), auto = this.pushAuto(), send = out.filter(m => auto[m.topic]);
+    if (st) for (const m of send) markSaid(st, m, now);
     if (JSON.stringify(st) !== JSON.stringify(old)) this.saveConfig("push_live", st);
-    for (const m of out) if (auto[m.topic]) await this.queuePush({ ...m, url: "/" });
+    for (const m of send) await this.queuePush({ ...m, url: "/" });
+  }
+
+  // ---- أحداث المباراة من اللوحة: من ساعتين قبلها إلى 5 ساعات بعد موعدها
+  handState() {
+    const plan = this.readConfig("live_plan"), now = Date.now();
+    if (!plan || !plan.id) return null;
+    const live = this.readConfig("push_live") || {}, st = live.match === plan.id ? live : {};
+    return { home: plan.home, away: plan.away, ko: plan.ko, open: now > plan.ko - 2 * HOUR && now < plan.ko + 5 * HOUR, z: st.z || 0, o: st.o || 0, cards: Object.fromEntries(Object.entries(st.c || {}).map(([k, c]) => [k, c.n])), said: st.said || {}, ended: Boolean(st.end) };
+  }
+  async handPush(kind, opts) {
+    const plan = this.readConfig("live_plan"), now = this.handState();
+    if (!now || !now.open) return { error: "closed" };
+    const res = handEvent(this.readConfig("push_live"), plan, kind, opts);
+    if (res.error) return { error: res.error, ago: res.ago };
+    this.saveConfig("push_live", res.st);
+    for (const m of res.out) await this.queuePush({ ...m, url: "/" });
+    return { ok: true, match: this.handState() };
+  }
+
+  // ---- توقع المباراة القادمة: صوت واحد لكل جهاز، ويتغير إلى بداية المباراة. 0 المضيف، 1 تعادل، 2 الضيف
+  votes() {
+    const m = this.readConfig("vote_match") || this.readConfig("live_plan");
+    if (!m || !m.id) return { id: "" };
+    const n = [0, 0, 0];
+    for (const r of this.sql.exec("SELECT pick, n FROM vote_sum WHERE match = ?", m.id)) n[r.pick] = Math.max(0, r.n);
+    return { id: m.id, home: m.home, away: m.away, ko: m.ko, n };
+  }
+  async addVote(ip, match, id, pick) {
+    const m = this.readConfig("vote_match") || this.readConfig("live_plan");
+    if (!m || m.id !== match) return { error: "match" };
+    if (Date.now() >= m.ko) return { error: "closed" };
+    const who = (await sha256("vote:" + id)).slice(0, 24), had = () => this.sql.exec("SELECT pick FROM vote WHERE match = ? AND who = ?", match, who).toArray()[0];
+    const was = had();
+    if (!was || was.pick !== pick) {
+      // الحد واسع لأن شبكات الجوال يشترك فيها ناس كثير بعنوان واحد
+      if (!await this.allowVisitor("vote", ip, 400, DAY)) return { error: "too_many" };
+      const old = had(); // الحالة ممكن تغيرت أثناء الانتظار
+      const add = (p, k) => this.sql.exec("INSERT INTO vote_sum (match, pick, n) VALUES (?, ?, ?) ON CONFLICT (match, pick) DO UPDATE SET n = n + excluded.n", match, p, k);
+      if (!old || old.pick !== pick) {
+        this.sql.exec("INSERT INTO vote (match, who, pick) VALUES (?, ?, ?) ON CONFLICT (match, who) DO UPDATE SET pick = excluded.pick", match, who, pick);
+        if (old) add(old.pick, -1);
+        add(pick, 1);
+      }
+      // أصوات المباريات السابقة يبقى مجموعها فقط
+      if (this.voteFor !== match) { this.voteFor = match; this.sql.exec("DELETE FROM vote WHERE match <> ?", match); }
+    }
+    return { ok: true, ...this.votes() };
   }
 
   // كل دقيقة: ملف صغير يُبنى مع كل رفع وفيه آخر الأخبار، فالإشعار يوصل بعد ما ينفتح الخبر في الموقع
@@ -495,7 +548,7 @@ export class SiteStore extends DurableObject {
 
   pushReport() {
     const n = (m) => this.sql.exec("SELECT COUNT(*) AS n FROM push WHERE topics & ?", m).one().n;
-    return { total: n(7), topics: Object.fromEntries(Object.entries(TOPICS).map(([k, m]) => [k, n(m)])), auto: this.pushAuto(),
+    return { match: this.handState(), total: n(7), topics: Object.fromEntries(Object.entries(TOPICS).map(([k, m]) => [k, n(m)])), auto: this.pushAuto(),
       jobs: this.sql.exec("SELECT at, data, sent, failed, done FROM push_job ORDER BY id DESC LIMIT 20").toArray().map(({ data, ...j }) => { const { title, body, topic } = JSON.parse(data); return { ...j, title, body, topic }; }) };
   }
 
@@ -629,6 +682,7 @@ async function readTweet(user, id) {
 }
 
 let liveCache = { t: 0, d: null }, marksCache = { t: 0, d: null }, absCache = { t: 0, d: null }, hasCode = false, cookieKey = "", pushKey = "";
+let voteCache = { t: 0, d: null };
 const strikes = { day: "", n: new Map() }; // شبكات ترسل جلسات مزورة: بعد 100 في اليوم ما نسأل التخزين عنها
 async function handleApi(request, env, url) {
   const store = env.STORE.get(env.STORE.idFromName("site"));
@@ -692,6 +746,19 @@ async function handleApi(request, env, url) {
     // اللي دخل اللوحة يقرأ الأحدث دائماً، والجمهور من نسخة عمرها دقيقة
     if (bearer(request) || Date.now() - absCache.t > MINUTE) absCache = { t: Date.now(), d: await store.readConfig("absences") || {} };
     return json({ list: absCache.d });
+  }
+  if (route === "GET /api/votes") {
+    const now = Date.now();
+    if (now - voteCache.t > 8_000) voteCache = { t: now, d: await store.votes() };
+    return json(voteCache.d);
+  }
+  if (route === "POST /api/votes") {
+    const data = await readJSON(request, 500) || {};
+    if (typeof data.match !== "string" || data.match.length > 80 || !/^[\w-]{16,64}$/.test(data.id || "") || ![0, 1, 2].includes(data.pick)) return json({ error: "invalid" }, 400);
+    const out = await store.addVote(ip, data.match, data.id, data.pick);
+    if (out.error) return json(out, out.error === "too_many" ? 429 : 409);
+    const { ok, ...d } = out; voteCache = { t: Date.now(), d };
+    return json(out);
   }
   // إشعارات التطبيق: المفتاح العام، والاشتراك، والإلغاء
   if (route === "GET /api/push") return json({ key: pushKey = pushKey || await store.pushKey() });
@@ -779,6 +846,14 @@ async function handleApi(request, env, url) {
     const ok = (e) => e && typeof e === "object" && id.test(e.m) && id.test(e.p) && ["", "inj", "sus", "out", "fit", "own", "abs", "new", "in"].includes(e.s) && (e.name == null || (typeof e.name === "string" && e.name.length <= 40)) && (e.note == null || (typeof e.note === "string" && e.note.length <= 60)) && (!e.back || /^\d{4}-\d\d-\d\d$/.test(e.back));
     if (!list.length || list.length > 80 || !list.every(ok)) return json({ error: "invalid" }, 400);
     return await store.saveAbsences(list) ? json({ ok: true }) : json({ error: "full" }, 507);
+  }
+  if (route === "POST /api/push/match") {
+    const data = await readJSON(request, 500) || {}, who = String(data.who || "").trim().slice(0, 50);
+    if (!HAND.includes(data.kind)) return json({ error: "invalid" }, 400);
+    if (!await store.allow("pushmatch", 60, DAY)) return json({ error: "too_many" }, 429);
+    const out = await store.handPush(data.kind, { who, force: data.force === true });
+    if (out.ok) liveCache.t = 0;
+    return json(out, out.error ? 409 : 200);
   }
   if (route === "GET /api/push/report") return json(await store.pushReport());
   if (route === "POST /api/push/auto") {

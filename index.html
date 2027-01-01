@@ -372,7 +372,19 @@ body{background:var(--m-bg)!important}
 #quickNavInner{scrollbar-width:none}#quickNavInner::-webkit-scrollbar{display:none}
 .nz-wrap{max-width:1320px;margin-inline:auto;padding-inline:12px}@media(min-width:640px){.nz-wrap{padding-inline:16px}}
 .nz-install{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(232,95,18,.24),rgba(232,95,18,.08)),var(--m-card);border:1px solid rgba(232,95,18,.4)}.nz-install img{border-radius:13px}.nz-install b{display:block;font-size:16px;font-weight:800;color:#fff;line-height:1.5}.nz-install p{font-size:13px;color:#C9C9D0}.nz-install-btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.nz-install-btns button,.nz-sheet>button{min-height:46px;font-size:15px;width:100%}@media(min-width:1024px){.nz-install{display:none}}
+.nz-vote-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.nz-vote-head h3{font-size:20px;font-weight:900}.nz-vote-head span{font-size:14px;color:#B9B9C2}.nz-vote-head b{color:#fff}
+.nz-vote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.nz-vote button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:118px;padding:14px 6px;border-radius:16px;background:#17171C;border:2px solid #2E2E37;text-align:center}.nz-vote button:not(:disabled):active{transform:scale(.98)}.nz-vote button[aria-pressed=true]{border-color:#E85F12;background:#24150D}.nz-vote strong{font-size:14px;font-weight:800;line-height:1.4}.nz-vote button>b{font-size:24px;font-weight:900;line-height:1.1}.nz-vote small{font-size:12px;color:#B9B9C2}.nz-vote-logo{height:46px;display:grid;place-items:center}.nz-vote-logo i{font-style:normal;font-size:38px;font-weight:300;color:#B9B9C2;line-height:1}
+.nz-vote-bar{display:flex;gap:2px;height:10px;margin-top:16px;border-radius:10px;overflow:hidden}.nz-vote-bar i{min-width:4px;background:#8A8A96}.nz-vote-bar .v0{background:#E85F12}.nz-vote-bar .v2{background:#E9E9EE}.nz-vote-note{margin-top:14px;font-size:14px;line-height:1.8;color:#B9B9C2}
+.nz-hand-score{display:flex;align-items:center;justify-content:center;gap:16px;font-size:16px;font-weight:800}.nz-hand-score b{font-size:32px;font-weight:900}.nz-hand{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nz-hand .adm-btn{min-height:52px;justify-content:center;text-align:center;white-space:normal}.nz-hand .adm-btn.big{min-height:76px;flex-direction:column;gap:2px;font-size:16px}.nz-hand .big small{font-size:14px;font-weight:700;color:inherit}.nz-hand h3{grid-column:1/-1;font-size:14px;font-weight:800;color:#B9B9C2;margin-top:6px}
 .nz-push-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 14px;border-radius:14px;background:#202026;cursor:pointer;text-align:start}.nz-push-row b{display:block;font-size:15px;font-weight:800}.nz-push-row small{display:block;font-size:13px;color:#B9B9C2;line-height:1.6}.nz-push-row input{appearance:none;flex:none;width:50px;height:30px;border-radius:30px;background:#45454F;position:relative;cursor:pointer;transition:background .15s}.nz-push-row input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.nz-push-row input:checked{background:#E85F12}.nz-push-row input:checked::after{inset-inline-start:23px}.nz-push-row input:focus-visible{outline:2px solid #fff;outline-offset:2px}.nz-push-note{font-size:14px;line-height:1.8;color:#C9C9D0;text-align:center}
+.nz-toast{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 0 auto;margin:0 auto;width:min(420px,calc(100vw - 20px));box-sizing:border-box;z-index:300;display:none;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:rgba(32,32,37,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 14px 40px rgba(0,0,0,.55);color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transform:translateY(-160%);opacity:0;transition:transform .38s cubic-bezier(.2,.9,.3,1),opacity .25s}
+.nz-toast.show{display:flex}.nz-toast.in{transform:none;opacity:1}
+.nz-toast img{width:40px;height:40px;border-radius:10px;flex:none}.nz-toast>div{flex:1;min-width:0;display:grid;gap:1px;text-align:start}.nz-toast b{font-size:12px;font-weight:700;color:#A9A9B2;line-height:1.5}.nz-toast span{font-size:14px;font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.nz-toast-state{flex:none;width:26px;height:26px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;font:800 15px/1 Cairo,sans-serif;color:#fff}
+.nz-toast[data-kind=ok] .nz-toast-state{background:#1F9D55}.nz-toast[data-kind=ok] .nz-toast-state::before{content:"";width:6px;height:11px;margin-top:-3px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.nz-toast[data-kind=bad] .nz-toast-state{background:#D33A2C}.nz-toast[data-kind=note] .nz-toast-state{background:#E85F12}.nz-toast:is([data-kind=bad],[data-kind=note]) .nz-toast-state::before{content:"!"}
+.nz-toast[data-kind=busy] .nz-toast-state{border:3px solid rgba(255,255,255,.18);border-top-color:#FF6A1A;animation:nzToastSpin .8s linear infinite}@keyframes nzToastSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.nz-toast{transition:opacity .2s;transform:none}.nz-toast[data-kind=busy] .nz-toast-state{animation-duration:2.4s}}
 #installSheet,#pushSheet{position:fixed;inset:auto 0 0;width:100%;max-width:520px;margin:0 auto;padding:0;border:0;background:none;color:#fff;max-height:90dvh}#installSheet::backdrop,#pushSheet::backdrop{background:rgba(0,0,0,.7)}.nz-sheet{background:#151519;border:1px solid #2C2C34;border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}.nz-sheet>i{width:44px;height:4px;border-radius:4px;background:#45454F;margin:0 auto 4px}.nz-sheet h2{font-size:19px;font-weight:800;text-align:center}.nz-sheet-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#202026}.nz-sheet-tabs button{min-height:44px;border-radius:11px;font-weight:700;color:#A9A9B2}.nz-sheet-tabs button[aria-pressed=true]{background:#35353E;color:#fff}.nz-sheet ol{display:grid;gap:12px;margin:4px 0 6px;font-size:15px;line-height:1.7}.nz-sheet li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}.nz-sheet li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(232,95,18,.2);color:#FF8A45;font-weight:800;font-size:14px}
 .nz-top{display:grid;gap:12px;padding-top:12px}@media(min-width:1024px){.nz-top{gap:16px;padding-top:16px}.nz-top.is-two{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
 .nz-hero{position:relative;overflow:hidden;border-radius:22px;min-height:360px;border:1px solid var(--m-line);isolation:isolate}@media(min-width:1024px){.nz-hero{min-height:540px}}
@@ -391,6 +403,10 @@ body{background:var(--m-bg)!important}
 .nz-live-ev small{color:#A9A9B2;font-size:11px;font-weight:400}
 .nz-card-y,.nz-card-r{display:inline-block;width:11px;height:15px;border-radius:2px;background:#FACC15;vertical-align:middle}.nz-card-r{background:#EF4444}
 .nz-match{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--m-line);background:var(--m-card);isolation:isolate}
+/* ملعب الزلفي في بطاقة المباراة: المدرج يثبت تحت العنوان بأي عرض، والعشب وراء الشعارات ثم يتلاشى قبل التاريخ */
+.nz-match-ph{position:absolute;z-index:-10;top:65px;left:50%;width:max(100%,540px);max-width:none;aspect-ratio:16/9;object-fit:cover;transform:translate(-50%,-42%);-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
+.nz-match-sh{position:absolute;inset:0;z-index:-10;background:linear-gradient(rgba(13,13,17,.35) 0,rgba(13,13,17,.12) 74px,rgba(13,13,17,.55) 165px,rgba(19,19,24,.88) 225px,#17171C 330px)}
+.nz-match.ph{text-shadow:0 1px 8px rgba(0,0,0,.75)}.nz-match.ph button,.nz-match.ph .nz-score,.nz-match.ph .nz-tile,.nz-match.ph .justify-self-end{text-shadow:none}.nz-match.ph .nz-vs{color:#fff;background:rgba(13,13,17,.6);border-radius:99px;padding:3px 11px;text-shadow:none}.nz-match.ph .flex-1>img{filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 3px 8px rgba(0,0,0,.55))}
 .nz-tile{border-radius:14px;background:rgba(27,27,32,.82);border:1px solid rgba(255,255,255,.08);padding:9px 4px}
 .nz-row td:first-child{border-start-start-radius:10px;border-end-start-radius:10px}.nz-row td:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
 .nz-table,.nz-pred{background:var(--m-card);border-radius:16px;overflow:hidden}.nz-pred td,.nz-pred th{border-color:var(--m-line)!important}
@@ -595,9 +611,10 @@ footer{background:var(--m-bg)!important}
     </div>
   </div>
 
-  <div id="toastEl" style="max-width:calc(100vw - 40px)" class="fixed bottom-5 left-5 z-50 hidden bg-[#1C1C1C] border border-[#E85F12] text-white px-4 py-3 rounded shadow-2xl text-xs font-bold flex items-center gap-2">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#E85F12]"></i>
-    <span id="toastMsg"></span>
+  <div id="toastEl" class="nz-toast" popover="manual" role="status" aria-live="polite">
+    <img src="/assets/icons/icon-192.png?v=3" alt="" width="40" height="40" />
+    <div><b id="toastApp">طواحين نجد</b><span id="toastMsg"></span></div>
+    <i class="nz-toast-state" aria-hidden="true"></i>
   </div>
 
   <script>
@@ -996,24 +1013,54 @@ footer{background:var(--m-bg)!important}
       adminDevice: 'desktop',
       adminPreviewOnly: false,
       undoStack: [],
-      predictions: [],
       countdownTimer: null,
       autoSynced365: false
     };
 
-    try {
-      const savedPreds = localStorage.getItem("nz_predictions");
-      if (savedPreds) state.predictions = JSON.parse(savedPreds);
-    } catch (e) {}
+    try { localStorage.removeItem("nz_predictions"); } catch (e) {} // التوقع القديم كان يُحفظ في الجوال فقط
 
-    function showToast(msg) {
-      const el = document.getElementById("toastEl");
-      const txt = document.getElementById("toastMsg");
+    // رسالة التأكيد: تنزل من فوق مثل إشعار التطبيقات. ok تم، bad ما تم، note تنبيه، busy شغال
+    const TOAST_BAD = /^(ما (?!فيه )|تعذر|لم |خطأ|الرمز (ما|انتهى)|رمز (الدخول غير|GitHub ما)|للتحديث|محاولات كثيرة|أرسلت رسائل كثيرة|وصلت حد|انتهت|انتهى|الكتابة التلقائية ما|X ما رد|التغريدة محذوفة|ذاكرة|الصور كبيرة|ملف JSON غير|الرابط مو|باقي \d|الرقم \d|Could ?n[o']t|Not |Too many|Message not)/;
+    const TOAST_NOTE = /^(ما فيه|اكتب|اختر|أدخل|الصق|انسخ|عبّ|افتح الموقع|لتغيير|عشان|فعّل|فيه تحديث|لا توجد|المحتوى محمي|اضغط|الصورة تكفي|هذا اللاعب|لقينا|التحديث طوّل|Please|Choose|Tap|You're offline)/;
+    const toastJobs = []; // عمليات شغالة: رسالتها تبقى لين تخلص
+    let toastTimer = 0, toastHide = 0;
+    function paintToast(msg, kind) {
+      const el = document.getElementById("toastEl"), txt = document.getElementById("toastMsg");
       if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3200);
+      clearTimeout(toastTimer); clearTimeout(toastHide);
+      document.getElementById("toastApp").textContent = tr("طواحين نجد", "Najd Zulfi");
+      txt.textContent = msg; el.dataset.kind = kind; el.style.transform = "";
+      // فوق كل شي حتى النوافذ المفتوحة
+      if (el.showPopover) try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch (e) {}
+      el.classList.add("show"); void el.offsetWidth; el.classList.add("in");
     }
+    function closeToast() {
+      const el = document.getElementById("toastEl");
+      if (!el) return;
+      clearTimeout(toastTimer); clearTimeout(toastHide);
+      el.style.transform = ""; el.classList.remove("in");
+      toastHide = setTimeout(() => { el.classList.remove("show"); if (el.hidePopover) try { el.hidePopover(); } catch (e) {} }, 380);
+    }
+    function showToast(msg, kind) {
+      msg = String(msg);
+      paintToast(msg, kind || (TOAST_BAD.test(msg) ? "bad" : TOAST_NOTE.test(msg) ? "note" : "ok"));
+      toastTimer = setTimeout(() => { const job = toastJobs[toastJobs.length - 1]; job ? paintToast(job.msg, "busy") : closeToast(); }, Math.min(8000, Math.max(3200, msg.length * 75)));
+    }
+    // const job = busyToast("جاري..."); ثم job.end() إذا خلصت، وبعدها showToast بالنتيجة
+    function busyToast(msg) {
+      const job = { msg, step(t) { job.msg = t; if (toastJobs.includes(job)) paintToast(t, "busy"); }, end() { const i = toastJobs.indexOf(job); if (i < 0) return; toastJobs.splice(i, 1); const el = document.getElementById("toastEl"); if (el && el.dataset.kind === "busy") closeToast(); } };
+      toastJobs.push(job); paintToast(msg, "busy");
+      return job;
+    }
+    // ضغطة أو سحبة لفوق تقفلها
+    window.addEventListener("DOMContentLoaded", () => {
+      const el = document.getElementById("toastEl"); let y = null;
+      if (!el) return;
+      el.addEventListener("pointerdown", e => { y = e.clientY; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+      el.addEventListener("pointermove", e => { if (y !== null) el.style.transform = `translateY(${Math.min(0, e.clientY - y)}px)`; });
+      el.addEventListener("pointerup", e => { if (y === null) return; const d = e.clientY - y; y = null; if (d < -18 || Math.abs(d) < 6) closeToast(); else el.style.transform = ""; });
+      el.addEventListener("pointercancel", () => { y = null; el.style.transform = ""; });
+    });
 
     function toggleDrawer(open) {
       const d = document.getElementById("navDrawer");
@@ -1369,14 +1416,14 @@ footer{background:var(--m-bg)!important}
       const team = (name, logo, badge) => `<div class="flex-1 min-w-0 flex flex-col items-center gap-2.5">${getTeamCrestOrLogo(name || "", logo, badge, 68)}<span class="font-extrabold text-base sm:text-lg truncate max-w-full">${trClub(name || "")}</span></div>`;
       const tile = (id, label, hot) => `<div class="nz-tile"><div id="${id}" class="text-xl sm:text-2xl font-extrabold leading-tight ${hot ? "text-[#E85F12]" : ""}">00</div><div class="text-[11px] text-[#A9A9B2]">${label}</div></div>`;
       return `
-        <section data-admin-sec="matches" class="nz-match flex flex-col">
-          <img src="${own || (ours ? IMAGES.zulfiStadium : IMAGES.matchBg)}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover ${own || ours ? "opacity-45" : "opacity-70"}" />
-          <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#17171C]/70 via-[#17171C]/60 to-[#17171C]"></div>
+        <section data-admin-sec="matches" class="nz-match${!own && ours ? " ph" : ""} flex flex-col">
+          ${!own && ours ? `<img src="${IMAGES.zulfiStadium}" alt="" class="nz-match-ph" /><div class="nz-match-sh"></div>` : `<img src="${own || IMAGES.matchBg}" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover opacity-70" />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#17171C]/70 via-[#17171C]/60 to-[#17171C]"></div>`}
           <div class="w-full max-w-[560px] mx-auto flex-1 flex flex-col justify-between gap-5 p-4 sm:p-6 text-center">
             <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2"><${T} class="text-lg sm:text-xl font-extrabold text-start">${title}</${T}>${brandMark(46)}<span class="justify-self-end">${getVenueBadgeHTML(m.home, m.away)}</span></div>
             <div class="flex items-center gap-2">
               ${team(m.home, m.homeLogo, (m.home || "").slice(0, 3))}
-              ${score ? `<div class="shrink-0 flex flex-col items-center gap-2">${time || ""}<div class="nz-score"><span>${score[0]}</span><span>-</span><span>${score[1]}</span></div></div>` : `<span class="text-sm font-bold text-[#A9A9B2] shrink-0">${tr("ضد", "VS")}</span>`}
+              ${score ? `<div class="shrink-0 flex flex-col items-center gap-2">${time || ""}<div class="nz-score"><span>${score[0]}</span><span>-</span><span>${score[1]}</span></div></div>` : `<span class="text-sm font-bold text-[#A9A9B2] nz-vs shrink-0">${tr("ضد", "VS")}</span>`}
               ${team(m.away, m.awayLogo, m.awayBadge || (m.away || "").slice(0, 3))}
             </div>
             <div class="text-[13px] sm:text-sm leading-relaxed">${date ? `<div class="font-bold">${date}</div>` : ""}<div class="text-[#A9A9B2]">${place}</div></div>
@@ -1971,29 +2018,56 @@ footer{background:var(--m-bg)!important}
       `;
     }
 
-    function submitPrediction(e, matchLabel) {
-      e.preventDefault();
-      const name = document.getElementById("predName").value.trim() || tr("مشجع طواحين نجد", "Najd Zulfi Fan");
-      const hs = document.getElementById("predHome").value;
-      const as = document.getElementById("predAway").value;
-      const m = (APP_DATA.fixtures || []).find(x => x.id === state.selectedMatchId) || (APP_DATA.results || []).find(x => x.id === state.selectedMatchId) || APP_DATA.nextMatch;
-      state.predictions.unshift({
-        match: matchLabel,
-        matchId: m ? m.id : "",
-        name,
-        hs,
-        as,
-        homeName: m ? m.home : "",
-        awayName: m ? m.away : "",
-        homeLogo: m ? (m.homeLogo || "") : "",
-        awayLogo: m ? (m.awayLogo || "") : "",
-        awayBadge: m ? (m.awayBadge || "") : "",
-        score: `${hs} - ${as}`,
-        time: new Date().toLocaleTimeString(state.lang === "en" ? "en-US" : "ar-u-nu-latn")
-      });
-      try { localStorage.setItem("nz_predictions", JSON.stringify(state.predictions.slice(0, 15))); } catch (err) {}
-      showToast(tr(`تم تسجيل توقعك (${hs} - ${as}) بنجاح!`, `Prediction (${hs} - ${as}) submitted!`));
+    // ---- توقع المباراة: تصويت مشترك بين كل الزوار. 0 المضيف، 1 تعادل، 2 الضيف
+    const voteId = () => { let id = ""; try { id = localStorage.getItem("nz_vote_id") || ""; if (!/^[\w-]{16,64}$/.test(id)) localStorage.setItem("nz_vote_id", id = crypto.randomUUID()); } catch (e) { id = state.voteId = state.voteId || crypto.randomUUID(); } return id; };
+    const myVote = id => { if (state.myVote && state.myVote.id === id) return state.myVote.pick; try { const v = JSON.parse(localStorage.getItem("nz_vote")); return v && v.id === id ? v.pick : -1; } catch (e) { return -1; } };
+    const keepVote = (id, pick) => { state.myVote = { id, pick }; try { localStorage.setItem("nz_vote", JSON.stringify(state.myVote)); } catch (e) {} };
+    const onVotePage = () => state.view === "match-detail" && state.matchDetailTab === "predictions";
+    async function loadVotes() {
+      const box = state.votes = { ...(state.votes || {}), t: Date.now() };
+      const res = await siteApi("votes").catch(() => ({}));
+      if (state.votes !== box) return;
+      state.votes = res.ok ? { t: Date.now(), d: res.data } : { ...box, bad: true };
+      if (onVotePage()) render();
+    }
+    setInterval(() => { if (onVotePage() && !document.hidden && !state.voting) loadVotes(); }, 30000);
+    async function castVote(pick) {
+      const d = (state.votes || {}).d;
+      if (!d || state.voting || myVote(d.id) === pick) return;
+      state.voting = true; const old = state.votes, was = myVote(d.id);
+      const n = [...d.n]; if (was >= 0) n[was] = Math.max(0, n[was] - 1); n[pick]++;
+      state.votes = { t: Date.now(), d: { ...d, n } }; keepVote(d.id, pick); render();
+      const res = await siteApi("votes", { method: "POST", body: { match: d.id, id: voteId(), pick } }).catch(() => ({}));
+      state.voting = false;
+      if (res.ok) { const { ok, ...now } = res.data; state.votes = { t: Date.now(), d: now }; showToast(was >= 0 ? tr("تغيّر توقعك", "Prediction changed") : tr("انحسب توقعك", "Prediction counted")); }
+      else {
+        state.votes = old; keepVote(d.id, was);
+        const e = (res.data || {}).error;
+        showToast(e === "closed" ? tr("ما انحسب، التصويت قفل مع بداية المباراة", "Not counted: voting closed at kick-off") : tr("ما انحسب توقعك، جرّب مرة ثانية", "Not counted, please try again"), "bad");
+        if (e) loadVotes();
+      }
       render();
+    }
+    // نسب مجموعها 100 بالضبط
+    function votePercents(n) {
+      const all = n[0] + n[1] + n[2]; if (!all) return [0, 0, 0];
+      const raw = n.map(x => x * 100 / all), out = raw.map(Math.floor);
+      raw.map((x, i) => [x - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - out.reduce((a, b) => a + b, 0)).forEach(([, i]) => out[i]++);
+      return out;
+    }
+    function renderVote(m) {
+      const v = state.votes || {}, d = v.d, league = `<button type="button" onclick="navigate('predictions')" class="w-full mt-5 min-h-[46px] btn-nz-outline text-sm">${tr("جدول دوري التوقعات", "Predictions league table")}</button>`;
+      if (!v.t) setTimeout(loadVotes, 0);
+      const card = (sub, body) => `<div class="max-w-xl mx-auto ittihad-card p-5 sm:p-8"><div class="nz-vote-head"><h3>${tr("مين بيفوز؟", "Who will win?")}</h3><span>${sub}</span></div>${body}${league}</div>`;
+      if (!d) return card("", `<p class="nz-vote-note">${v.bad ? tr("تعذر فتح التصويت.", "Could not load the vote.") + ` <button type="button" class="underline font-bold" onclick="loadVotes()">${tr("جرّب مرة ثانية", "Try again")}</button>` : tr("نجيب التوقعات...", "Loading predictions...")}</p>`);
+      if (!d.id || d.home !== m.home || d.away !== m.away) return card("", `<p class="nz-vote-note">${d.id ? tr(`التصويت الآن على مباراة ${d.home} و${d.away}. تصويت هذه المباراة يفتح إذا جا دورها.`, `Voting is now open for ${trClub(d.home)} v ${trClub(d.away)}. This match opens when it is next.`) : tr("التصويت يفتح مع المباراة القادمة.", "Voting opens with the next match.")}</p>`);
+      const open = Date.now() < d.ko, mine = myVote(d.id), show = mine >= 0 || !open, pc = votePercents(d.n), all = d.n[0] + d.n[1] + d.n[2];
+      const order = m.away === "الزلفي" ? [2, 1, 0] : [0, 1, 2], side = i => i === 0 ? "home" : "away", name = i => i === 1 ? tr("تعادل", "Draw") : trClub(m[side(i)]);
+      const count = n => state.lang === "en" ? `${n} vote${n === 1 ? "" : "s"}` : n === 0 ? "بدون أصوات" : n === 1 ? "صوت واحد" : n === 2 ? "صوتين" : n <= 10 ? `${n} أصوات` : `${n} صوت`;
+      return card(all ? tr(`مجموع الأصوات: <b>${all}</b>`, `Total votes: <b>${all}</b>`) : tr("كن أول من يصوّت", "Be the first to vote"), `
+        <div class="nz-vote" role="group" aria-label="${tr("مين بيفوز؟", "Who will win?")}">${order.map(i => `<button type="button" aria-pressed="${mine === i}" ${open ? "" : "disabled"} onclick="castVote(${i})"><span class="nz-vote-logo">${i === 1 ? `<i aria-hidden="true">×</i>` : getTeamCrestOrLogo(m[side(i)], m[side(i) + "Logo"], m[side(i) + "Badge"] || m[side(i)].slice(0, 2), 46)}</span><strong>${name(i)}</strong>${show ? `<b dir="ltr">${pc[i]}%</b><small>${count(d.n[i])}</small>` : ""}</button>`).join("")}</div>
+        ${show && all ? `<div class="nz-vote-bar" aria-hidden="true">${order.map(i => d.n[i] ? `<i class="v${m.away === "الزلفي" ? 2 - i : i}" style="flex:${d.n[i]}"></i>` : "").join("")}</div>` : ""}
+        <p class="nz-vote-note">${!open ? tr("قفل التصويت مع بداية المباراة.", "Voting closed at kick-off.") : mine >= 0 ? tr("تقدر تغيّر توقعك لين تبدأ المباراة.", "You can change your pick until kick-off.") : tr("اختر وتطلع لك نسب الجمهور.", "Pick one to see how fans voted.")}</p>`);
     }
 
     function findMatchById(matchId) {
@@ -2075,7 +2149,6 @@ footer{background:var(--m-bg)!important}
         state.matchStatsPeriod = "all";
         if (L || (m.matchEvents && m.matchEvents.length)) state.matchDetailTab = "events";
       }
-      const matchLabel = `${trClub(m.home)} × ${trClub(m.away)}`;
       const hasFullCached = Boolean(L) || Boolean(m.matchLineups && m.matchStats && m.matchStats.length);
       if (m.id && /^(m365|r365)-\d+$/.test(m.id) && !m._detailLoaded && !m._detailLoading && !hasFullCached) {
         fetchMatchDetailLive(base);
@@ -2083,63 +2156,7 @@ footer{background:var(--m-bg)!important}
 
       let tabBody = "";
       if (state.matchDetailTab === "predictions") {
-        tabBody = `
-          <div class="max-w-xl mx-auto ittihad-card p-6 sm:p-8">
-            <h3 class="text-xl font-black mb-2">${tr("توقع نتيجة", "Predict Score:")} ${matchLabel}</h3>
-            <p class="text-xs text-[#9CA3AF] mb-6">${tr("شارك توقعك في منصة طواحين نجد", "Share your prediction on Najd Zulfi")}</p>
-            <form onsubmit="submitPrediction(event, ${jsArg(matchLabel)})" class="space-y-4">
-              <div>
-                <label class="block text-xs font-bold mb-1">${tr("اسم المشجع", "Fan Name")}</label>
-                <input id="predName" type="text" placeholder="${tr('مثال: محمد العتيبي', 'e.g. Mohammed Al-Otaibi')}" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-3 py-2 text-sm text-white" />
-              </div>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold mb-1">${trClub(m.home)}</label>
-                  <input id="predHome" type="number" min="0" max="15" value="2" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-3 py-2 text-center font-black text-lg text-white" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold mb-1">${trClub(m.away)}</label>
-                  <input id="predAway" type="number" min="0" max="15" value="0" class="w-full bg-[#0B0B0B] border border-[#333] rounded px-3 py-2 text-center font-black text-lg text-white" />
-                </div>
-              </div>
-              <button type="submit" class="w-full py-2.5 btn-nz-solid text-sm">${tr("إرسال التوقع", "SUBMIT PREDICTION")}</button>
-            </form>
-            <button type="button" onclick="navigate('predictions')" class="w-full mt-3 py-2.5 btn-nz-outline text-sm">${tr("جدول دوري التوقعات", "PREDICTIONS LEAGUE TABLE")}</button>
-            ${state.predictions.length ? `
-              <div class="mt-6 pt-5 border-t border-[#2B2B2B]">
-                <div class="text-xs font-bold text-[#E85F12] mb-3">${tr("أحدث توقعات الجماهير", "Latest Fan Predictions")}</div>
-                <div class="space-y-2">
-                  ${state.predictions.slice(0, 5).map(p => {
-                    const pm = p.homeName ? p : {
-                      hs: (p.score || "").split("-")[0]?.trim() || "0",
-                      as: (p.score || "").split("-")[1]?.trim() || "0",
-                      homeName: m.home || "الزلفي",
-                      awayName: m.away || "",
-                      homeLogo: m.homeLogo || "",
-                      awayLogo: m.awayLogo || "",
-                      awayBadge: m.awayBadge || ""
-                    };
-                    return `
-                    <div class="flex items-center justify-between gap-2 text-xs bg-[#121212] px-3 py-2 rounded border border-[#222]">
-                      <span class="font-bold truncate">${escAttr(p.name)}</span>
-                      <div class="flex items-center gap-2 shrink-0" dir="ltr">
-                        <div class="flex items-center gap-1" title="${escAttr(trClub(pm.homeName || ''))}">
-                          ${getTeamCrestOrLogo(pm.homeName || '', pm.homeLogo, (pm.homeName || '').slice(0,2), 20)}
-                          <span class="font-black text-[#E85F12] text-sm">${pm.hs}</span>
-                        </div>
-                        <span class="text-[#6B7280] font-bold">-</span>
-                        <div class="flex items-center gap-1" title="${escAttr(trClub(pm.awayName || ''))}">
-                          <span class="font-black text-[#E85F12] text-sm">${pm.as}</span>
-                          ${getTeamCrestOrLogo(pm.awayName || '', pm.awayLogo, pm.awayBadge || (pm.awayName || '').slice(0,2), 20)}
-                        </div>
-                      </div>
-                    </div>`;
-                  }).join("")}
-                </div>
-              </div>
-            ` : ""}
-          </div>
-        `;
+        tabBody = renderVote(m);
       } else if (state.matchDetailTab === "lineup") {
         const lu = shownLineups(m) || {};
         if ((lu.home || []).length || (lu.away || []).length) {
@@ -2542,12 +2559,16 @@ footer{background:var(--m-bg)!important}
     function lineupImageJs(done, fail) {
       let s = document.getElementById("lineupImageJs");
       if (!s) {
-        s = document.createElement("script"); s.id = "lineupImageJs"; s.src = "/assets/js/lineup-image.js?v=2";
+        s = document.createElement("script"); s.id = "lineupImageJs"; s.src = "/assets/js/lineup-image.js?v=3";
         s.addEventListener("error", () => s.remove());
         document.head.appendChild(s);
       }
       if (done) s.addEventListener("load", done);
       if (fail) s.addEventListener("error", fail);
+    }
+    function editLineup(id) { // للمشرف فقط: من صفحة المباراة إلى محررها
+      navigate("admin"); openAdminPage("lineup");
+      const go = (n = 0) => window.nzLineupAdmin ? nzLineupAdmin.open(id) : n < 40 && setTimeout(go, 150, n + 1); go();
     }
     function renderLineups(m) {
       const lu = shownLineups(m), both = expectedSides(m).some(s => ((trueLineups(m) || {})[s] || []).length), onlyExp = showExpected(m), pm = onlyExp ? {} : matchPlayers(m), faces = leagueFaces(), evs = onlyExp ? [] : m.matchEvents || [];
@@ -2590,7 +2611,7 @@ footer{background:var(--m-bg)!important}
           ${subs.length ? `<h5>${tr("البدلاء", "Substitutes")}</h5><div class="lu-subs">${subs.map(row).join("")}</div>` : ""}
         </section>`;
       };
-      return `<div class="max-w-5xl mx-auto ittihad-card p-4 sm:p-8"><h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${both ? `<span class="lu-kind" role="group">${[["", "المعتمدة", "Confirmed"], ["exp:" + m.id, "المتوقعة", "Expected"]].map(([k, a, e]) => `<button type="button" aria-pressed="${(k !== "") === onlyExp}" onclick="state.lineupKind='${escAttr(k)}'; render()">${tr(a, e)}</button>`).join("")}</span>` : ""}${Object.keys(pm).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}${rated ? `<br>${tr("تقييم الطواحين: نصفه من تقييم المصدر، ونصفه محسوب من أرقام اللاعب في المباراة", "Najd Zulfi rating: half from the data source, half computed from the player's match numbers")}` : ""}</span>` : ""}</h3><div class="lu-grid">${sides.map(team).join("")}</div></div>`;
+      return `<div class="max-w-5xl mx-auto ittihad-card p-4 sm:p-8">${adminSession() ? `<button type="button" onclick="editLineup(${jsArg(m.id)})" class="w-full min-h-[46px] mb-5 btn-nz-outline text-sm">عدّل هذه التشكيلة</button>` : ""}<h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${both ? `<span class="lu-kind" role="group">${[["", "المعتمدة", "Confirmed"], ["exp:" + m.id, "المتوقعة", "Expected"]].map(([k, a, e]) => `<button type="button" aria-pressed="${(k !== "") === onlyExp}" onclick="state.lineupKind='${escAttr(k)}'; render()">${tr(a, e)}</button>`).join("")}</span>` : ""}${Object.keys(pm).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}${rated ? `<br>${tr("تقييم الطواحين: نصفه من تقييم المصدر، ونصفه محسوب من أرقام اللاعب في المباراة", "Najd Zulfi rating: half from the data source, half computed from the player's match numbers")}` : ""}</span>` : ""}</h3><div class="lu-grid">${sides.map(team).join("")}</div></div>`;
     }
     function matchSquad(m, side) {
       const lu = shownLineups(m) || {}, stats = matchPlayers(m);
@@ -3412,9 +3433,10 @@ footer{background:var(--m-bg)!important}
       const right = (round.q || {}).answer;
       return right ? (round.answers || {})[pid] === right : Boolean((round.quiz || {})[pid]);
     }
-    function predTable() {
+    function predTable(skipLast) { // skipLast: الجدول قبل آخر جولة منتهية، لحساب القفزات
       const pl = predLeague();
       const rounds = pl.rounds.map(x => ({ x, r: predResult(x) })).filter(o => o.r);
+      if (skipLast) rounds.splice(rounds.reduce((m, o, i) => parseArDateMs(o.x.date) >= parseArDateMs(rounds[m].x.date) ? i : m, 0), 1);
       return pl.players.map(p => {
         const row = { p, exact: Number(p.exact) || 0, partial: Number(p.partial) || 0, wrong: Number(p.wrong) || 0, quiz: Number(p.quiz) || 0, played: Number(p.played) || 0, pts: Number(p.pts) || 0 };
         rounds.forEach(({ x, r }) => {
@@ -3424,6 +3446,18 @@ footer{background:var(--m-bg)!important}
         });
         return row;
       }).sort((a, b) => b.pts - a.pts); // عند التساوي يبقى الترتيب السابق
+    }
+    // المتصدر وصاحب أكبر قفزة بعد آخر جولة منتهية
+    function renderPredLeaders(rows) {
+      if (!rows.length || !rows[0].pts) return "";
+      const done = predLeague().rounds.some(x => predResult(x)), before = done ? predTable(true) : [], n = Math.max(...rows.map(r => r.played));
+      const jump = rows.map((r, i) => { const j = before.findIndex(q => q.p.id === r.p.id); return { r, now: i + 1, was: j + 1, up: j - i, got: j < 0 ? 0 : r.pts - before[j].pts }; }).filter(x => x.was && x.up > 0).sort((a, b) => b.up - a.up || b.got - a.got)[0];
+      const card = (title, r, big, small) => `<div class="ittihad-card p-4 sm:p-5 flex items-center gap-3.5 min-w-0">${predAvatar(r.p, 56)}<div class="min-w-0 flex-1"><p class="text-xs font-bold text-[#E85F12]">${title}</p><p class="font-black text-lg leading-snug break-words">${escAttr(r.p.name)}</p><p class="text-xs text-[#9CA3AF] mt-0.5">${small}</p></div><b dir="ltr" class="text-2xl sm:text-3xl font-black shrink-0 tabular-nums">${big}</b></div>`;
+      return `<p class="text-xs sm:text-sm text-[#9CA3AF] mb-3">${tr(`الترتيب بعد ${n} جولة${n <= 14 ? " من 14" : ""}`, `Table after ${n} rounds${n <= 14 ? " of 14" : ""}`)}</p>
+          <div class="grid ${jump ? "sm:grid-cols-2" : ""} gap-3 mb-6">
+            ${card(tr("المتصدر", "Leader"), rows[0], rows[0].pts, tr(`${rows[0].exact} توقع دقيق، ${rows[0].partial} جزئي، ${rows[0].quiz} إجابة صحيحة`, `${rows[0].exact} exact, ${rows[0].partial} partial, ${rows[0].quiz} quiz`))}
+            ${jump ? card(tr("أكبر قفزة في آخر جولة", "Biggest climber"), jump.r, `+${jump.up}`, tr(`من المركز ${jump.was} إلى ${jump.now}`, `From ${jump.was} to ${jump.now}`)) : ""}
+          </div>`;
     }
     const PRED_COLORS = { exact: "#22C55E", partial: "#C07A3A", wrong: "#EF4444" };
     function predAvatar(p, size) {
@@ -3455,17 +3489,17 @@ footer{background:var(--m-bg)!important}
     // نصوص «نظام البطولة»: تتعدل من اللوحة وتُحفظ في predLeague.rules. {عدد} يصير عدد المشاركين
     const PRED_RULES = [
       ["title", "عنوان البطاقة", "نظام البطولة", "How it works"],
-      ["intro", "المقدمة", "مسابقة جماهيرية ينظمها حساب «طواحين نجد». يتوقع المشاركون نتائج مباريات الزلفي ويجمعون النقاط طوال الدوري.", "A fan competition run by Tawaheen Najd. Participants predict Al-Zulfi results and collect points all season."],
-      ["exact", "التوقع الدقيق", "الفائز والنتيجة صح", "Right winner and right score"],
+      ["intro", "المقدمة", "منافسة جماهيرية يقدمها حساب «طواحين نجد»، {عدد} مشاركًا على مدار 14 جولة من مباريات الزلفي في دوري الأولى. قبل كل مباراة يكتب المشارك نتيجتها بالأرقام، مثل 2-1، ويجيب عن سؤال الجولة.", "A fan competition run by Tawaheen Najd: {عدد} participants over 14 rounds of Al-Zulfi league matches. Before each match they predict the score, such as 2-1, and answer the round question."],
+      ["exact", "التوقع الدقيق", "الفائز والنتيجة صح، ولا تُضاف معها نقطة التوقع الجزئي", "Right winner and right score, with no extra partial point"],
       ["partial", "التوقع الجزئي", "الفائز صح والنتيجة غلط", "Right winner, wrong score"],
       ["quiz", "نقطة سؤال الجولة", "إجابة صحيحة", "Correct answer"],
       ["wrong", "التوقع الخاطئ", "الفائز غلط", "Wrong winner"],
-      ["t1", "العنوان الأول", "المشاركون", "Participants"],
-      ["b1", "نص العنوان الأول", "{عدد} مشارك حالياً في جدول ترتيب واحد، والعدد قابل للزيادة حسب الإقبال.", "{عدد} participants in one table for now. More can join depending on demand."],
+      ["t1", "العنوان الأول", "التوقع الرقمي", "Score prediction"],
+      ["b1", "نص العنوان الأول", "يكتب المشارك عدد أهداف الفريقين قبل انطلاق المباراة.", "Each participant writes both teams' goals before kick-off."],
       ["t2", "العنوان الثاني", "سؤال الجولة", "Round question"],
-      ["b2", "نص العنوان الثاني", "سؤال إضافي مع كل جولة عن أحداث المباراة وتفاصيلها.", "An extra question every round about the match."],
+      ["b2", "نص العنوان الثاني", "سؤال متعدد الخيارات عن أحداث المباراة أو تفاصيلها الفنية، والمشارك يختار إجابة واحدة.", "A multiple-choice question about the match. Pick one answer."],
       ["t3", "العنوان الثالث", "الترتيب والتتويج", "Table and winner"],
-      ["b3", "نص العنوان الثالث", "تُجمع النقاط ويتحدث الترتيب بعد كل جولة، وصاحب أعلى رصيد في نهاية الدوري هو البطل.", "Points are added and the table is updated after every round. The highest total at the end of the league wins."]
+      ["b3", "نص العنوان الثالث", "الرصيد تراكمي، وبعد كل جولة يصدر الجدول ومعه المتصدر وصاحب أكبر قفزة في الترتيب. صاحب أعلى رصيد بعد آخر جولة هو البطل.", "Points add up. After every round we publish the table, the leader and the biggest climber. The highest total after the last round wins."]
     ];
     function predRule(key) {
       const [, , ar, en] = PRED_RULES.find(x => x[0] === key), own = (predLeague().rules || {})[key];
@@ -3501,6 +3535,7 @@ footer{background:var(--m-bg)!important}
       return `
         <section data-admin-sec="predictions" class="max-w-[1000px] mx-auto px-3 sm:px-4 py-8 sm:py-12">
           <h1 class="text-2xl sm:text-4xl font-black mb-6">${tr("دوري توقعات الطواحين", "AL-TAWAHEEN PREDICTIONS LEAGUE")}</h1>
+          ${renderPredLeaders(rows)}
           ${rows.length ? `<table class="nz-pred w-full border-collapse text-center">
             <thead><tr><th>${tr("الترتيب", "Pos")}</th><th class="nz-pred-name">${tr("الاسم", "Name")}</th>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
             <tbody>${rows.map((r, i) => `<tr>
@@ -3645,9 +3680,10 @@ footer{background:var(--m-bg)!important}
       if (!body.name || !body.contact || !body.message) { showToast(tr("عبّ الاسم ووسيلة التواصل والرسالة قبل الإرسال", "Please fill in your name, contact and message")); return; }
       const btn = form.querySelector("button[type=submit]");
       btn.disabled = true;
+      const job = busyToast(tr("جاري إرسال رسالتك...", "Sending your message..."));
       let status = 0;
       try { status = (await siteApi("contact", { method: "POST", body })).status; } catch (err) {}
-      btn.disabled = false;
+      btn.disabled = false; job.end();
       if (status === 200) {
         form.reset();
         showToast(tr("وصلتنا رسالتك — شكراً لتواصلك مع طواحين نجد", "Message received — thank you for contacting Najd Zulfi"));
@@ -3830,7 +3866,7 @@ footer{background:var(--m-bg)!important}
     }
 
     async function syncFrom365Scores(silent = false) {
-      if (!silent) showToast("جاري سحب الشعارات والجدول واللاعبين من 365Scores...");
+      const job = silent ? null : busyToast("جاري سحب الشعارات والجدول واللاعبين من 365Scores...");
       try {
         const [fixData, resData, stdData, sqData] = await Promise.all([
           fetch365JSON("/web/games/fixtures/?competitors=19111&langId=27"),
@@ -4018,7 +4054,7 @@ footer{background:var(--m-bg)!important}
         }
       } catch (err) {
         if (!silent) showToast("تعذر الاتصال بـ 365Scores حالياً — حاول مرة أخرى");
-      }
+      } finally { if (job) job.end(); }
     }
 
     // ذاكرة المتصفح محدودة (~5MB): إذا امتلأت نحفظ بدون تفاصيل المباريات لأنها ترجع من الموقع
@@ -4761,6 +4797,7 @@ footer{background:var(--m-bg)!important}
       ["partners", "الرعاة", "award"],
       ["matches", "المباريات", "calendar"],
       ["lineup", "التشكيلة", "shirt"],
+      ["refs", "الحكام", "flag"],
       ["standings", "الترتيب", "table"],
       ["sections", "أقسام الرئيسية", "eye"],
       ["cards", "بطاقات الواجهة", "grid-3x3"],
@@ -4786,7 +4823,7 @@ footer{background:var(--m-bg)!important}
 
     function openAdminPage(id) {
       if (!confirmDropDraft()) return;
-      const own = ["home", "lineup", "images", "media", "messages", "predictions", "push", "sections", "settings", "themes", "translate", "visitors"].includes(id);
+      const own = ["home", "lineup", "images", "media", "messages", "predictions", "push", "refs", "sections", "settings", "themes", "translate", "visitors"].includes(id);
       state.adminTab = own ? id : "insert";
       if (!own) state.adminInsertSection = id;
       if (ADMIN_PREVIEW_FOR[id]) state.adminPreviewPage = ADMIN_PREVIEW_FOR[id];
@@ -4941,8 +4978,9 @@ footer{background:var(--m-bg)!important}
       if (state.fullUpdate) return showToast("فيه تحديث شغال الحين — انتظره يخلص وبعدها اضغط");
       const job = UPDATE_PARTS[part], sizes = () => ({ players: APP_DATA.players.length, videos: APP_DATA.videos.length }), was = sizes();
       state.updatePart = part;
-      const setStep = (text) => { state.fullUpdate = text; if (state.view === "admin") render(); };
-      const finish = (msg) => { state.fullUpdate = ""; if (state.view === "admin") render(); showToast(msg); };
+      const toast = busyToast(job.label);
+      const setStep = (text) => { state.fullUpdate = text; toast.step(text); if (state.view === "admin") render(); };
+      const finish = (msg) => { state.fullUpdate = ""; if (state.view === "admin") render(); toast.end(); showToast(msg); };
       if (!state.ghSaved) { finish("للتحديث الشامل أضف رمز GitHub من نصوص وربط. والموقع يتحدث لحاله كل ساعة"); return; }
       try {
         setStep("نبدأ التحديث...");
@@ -5133,7 +5171,9 @@ footer{background:var(--m-bg)!important}
       state.tweetBusy = true;
       render();
       let r = {};
+      const job = busyToast("نسحب التغريدة ونرتبها...");
       try { r = await siteApi("tweet", { method: "POST", body: { url: link } }); } catch (e) {}
+      job.end();
       state.tweetBusy = false;
       if (state.adminDraft !== draft) return;
       if (!r.ok) {
@@ -5159,8 +5199,9 @@ footer{background:var(--m-bg)!important}
       if (!text && !pic) { showToast("الصق رابط التغريدة أو حط صورة الخبر أول"); return; }
       state.newsBusy = true; render();
       let r = {};
+      const job = busyToast("نكتب الخبر...");
       try { r = await siteApi("write-news", { method: "POST", body: { text: text.slice(0, 6000), image: pic ? await smallJpeg(pic) : "" } }); } catch (e) {}
-      state.newsBusy = false;
+      state.newsBusy = false; job.end();
       if (state.adminDraft !== draft) return;
       if (r.ok) { Object.assign(draft.data, { title: r.data.title, excerpt: r.data.excerpt || "", body: r.data.body.join("\n\n") }); draft.changed = true; }
       render();
@@ -5327,8 +5368,9 @@ footer{background:var(--m-bg)!important}
       state.translating = true;
       render();
       const before = APP_DATA.textsEn;
+      const job = busyToast("نترجم النصوص...");
       const left = await translateMissing();
-      state.translating = false;
+      state.translating = false; job.end();
       if (APP_DATA.textsEn !== before) saveAdminData(left ? "ترجمنا جزء وبقي " + left : "تمت الترجمة — راجعها ثم اضغط \"نشر\"");
       else { render(); showToast(left ? "ما اشتغلت الترجمة التلقائية الحين — اكتبها بيدك أو جرب بعد شوي" : "كل النصوص مترجمة"); }
     }
@@ -5390,13 +5432,13 @@ footer{background:var(--m-bg)!important}
 
     // ---- إرسال الإشعارات
     const PUSH_LINKS = [["/", "الرئيسية"], ["/news", "الأخبار"], ["/matches", "المباريات"], ["/results", "النتائج"], ["/standings", "الترتيب"], ["/team", "الفريق"], ["/videos", "برامج الطواحين"], ["/predictions", "توقعات الطواحين"], ["/articles", "المقالات"], ["/absences", "الإصابات والغيابات"]];
-    const PUSH_AR = { news: "الأخبار والإعلانات", goals: "أهداف الزلفي", match: "بداية المباراة ونهايتها" };
-    async function loadAdminPush() {
-      const box = state.adminPush = { loading: true };
+    const PUSH_AR = { news: "الأخبار والإعلانات", goals: "الأهداف", match: "أحداث المباراة" };
+    async function loadAdminPush(quiet) {
+      const had = state.adminPush, keep = had && had.topics, box = state.adminPush = keep ? { ...had } : { loading: true };
       let res; try { res = await siteApi("push/report"); } catch (e) { res = { status: 0 }; }
       if (state.adminPush !== box) return;
       if (res.status === 401) { lockPrivateDb(); showToast("انتهت الجلسة — ادخل من جديد"); return; }
-      state.adminPush = res.ok ? res.data : { error: true };
+      state.adminPush = res.ok ? res.data : keep && quiet === true ? had : { error: true };
       if (state.view === "admin" && adminPage() === "push") render();
     }
     const pushDraft = () => state.pushDraft = state.pushDraft || { title: "", body: "", url: "/" };
@@ -5406,11 +5448,15 @@ footer{background:var(--m-bg)!important}
       if (test) {
         let sub = null; try { sub = pushCan() && await (await swReady()).pushManager.getSubscription(); } catch (e) {}
         if (!sub) { showToast("فعّل الإشعارات في هذا الجهاز أول"); return pushSheet(); }
+        const job = busyToast("نرسل التجربة لجهازك...");
         const r = await siteApi("push/test", { method: "POST", body: { ...d, endpoint: sub.endpoint } }).catch(() => ({}));
+        job.end();
         return showToast(r.ok && r.data.result === "ok" ? "انرسلت التجربة لجهازك" : "ما انرسلت، جرّب مرة ثانية");
       }
       if (!confirm(`ترسل الإشعار لكل المشتركين في الأخبار والإعلانات (${total})؟ ما ينسحب بعد الإرسال.`)) return;
+      const job = busyToast("نرسل الإشعار...");
       const r = await siteApi("push/send", { method: "POST", body: d }).catch(() => ({}));
+      job.end();
       if (!r.ok) return showToast(r.status === 429 ? "وصلت حد الإرسال اليوم (20 إشعار)" : r.status === 401 ? "انتهت الجلسة — ادخل من جديد" : "ما انرسل، جرّب مرة ثانية");
       state.pushDraft = null; showToast("بدأ الإرسال"); setTimeout(loadAdminPush, 2500);
     }
@@ -5418,6 +5464,43 @@ footer{background:var(--m-bg)!important}
       const auto = { ...state.adminPush.auto, [k]: on }, r = await siteApi("push/auto", { method: "POST", body: auto }).catch(() => ({}));
       if (r.ok) state.adminPush.auto = auto;
       showToast(r.ok ? "انحفظ" : "ما انحفظ، جرّب مرة ثانية"); render();
+    }
+    // ---- المباراة الآن: ضغطة وحدة ترسل الحدث قبل المصدر، والتلقائي ما يعيده
+    const HAND_ERR = { said: "هذا الإشعار انرسل من قبل", none: "ما فيه هدف يُلغى", closed: "المباراة مو مفتوحة الآن", too_many: "وصلت حد الإرسال اليوم" };
+    async function sendHand(kind, name, force) {
+      if (state.handBusy) return;
+      if (kind === "end" && !force && !confirm("ترسل نهاية المباراة بهذه النتيجة؟ بعدها ما ينرسل أي حدث.")) return;
+      if (/^void/.test(kind) && !force && !confirm(`${name}؟ ينرسل إشعار للمشتركين.`)) return;
+      state.handBusy = true; const job = busyToast(`نرسل: ${name}`);
+      const r = await siteApi("push/match", { method: "POST", body: { kind, who: state.handWho || "", force: Boolean(force) } }).catch(() => ({}));
+      state.handBusy = false; job.end();
+      const e = (r.data || {}).error;
+      if (r.status === 401) { lockPrivateDb(); return showToast("انتهت الجلسة — ادخل من جديد"); }
+      if (e === "recent") { if (confirm(`انرسل مثله قبل ${Math.max(1, Math.round((r.data.ago || 0) / 1000))} ثانية، يمكن من زميلك أو تلقائي. ترسله مرة ثانية كحدث جديد؟`)) return sendHand(kind, name, true); return loadAdminPush(); }
+      if (!r.ok) { showToast(HAND_ERR[e] || "ما انرسل، جرّب مرة ثانية", "bad"); return loadAdminPush(); }
+      state.handWho = ""; if (state.adminPush) state.adminPush.match = r.data.match;
+      showToast(`انرسل: ${name}`, "ok"); render(); setTimeout(loadAdminPush, 2500);
+    }
+    setInterval(() => { // التلقائي والزميل يغيّرون النتيجة
+      const b = state.adminPush, a = document.activeElement;
+      if (b && b.match && b.match.open && state.view === "admin" && adminPage() === "push" && !document.hidden && !state.handBusy && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) loadAdminPush(true);
+    }, 30000);
+    function handCard(h) {
+      if (!h) return "";
+      const atHome = h.home === "الزلفي", opp = atHome ? h.away : h.home, hs = atHome ? h.z : h.o, as = atHome ? h.o : h.z, score = (z, o) => atHome ? `${z} - ${o}` : `${o} - ${z}`;
+      const top = `<div><h2>المباراة الآن</h2><p>${h.open ? (h.ended ? "انتهت المباراة وانرسل إشعارها." : "اضغط أول ما يصير الحدث ويوصل الناس فورًا. وإذا ما ضغطت ينرسل تلقائي بعد ما ينزل في المصدر، وما يتكرر.") : `${escAttr(h.home)} ضد ${escAttr(h.away)}. تفتح الأزرار قبل المباراة بساعتين، ${new Date(h.ko).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Riyadh" })}.`}</p></div>`;
+      if (!h.open) return `<div class="adm-card">${top}</div>`;
+      const line = `<div class="nz-hand-score"><span>${escAttr(h.home)}</span><b>${hs}</b><span>-</span><b>${as}</b><span>${escAttr(h.away)}</span></div>`;
+      if (h.ended) return `<div class="adm-card">${top}${line}</div>`;
+      const btn = (k, t, cls = "", sub = "", off) => `<button type="button" class="adm-btn ${cls}" ${off ? "disabled" : ""} onclick="sendHand('${k}', ${jsArg(t)})">${escAttr(t)}${sub ? `<small>${escAttr(sub)}</small>` : ""}</button>`;
+      const names = (APP_DATA.players || []).filter(p => !isCoachRecord(p)).map(playerFullName), said = h.said || {};
+      return `<div class="adm-card">${top}${line}
+        <label class="adm-field"><span>لاعب الزلفي (اختياري، يطلع مع الهدف أو البطاقة أو ضربة الجزاء الضايعة)</span><select onchange="state.handWho=this.value; this.blur()"><option value="">بدون اسم</option>${names.map(n => `<option ${n === state.handWho ? "selected" : ""}>${escAttr(n)}</option>`).join("")}</select></label>
+        <div class="nz-hand">${btn("goal", "هدف للزلفي", "adm-primary big", "تصير " + score(h.z + 1, h.o))}${btn("opp", `هدف ${opp}`, "big", "تصير " + score(h.z, h.o + 1))}
+          <h3>سير المباراة</h3>${btn("start", "بداية المباراة", "", "", said.start)}${btn("ht", "نهاية الشوط الأول", "", "", said.ht)}${btn("sh", "بداية الشوط الثاني", "", "", said.sh)}${btn("end", "نهاية المباراة")}
+          <h3>البطاقات</h3>${btn("yz", "صفراء للزلفي")}${btn("yo", `صفراء ${opp}`)}${btn("rz", "حمراء للزلفي")}${btn("ro", `حمراء ${opp}`)}
+          <h3>ضربات الجزاء</h3>${btn("pen", "ضربة جزاء للزلفي")}${btn("peno", `ضربة جزاء ${opp}`)}${btn("miss", "ضاعت من الزلفي")}${btn("misso", `ضاعت من ${opp}`)}
+          <h3>إلغاء هدف</h3>${btn("void", "إلغاء هدف الزلفي", "adm-danger", "", !h.z)}${btn("voido", `إلغاء هدف ${opp}`, "adm-danger", "", !h.o)}</div></div>`;
     }
     function renderAdminPush() {
       const head = (a) => admHead("الإشعارات", "رسالة توصل جوالات اللي فعّلوا الإشعارات، مثل إشعارات التطبيقات.", a || "");
@@ -5428,13 +5511,14 @@ footer{background:var(--m-bg)!important}
       if (box.error) return head(refresh) + `<p class="adm-note">تعذر جلب الأعداد. اضغط تحديث.</p>`;
       const d = pushDraft();
       return head(refresh) + `
+        ${handCard(box.match)}
         <div class="adm-card"><div><h2>المشتركين: ${box.total}</h2><p>${Object.entries(PUSH_AR).map(([k, t]) => `${t}: ${box.topics[k]}`).join("، ")}</p></div></div>
         <div class="adm-card"><div><h2>إرسال إعلان</h2><p>يوصل لمشتركي «الأخبار والإعلانات». الأخبار اللي تنشرها ينرسل لها إشعار لحالها، فما تحتاج تكتبها هنا.</p></div>
           <label class="adm-field"><span>العنوان</span><input maxlength="80" value="${escAttr(d.title)}" oninput="pushDraft().title=this.value" placeholder="مثال: التذاكر متوفرة الآن" /></label>
           <label class="adm-field"><span>الكلام</span><textarea rows="3" maxlength="240" oninput="pushDraft().body=this.value">${escAttr(d.body)}</textarea></label>
           <label class="adm-field"><span>وين يفتح إذا ضغطه</span><select onchange="pushDraft().url=this.value">${PUSH_LINKS.map(([u, t]) => `<option value="${u}" ${d.url === u ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           <div class="adm-row"><button type="button" class="adm-btn" onclick="sendAdminPush(true)">جرّبه على جهازي</button><button type="button" class="adm-btn adm-primary adm-grow" onclick="sendAdminPush()">أرسل للكل</button></div></div>
-        <div class="adm-card"><div><h2>الإشعارات التلقائية</h2><p>تنرسل لحالها بدون ما تسوي شي.</p></div>${Object.entries({ news: "عند نشر خبر جديد", goals: "عند هدف للزلفي", match: "عند بداية المباراة ونهايتها" }).map(([k, t]) => `<label class="nz-push-row"><b>${t}</b><input type="checkbox" role="switch" ${box.auto[k] ? "checked" : ""} onchange="setPushAuto('${k}', this.checked)" /></label>`).join("")}</div>
+        <div class="adm-card"><div><h2>الإشعارات التلقائية</h2><p>تنرسل لحالها بدون ما تسوي شي.</p></div>${Object.entries({ news: "عند نشر خبر جديد", goals: "الأهداف، للزلفي والخصم", match: "البداية والشوطين والنهاية والبطاقات" }).map(([k, t]) => `<label class="nz-push-row"><b>${t}</b><input type="checkbox" role="switch" ${box.auto[k] ? "checked" : ""} onchange="setPushAuto('${k}', this.checked)" /></label>`).join("")}</div>
         <div class="adm-card"><h2>آخر الإشعارات</h2>${box.jobs.length ? box.jobs.map(j => `<div class="nz-push-row" style="cursor:default"><span><b>${escAttr(j.title)}</b><small>${escAttr(j.body)}</small><small>${new Date(j.at).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "medium", timeStyle: "short" })}، ${j.done ? `وصل لخدمة الإشعارات: ${j.sent}${j.failed ? `، ما انرسل: ${j.failed}` : ""}` : "جاري الإرسال"}</small></span></div>`).join("") : `<p>ما انرسل شي للحين.</p>`}</div>`;
     }
 
@@ -5575,8 +5659,8 @@ footer{background:var(--m-bg)!important}
       if (!list.length) { showToast("اكتب توقعات المشاركين أول"); return; }
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
-      const [mark, hl, al, ...pics] = await Promise.all([load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=32"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      const [clubMark, mark, hl, al, ...pics] = await Promise.all([load("./assets/zulfi-crest-line.png"), load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=34"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -5595,6 +5679,7 @@ footer{background:var(--m-bg)!important}
       text("توقعات الطواحين", W / 2, 76, 52, "#FFFFFF", "center", 0, 900);
       const brand = (cx, cy, s) => { if (!mark) return; const k = s / Math.max(mark.width, mark.height); c.drawImage(mark, cx - mark.width * k / 2, cy - mark.height * k / 2, mark.width * k, mark.height * k); };
       brand(pad + 74, 86, 148);
+      if (clubMark) c.drawImage(clubMark, W - pad - 104, 24, 120 * clubMark.width / clubMark.height, 120);
       const crest = (img, x) => { if (!img) return; const k = Math.min(104 / img.width, 104 / img.height); c.drawImage(img, x - img.width * k / 2, 196 - img.height * k / 2, img.width * k, img.height * k); };
       crest(hl, W / 2 + 330); crest(al, W / 2 - 330);
       text(m.home, W / 2 + 175, 196, 42, "#FFFFFF", "center", 190); text(m.away, W / 2 - 175, 196, 42, "#FFFFFF", "center", 190);
@@ -5896,7 +5981,8 @@ footer{background:var(--m-bg)!important}
     function renderAdminPageBody(page, settingsHTML) {
       if (page === "home") return renderAdminHome();
       if (page === "news") return renderAdminNews();
-      if (page === "lineup") return window.nzLineupAdmin ? nzLineupAdmin.view() : loadPart("lineupAdminJs", "/assets/js/lineup-admin.js?v=2");
+      if (page === "refs") return window.nzTeams ? nzTeams.admin() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=3");
+      if (page === "lineup") return window.nzLineupAdmin ? nzLineupAdmin.view() : loadPart("lineupAdminJs", "/assets/js/lineup-admin.js?v=3");
       if (page === "videos") return renderAdminVideos();
       if (page === "players") return renderAdminPlayers();
       if (page === "images") return renderAdminImages();
@@ -6029,7 +6115,7 @@ footer{background:var(--m-bg)!important}
       if (adminSession() && !state.adminMessages) loadAdminMessages();
       const page = adminPage();
       const previewOnly = state.adminPreviewOnly;
-      const showPreview = previewOnly || !["home", "lineup", "media", "messages", "settings", "standings", "translate", "visitors"].includes(page);
+      const showPreview = previewOnly || !["home", "lineup", "media", "messages", "refs", "settings", "standings", "translate", "visitors"].includes(page);
       const pagesList = [["home", "الرئيسية"], ["news", "الأخبار"], ["matches", "المباريات"], ["videos", "برامج الطواحين"], ["team", "الفريق"], ["club", "النادي"], ["predictions", "التوقعات"], ["fan", "برامج الجمهور"], ["contact", "تواصل"]];
       return `
         <div class="adm">
@@ -6133,8 +6219,8 @@ footer{background:var(--m-bg)!important}
       if (btn) btn.disabled = true;
       try {
         // الخادم وحده يتحقق من الرمز
-        let server;
-        try { server = await siteApi("login", { method: "POST", body: { code: val } }); } catch (e) { showToast("تعذر الاتصال — تأكد من النت وحاول مرة ثانية"); return; }
+        let server; const job = busyToast("نتحقق من الرمز...");
+        try { server = await siteApi("login", { method: "POST", body: { code: val } }); job.end(); } catch (e) { job.end(); showToast("تعذر الاتصال — تأكد من النت وحاول مرة ثانية"); return; }
         if (server.ok && server.data.session) {
           openPanelSession(server.data.session);
           loadTokenOnce();
@@ -6440,7 +6526,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=32");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=34");
 
     // يرجع كل قسم لآخر صفحة فُتحت فيه
     function openDbTab(tab, group) { state.dbLast = { ...(state.dbLast || {}), [group]: tab }; state.dbTab = tab; render(); }
@@ -6470,7 +6556,7 @@ footer{background:var(--m-bg)!important}
 
       let body = "";
       if (["pstats", "articles", "clubs", "compare", "tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year", "month", "moplayer", "mosum"].includes(state.dbTab)) {
-        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=4") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=3") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=2") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=5") : ["month", "moplayer", "mosum"].includes(state.dbTab) && !window.nzMonth ? loadPart("monthJs", "/assets/js/month.js?v=2") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
+        body = !window.nzStudio ? loadStudio() : state.dbTab === "preds" && !window.nzPreds ? loadPart("predsJs", "/assets/js/preds.js?v=3") : state.dbTab === "cover" && !window.nzCover ? loadPart("coverJs", "/assets/js/coverage.js?v=4") : state.dbTab === "opta" && !window.nzOpta ? loadPart("optaJs", "/assets/js/opta.js?v=4") : state.dbTab === "halves" && !window.nzHalves ? loadPart("halvesJs", "/assets/js/halves.js?v=2") : state.dbTab === "year" && !window.nzYear ? loadPart("yearJs", "/assets/js/year.js?v=5") : ["month", "moplayer", "mosum"].includes(state.dbTab) && !window.nzMonth ? loadPart("monthJs", "/assets/js/month.js?v=3") : state.dbTab === "absence" && !window.nzAbsence ? loadPart("absenceJs", "/assets/js/absence.js?v=1") : nzStudio.view(state.dbTab);
       } else if (state.dbTab === "players") {
         const posList = ["الكل", "حراسة المرمى", "خط الدفاع", "خط الوسط", "خط الهجوم", "الجهاز الفني"];
         const q = (state.dbSearch || "").trim().toLowerCase();
@@ -6817,7 +6903,7 @@ footer{background:var(--m-bg)!important}
         else if (state.view === "team") root.innerHTML = renderTeamView();
         else if (["stats", "team-stats"].includes(state.view)) root.innerHTML = renderStatsView();
         else if (state.view === "absences") root.innerHTML = window.nzAbsencesPage ? nzAbsencesPage.view() : loadPart("absencesPageJs", "/assets/js/absences-page.js?v=3");
-        else if (state.view === "teams" || state.view === "referees") root.innerHTML = window.nzTeams ? nzTeams.view() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=2");
+        else if (state.view === "teams" || state.view === "referees") root.innerHTML = window.nzTeams ? nzTeams.view() : loadPart("clubTeamsJs", "/assets/js/club-teams.js?v=3");
         else if (state.view === "player-detail") root.innerHTML = renderPlayerDetailView();
         else if (state.view === "club") root.innerHTML = renderClubView();
         else if (state.view === "contact") root.innerHTML = renderContactView();
@@ -6907,7 +6993,7 @@ footer{background:var(--m-bg)!important}
         if (Array.isArray(parsed[k])) APP_DATA[k] = parsed[k];
       });
       if (isObj(parsed.predLeague)) APP_DATA.predLeague = parsed.predLeague;
-      if (isObj(parsed.manualLineups)) APP_DATA.manualLineups = parsed.manualLineups;
+      ["manualLineups", "refMatches", "refPhotos"].forEach(k => { if (isObj(parsed[k])) APP_DATA[k] = parsed[k]; });
       // نسخ قديمة محفوظة على بعض الأجهزة فيها القائمة السابقة واسم «دوري يلو»
       if ((APP_DATA.navItems || []).some(n => /دوري يلو/.test(n.label))) APP_DATA.navItems = JSON.parse(JSON.stringify(DEFAULT_NAV_ITEMS));
       (APP_DATA.partnersSets || []).forEach(set => { const i = Array.isArray(set) ? set.indexOf("دوري يلو") : -1; if (i >= 0) set[i] = "دوري الأولى"; });
@@ -7166,8 +7252,8 @@ footer{background:var(--m-bg)!important}
       }
       state.publishing = true;
       state.publishError = "";
-      showToast("جاري النشر للموقع...");
-      const failed = t => { state.publishError = t; render(); showToast(t); };
+      const job = busyToast("جاري النشر للموقع...");
+      const failed = t => { state.publishError = t; render(); job.end(); showToast(t, "bad"); };
       try {
         let putRes, untranslated = 0, adminAt = 0, sentSeq = 0, sentText = "";
         // لو نشر جهاز ثاني أو المزامنة في نفس اللحظة يرفض GitHub (409): نقرأ الجديد وندمج ونعيد
@@ -7199,7 +7285,7 @@ footer{background:var(--m-bg)!important}
           rememberPublished(cleanData(JSON.parse(sentText)));
           storeLocalData();
           render();
-          showToast("تم النشر! يظهر للجميع خلال ~30 ثانية" + (untranslated ? " — بقي " + untranslated + " نص بلا ترجمة إنجليزية، تلقاها في صفحة الترجمة" : ""));
+          job.end(); showToast("تم النشر! يظهر للجميع خلال ~30 ثانية" + (untranslated ? " — بقي " + untranslated + " نص بلا ترجمة إنجليزية، تلقاها في صفحة الترجمة" : ""));
         } else {
           if (ghError(putRes) === "login") throw new Error("login");
           const errTxt = putRes.data.message || "";
@@ -7208,7 +7294,7 @@ footer{background:var(--m-bg)!important}
       } catch (err) {
         failed(err.message === "login" ? LOGIN_AGAIN : err.message === "401" ? "ما انتشر: رمز GitHub انتهت مدته أو انحذف — الصق رمز جديد في آخر صفحة «نصوص وربط»" : "لم يتم النشر — تعذرت قراءة النسخة المنشورة من GitHub. تأكد من الرمز والاتصال ثم أعد المحاولة");
       } finally {
-        state.publishing = false;
+        state.publishing = false; job.end();
       }
     }
 
@@ -7237,7 +7323,7 @@ footer{background:var(--m-bg)!important}
     async function updateApp() {
       if (navigator.onLine === false) return offlineNote();
       if (APP_DATA._dirty && !storeLocalData()) return showToast("ذاكرة المتصفح ممتلئة، انشر تعديلاتك أول ثم حدّث الصفحة");
-      showToast(tr("جاري التحديث...", "Updating..."));
+      busyToast(tr("جاري التحديث...", "Updating..."));
       try { const g = await navigator.serviceWorker.getRegistration(); if (g) await Promise.race([g.update(), new Promise(done => setTimeout(done, 3000))]); } catch (e) {}
       location.reload();
     }
@@ -7279,7 +7365,7 @@ footer{background:var(--m-bg)!important}
 
     // ---- إشعارات الجوال: خبر جديد، هدف للزلفي، بداية المباراة ونهايتها. كل شخص يختار اللي يبيه
     const PUSH_KEY = "nz_push", PUSH_LATER = "nz_push_later";
-    const PUSH_KINDS = [["news", "الأخبار والإعلانات", "News and announcements", "أول ما ينزل خبر في الموقع", "As soon as a story is published"], ["goals", "أهداف الزلفي", "Zulfi goals", "يوصلك خلال دقايق من الهدف", "Within minutes of the goal"], ["match", "بداية المباراة ونهايتها", "Kick-off and full time", "مع النتيجة النهائية", "With the final score"]];
+    const PUSH_KINDS = [["news", "الأخبار والإعلانات", "News and announcements", "أول ما ينزل خبر في الموقع", "As soon as a story is published"], ["goals", "الأهداف", "Goals", "للزلفي والخصم، مع النتيجة", "Zulfi and the opponent, with the score"], ["match", "أحداث المباراة", "Match events", "البداية والشوطين والنهاية، والبطاقات وضربات الجزاء", "Kick-off, half-time, full time, cards and penalties"]];
     const pushCan = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     const pushSaved = () => { try { const l = JSON.parse(localStorage.getItem(PUSH_KEY)); return Array.isArray(l) ? l : null; } catch (e) { return null; } };
     const pushOn = () => pushCan() && Notification.permission === "granted" && (pushSaved() || []).length > 0;
@@ -7301,7 +7387,7 @@ footer{background:var(--m-bg)!important}
         : !pushCan() ? note(tr("متصفحك ما يدعم الإشعارات. جرّب كروم في أندرويد، أو حدّث الآيفون وثبّت التطبيق.", "This browser doesn't support alerts. Try Chrome on Android, or update iOS and install the app."))
         : Notification.permission === "denied" ? note(tr("الإشعارات مقفولة من إعدادات جهازك. افتح إعدادات الإشعارات لطواحين نجد واسمح بها، ثم ارجع هنا.", "Alerts are blocked in your device settings. Allow notifications for Najd Zulfi, then come back here."))
         : rows + (on ? `<button type="button" onclick="stopPush()" class="btn-nz-outline">${tr("أوقف كل الإشعارات", "Turn all off")}</button>` : `<button type="button" id="pushGo" onclick="savePush()" class="btn-nz-solid">${tr("تفعيل الإشعارات", "Turn on alerts")}</button>`);
-      d.innerHTML = `<div class="nz-sheet" dir="${state.lang === "en" ? "ltr" : "rtl"}"><i></i><h2 id="pushTitle">${tr("إشعارات طواحين نجد", "Najd Zulfi alerts")}</h2>${body}${close}</div>`;
+      d.innerHTML = `<div class="nz-sheet" dir="${state.lang === "en" ? "ltr" : "rtl"}"><i></i><h2 id="pushTitle" tabindex="-1" autofocus style="outline:none">${tr("إشعارات طواحين نجد", "Najd Zulfi alerts")}</h2>${body}${close}</div>`;
       if (!d.open) d.showModal();
     }
     const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((ok, no) => setTimeout(() => no(new Error("sw")), 10000))]);
@@ -7320,16 +7406,17 @@ footer{background:var(--m-bg)!important}
     async function savePush() {
       const d = document.getElementById("pushSheet"), topics = [...d.querySelectorAll("input:checked")].map(i => i.value), first = !pushOn();
       if (!topics.length) return first ? showToast(tr("اختر نوع واحد على الأقل", "Choose at least one")) : stopPush();
-      if (pushBusy) return; pushBusy = true;
+      if (pushBusy) return; pushBusy = true; let job;
       const all = d.querySelectorAll("input,#pushGo"); all.forEach(i => { i.disabled = true; });
       try {
         // طلب الإذن لازم يكون مع الضغطة نفسها
         if (await Notification.requestPermission() !== "granted") { pushSheet(); return showToast(tr("ما تفعّلت، لأن الإشعارات ما انسمح لها", "Not turned on: permission wasn't given")); }
-        const reg = await pushSubscribe(topics);
+        job = busyToast(tr("نفعّل الإشعارات...", "Turning alerts on..."));
+        const reg = await pushSubscribe(topics); job.end();
         if (first) reg.showNotification(tr("تفعّلت الإشعارات", "Alerts are on"), { body: tr("يوصلك الجديد من طواحين نجد أول بأول.", "You'll hear from Najd Zulfi as things happen."), icon: "/assets/icons/icon-192.png?v=3", badge: "/assets/icons/badge-96.png", tag: "welcome", dir: state.lang === "en" ? "ltr" : "rtl" }).catch(() => {});
         document.querySelectorAll(".nz-push-card").forEach(c => c.remove());
         showToast(first ? tr("تفعّلت الإشعارات", "Alerts are on") : tr("انحفظ اختيارك", "Saved"));
-      } catch (e) { showToast(tr("ما تفعّلت، جرّب مرة ثانية", "Couldn't turn on, try again")); } finally { pushBusy = false; if (d.open) pushSheet(); }
+      } catch (e) { if (job) job.end(); showToast(tr("ما تفعّلت، جرّب مرة ثانية", "Couldn't turn on, try again")); } finally { pushBusy = false; if (d.open) pushSheet(); }
     }
     async function stopPush() {
       if (pushBusy) return; pushBusy = true;

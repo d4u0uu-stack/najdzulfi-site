@@ -149,8 +149,23 @@ def update_teams(folder, api, fetch_text, fetch_image, logos, force=False):
         f["games"].sort(key=lambda g: g["d"], reverse=True)
     write = lambda p, d: p.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     write(path, {"at": now, "full": now if full else old.get("full", 0), "season": tidy(comps[0]["season"]["year"]).replace("-", "/"), "codes": codes, "teams": teams, "clubs": clubs})
+    season = tidy(comps[0]["season"]["year"]).replace("-", "/")
+    keep_old_seasons(folder / "referees.json", refs, season)
     write(folder / "referees.json", {"refs": refs})
     print(f"[OK] فرق الزلفي: {len(teams)} فئة، والحكام: {len(refs)}")
+
+
+def keep_old_seasons(path, refs, season):
+    """المصدر يعطي الموسم الحالي فقط، فمباريات المواسم السابقة تبقى من ملفنا."""
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))["refs"]
+    except (OSError, ValueError, KeyError):
+        return
+    start = season[:4] + "-07-01"
+    for rid, r in old.items():
+        past = [g for g in r["games"] if g["d"] < start]
+        if past:
+            refs.setdefault(rid, {**r, "games": []})["games"] += past
 
 
 def safe_update(*args, **kw):

@@ -92,7 +92,6 @@
     // العنوان
     const X = W - 64, ty = wide ? 168 : story ? 330 : 180, name = MON[l[0].m]; c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 24; const tr = wide ? 760 : 560;
     say(name, X, ty, wide ? 150 : 158, 900, tr, "#FFF6E8", "right"); say(`مباريات الزلفي ${l[0].y}`, X, ty + 92, 44, 800, tr, "#FFC98A", "right"); say(`${nM(n)} في الشهر`, X, ty + 142, 32, 700, tr, "#FFF6E8", "right"); c.shadowBlur = 0;
-    if (wide) U.inside(c, mine, W / 2 + 60, 150, 150); else U.inside(c, mine, sx, story ? 200 : 78, story ? 130 : 0.01);
     l.forEach((m, i) => {
       const [x, y] = P[i], col = lum(ink(m.home)) < 90 ? "#F3E9DA" : ink(m.home), right = i % 2 === 0; let bx, by, bw, bh;
       if (wide) { bw = Math.min(cw - 26, 420); bh = 232; bx = x - bw / 2; by = end - bh - 10; } else { bh = Math.min(story ? 236 : 208, row - 22); bw = W - 128 - R * 1.5; bx = right ? 64 : W - 64 - bw; by = y - bh / 2; }
@@ -121,14 +120,15 @@
     const fy = H - (story ? 120 : wide ? 28 : 38); say("طواحين نجد", X, fy, 28, 800, 300, "#FFF6E8", "right"); c.direction = "ltr"; say("@najdzulfi", 64, fy, 26, 700, 300, "#FFD9AE", "left"); c.direction = "rtl"; c.textAlign = "right";
   }
   // الشعار لحاله. إذا قرب لونه من لون الخانة ياخذ ظلًا رفيعًا على شكله حتى يبان
-  function crest(c, g, x, y, s, rim) { if (!g) return; c.save(); if (rim) { c.shadowColor = rim; c.shadowBlur = Math.max(5, s * .07); U.inside(c, g, x, y, s); } U.inside(c, g, x, y, s); c.restore(); }
-  const shade = new Map();
+  // الحد حول الشعار خط واضح من شكله نفسه، مو ظل مغبش
+  function crest(c, g, x, y, s, rim) { if (!g) return; if (rim) { const q = tint(g, rim), o = Math.max(2, s * .025); for (let i = 0; i < 16; i++) U.inside(c, q, x + Math.cos(i * Math.PI / 8) * o, y + Math.sin(i * Math.PI / 8) * o, s); } U.inside(c, g, x, y, s); }
+  const shade = new Map(), CELL = "#FFFDF9";
   function tone(g) { // متوسط لون الشعار من غير الشفاف
     if (shade.has(g)) return shade.get(g); const q = document.createElement("canvas"); q.width = q.height = 24; const x = q.getContext("2d"); let v = null;
     try { x.drawImage(g, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data, t = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120) { n++; t.forEach((_, j) => { t[j] += d[i + j]; }); } v = n ? t.map(k => k / n) : null; } catch (e) {}
     shade.set(g, v); return v;
   }
-  function rimFor(g, col) { const t = g && tone(g); if (!t) return ""; const near = Math.hypot(...[1, 3, 5].map((i, j) => parseInt(col.slice(i, i + 2), 16) - t[j])); return near > 150 ? "" : lum(col) < 90 ? "rgba(255,255,255,.95)" : "rgba(23,19,15,.75)"; }
+  function rimFor(g, col) { const t = g && tone(g); if (!t) return ""; const near = Math.hypot(...[1, 3, 5].map((i, j) => parseInt(col.slice(i, i + 2), 16) - t[j])); return near > 150 && Math.abs(lum(col) - (.299 * t[0] + .587 * t[1] + .114 * t[2])) > 70 ? "" : lum(col) < 90 ? "#fff" : "#17130F"; }
   const HOUSE = ["M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", "M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"], BUS = ["M8 6v6", "M15 6v6", "M2 12h19.6", "M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3", "M9 18h5", "M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0", "M18 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"];
   function icon(c, home, x, y, s) { c.save(); c.translate(x, y); c.scale(s / 24, s / 24); c.strokeStyle = on(ink(home)); c.lineWidth = 2.2; c.lineCap = c.lineJoin = "round"; (home ? HOUSE : BUS).forEach(d => c.stroke(new Path2D(d))); c.restore(); }
   // مفتاح الألوان تحت يسار: مربع بلونه وعلامته، وجنبه اسمه
@@ -143,14 +143,16 @@
     say(ed("title", `مباريات ${MON[m]} ${y}`), X, top - 20, wide ? 46 : 60, 900, W - 290, c.K.ink, "right"); say(ed("sub", nM(l.length)), X, top + 28, 27, 700, W - 290, c.K.soft, "right");
     const y0 = top + 62, cw = (W - 128) / 7, hh = 48, ch = Math.min(cw * 1.35, (bottom - y0 - hh - 8) / rows); WD.forEach((d, i) => say(d, X - cw * (i + .5), y0 + 34, 25, 800, cw - 10, c.K.soft));
     for (let d = 1; d <= days; d++) {
-      const p = first + d - 1, x = X - cw * (p % 7 + 1) + 5, yy = y0 + hh + 8 + ch * Math.floor(p / 7), w = cw - 10, h = ch - 10, i = l.findIndex(g => g.d === d), g = l[i]; U.rr(c, x, yy, w, h, 18); c.fillStyle = !g ? (c.dim ? "rgba(255,255,255,.13)" : "rgba(255,255,255,.5)") : ink(g.home); c.fill();
+      const p = first + d - 1, x = X - cw * (p % 7 + 1) + 5, yy = y0 + hh + 8 + ch * Math.floor(p / 7), w = cw - 10, h = ch - 10, i = l.findIndex(g => g.d === d), g = l[i]; U.rr(c, x, yy, w, h, 18); c.fillStyle = !g ? (c.dim ? "rgba(255,255,255,.13)" : "rgba(255,255,255,.5)") : CELL; c.fill();
       if (!g) { say(String(d), x + w / 2, yy + h / 2 + 11, 32, 800, w, c.K.soft); continue; }
-      if (c.dim) { c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; c.stroke(); }
-      const col = on(ink(g.home)), flat = w > h * 1.5, foot = flat ? 0 : 38, s = flat ? h * .84 : Math.min(w * .7, h - foot - 18), t = ed(`t${d}`, g.res ? `${g.gf}-${g.ga}` : g.time || g.opp), score = /^(\d+)\s*-\s*(\d+)$/.exec(t), rim = rimFor(pics[i], ink(g.home));
+      // خانة المباراة: الشعار على أرضية فاتحة حتى تبان ألوانه، ولون الأرض شريط فيه الوقت
+      const flat = w > h * 1.5, foot = flat ? 0 : 36, side = flat ? w - h * 1.05 : 0, s = flat ? h * .8 : Math.min(w * .74, h - foot - 14), col = on(ink(g.home)), t = ed(`t${d}`, g.res ? `${g.gf}-${g.ga}` : g.time || g.opp), score = /^(\d+)\s*-\s*(\d+)$/.exec(t), rim = rimFor(pics[i], CELL);
+      c.save(); U.rr(c, x, yy, w, h, 18); c.clip(); c.fillStyle = ink(g.home); if (flat) c.fillRect(x + w - side, yy, side, h); else c.fillRect(x, yy + h - foot, w, foot); c.restore();
+      U.rr(c, x + 1.5, yy + 1.5, w - 3, h - 3, 17); c.strokeStyle = ink(g.home); c.lineWidth = 3; c.stroke();
       // الخانة العريضة (مقاس إكس): الشعار يسار، واليوم والوقت يمين. والطولية: الشعار في النص والوقت تحته
-      if (flat) { crest(c, pics[i], x + 10 + s / 2, yy + h / 2, s, rim); say(String(d), x + w - 14, yy + h * .42, Math.min(32, h * .34), 900, w * .4, col, "right"); c.direction = score ? "ltr" : "rtl"; say(score ? `${score[2]}-${score[1]}` : t, x + w - 14, yy + h * .84, Math.min(30, h * .32), 900, w - s - 34, col, "right"); c.direction = "rtl"; continue; }
-      crest(c, pics[i], x + w / 2, yy + 16 + s / 2 + Math.max(0, (h - foot - 18 - s) / 2), s, rim); say(String(d), x + w - 10, yy + 28, 25, 900, w * .4, col, "right");
-      c.direction = score ? "ltr" : "rtl"; say(score ? `${score[2]}-${score[1]}` : t, x + w / 2, yy + h - 13, 26, 900, w - 10, col); c.direction = "rtl";
+      if (flat) { const mx = x + w - side / 2; crest(c, pics[i], x + (w - side) / 2, yy + h / 2, s, rim); say(String(d), mx, yy + h * .44, Math.min(32, h * .36), 900, side - 12, col); c.direction = score ? "ltr" : "rtl"; say(score ? `${score[2]}-${score[1]}` : t, mx, yy + h * .84, Math.min(28, h * .32), 900, side - 12, col); c.direction = "rtl"; continue; }
+      crest(c, pics[i], x + w / 2 - (w - s > 50 ? 0 : 10), yy + (h - foot) / 2 + 2, s, rim); say(String(d), x + w - 9, yy + 27, 23, 900, w * .4, "#17130F", "right");
+      c.direction = score ? "ltr" : "rtl"; say(score ? `${score[2]}-${score[1]}` : t, x + w / 2, yy + h - 10, 26, 900, w - 10, col); c.direction = "rtl";
     }
     legend(c, 64, bottom + 30, [true, false].filter(h => l.some(g => g.home === h))); U.foot(c, W, H, size);
   }
@@ -229,7 +231,7 @@
   async function drawD(cv) {
     const k = cur(), f = facts(k), size = st().size, story = size === "story", wide = size === "wide", { c, W, H } = await U.base(cv, size, st().photo, U.SIZES[size][1]), say = sayer(c), X = W - 64, top = story ? 350 : wide ? 104 : 132, bottom = H - (story ? 250 : 112), pics = await Promise.all(f.G.map(g => U.img(g.logo)));
     if (c.dim) { c.fillStyle = "rgba(11,11,14,.45)"; c.fillRect(0, 0, W, H); }
-    say(ed("title", titleD(f)), X, top, wide ? 52 : 58, 900, W - 300, c.K.ink, "right"); say(ed("sub", subD(f)), X, top + 52, 32, 800, W - 300, c.K.hot, "right");
+    await U.club(c, X - 46, top + (wide ? -6 : -14), wide ? 100 : 112, c.dim ? "#fff" : "#17130F"); say(ed("title", titleD(f)), X - 112, top, wide ? 52 : 58, 900, W - 412, c.K.ink, "right"); say(ed("sub", subD(f)), X - 112, top + 52, 32, 800, W - 412, c.K.hot, "right");
     const h = f.G.filter(g => g.home).length, tiles = f.L.length ? [[`${f.pts}/${f.max}`, "نقاط الدوري"], [f.r.gf, "أهداف سجلناها"], [f.r.ga, "أهداف استقبلناها"], [f.clean, "شباك نظيفة"]] : [[f.G.length, "المباريات"], [h, spot(true)], [f.G.length - h, spot(false)], [f.G.filter(g => !g.cup).length * 3, "نقاط متاحة"]];
     let y = top + 92; const tw = (W - 128 - 48) / 4, th = wide ? 130 : 150; tiles.forEach(([v, t], i) => { const x = X - tw - i * (tw + 16); U.glass(c, x, y, tw, th, 26); c.direction = "ltr"; say(String(v), x + tw / 2, y + th * .56, 60, 900, tw - 20, i ? c.K.ink : c.K.hot); c.direction = "rtl"; say(t, x + tw / 2, y + th * .84, 25, 700, tw - 18, c.K.soft); }); y += th + 22;
     const P = people(f), phh = P.length ? (wide ? 120 : story ? 236 : 224) : 0, end = bottom - (phh ? phh + 22 : 0) - 64, cols = wide && f.G.length > 3 ? 2 : 1, rn = Math.ceil(f.G.length / cols), rw = (W - 128 - 20 * (cols - 1)) / cols, rh = Math.min(rn < 4 ? 180 : story ? 160 : 132, (end - y) / rn);

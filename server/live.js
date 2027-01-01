@@ -114,7 +114,8 @@ function eventsOf(content) {
 
 export function snapshot(page, now) {
   const content = page.content || {}, head = page.header || {}, g = page.general || {}, teams = head.teams || [], per = (content.stats || {}).Periods || {}, homeId = String((g.homeTeam || {}).id || "");
-  const line = (t) => ((content.lineup || {})[t] || {});
+  // قبل نزول التشكيلة الرسمية يعرض المصدر تشكيلة آخر مباراة أو المتوقعة، فما نأخذها
+  const old = /last|predict/i.test(String((content.lineup || {}).lineupType || "")), line = (t) => (old ? {} : (content.lineup || {})[t] || {});
   const list = (t, k) => (line(t)[k] || []).map((p) => ({ id: String(p.id || ""), num: String(p.shirtNumber ?? ""), name: p.name || "", ...(Number((p.performance || {}).rating) > 0 ? { r: Number(p.performance.rating) } : {}) }));
   const time = phaseOf(head.status, now), events = eventsOf(content), few = litePlayers(content, events, Math.min(time.min, 90)), full = playerStats(content, homeId, few), lite = !Object.keys(full).length, players = !lite ? full : Object.values(few).some((p) => p.s.rating_title) ? few : {};
   return {

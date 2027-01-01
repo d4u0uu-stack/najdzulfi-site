@@ -17,10 +17,10 @@
     const lu = shownLineups(m) || {}, own = m[side] === Z, start = lu[side] || [], subs = lu[side + "Subs"] || [], form = lu[side + "Formation"] || "", coach = lu[side + "Coach"], opp = side === "home" ? "away" : "home";
     try { await Promise.all([700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين 123"))); } catch (e) {}
     const cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = W; cv.height = H; c.direction = "rtl"; c.textBaseline = "alphabetic"; c.imageSmoothingQuality = "high";
-    const [logo, crest, other, faces] = await Promise.all([img((APP_DATA.siteConfig || {}).customLogo), img(m[side + "Logo"]), img(m[opp + "Logo"]), Promise.all(start.map(p => faceOf(p, own)))]);
+    const [logo, crest, other, faces] = await Promise.all([img((APP_DATA.siteConfig || {}).customLogo), img(own ? "./assets/zulfi-crest-line.png" : m[side + "Logo"]), img(m[opp + "Logo"]), Promise.all(start.map(p => faceOf(p, own)))]);
     c.fillStyle = "#EEE4D9"; c.fillRect(0, 0, W, H); const g = c.createRadialGradient(W, 0, 0, W, 0, W); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // الرأس
-    inside(c, crest, W - 112, 108, 124); c.textAlign = "right"; c.fillStyle = INK; const exp = (lu.exp || {})[side], title = exp ? tr(`تشكيلة ${trClub(m[side])} المتوقعة`, `${trClub(m[side])} expected lineup`) : tr(`تشكيلة ${trClub(m[side])}`, `${trClub(m[side])} lineup`); fit(c, title, 56, 900, 640); c.fillText(title, W - 196, 102);
+    inside(c, own && crest ? tint(crest, INK) : crest, W - 112, 108, 132); c.textAlign = "right"; c.fillStyle = INK; const exp = (lu.exp || {})[side], title = exp ? tr(`تشكيلة ${trClub(m[side])} المتوقعة`, `${trClub(m[side])} expected lineup`) : tr(`تشكيلة ${trClub(m[side])}`, `${trClub(m[side])} lineup`); fit(c, title, 56, 900, 640); c.fillText(title, W - 196, 102);
     const d = String(m.date || m.dateText || "").split("|")[0].trim(), sub = `${tr("أمام", "vs")} ${trClub(m[opp])}${d ? `، ${trDate(d)}` : ""}`; c.fillStyle = "#C2560A"; fit(c, sub, 30, 800, 640); c.fillText(sub, W - 196, 150);
     if (logo) inside(c, tint(logo, INK), 128, 106, 148);
     // الملعب

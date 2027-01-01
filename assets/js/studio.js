@@ -698,7 +698,7 @@
   // شكل كل المقالات: «✍️ | العنوان»، وكل معلومة فقرة، والقوائم (ثلاثة عناصر فأكثر بعد النقطتين) تصير نقاط
   function artShape(l) {
     return l.map(f => {
-      const s = f[1]; if (f[0] === "none") return s; if (f[0] === "title") return / \| /.test(s) ? s : `✍️ | ${s}`; if (/\n/.test(s)) return s.split("\n").map((q, i) => !i || /^▪️/.test(q) ? q : `▪️ ${dot(q)}`).join("\n");
+      const s = f[1]; if (f[0] === "none") return s; if (f[0] === "title") return / \| /.test(s) ? s : `📊 | ${s}`; if (/\n/.test(s)) return s.split("\n").map((q, i) => !i || /^▪️/.test(q) ? q : `▪️ ${dot(q)}`).join("\n");
       const m = /^([^:]{3,90}): (.+)$/.exec(s), q = m ? m[2].split(/، (?![^(]*\))/) : [];
       return q.length > 2 ? `${m[1]}:\n${q.map(t => `▪️ ${dot(t.replace(/^و(?=\S+ [\d(])/, ""))}`).join("\n")}` : dot(s);
     }).join("\n\n");
@@ -1006,6 +1006,34 @@
     if (inked[color]) return inked[color]; const g = await img(APP_DATA.siteConfig && APP_DATA.siteConfig.customLogo); if (!g) return null;
     const q = document.createElement("canvas"); const k = Math.min(1, 380 / Math.max(g.width, g.height)); q.width = Math.round(g.width * k); q.height = Math.round(g.height * k); const x = q.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(g, 0, 0, q.width, q.height); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, q.width, q.height); return inked[color] = q;
   }
+  // شعار النادي بلون واحد على كل التصاميم: فوق يمين، وإذا المكان مشغول ياخذ أقرب مكان فاضي
+  const CLUB = "./assets/zulfi-crest-line.png", clubInk = {};
+  async function clubLogo(color) {
+    if (clubInk[color]) return clubInk[color]; const g = await img(CLUB); if (!g) return null;
+    const q = document.createElement("canvas"); q.width = g.width; q.height = g.height; const x = q.getContext("2d"); x.drawImage(g, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, q.width, q.height); return clubInk[color] = q;
+  }
+  async function club(c, cx, cy, s, color) { inside(c, await clubLogo(color), cx, cy, s); c.clubDone = true; }
+  function watch(c) { // يسجل أماكن النصوص والصور والصناديق حتى ما يجي الشعار فوقها
+    const boxes = [], add = (x0, y0, x1, y1) => { const m = c.getTransform(), q = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]), X = q.map(k => k[0]), Y = q.map(k => k[1]), b = [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; if ((b[2] - b[0]) * (b[3] - b[1]) < c.canvas.width * c.canvas.height * .35) boxes.push(b); };
+    const own = n => CanvasRenderingContext2D.prototype[n];
+    c.fillText = function (t, x, y, ...o) { const m = c.measureText(t); if (String(t).trim()) add(x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent); return own("fillText").call(c, t, x, y, ...o); };
+    c.drawImage = function (g, ...a) { const k = a.length > 4 ? a.slice(4) : a; add(k[0], k[1], k[0] + (k[2] || g.width), k[1] + (k[3] || g.height)); return own("drawImage").call(c, g, ...a); };
+    c.roundRect = function (x, y, w, h, q) { add(x, y, x + w, y + h); return own("roundRect").call(c, x, y, w, h, q); };
+    return boxes;
+  }
+  async function placeClub(c, boxes, size) {
+    if (c.clubDone) return; const W = c.canvas.width, top = size === "story" ? 138 : 44, g = await clubLogo(INK); if (!g) return;
+    // فوق يمين أول ولو صغر شوي، وبعده أقرب مكان فاضي
+    const big = size === "wide" ? [108, 92, 78] : [122, 108, 96], spots = [...big.map(h => [h, 1]), ...big.map(h => [h, 0])];
+    const free = (x, y, w, h) => !boxes.some(b => b[0] < x + w + 12 && b[2] > x - 12 && b[1] < y + h + 6 && b[3] > y - 6);
+    for (const [h, right] of spots) {
+      const w = h * g.width / g.height, x = right ? [W - 64 - w] : [214, 64, (W - w) / 2].concat(Array.from({ length: 30 }, (_, i) => W - 64 - w - i * 30).filter(v => v >= 64));
+      const at = x.find(v => free(v, top, w, h)); if (at == null) continue;
+      let light = true; try { const d = c.getImageData(at, top, Math.ceil(w), h).data; let t = 0, n = 0; for (let i = 0; i < d.length; i += 64) { t += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; n++; } light = t / n > 140; } catch (e) {}
+      await club(c, at + w / 2, top + h / 2, h, light ? INK : "#fff"); return;
+    }
+    const h = 68, w = h * g.width / g.height, y = c.canvas.height - (size === "story" ? 210 : 92); if (free((W - w) / 2, y, w, h)) await club(c, W / 2, y + h / 2, h, c.K && c.dim ? "#fff" : INK); // الرأس مليان: نص التذييل
+  }
   const crestOf = c => img((tableRow(c) || {}).logo), clubIn = t => / × /.test(t) ? undefined : [ZULFI, ...leagueClubsAll()].find(c => t === c || t.startsWith(c + "،") || t.startsWith(c + " ")), leagueClubsAll = () => (APP_DATA.standings || []).map(r => r.club);
   const inside = (c, g, cx, cy, s) => { if (!g) return; const k = Math.min(s / g.width, s / g.height); c.imageSmoothingQuality = "high"; c.drawImage(g, cx - g.width * k / 2, cy - g.height * k / 2, g.width * k, g.height * k); };
   const personIn = t => squad().find(p => t.includes(nameOf(p)));
@@ -1026,11 +1054,12 @@
     const one = CAST && CAST.one, F = t => spot(c, t, 1.75), F2 = t => spot(c, t, 1.5), pic = st.photo ? await img(st.photo) : one && one.face ? await img(one.face) : who && who.photo && !pair ? await img(who.photo) : null, logo = await inkLogo(INK); let y = top, room = W - 64 - 64 - 150, headH = 150;
     if (pic) { // صورة اللاعب أو المدرب في الجهة اليسار واسمه تحتها
       const ph = wide ? 220 : story ? 340 : 280, pw = ph; c.save(); rr(c, 64, top, pw, ph, 40); c.clip(); c.fillStyle = "#D9CBB8"; c.fillRect(64, top, pw, ph); cover(c, pic, 64, top, pw, ph, 0); c.restore(); rr(c, 64, top, pw, ph, 40); c.lineWidth = 6; c.strokeStyle = GREEN; c.stroke();
-      room = W - 64 - 64 - pw - 40; headH = ph + 24; inside(c, logo, X - 52, y + 44, 116); y += 112;
+      room = W - 64 - 64 - pw - 40; headH = ph + 24; await club(c, X - 48, y + 46, 116, INK); inside(c, logo, X - 176, y + 44, 116); y += 112;
       if ((one || who) && !st.photo) { headH += 14; const n = one ? one.n : nameOf(who); fit(c, n, 28, 800, pw - 40, 14); const w = Math.max(150, c.measureText(n).width + 44); rr(c, 64 + pw / 2 - w / 2, top + ph - 30, w, 52, 26); c.fillStyle = ORANGE; c.fill(); c.textAlign = "center"; c.fillStyle = INK; c.fillText(n, 64 + pw / 2, top + ph + 6); c.textAlign = "right"; }
-    } else inside(c, logo, 64 + 62, top + 52, 128);
-    let tp = wide ? 46 : 54, tl; do { font(c, tp, 900); tl = even(c, P.title, room); } while (tl.length > (pic ? 3 : 2) && (tp -= 2) > 26); c.fillStyle = INK; tl.forEach(l => { c.fillText(l, X, y + tp); y += tp * 1.34; });
-    if (P.sub) { fit(c, P.sub, 30, 800, room, 18); c.fillStyle = "#D9640F"; c.fillText(P.sub, X, y + 40); y += 58; }
+    } else { inside(c, logo, 64 + 62, top + 52, 128); await club(c, X - 50, top + 56, 122, INK); room -= 126; }
+    const TX = pic ? X : X - 126; // العنوان جنب شعار النادي
+    let tp = wide ? 46 : 54, tl; do { font(c, tp, 900); tl = even(c, P.title, room); } while (tl.length > (pic ? 3 : 2) && (tp -= 2) > 26); c.fillStyle = INK; tl.forEach(l => { c.fillText(l, TX, y + tp); y += tp * 1.34; });
+    if (P.sub) { fit(c, P.sub, 30, 800, room, 18); c.fillStyle = "#D9640F"; c.fillText(P.sub, TX, y + 40); y += 58; }
     const B = P.blocks, framed = B.length > 0 && B.every(b => b.p); y = Math.max(y + 14, top + headH) + (framed ? 34 : 0); const bottom = H - (story ? 250 : 104) - (framed ? 34 : 0), clubs = B.filter(b => b.rows && b.h && clubIn(b.h)), split = clubs.length === 2;
     if (split) clubs.forEach(b => b.rows.forEach(r => { if (r.v) r.v = r.v.replace(/^(\d+) أهداف$|^(\d+) هدفًا$/, "$1$2").replace(/^هدفان$/, "2").replace(/^هدف واحد$/, "1"); }));
     // أعمدة: بطاقتا الفريقين جنب بعض، والعريض يوزع البطاقات على عمودين
@@ -1108,20 +1137,20 @@
     const glow = on => { c.shadowColor = on ? "rgba(0,0,0,.6)" : "transparent"; c.shadowBlur = on ? 12 : 0; };
 
     if (tpl === "show") { // مثل أغلفة «ما قبل الـ90» في تيك توك: خلفية بيج وصورة بحواف دائرية والعنوان على شريط
-      paintLight(c, W, H); inside(c, await inkLogo(INK), 64 + 62, top + 56, 132); c.textAlign = "right"; c.fillStyle = INK; const hd = seg || "طواحين نجد"; fit(c, hd, 58, 900, W - 330, 30); c.fillText(hd, X, top + 58); const sub = P.sub || (before ? `${n.home ? ZULFI : n.o} × ${n.home ? n.o : ZULFI}` : "طواحين نجد"); fit(c, sub, 34, 700, W - 330, 18); c.fillStyle = "#6B5F53"; c.fillText(sub, X, top + 112);
+      paintLight(c, W, H); inside(c, await inkLogo(INK), 64 + 62, top + 56, 132); c.textAlign = "right"; c.fillStyle = INK; const hd = seg || "طواحين نجد"; await club(c, X - 50, top + 56, 122, INK); fit(c, hd, 58, 900, W - 456, 30); c.fillText(hd, X - 126, top + 58); const sub = P.sub || (before ? `${n.home ? ZULFI : n.o} × ${n.home ? n.o : ZULFI}` : "طواحين نجد"); fit(c, sub, 34, 700, W - 456, 18); c.fillStyle = "#6B5F53"; c.fillText(sub, X - 126, top + 112);
       const y0 = top + (wide ? 140 : 164), bw = W - 128, bh = H - y0 - (story ? 170 : 56); c.save(); rr(c, 64, y0, bw, bh, 36); c.clip(); back(64, y0, bw, bh); shade(64, y0, bw, bh, [[0, .2], [.35, .5], [1, .92]]); c.restore();
       const T = title(wide ? 52 : 62, bw - 150, 2), th = T.tl.length * T.px * 1.55, B = body(wide ? 32 : 38, bw - 110, bh - th - 206), free = bh - th - B.h - 176; let y = y0 + Math.max(40, free * .7);
       T.tl.forEach(l => { font(c, T.px, 900); const w = c.measureText(l).width + 40; c.fillStyle = "#FFBF86"; c.fillRect(X - 34 - w, y, w, T.px * 1.45); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X - 54, y + T.px * 1.06); portraits(c, l, X - 54, y + T.px * 1.06, T.px); y += T.px * 1.52; }); y += 38; glow(true); write(B, X - 40, y, "#fff", "#FFBF86"); glow(false);
       crests(X - 34, y0 + bh - 104, 74); c.textAlign = "left"; fit(c, tagText, 28, 800, bw - 330, 16); c.fillStyle = "#fff"; c.fillText(tagText, 64 + 34, y0 + bh - 56); c.textAlign = "right"; return;
     }
     if (tpl === "panel") { // صورة فوق ولوحة كريمية تحتها، وفي العريض جنب بعض
-      const pw = wide ? 620 : W, ph = wide ? H : story ? 640 : 430, area = wide ? W - pw - 128 : W - 128, x0 = wide ? pw : 0; paintLight(c, W, H); back(0, 0, pw, ph); shade(0, 0, pw, ph, [[0, .45], [.5, .1], [1, .35]]); c.fillStyle = ORANGE; c.fillRect(wide ? pw - 10 : 0, wide ? 0 : ph - 10, wide ? 10 : W, wide ? H : 10); inside(c, logo, 64 + 58, top + 46, 124); if (wide) pillAt(X, top, 1); else pillAt(X, top + 8);
+      const pw = wide ? 620 : W, ph = wide ? H : story ? 640 : 430, area = wide ? W - pw - 128 : W - 128, x0 = wide ? pw : 0; paintLight(c, W, H); back(0, 0, pw, ph); shade(0, 0, pw, ph, [[0, .45], [.5, .1], [1, .35]]); c.fillStyle = ORANGE; c.fillRect(wide ? pw - 10 : 0, wide ? 0 : ph - 10, wide ? 10 : W, wide ? H : 10); inside(c, logo, 64 + 58, top + 46, 124); await club(c, wide ? pw - 112 : X - 46, top + 52, 112, "#fff"); if (wide) pillAt(X, top, 1); else pillAt(X - 114, top + 24);
       const y0 = wide ? top + 84 : ph + 34, end = bottom - 104, T = title(wide ? 48 : 58, area, wide ? 3 : 2), hh = T.tl.length * T.px * 1.34 + (P.sub ? 58 : 0) + 40, B = body(wide ? 32 : 38, area, end - y0 - hh); let y = y0 + Math.max(0, (end - y0 - hh - B.h) * .4);
       T.tl.forEach(l => { font(c, T.px, 900); c.fillStyle = INK; c.textAlign = "right"; c.fillText(l, X, y + T.px); portraits(c, l, X, y + T.px, T.px); y += T.px * 1.34; }); if (P.sub) { fit(c, P.sub, 30, 800, area, 18); c.fillStyle = "#C2560A"; c.fillText(P.sub, X, y + 40); y += 58; } y += 40; write(B, X, y, INK, "#17703F");
       crests(X, bottom - 64, 74); c.textAlign = "left"; fit(c, tagText, 30, 800, area - 200, 16); c.fillStyle = INK; c.fillText(tagText, x0 + 64, bottom - 14); c.textAlign = "right"; return;
     }
     back(0, 0, W, H); shade(0, 0, W, H, [[0, .78], [.3, .5], [.55, .66], [1, .93]]); if (tpl === "side" || tpl === "mid") { const g = c.createLinearGradient(W, 0, W * .1, 0); g.addColorStop(0, "rgba(8,8,11,.72)"); g.addColorStop(1, "rgba(8,8,11,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-    inside(c, day ? await inkLogo(INK) : logo, 64 + 58, top + 46, 124); pillAt(X, top + 8, day); const y0 = top + (wide ? 100 : 150), end = bottom - 110;
+    inside(c, day ? await inkLogo(INK) : logo, 64 + 58, top + 46, 124); await club(c, X - (wide ? 38 : 46), top + (wide ? 40 : 52), wide ? 92 : 112, day ? INK : "#fff"); pillAt(X - (wide ? 96 : 114), top + (wide ? 13 : 24), day); const y0 = top + (wide ? 100 : 150), end = bottom - 110;
     if (tpl === "rows") { // كل معلومة في صف زجاجي، والرقم على اليسار
       const flat = P.blocks.flatMap(b => b.p ? [{ t: b.p }] : [...(b.h ? [{ h: b.h.replace(EMO, "") }] : []), ...b.rows]), T = title(wide ? 50 : 62, W - (wide ? 420 : 128), 2), hh = T.tl.length * T.px * 1.3 + (P.sub ? 60 : 0) + 36, two = wide && flat.length > 4 && !flat.some(r => r.h), cols = two ? 2 : 1, w = (W - 128 - (cols - 1) * 16) / cols; let k = 1.25, hs; const long = r => r.t != null || (r.v && r.v.length > 20);
       const rowH = r => { if (r.h) return 58 * k; if (!long(r)) return 74 * k; font(c, 30 * k, 700); return wrap(c, spot(c, say(r), 1.5), w - 60).length * 44 * k + 26 * k; }; const lay = () => { hs = flat.map(rowH); let t = 0; for (let i = 0; i < flat.length; i += cols) t += Math.max(...hs.slice(i, i + cols)) + 10; return t; }; while (lay() > end - y0 - hh && k > .4) k -= .02; const tot = lay(); const tip = document.getElementById("studioTip"); if (tip) tip.hidden = k > .62;
@@ -1139,10 +1168,11 @@
   let drawNo = 0;
   async function draw() {
     const cv = document.getElementById("studioCanvas"); if (!cv || !ready) return;
-    const no = ++drawNo, off = document.createElement("canvas");
+    const no = ++drawNo, off = document.createElement("canvas"), boxes = watch(off.getContext("2d"));
     try { await Promise.all([600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Cairo`, "طواحين نجد 123"))); } catch (e) {}
     await loadCast(); const lk = look(), chart = state.dbTab === "today" ? (dayTweets(S().day || 0)[S().dayPick || 0] || {}).chart : isTable();
     await (lk === "art" ? PLUG() ? PLUG().draw(off) : loadOpta().then(() => nzOpta.duel(off, kit())) : lk === "card" && !chart ? drawCard(off) : lk === "photo" && !chart ? drawPhoto(off) : state.dbTab === "articles" ? drawArticle(off) : state.dbTab === "clubs" ? drawClubs(off) : state.dbTab === "compare" ? drawPair(off) : ["tweets", "prematch", "today", "preds", "cover", "absence", "opta", "halves", "year", "month"].includes(state.dbTab) ? drawTweet(off) : drawStats(off));
+    await placeClub(off.getContext("2d"), boxes, S().size);
     if (no !== drawNo || !cv.isConnected) return;
     cv.width = off.width; cv.height = off.height; cv.getContext("2d").drawImage(off, 0, 0);
   }
@@ -1593,7 +1623,7 @@
       ["table", "الترتيب قبل اللقاء", () => { const i = nextInfo(), L = APP_DATA.standings || [], a = L.filter(r => [ZULFI, i.o].includes(r.club)); return `${RIGHT}📊 ترتيب دوري الأولى قبل لقاء ${i.home ? `الزلفي x ${i.o}` : `${i.o} x الزلفي`}\n\n${a.map(r => `▪️ ${r.club}: المركز ${ord(r.pos)}، ${r.pts} نقطة من ${N.match(Number(r.p))}`).join("\n")}${END}`; }, "الصورة اللي تحت فيها جدول الترتيب كامل."],
       ["when", "موعد المباراة", () => { const i = nextInfo(); return i.real ? `🗓️ المباراة القادمة\n\n${tag(i.n.home)} × ${tag(i.n.away)}\n🏆 ${String(i.n.stadium || "").replace(/\s*—\s*/g, "، ")}\n⏰ ${String(i.n.dateText || "").replace(/\s*\|\s*/g, "\n📍 ")}${END}`.replace("📍 الساعة", "🕘 الساعة") : (f => f ? `🗓️ موعد المباراة\n\n${tag(f.home)} × ${tag(f.away)}\n⏰ ${f.date}${END}` : "")((APP_DATA.fixtures || []).find(f => (f.home === ZULFI && f.away === i.o) || (f.away === ZULFI && f.home === i.o))); }],
       ["gains", "مكاسب الفوز", () => `${RIGHT}🟠 المكاسب التي سوف يحصل عليها الزلفي في حال فاز على ${rival()}:\n\n${gains().map(g => `${RIGHT}• ${g}`).join("\n")}${END}`, "المقارنة بالتاريخ محسوبة من موسم 2024/25 لأن المواسم الأقدم ما هي متوفرة في المصادر."],
-      ["ask", "سؤال للجمهور", () => { const i = nextInfo(); return `كم تتوقعون نتيجة ${i.home ? `#الزلفي × ${tag(i.o)}` : `${tag(i.o)} × #الزلفي`}؟ 🟠\n\nأقرب توقع نذكره بعد المباراة 👇${END}`; }]]],
+      ["ask", "دعوة للتوقعات", () => { const i = nextInfo(); return `شاركنا توقعك لمواجهة ${i.home ? `الزلفي ضد ${i.o}` : `${i.o} ضد الزلفي`}${isCup() ? "" : " ضمن منافسات دوري الأولى"}، وكن جزءًا من تفاعل الجماهير قبل انطلاق اللقاء.\n\nننتظر توقعاتكم عبر موقعكم الإلكتروني. 🧡\n\nnajdzulfi.com${END}`; }]]],
     ["بعد المباراة", [
       ["result", "نتيجة آخر مباراة", () => { const x = appearances().matches[0], g = zGoals([x]).filter(e => e.note !== "own"), best = x.team.filter(r => r.played && r.s.rating_title).sort((a, b) => b.s.rating_title - a.s.rating_title)[0]; return `📊 | ${score_(x)}\n${versus1(x)}${g.length ? `\n\n⚽️ أهداف الزلفي:\n${g.map(e => `▪️ ${e.name}: الدقيقة ${e.min}`).join("\n")}` : ""}${best ? `\n\n⭐️ الأعلى تقييمًا: ${best.name} (${Number(best.s.rating_title).toFixed(1)})` : ""}\n\n${xTag(x)}`; }],
       ["mstats", "إحصائيات اللقاء", () => matchStats()],
@@ -1875,7 +1905,7 @@
       ["assists", "rated", "keeper"].forEach(k => t("now", k));
       RARE.forEach(q => !["harvest", "yking", "ybench"].includes(q[0]) && add("now", q[0], `${q[1]}، الموسم الحالي`, () => short(q[2]())));
       if (nx === club) { // كل أربعة ليوم: يوم المباراة أول، ثم اليوم اللي قبله، وهكذا
-        ["when", "table", "gains", "ask", "h2h", "scorers2", "danger", "sheets2", "zhome", "ovenue", "zcoach", "ocoach", "coaches", "face", "last5", "weak"].forEach(k => t("next", k)); add("next", "preview", "قبل المباراة", () => BRIEF.preview()); ["exclub", "former", "zex"].forEach(k => t("next", k)); add("next", "scout", "تحليل الخصم القادم", () => BRIEF.scout());
+        ["when", "table", "gains", "h2h", "scorers2", "danger", "sheets2", "zhome", "ovenue", "zcoach", "ocoach", "coaches", "face", "last5", "weak"].forEach(k => t("next", k)); add("next", "preview", "قبل المباراة", () => BRIEF.preview()); ["exclub", "former", "zex"].forEach(k => t("next", k)); add("next", "scout", "تحليل الخصم القادم", () => BRIEF.scout());
       }
       const name = k => (ARTS.concat(DEEP).find(q => q[0] === k) || ["", "مقال"])[1], whole = [["team", artTeam], ["attack", artAttack], ["mind", deepMind], ["attlines", artAttLines], ["defence", artDefence], ["curve", deepCurve], ["timing", artTiming], ["midlines", artMidLines], ["trio", deepTrio], ["passing", artPassing], ["lines", artLines], ["wall", deepWall], ["halves", artHalves], ["years", artYears], ["late", deepLate], ["venue", artVenue], ["subs", artSubs], ["stars", artStars], ["duo", deepDuo], ["cards", artCards]];
       whole.forEach(([k, f]) => add("art", k, name(k), () => borrow({ scope: "season" }, () => BRIEF[k]())));
@@ -1994,51 +2024,39 @@
     for (let i = 0; i < 8; i++) by.forEach(l => l[i] && out.push(l[i])); return out.slice(0, 18);
   }
   // ---------- خطة اليوم: 30 تغريدة كل يوم بأوقاتها، من 8 الصباح إلى 10:30 الليل. يوم المباراة منها 10 مع أحداث المباراة نفسها
-  const DAY_GOAL = 30, KIND_NAMES = { ...Object.fromEntries([...DAY_MIX, ...NOW_MIX].map(m => [m[0], m[2]])), rec: "أرقام قياسية وتاريخ", fan: "تفاعل مع الجمهور", month: "مواعيد", live: "مع المباراة" };
-  const FAN_AT = [0, 5, 9, 14, 19, 24, 28], clock = m => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "ص" : "م"}`, pickDay = (l, d, k = 0) => l.length ? l[(d + k) % l.length] : null;
-  const LIVE = [[-75, "التشكيلة", "نزّل صورة التشكيلة أول ما تعلن"], [-20, "قبل صافرة البداية", "توقعكم؟ مع صورة من الملعب أو الإحماء"], [0, "بداية المباراة", "انطلقت المباراة، بوسم الناديين"], [22, "أول الأحداث", "هدف أو فرصة أو بطاقة، بصورة من التغطية"], [48, "نهاية الشوط الأول", "النتيجة ومن سجل"], [58, "أرقام الشوط الأول", "صورة إحصائيات الشوط"], [112, "نهاية المباراة", "النتيجة النهائية ومن سجل"], [125, "إحصائيات المباراة", "صورة المقارنة بين الفريقين"], [140, "الأعلى تقييمًا", "أفضل ثلاثة في المباراة"], [165, "رأي الجمهور", "من نجم المباراة؟"]];
+  const DAY_GOAL = 30, KIND_NAMES = { ...Object.fromEntries([...DAY_MIX, ...NOW_MIX].map(m => [m[0], m[2]])), rec: "أرقام قياسية وتاريخ", fan: "تغريدات عامة", month: "مواعيد", live: "مع المباراة" };
+  const clock = m => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "ص" : "م"}`;
+  const LIVE = [[-75, "التشكيلة", "مع صورة التشكيلة أول ما تعلن", g => `تشكيلة "طواحين نجد" لمواجهة اليوم. 🏟️\n\n${g.tag}\n#دوري_الأولى | #طواحين_نجد`], [-70, "دكة البدلاء", "اكتب الأسماء وبينها شرطة", () => "🚨 دكة البدلاء\n\n"], [22, "الاستحواذ أول 15 دقيقة", "عبّ النسبة من التغطية", g => `📊 | الاستحواذ أول 15 دقيقة\n\n▪️ الزلفي %\n▪️ ${g.opp} %`], [48, "نهاية الشوط الأول", "عدّل النتيجة", g => `⏱️ | نهاية الشوط الأول\n\n${g.home ? `#الزلفي 0:0 ${g.opp}` : `${g.opp} 0:0 #الزلفي`}`], [58, "أرقام الشوط الأول", "مع صورة إحصائيات الشوط", g => `📊 | إحصائيات الشوط الأول\n\n${g.tag}`], [112, "نهاية المباراة", "عدّل النتيجة", g => `⏱️ | نهاية المباراة\n\n${g.home ? `#الزلفي 0:0 ${g.opp}` : `${g.opp} 0:0 #الزلفي`}\n\n${g.tag} | #دوري_الأولى`], [125, "إحصائيات المباراة", "مع صورة المقارنة بين الفريقين", g => `📊 | إحصائيات المباراة\n\n${g.tag}`], [140, "تقييم اللاعبين", "مع صورة التقييم", g => `⭐️ | تقييم اللاعبين أمام ${g.opp}:\n\n${g.tag}`]];
   function dayGame(d) { // مباراة الزلفي في هذا اليوم، منتهية أو قادمة، ووقتها بالدقائق
     const f = (APP_DATA.fixtures || []).concat(appearances().matches.map(x => x.m)).find(q => [q.home, q.away].includes(ZULFI) && dayOf(parseArDateMs(q.date)) === d); if (!f) return null;
     const m = /(\d{1,2}):(\d{2})\s*([مص])/.exec(f.time || ""); return { f, opp: f.home === ZULFI ? f.away : f.home, home: f.home === ZULFI, at: m ? (Number(m[1]) % 12 + (m[3] === "م" ? 12 : 0)) * 60 + Number(m[2]) : 0 };
   }
-  // أسئلة وتحديات من أرقامنا، والجواب يظهر لك أنت فقط فوق التغريدة
+  // التغريدات العامة بصيغ الحساب نفسها: سطر قصير مع صورة، بدون أسئلة ولا تحديات
   function fanPool(plus) {
-    const d = dayNo(plus), out = [], cur = seasonOf_(SEASON), lg = cur.filter(x => !x.cup), say = (h, ...b) => `${h}\n\n${b.filter(Boolean).join("\n\n")}${END}`, add = (key, label, s) => { let x = ""; try { x = s(); } catch (e) { x = ""; } if (x && tweetLen(x) <= 280) out.push({ key: "fan-" + key, label, text: x, kind: "fan" }); };
-    const next = (APP_DATA.fixtures || []).filter(f => [f.home, f.away].includes(ZULFI)).map(f => ({ f, t: dayOf(parseArDateMs(f.date)) })).filter(q => q.t >= d).sort((a, b) => a.t - b.t)[0], opp = next && (next.f.home === ZULFI ? next.f.away : next.f.home), home = next && next.f.home === ZULFI, left = next ? next.t - d : -1, where = home ? "على أرضنا" : "خارج أرضنا", at = next && (/\d{1,2}:\d{2}\s*[مص]/.exec(next.f.time || "") || [""])[0].replace(/^0/, "");
-    const letters = ["أ", "ب", "ج", "د"], spin = (l, s) => { const k = (d + s) % l.length; return l.slice(k).concat(l.slice(0, k)); }, quiz = (key, q, n, unit) => { const l = spin([...new Set([n, n + 2, Math.max(0, n - 2), n + 5])], key.length); add(key, `سؤال، والجواب: ${n}`, () => say(`❓ | ${q}`, l.map((v, i) => `${letters[i]}) ${v}${unit || ""}`).join("\n"), "جاوب من ذاكرتك 👇")); };
-    const r = rec(lg), men = squad().filter(p => p.group !== "الجهاز الفني"), top = (f, n) => squadTop(cur, f, 3).slice(0, n).map(q => q[0]), rated = top(a => a.rating, 8), scor = tally(zGoals(cur).filter(e => e.note !== "own").map(e => e.name));
-    add("morning", "بداية اليوم", () => say("🌅 | صباح الخير يا جمهور #الزلفي", left === 0 ? `اليوم مباراتنا مع ${tag(opp)} ${where}${at ? `، الساعة ${at}` : ""}` : left > 0 ? `${left === 1 ? "بكرة" : `باقي ${count(left, "يوم واحد", "يومان", "أيام", "يومًا")} على`} مباراة ${tag(opp)} ${where}` : `الزلفي في المركز ${ord(tableRow(ZULFI).pos)} في #دوري_الأولى`, pickDay(["كيف معنوياتكم اليوم؟", "من وين تتابعون الطواحين؟", "وش تتوقعون من الفريق هالفترة؟", "سجل حضورك باسم حيك 👇"], d)));
+    const d = dayNo(plus), out = [], add = (key, label, text) => text && tweetLen(text) <= 280 && out.push({ key: "fan-" + key, label, text, kind: "fan" });
+    const next = (APP_DATA.fixtures || []).filter(f => [f.home, f.away].includes(ZULFI)).map(f => ({ f, t: dayOf(parseArDateMs(f.date)) })).filter(q => q.t >= d).sort((a, b) => a.t - b.t)[0], left = next ? next.t - d : -1, last = appearances().matches.find(x => dayOf(x.t) < d), ago = last ? d - dayOf(last.t) : 99;
     if (next) {
-      add("score", "توقع النتيجة", () => say(`🎯 | كم تتوقعون نتيجة ${home ? `#الزلفي × ${tag(opp)}` : `${tag(opp)} × #الزلفي`}؟`, `${next.f.date}${at ? `، ${at}` : ""}\n${where}`, "اكتب النتيجة ومن يسجل 👇"));
-      add("eleven", "تشكيلتك", () => say(`📋 | لو أنت مدرب #الزلفي أمام ${tag(opp)}`, "من تبدأ فيه؟ ومن تخليه على الدكة؟", "اكتب تشكيلتك 👇"));
-      if (scor.length > 2) add("first", "من يسجل أول؟", () => say(`⚽️ | من يسجل أول أهداف #الزلفي أمام ${tag(opp)}؟`, scor.slice(0, 3).map((q, i) => `${letters[i]}) ${q[0]}`).join("\n") + `\n${letters[3]}) لاعب ثاني`));
+      const home = next.f.home === ZULFI, opp = home ? next.f.away : next.f.home, t = glue(next.f.home, next.f.away), cup = /كأس/.test(next.f.stadium || next.f.round || ""), ends = cup ? t : `${t} | #دوري_الأولى`;
+      if (!left) { add("morning", "صباح يوم المباراة، مع صورة القميص", `صـباح الطـواحين ☀️🧡\n\n${ends}`); add("today", "مع صورة للفريقين", "🚨 الزلفي يلعب اليوم 🚨"); }
+      if (left > 0 && left < 4) add("site", "مع صورة صفحة التوقعات", `شاركنا توقعك لمواجهة ${home ? `الزلفي ضد ${opp}` : `${opp} ضد الزلفي`}${cup ? "" : " ضمن منافسات دوري الأولى"}، وكن جزءًا من تفاعل الجماهير قبل انطلاق اللقاء.\n\nننتظر توقعاتكم عبر موقعكم الإلكتروني. 🧡\n\nnajdzulfi.com`);
     }
-    if (rated.length > 5) { const a = rated.slice(0, 6), k = d % 3; add("best", "نجم الموسم", () => say("⭐️ | من أفضل لاعب في #الزلفي هذا الموسم؟", rated.slice(0, 4).map((n, i) => `${letters[i]}) ${n}`).join("\n"), "اختر واحد فقط 👇")); add("duel", "مين تختار؟", () => say("🤔 | لاعب واحد تبني عليه الفريق", `${a[k]} أو ${a[k + 3]}؟`, "اختر واحد، واذكر السبب 👇")); }
-    quiz("qgoals", `كم هدف سجله #الزلفي في الدوري هذا الموسم؟`, r.gf); quiz("qwins", `كم مباراة فاز فيها #الزلفي في الدوري هذا الموسم؟`, r.w); quiz("qcs", `كم مباراة خرج منها #الزلفي بشباك نظيفة هذا الموسم؟`, lg.filter(x => !x.ga).length); quiz("qhome", "كم هدف سجله #الزلفي على أرضه في الدوري هذا الموسم؟", rec(lg.filter(x => x.home)).gf);
-    const w = pickDay(men.filter(p => p.age && p.num && p.nat && p.pos), d, 7); if (w) add("who", `من هو؟ والجواب: ${nameOf(w)}`, () => say("🕵️ | من هو لاعب #الزلفي؟", li([`المركز: ${w.pos}`, `الجنسية: ${w.nat}`, `العمر: ${w.age}`, w.height && `الطول: ${w.height} سم`].filter(Boolean)), "أول واحد يعرفه يكتب اسمه 👇"));
-    const x = pickDay(cur.filter(q => q.res === "w"), d); if (x) add("memory", "ذكرى فوز", () => say("🎞️ | فوز يستاهل نرجع له", res0(x), x.m.date, "وين كنت وقتها؟ وش أحلى لقطة فيها؟"));
-    const cs = lg.filter(q => !q.gf).length, fake = d % 2 ? cs : cs + 2; add("tf", `صح أو خطأ؟ والجواب: ${fake === cs ? "صح" : `خطأ، ${cs}`}`, () => say("✅❌ | صح أو خطأ؟", `عدد مباريات الدوري اللي ما سجل فيها #الزلفي هذا الموسم: ${fake}`, "الجواب في الردود 👇"));
-    add("word", "كلمة واحدة", () => say("💬 | بكلمة واحدة", pickDay(["وش يحتاج #الزلفي في الدور الثاني؟", "صف أداء #الزلفي في آخر مباراة", "وش يعني لك نادي #الزلفي؟", "صف جمهور الطواحين"], d)));
-    add("photo", "صور الجمهور", () => say("📸 | مساحة جمهور #الزلفي", pickDay(["شاركنا صورتك في الملعب", "شاركنا أقدم صورة عندك للنادي", "شاركنا صورتك بقميص الزلفي", "شاركنا جلسة المتابعة مع الشباب"], d), "نزلها في الردود 👇🧡"));
-    add("night", "نهاية اليوم", () => { const z = tableRow(ZULFI); return say("🌙 | نهاية يومنا مع #الزلفي", `المركز ${ord(z.pos)} برصيد ${z.pts} نقطة${left > 0 ? `، والقادم ${tag(opp)} ${left === 1 ? "بكرة" : `بعد ${count(left, "يوم واحد", "يومين", "أيام", "يومًا")}`}` : ""}`, pickDay(["وش أكثر شي تبون نتكلم عنه بكرة؟", "أي لاعب تبون نعرض أرقامه بكرة؟", "عندكم سؤال عن الفريق؟ اكتبوه 👇"], d)); });
+    if (ago === 1 && last.home && last.res === "w") add("crowd", "مع صور الجمهور", `جمهور الطواحين حين يحضر، تهب الرياح 🧡\n\n${glue(ZULFI, last.opp)}`);
+    if (new Date(d * DAY).getUTCDay() === 5) add("friday", "تغريدة الجمعة، مع صورتها", "﴿إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾\n\nاللهم صلِّ وسلّم على نبينا محمد ﷺ");
     return out;
   }
   function monthTweet(plus) {
     const [y, m] = new Date(dayNo(plus) * DAY).toISOString().split("-").map(Number), f = (APP_DATA.fixtures || []).filter(q => [q.home, q.away].includes(ZULFI)).map(q => ({ q, t: new Date(dayOf(parseArDateMs(q.date)) * DAY) })).filter(q => q.t.getUTCFullYear() === y && q.t.getUTCMonth() + 1 === m); if (!f.length) return null;
-    const text = `🗓️ | مباريات #الزلفي المتبقية في ${f[0].q.date.split(" ")[1]}\n\n${f.map(({ q }) => `${q.home === ZULFI ? "🏟️" : "🚌"} ${q.date.split(" ")[0]}: ${q.home === ZULFI ? q.away : q.home}${/\d{1,2}:\d{2}\s*[مص]/.test(q.time || "") ? `، ${/\d{1,2}:\d{2}\s*[مص]/.exec(q.time)[0].replace(/^0/, "")}` : ""}`).join("\n")}${END}`;
+    const text = `🗓️ | مواجهات #الزلفي في شهر ${f[0].q.date.split(" ")[1]}\n\n${f.map(({ q }) => `▪️ ${q.date.split(" ")[0]} ${q.date.split(" ")[1]}: ${q.home === ZULFI ? `الزلفي × ${q.away}` : `${q.home} × الزلفي`}${/\d{1,2}:\d{2}\s*[مص]/.test(q.time || "") ? `، ${/\d{1,2}:\d{2}\s*[مص]/.exec(q.time)[0].replace(/^0/, "")}` : ""}`).join("\n")}${END}`;
     return tweetLen(text) <= 280 ? { key: "month", kind: "month", label: "صورتها في صفحة مباريات الشهر", text } : null;
   }
   let planMemo = {};
   function plan(plus) {
     const d = dayNo(plus), mode = dayMode(plus), a = appearances(), k = `${d}|${mode}`; if (planMemo.a !== a || planMemo.l !== LEAGUE) planMemo = { a, l: LEAGUE }; if (planMemo[k]) return planMemo[k];
-    const g = dayGame(d), live = g && g.at ? LIVE.map(([m, label, tip], i) => ({ key: "live" + i, kind: "live", label, tip, at: g.at + m, text: "" })) : [], need = DAY_GOAL - live.length, fans = fanPool(plus), get = q => fans.find(f => f.key === "fan-" + q);
-    // كل يوم سؤالين من أرقامنا وثلاث مشاركات من الجمهور، ويوم المباراة توقعاتها قبلها
-    const QUIZ = /^fan-(q|who|tf)/, PRE_M = /^fan-(score|eleven|first)$/, inner = fans.filter(f => !/^fan-(morning|night)$/.test(f.key)), turn = (l, c, s) => Array.from({ length: Math.min(c, l.length) }, (_, i) => l[(d * s + i) % l.length]);
-    const quiz = turn(inner.filter(f => QUIZ.test(f.key)), 2, 2), social = live.length ? inner.filter(f => PRE_M.test(f.key)) : turn(inner.filter(f => !QUIZ.test(f.key)), 3, 3), fan = [get("morning"), ...(live.length ? social.concat(quiz) : [social[0], quiz[0], social[1], quiz[1], social[2]]), get("night")].filter(Boolean);
+    const g = dayGame(d), live = g && g.at ? LIVE.map(([m, label, tip, f], i) => ({ key: "live" + i, kind: "live", label, tip, at: g.at + m, text: f({ ...g, tag: glue(g.f.home, g.f.away) }) })) : [], need = DAY_GOAL - live.length, fan = fanPool(plus);
     const base = weave(mode === "now" ? nowTweets(plus) : mixTweets(plus), recsFor(plus)), mt = (d % 5 === 0 || new Date(d * DAY).getUTCDate() < 3) && monthTweet(plus), seen = new Set(), body = [], push = q => { if (q && !seen.has(q.text) && body.length < need - fan.length) { seen.add(q.text); body.push(q); } };
     if (mt) push(mt); base.forEach(push); for (const l of [mixTweets(plus), recsFor(plus + 37), nowTweets(plus), recs()]) l.forEach(push); // نكمل العدد من بقية الأنواع
     if (live.length) { const w = q => q.kind === "next" ? 0 : q.kind === "month" ? 1 : 2; body.sort((p, q) => w(p) - w(q)); } // كلام ما قبل المباراة يخلص قبلها
-    const all = body.slice(); fan.forEach((f, i) => i === fan.length - 1 ? all.push(f) : all.splice(Math.min(all.length, live.length ? i * 2 : FAN_AT[i]), 0, f));
+    const all = body.slice(); all.splice(0, 0, ...fan);
     const busy = m => live.length && m > g.at - 90 && m < g.at + 180, free = []; for (let m = 480; m <= 1350; m += 30) if (!busy(m)) free.push(m);
     const step = (free.length - 1) / Math.max(1, all.length - 1); all.forEach((q, i) => { const j = i * step, lo = free[Math.floor(j)], hi = free[Math.ceil(j)]; all[i] = { ...q, at: hi - lo > 30 ? (j % 1 < .5 ? lo : hi) : Math.round((lo + (hi - lo) * (j % 1)) / 5) * 5 }; });
     return planMemo[k] = all.concat(live).sort((p, q) => p.at - q.at);
@@ -2058,17 +2076,16 @@
     const card = (q, i) => {
       const head = !isRec && (!i || partOf(l[i - 1].at) !== partOf(q.at)) ? `<h3 class="text-base font-black text-white pt-2">${partOf(q.at)}</h3>` : "", ok = done.has(q.key), top = `<div class="flex items-center gap-2 text-xs">${isRec ? "" : `<b class="text-white shrink-0">${clock(q.at)}</b>`}<span class="font-black text-[#FF8A45] shrink-0">${isRec ? `${i + 1}. ` : ""}${KIND_NAMES[q.kind]}</span><span class="text-[#A9A9B2] min-w-0 flex-1 truncate">${esc(q.label)}</span>`, mark = isRec ? "" : `<button type="button" aria-pressed="${ok}" onclick="nzStudio.dayDone(${i})" class="w-full min-h-[44px] rounded-xl text-xs font-bold border ${ok ? "border-[#1E8A4E] text-[#6EE7A0]" : "border-[#34343D] text-[#D1D5DB]"}">${ok ? "نزلت، اضغط للتراجع" : "تم نشرها"}</button>`;
       if (ok) return `${head}<div class="ittihad-card p-4 space-y-3 min-w-0 opacity-70">${top}</div>${mark}</div>`;
-      if (q.kind === "live") return `${head}<div class="ittihad-card p-4 space-y-3 min-w-0">${top}</div><p class="text-sm text-[#D1D5DB]">${q.tip}. نصها وصورتها تجهز في تغطية المباراة وقتها.</p><button type="button" onclick="openDbTab('cover','match')" class="w-full min-h-[44px] btn-nz-solid text-xs">فتح تغطية المباراة</button>${mark}</div>`;
       const text = dayText(q, i), n = tweetLen(text); return `${head}<div class="ittihad-card p-4 space-y-3 min-w-0">${top}<span id="dayLen${i}" class="text-[#A9A9B2] shrink-0">${n} من 280</span></div>
-        <textarea id="dayText${i}" aria-label="نص التغريدة ${i + 1}" rows="${Math.min(12, text.split("\n").length + Math.floor(text.length / 60) + 1)}" oninput="nzStudio.dayTyped(${i}, this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(text)}</textarea>
-        <div class="grid grid-cols-3 gap-2"><button type="button" onclick="nzStudio.copy('dayText${i}')" class="min-h-[44px] btn-nz-solid text-xs">نسخ</button><button type="button" onclick="nzStudio.post('dayText${i}')" class="min-h-[44px] btn-nz-outline text-xs">في تويتر</button><button type="button" onclick="${q.kind === "month" ? "openDbTab('month','match')" : `nzStudio.dayImage(${i})`}" class="min-h-[44px] btn-nz-outline text-xs">${q.chart ? "صورة رسم بياني" : "صورة"}</button></div>${mark}</div>`;
+        ${q.tip ? `<p class="text-xs text-[#D1D5DB]">${q.tip}</p>` : ""}<textarea id="dayText${i}" aria-label="نص التغريدة ${i + 1}" rows="${Math.min(12, text.split("\n").length + Math.floor(text.length / 60) + 1)}" oninput="nzStudio.dayTyped(${i}, this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(text)}</textarea>
+        <div class="grid grid-cols-3 gap-2"><button type="button" onclick="nzStudio.copy('dayText${i}')" class="min-h-[44px] btn-nz-solid text-xs">نسخ</button><button type="button" onclick="nzStudio.post('dayText${i}')" class="min-h-[44px] btn-nz-outline text-xs">في تويتر</button><button type="button" onclick="${q.kind === "live" ? "openDbTab('cover','match')" : q.kind === "month" ? "openDbTab('month','match')" : `nzStudio.dayImage(${i})`}" class="min-h-[44px] btn-nz-outline text-xs">${q.kind === "live" ? "تغطية المباراة" : q.chart ? "صورة رسم بياني" : "صورة"}</button></div>${mark}</div>`;
     };
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="space-y-3 min-w-0">
       <div class="ittihad-card p-4 sm:p-5 space-y-3"><div class="flex flex-wrap gap-2">${DAY_NAMES.map((n, i) => chip(plus === i, `nzStudio.day(${i})`, n)).join("")}</div>
         <p class="text-sm font-bold text-white">${isRec ? "" : "خطة "}${date(plus)}، ${l.length} تغريدة${g ? `، يوم مباراة ${esc(g.opp)}` : ""}</p>
         ${isRec ? "" : `<div><div class="h-2 rounded-full bg-[#34343D] overflow-hidden"><div class="h-full bg-[#1E8A4E]" style="width:${Math.round(n0 / l.length * 100)}%"></div></div><p class="text-xs font-bold text-white mt-2">نزل ${n0} من ${l.length}</p><p class="text-xs text-[#A9A9B2] mt-1 leading-relaxed">${mix}</p></div>`}
         <div class="flex flex-wrap gap-2">${chip(dayMode(plus) === "now", "nzStudio.dayKind('now')", "وضع الفريق الحالي")}${chip(dayMode(plus) === "mix", "nzStudio.dayKind('mix')", "منوعات فترة التوقف")}${chip(isRec, "nzStudio.dayKind('rec')", "أرقام قياسية وتاريخ")}</div>
-        <p class="text-xs text-[#A9A9B2] leading-relaxed">${isRec ? "كل الأرقام القياسية والتاريخية المتوفرة، وتتحدث لحالها بعد كل مباراة. أرقام الدوري من أول موسم للزلفي فيه، وأرقام اللاعبين من موسم 2025/26." : "30 تغريدة لكل يوم بأوقات مقترحة، وتتغير لحالها مع التاريخ وبعد كل مباراة. لو عندك خبر عاجل نزله مكان أي تغريدة. جواب الأسئلة يظهر لك هنا فقط."}</p></div>
+        <p class="text-xs text-[#A9A9B2] leading-relaxed">${isRec ? "كل الأرقام القياسية والتاريخية المتوفرة، وتتحدث لحالها بعد كل مباراة. أرقام الدوري من أول موسم للزلفي فيه، وأرقام اللاعبين من موسم 2025/26." : "30 تغريدة لكل يوم بأوقات مقترحة، وتتغير لحالها مع التاريخ وبعد كل مباراة. لو عندك خبر عاجل نزله مكان أي تغريدة."}</p></div>
       ${l.map(card).join("")}</div>
       <div id="dayPreview" class="lg:sticky lg:top-24 space-y-2 min-w-0"><p id="dayPicked" class="text-xs font-bold text-[#A9A9B2]">صورة التغريدة ${st.dayPick + 1}</p>${preview()}</div></div>`;
   }
@@ -2160,9 +2177,9 @@
   }
   // الأدوات المشتركة للصفحات اللي بملفات مستقلة
   const kit = () => ({ chip, lab, sel, opt, esc, preview, S, N, SEASON, METRICS, ROLE_KEYS, GK_ONLY, sum, role, squad, nameOf, sameName, appearances, evs, statLine, tweetLen, PM,
-    count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, faceByName, faceOf, AR, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, rr, font, fit, wrap, base, foot, drawBars, glass, redraw: draw });
+    count, ord, lastName, nG, nM, nW, nD, rec, zGoals, squadTop, nextInfo, coachOf, leagueRank, facePhoto, faceByName, faceOf, AR, pairOf, pairRows, league: () => LEAGUE, people: () => PEOPLE, SIZES, img, cover, inside, crestOf, club, rr, font, fit, wrap, base, foot, drawBars, glass, redraw: draw });
   let optaJs = null;
-  const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=3"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
+  const loadOpta = () => window.nzOpta ? Promise.resolve() : optaJs || (optaJs = new Promise((ok, no) => { const q = document.createElement("script"); q.src = "/assets/js/opta.js?v=4"; q.onload = ok; q.onerror = () => { optaJs = null; no(); }; document.head.appendChild(q); }));
   window.nzStudio = {
     glass,
     view(tab) {
