@@ -425,6 +425,9 @@ footer{background:var(--m-bg)!important}
 .lu-n{max-width:100%;margin-top:4px;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.62);font-size:11px;font-weight:800;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lu-l:not(.n5) .lu-p{width:25%}.lu-l.n1 .lu-p,.lu-l.n2 .lu-p{width:34%}.lu-num{position:absolute;top:-5px;right:calc(50% + 12px);min-width:20px;text-align:center;font-size:11px;font-weight:900;line-height:1;padding:3px 4px;border-radius:6px;background:#111116;border:1px solid rgba(255,255,255,.35)}.own .lu-num{background:#E85F12;color:#111;border-color:#E85F12}
 .lu-r{font-size:11px;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;background:#D9D9DE;color:#111}.lu-r.hi{background:#4ADE80}.lu-r.lo{background:#F87171}.lu-p .lu-r{position:absolute;top:-5px;left:calc(50% + 12px)}
 .lu-brand{position:absolute;bottom:10px;right:10px;display:flex;align-items:center;gap:6px;color:#fff;pointer-events:none}.lu-brand img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}.lu-brand b{font-size:11px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.nz-split{width:72px;height:3px;border:0;border-radius:3px;background:#E85F12;margin:22px auto!important}
+.lu-by{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 18px;padding:2px 4px}.lu-by::-webkit-scrollbar{display:none}.lu-by button{flex:1 0 auto;min-height:44px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:800;color:#C9C9D1;background:var(--m-up);border:1px solid var(--m-line)}.lu-by button[aria-pressed=true]{background:#E85F12;border-color:#E85F12;color:#111}
+.lu-v{position:absolute;z-index:1;top:35px;padding:2px 6px;border-radius:7px;background:#0B0B0E;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:11px;font-weight:900;line-height:1.25;white-space:nowrap}.lu-s .lu-v{position:static;flex:none;padding:4px 8px}.lu-sum{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--m-up);border:1px solid var(--m-line);font-size:12px;color:#C9C9D1}.lu-sum b{color:#fff;font-weight:900}
 .lu-exp{display:block;width:fit-content;margin:3px 0;font-style:normal;font-size:11px;font-weight:800;color:#111;background:#F5B544;border-radius:6px;padding:1px 8px}.lu-kind{display:flex;gap:6px;margin-top:12px}.lu-kind button{flex:1;max-width:180px;min-height:44px;border-radius:12px;font-size:14px;font-weight:800;color:#C9C9D1;background:var(--m-up);border:1px solid var(--m-line)}.lu-kind button[aria-pressed=true]{background:#E85F12;border-color:#E85F12;color:#111}
 .lu-m{display:flex;align-items:center;gap:2px;font-size:12px;line-height:1}.lu-m i{font-style:normal;flex:none}.lu-p .lu-m{position:absolute;top:33px;right:calc(50% + 12px)}.lu-off{font-style:normal;font-size:10px;font-weight:800;color:#FCA5A5;line-height:1.3}
 .lu-subs{display:grid;gap:8px}.lu-s{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;text-align:start;background:var(--m-up);border:1px solid var(--m-line);color:#fff}.lu-s .lu-f{width:42px;height:42px;font-size:14px}.lu-t{flex:1;min-width:0}.lu-t strong,.lu-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lu-t strong{font-size:13px}.lu-t small{font-size:11px;color:#A9A9B2}button.lu-s:hover{border-color:#7A7A86}
@@ -2085,6 +2088,7 @@ footer{background:var(--m-bg)!important}
         const found = arr.find(x => x && x.id === matchId);
         if (found) return found;
       }
+      if (/^m365-/.test(matchId)) return findMatchById(matchId.replace("m365-", "r365-")); // رابط انفتح بعد نهاية المباراة
       return null;
     }
 
@@ -2355,7 +2359,7 @@ footer{background:var(--m-bg)!important}
           <div class="max-w-[820px] mx-auto px-4 space-y-5 text-sm sm:text-base leading-relaxed">
             ${aTr.excerpt && !(a.tweetId && aTr.excerpt === aTr.title) ? `<p class="font-bold text-base sm:text-lg text-white">${aTr.excerpt}</p>` : ""}
             ${tweetEmbed(a)}
-            ${[].concat(aTr.body || []).filter(p => !a.tweetId || (p !== aTr.title && p !== aTr.excerpt)).map(p => `<p class="text-[#D1D5DB]">${p}</p>`).join("")}
+            ${[].concat(aTr.body || []).filter(p => !a.tweetId || (p !== aTr.title && p !== aTr.excerpt)).map(p => /^[—–-]$/.test(String(p).trim()) ? `<hr class="nz-split" />` : `<p class="text-[#D1D5DB]">${p}</p>`).join("")}
             <div class="pt-4">
               <button type="button" onclick="navigate('news')" class="btn-nz-solid px-5 py-2 text-xs">${tr("العودة إلى جميع الأخبار", "BACK TO ALL NEWS")}</button>
             </div>
@@ -2552,6 +2556,24 @@ footer{background:var(--m-bg)!important}
       const r = Number(man || pl.nz || (f && f.s.rating_title) || pl.rating);
       return r > 0 ? r.toFixed(1) : "";
     }
+    // أرقام التشكيلة: التقييم والعمر وقت المباراة والطول والقيمة السوقية. من ملف لاعبي الدوري، ومن بطاقة لاعبنا إذا نقصت
+    const LU_BY = [["rate", "التقييم", "Rating"], ["age", "العمر", "Age"], ["ht", "الطول", "Height"], ["mv", "القيمة السوقية", "Market value"]];
+    const euro = v => v >= 1e6 ? `€${(v / 1e6).toFixed(1).replace(/\.0$/, "")}M` : `€${Math.round(v / 1000)}K`;
+    function luValue(m, pl, own, by) {
+      const f = leagueFaces()[pl.id] || {}, clean = String(pl.name || "").replace(/\s*\(كابتن\)$/, "").trim(), p = own ? (APP_DATA.players || []).find(x => (pl.id && String(x.fotmobId || "") === String(pl.id)) || [clean, NAMES_AR[clean]].includes(`${x.first} ${x.last}`.trim())) || {} : {};
+      if (by === "ht") return f.h || Number(p.height) || 0;
+      if (by === "mv") return f.v || Number(p.marketValue) || 0;
+      const born = Date.parse(f.b || p.dateOfBirth || ""), at = (m.targetIso ? Date.parse(m.targetIso) : parseArDateMs(m.date || m.dateText)) || Date.now();
+      if (isNaN(born)) return Number(p.age) || 0;
+      const a = new Date(at), b = new Date(born); return a.getUTCFullYear() - b.getUTCFullYear() - (a.getUTCMonth() < b.getUTCMonth() || (a.getUTCMonth() === b.getUTCMonth() && a.getUTCDate() < b.getUTCDate()) ? 1 : 0);
+    }
+    const luText = (v, by) => !v ? "" : by === "mv" ? euro(v) : by === "ht" ? `${v} ${tr("سم", "cm")}` : by === "age" ? `${v} ${tr("سنة", "y")}` : String(v);
+    // المتوسط أو المجموع من اللاعبين اللي أرقامهم متوفرة، ونكتب عددهم إذا نقصوا
+    function luSummary(m, start, own, by, rates) {
+      const v = (by === "rate" ? rates : start.map(pl => luValue(m, pl, own, by))).filter(Boolean); if (!v.length) return "";
+      const sum = v.reduce((a, b) => a + b, 0), t = { rate: [tr("متوسط تقييم الأساسيين", "Starters' average rating"), () => (sum / v.length).toFixed(1)], age: [tr("متوسط أعمار الأساسيين", "Starters' average age"), () => (sum / v.length).toFixed(1)], ht: [tr("متوسط طول الأساسيين", "Starters' average height"), () => Math.round(sum / v.length) + tr(" سم", " cm")], mv: [tr("قيمة التشكيلة الأساسية", "Starting XI value"), () => euro(sum)] }[by];
+      return `<p class="lu-sum"><span>${t[0]}${v.length < start.length ? ` <small>(${tr(`المتوفر ${v.length} من ${start.length}`, `${v.length} of ${start.length} known`)})</small>` : ""}</span><b dir="auto">${t[1]()}</b></p>`;
+    }
     function saveLineupImage(id, side) {
       const go = () => nzLineupImage.save(findMatchById(id) || APP_DATA.nextMatch, side);
       if (window.nzLineupImage) return go();
@@ -2561,7 +2583,7 @@ footer{background:var(--m-bg)!important}
     function lineupImageJs(done, fail) {
       let s = document.getElementById("lineupImageJs");
       if (!s) {
-        s = document.createElement("script"); s.id = "lineupImageJs"; s.src = "/assets/js/lineup-image.js?v=3";
+        s = document.createElement("script"); s.id = "lineupImageJs"; s.src = "/assets/js/lineup-image.js?v=4";
         s.addEventListener("error", () => s.remove());
         document.head.appendChild(s);
       }
@@ -2575,7 +2597,7 @@ footer{background:var(--m-bg)!important}
     function renderLineups(m) {
       const lu = shownLineups(m), both = expectedSides(m).some(s => ((trueLineups(m) || {})[s] || []).length), onlyExp = showExpected(m), pm = onlyExp ? {} : matchPlayers(m), faces = leagueFaces(), evs = onlyExp ? [] : m.matchEvents || [];
       if (!window.nzLineupImage) lineupImageJs();
-      const sides = m.away === "الزلفي" ? ["away", "home"] : ["home", "away"], logo = (APP_DATA.siteConfig || {}).customLogo, rated = sides.some(q => (lu[q] || []).some(pl => pl.nz));
+      const sides = m.away === "الزلفي" ? ["away", "home"] : ["home", "away"], logo = (APP_DATA.siteConfig || {}).customLogo, rated = sides.some(q => !(lu.exp || {})[q] && (lu[q] || []).some(pl => lineupRating(m, q, pl))), ours = sides.some(q => (lu[q] || []).some(pl => pl.nz)), by = state.lineupBy && (state.lineupBy !== "rate" || rated) ? state.lineupBy : rated ? "rate" : "age";
       const clean = n => String(n || "").replace(/\s*\(كابتن\)$/, "").trim();
       const team = side => {
         const own = m[side] === "الزلفي", start = lu[side] || [], subs = lu[side + "Subs"] || [], form = lu[side + "Formation"] || "", coach = lu[side + "Coach"];
@@ -2596,10 +2618,11 @@ footer{background:var(--m-bg)!important}
           const key = (side === "home" ? "h" : "a") + pl.num;
           return pm[key] ? `<button type="button" class="${cls}" onclick="openPlayerMatch(${jsArg(m.id)}, '${escAttr(key)}')" aria-label="${escAttr(trPerson(pl.name))}">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
         };
-        const rate = pl => { const r = (lu.exp || {})[side] ? "" : lineupRating(m, side, pl); return r ? `<b class="lu-r${r >= 7 ? " hi" : r < 6 ? " lo" : ""}" dir="ltr">${r}</b>` : ""; };
+        const info = pl => { const t = by === "rate" ? "" : luText(luValue(m, pl, own, by), by); return t ? `<span class="lu-v" dir="auto">${t}</span>` : ""; };
+        const rate = pl => { if (by !== "rate") return ""; const r = (lu.exp || {})[side] ? "" : lineupRating(m, side, pl); return r ? `<b class="lu-r${r >= 7 ? " hi" : r < 6 ? " lo" : ""}" dir="ltr">${r}</b>` : ""; };
         const off = pl => { const e = mine.find(x => x.type === "sub" && x.out && is(x, "out", pl)); return e ? `<i class="lu-off" dir="ltr" title="${tr("خرج", "Off")}">↓${escAttr(e.min)}'</i>` : ""; };
-        const spot = pl => box(pl, "lu-p", `<span class="lu-f">${face(pl)}</span>${rate(pl)}<span class="lu-m">${marks(pl)}</span><b class="lu-num">${escAttr(pl.num || "")}</b><span class="lu-n">${escAttr(shortName(trPerson(pl.name)))}</span>${off(pl)}`);
-        const row = pl => box(pl, "lu-s", `<span class="lu-f">${face(pl)}</span><span class="lu-t"><strong>${escAttr(trPerson(pl.name))}</strong><small>${escAttr([pl.num, pl.pos].filter(Boolean).join(" · "))}</small></span><span class="lu-m">${marks(pl)}</span>${rate(pl)}`);
+        const spot = pl => box(pl, "lu-p", `<span class="lu-f">${face(pl)}</span>${rate(pl)}<span class="lu-m">${marks(pl)}</span><b class="lu-num">${escAttr(pl.num || "")}</b>${info(pl)}<span class="lu-n">${escAttr(shortName(trPerson(pl.name)))}</span>${off(pl)}`);
+        const row = pl => box(pl, "lu-s", `<span class="lu-f">${face(pl)}</span><span class="lu-t"><strong>${escAttr(trPerson(pl.name))}</strong><small>${escAttr([pl.num, pl.pos].filter(Boolean).join(" · "))}</small></span><span class="lu-m">${marks(pl)}</span>${rate(pl)}${info(pl)}`);
         // ترتيب المصدر: الحارس، ثم كل خط من يمين الفريق إلى يساره
         const lines = String(form).split("-").map(Number), ok = start.length === 11 && lines.length > 1 && lines.reduce((a, b) => a + b, 0) === 10;
         let i = 1;
@@ -2608,12 +2631,12 @@ footer{background:var(--m-bg)!important}
         if (!start.length) return `<section class="lu-team"><header><img src="${escAttr(m[side + "Logo"] || "")}" alt="" onerror="this.remove()" /><div><h4>${trClub(m[side])}</h4></div></header><p class="text-sm text-[#A9A9B2] py-6 text-center">${tr("تشكيلته ما أُعلنت إلى الآن", "Lineup not announced yet")}</p></section>`;
         return `<section class="lu-team${own ? " own" : ""}">
           <header><img src="${escAttr(m[side + "Logo"] || "")}" alt="" onerror="this.remove()" /><div><h4>${trClub(m[side])}</h4>${(lu.exp || {})[side] ? `<em class="lu-exp">${tr("تشكيلة متوقعة", "Expected lineup")}</em>` : ""}${coach ? `<small>${tr("المدرب:", "Coach:")} ${escAttr(trPerson(coach))}</small>` : ""}</div>${form ? `<span dir="ltr">${escAttr(form)}</span>` : ""}</header>
-          ${pitch}
+          ${pitch}${luSummary(m, start, own, by, (lu.exp || {})[side] ? [] : start.map(pl => Number(lineupRating(m, side, pl))))}
           <button type="button" onclick="saveLineupImage(${jsArg(m.id)}, '${side}')" class="w-full min-h-[46px] mt-3 btn-nz-outline text-sm">${tr("حفظ التشكيلة كصورة", "Save lineup as image")}</button>
           ${subs.length ? `<h5>${tr("البدلاء", "Substitutes")}</h5><div class="lu-subs">${subs.map(row).join("")}</div>` : ""}
         </section>`;
       };
-      return `<div class="max-w-5xl mx-auto ittihad-card p-4 sm:p-8">${adminSession() ? `<button type="button" onclick="editLineup(${jsArg(m.id)})" class="w-full min-h-[46px] mb-5 btn-nz-outline text-sm">عدّل هذه التشكيلة</button>` : ""}<h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${both ? `<span class="lu-kind" role="group">${[["", "المعتمدة", "Confirmed"], ["exp:" + m.id, "المتوقعة", "Expected"]].map(([k, a, e]) => `<button type="button" aria-pressed="${(k !== "") === onlyExp}" onclick="state.lineupKind='${escAttr(k)}'; render()">${tr(a, e)}</button>`).join("")}</span>` : ""}${Object.keys(pm).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}${rated ? `<br>${tr("تقييم الطواحين: نصفه من تقييم المصدر، ونصفه محسوب من أرقام اللاعب في المباراة", "Najd Zulfi rating: half from the data source, half computed from the player's match numbers")}` : ""}</span>` : ""}</h3><div class="lu-grid">${sides.map(team).join("")}</div></div>`;
+      return `<div class="max-w-5xl mx-auto ittihad-card p-4 sm:p-8">${adminSession() ? `<button type="button" onclick="editLineup(${jsArg(m.id)})" class="w-full min-h-[46px] mb-5 btn-nz-outline text-sm">عدّل هذه التشكيلة</button>` : ""}<h3 class="text-xl font-black mb-5">${tr("تشكيلة الفريقين للقاء", "Match Lineups")}${both ? `<span class="lu-kind" role="group">${[["", "المعتمدة", "Confirmed"], ["exp:" + m.id, "المتوقعة", "Expected"]].map(([k, a, e]) => `<button type="button" aria-pressed="${(k !== "") === onlyExp}" onclick="state.lineupKind='${escAttr(k)}'; render()">${tr(a, e)}</button>`).join("")}</span>` : ""}${Object.keys(pm).length ? `<span class="block mt-1 text-xs font-normal text-[#9CA3AF]">${tr("اضغط على اللاعب وشوف إحصائياته في هذي المباراة", "Tap a player to see their stats in this match")}${ours ? `<br>${tr("جميع التقييمات مبنية على أداء اللاعب في المباراة، وهي تقييمات خاصة بطواحين نجد", "All ratings are based on the player's performance in the match and are specific to Najd Zulfi")}` : ""}</span>` : ""}</h3><div class="lu-by" role="group" aria-label="${tr("معلومات اللاعبين", "Player info")}">${LU_BY.filter(([k]) => k !== "rate" || rated).map(([k, a, e]) => `<button type="button" aria-pressed="${k === by}" onclick="state.lineupBy='${k}'; render()">${tr(a, e)}</button>`).join("")}</div><div class="lu-grid">${sides.map(team).join("")}</div></div>`;
     }
     function matchSquad(m, side) {
       const lu = shownLineups(m) || {}, stats = matchPlayers(m);
@@ -5204,8 +5227,8 @@ footer{background:var(--m-bg)!important}
       if (!draft || state.newsBusy) return;
       const link = String(draft.data.tweetUrl || "").trim();
       if (link && draft.tweetFrom !== link) { await fillFromTweet(); if (state.adminDraft !== draft || draft.tweetFrom !== link) return; }
-      const text = String(draft.source || [draft.data.title, draft.data.body].filter(Boolean).join("\n")).trim(), pic = draft.data.img;
-      if (!text && !pic) { showToast("الصق رابط التغريدة أو حط صورة الخبر أول"); return; }
+      const notes = String(draft.notes || "").trim(), text = (notes ? [draft.source, notes].filter(Boolean).join("\n\n") : String(draft.source || [draft.data.title, draft.data.body].filter(Boolean).join("\n"))).trim(), pic = draft.data.img;
+      if (!text && !pic) { showToast("اكتب المعطيات أو الصق رابط التغريدة أو حط صورة الخبر أول"); return; }
       state.newsBusy = true; render();
       let r = {};
       const job = busyToast("نكتب الخبر...");
@@ -5229,7 +5252,8 @@ footer{background:var(--m-bg)!important}
         return admDraftForm(state.adminDraft.id ? "تعديل الخبر" : "خبر جديد", `
           ${state.adminDraft.id ? "" : `<div class="adm-field"><span>عندك تغريدة؟ الصق رابطها والباقي علينا</span><div class="adm-row"><input id="tweetUrl" dir="ltr" value="${escAttr(state.adminDraft.data.tweetUrl || "")}" placeholder="https://x.com/..." oninput="setDraft('tweetUrl', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();fillFromTweet();}" style="flex:1;min-width:0" /><button type="button" onclick="fillFromTweet()" class="adm-btn">${state.tweetBusy ? "لحظة..." : "رتّبها"}</button></div></div>`}
           ${admNewsCover()}
-          <div class="adm-field"><button type="button" onclick="writeNewsDraft()" class="adm-btn adm-primary" ${state.newsBusy || state.tweetBusy ? "disabled" : ""}><i data-lucide="sparkles"></i>${state.newsBusy ? "نكتب الخبر..." : "اكتب الخبر عني"}</button><small class="text-xs text-[#A9A9B2]">يكتبه بصيغة إعلانية من التغريدة أو من الكلام المكتوب في الصورة، وتراجعه قبل الحفظ.</small></div>
+          <label class="adm-field"><span>المعطيات (اختياري)</span><textarea rows="5" maxlength="5000" oninput="state.adminDraft.notes=this.value" placeholder="اكتب اللي عندك عن كل موضوع: التشكيلة، الإصابات، مجريات المباراة...">${escAttr(state.adminDraft.notes || "")}</textarea></label>
+          <div class="adm-field"><button type="button" onclick="writeNewsDraft()" class="adm-btn adm-primary" ${state.newsBusy || state.tweetBusy ? "disabled" : ""}><i data-lucide="sparkles"></i>${state.newsBusy ? "نكتب الخبر..." : "اكتب الخبر عني"}</button><small class="text-xs text-[#A9A9B2]">يكتبه من المعطيات أو التغريدة أو الكلام المكتوب في الصورة، ويقسمه إذا فيه أكثر من موضوع، وبين كل موضوع والثاني شرطة —. راجعه قبل الحفظ.</small></div>
           ${admField("عنوان الخبر", "title", { required: true })}
           ${admField("نص الخبر", "body", { rows: 9, hint: "اترك سطر فاضي بين كل فقرة وفقرة" })}
           ${admField("مقدمة قصيرة (إذا تركتها فاضية نأخذها من النص)", "excerpt", { rows: 2 })}
@@ -5481,19 +5505,38 @@ footer{background:var(--m-bg)!important}
       if (kind === "end" && !force && !confirm("ترسل نهاية المباراة بهذه النتيجة؟ بعدها ما ينرسل أي حدث.")) return;
       if (/^void/.test(kind) && !force && !confirm(`${name}؟ ينرسل إشعار للمشتركين.`)) return;
       state.handBusy = true; const job = busyToast(`نرسل: ${name}`);
-      const r = await siteApi("push/match", { method: "POST", body: { kind, who: state.handWho || "", force: Boolean(force) } }).catch(() => ({}));
+      const r = await siteApi("push/match", { method: "POST", body: { kind, who: state.handWho || "", force: Boolean(force), pic: state.handPic !== false } }).catch(() => ({}));
       state.handBusy = false; job.end();
       const e = (r.data || {}).error;
       if (r.status === 401) { lockPrivateDb(); return showToast("انتهت الجلسة — ادخل من جديد"); }
       if (e === "recent") { if (confirm(`انرسل مثله قبل ${Math.max(1, Math.round((r.data.ago || 0) / 1000))} ثانية، يمكن من زميلك أو تلقائي. ترسله مرة ثانية كحدث جديد؟`)) return sendHand(kind, name, true); return loadAdminPush(); }
       if (!r.ok) { showToast(HAND_ERR[e] || "ما انرسل، جرّب مرة ثانية", "bad"); return loadAdminPush(); }
-      state.handWho = ""; if (state.adminPush) state.adminPush.match = r.data.match;
+      state.handWho = ""; state.handPic = true; if (state.adminPush) state.adminPush.match = r.data.match;
       showToast(`انرسل: ${name}`, "ok"); render(); setTimeout(loadAdminPush, 2500);
     }
     setInterval(() => { // التلقائي والزميل يغيّرون النتيجة
       const b = state.adminPush, a = document.activeElement;
       if (b && b.match && b.match.open && state.view === "admin" && adminPage() === "push" && !document.hidden && !state.handBusy && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) loadAdminPush(true);
     }, 30000);
+    // صورة كل لاعب في الإشعار: الرسمية، أو صورة يختارها المشرف، أو بدون
+    const facesOf = () => ({ off: false, by: {}, ...((state.adminPush || {}).faces || {}) });
+    const handFace = p => { const f = facesOf(), own = f.by[String(p.fotmobId)]; return own === "none" ? "" : own || (leagueFaces()[p.fotmobId] || {}).ph && `/assets/ext/f-${p.fotmobId}.webp` || p.photo || ""; };
+    async function setFaces(body) {
+      const r = await siteApi("push/faces", { method: "POST", body }).catch(() => ({}));
+      if (r.ok) state.adminPush.faces = r.data.faces;
+      showToast(r.ok ? "انحفظ" : r.status === 401 ? "انتهت الجلسة — ادخل من جديد" : "ما انحفظ، جرّب مرة ثانية", r.ok ? "ok" : "bad"); render();
+    }
+    function uploadFace(input, id) { // مربعة من أعلى الصورة، لأن الوجه فوق
+      handleAdminImageUpload(input, url => { const i = new Image(); i.onload = () => { const s = Math.min(i.width, i.height), c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i, (i.width - s) / 2, 0, s, s, 0, 0, 256, 256); setFaces({ id, pic: c.toDataURL("image/png").length < 120000 ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", .85) }); }; i.onerror = () => showToast("ما انفتحت الصورة، جرّب غيرها", "bad"); i.src = url; }, { maxDim: 900, keepPng: true });
+    }
+    function facesCard() {
+      const f = facesOf(), L = (APP_DATA.players || []).filter(p => p.fotmobId && !isCoachRecord(p)), id = state.facePick && L.some(p => String(p.fotmobId) === state.facePick) ? state.facePick : String((L[0] || {}).fotmobId || ""), p = L.find(x => String(x.fotmobId) === id), own = f.by[id], src = p && handFace(p);
+      return `<div class="adm-card"><div><h2>صورة اللاعب في الإشعار</h2><p>تطلع مع الهدف والبطاقة في جوالات أندرويد والكمبيوتر. الآيفون ما يعرض صور في إشعارات المواقع.</p></div>
+        <label class="nz-push-row"><b>إظهار صور اللاعبين</b><input type="checkbox" role="switch" ${f.off ? "" : "checked"} onchange="setFaces({ off: !this.checked })" /></label>
+        ${f.off || !p ? "" : `<label class="adm-field"><span>اللاعب</span><select onchange="state.facePick=this.value; render()">${L.map(x => `<option value="${x.fotmobId}" ${String(x.fotmobId) === id ? "selected" : ""}>${escAttr(playerFullName(x))}${f.by[x.fotmobId] === "none" ? "، بدون صورة" : f.by[x.fotmobId] ? "، صورة مختارة" : ""}</option>`).join("")}</select></label>
+        <div class="adm-row">${src ? `<img src="${escAttr(src)}" alt="صورة ${escAttr(playerFullName(p))}" style="width:72px;height:72px;border-radius:14px;object-fit:cover;object-position:top;background:#2B2B33" />` : `<span class="text-sm text-[#A9A9B2]">بدون صورة</span>`}
+          <label class="adm-btn">اختر صورة<input type="file" accept="image/*" class="hidden" onchange="uploadFace(this, '${id}')" /></label>${own ? `<button type="button" class="adm-btn" onclick="setFaces({ id: '${id}', pic: '' })">الصورة الأصلية</button>` : ""}${own === "none" ? "" : `<button type="button" class="adm-btn" onclick="setFaces({ id: '${id}', pic: 'none' })">بدون صورة</button>`}</div>`}</div>`;
+    }
     function handCard(h) {
       if (!h) return "";
       const atHome = h.home === "الزلفي", opp = atHome ? h.away : h.home, hs = atHome ? h.z : h.o, as = atHome ? h.o : h.z, score = (z, o) => atHome ? `${z} - ${o}` : `${o} - ${z}`;
@@ -5502,9 +5545,9 @@ footer{background:var(--m-bg)!important}
       const line = `<div class="nz-hand-score"><span>${escAttr(h.home)}</span><b>${hs}</b><span>-</span><b>${as}</b><span>${escAttr(h.away)}</span></div>`;
       if (h.ended) return `<div class="adm-card">${top}${line}</div>`;
       const btn = (k, t, cls = "", sub = "", off) => `<button type="button" class="adm-btn ${cls}" ${off ? "disabled" : ""} onclick="sendHand('${k}', ${jsArg(t)})">${escAttr(t)}${sub ? `<small>${escAttr(sub)}</small>` : ""}</button>`;
-      const names = (APP_DATA.players || []).filter(p => !isCoachRecord(p)).map(playerFullName), said = h.said || {};
+      const names = (APP_DATA.players || []).filter(p => !isCoachRecord(p)).map(playerFullName), said = h.said || {}, who = state.handWho && (APP_DATA.players || []).find(p => playerFullName(p) === state.handWho);
       return `<div class="adm-card">${top}${line}
-        <label class="adm-field"><span>لاعب الزلفي (اختياري، يطلع مع الهدف أو البطاقة أو ضربة الجزاء الضايعة)</span><select onchange="state.handWho=this.value; this.blur()"><option value="">بدون اسم</option>${names.map(n => `<option ${n === state.handWho ? "selected" : ""}>${escAttr(n)}</option>`).join("")}</select></label>
+        <label class="adm-field"><span>لاعب الزلفي (اختياري، يطلع مع الهدف أو البطاقة أو ضربة الجزاء الضايعة)</span><select onchange="state.handWho=this.value; this.blur(); render()"><option value="">بدون اسم</option>${names.map(n => `<option ${n === state.handWho ? "selected" : ""}>${escAttr(n)}</option>`).join("")}</select></label>${facesOf().off || !who ? "" : `<label class="nz-push-row"><span style="display:flex;align-items:center;gap:12px">${handFace(who) ? `<img src="${escAttr(handFace(who))}" alt="" style="width:46px;height:46px;border-radius:12px;object-fit:cover;object-position:top;background:#2B2B33" />` : ""}<b>${handFace(who) ? "أرسل صورته مع الإشعار" : "ما له صورة في الإشعار"}</b></span>${handFace(who) ? `<input type="checkbox" role="switch" ${state.handPic === false ? "" : "checked"} onchange="state.handPic=this.checked" />` : ""}</label>`}
         <div class="nz-hand">${btn("goal", "هدف للزلفي", "adm-primary big", "تصير " + score(h.z + 1, h.o))}${btn("opp", `هدف ${opp}`, "big", "تصير " + score(h.z, h.o + 1))}
           <h3>سير المباراة</h3>${btn("start", "بداية المباراة", "", "", said.start)}${btn("ht", "نهاية الشوط الأول", "", "", said.ht)}${btn("sh", "بداية الشوط الثاني", "", "", said.sh)}${btn("end", "نهاية المباراة")}
           <h3>البطاقات</h3>${btn("yz", "صفراء للزلفي")}${btn("yo", `صفراء ${opp}`)}${btn("rz", "حمراء للزلفي")}${btn("ro", `حمراء ${opp}`)}
@@ -5527,7 +5570,8 @@ footer{background:var(--m-bg)!important}
           <label class="adm-field"><span>الكلام</span><textarea rows="3" maxlength="240" oninput="pushDraft().body=this.value">${escAttr(d.body)}</textarea></label>
           <label class="adm-field"><span>وين يفتح إذا ضغطه</span><select onchange="pushDraft().url=this.value">${PUSH_LINKS.map(([u, t]) => `<option value="${u}" ${d.url === u ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           <div class="adm-row"><button type="button" class="adm-btn" onclick="sendAdminPush(true)">جرّبه على جهازي</button><button type="button" class="adm-btn adm-primary adm-grow" onclick="sendAdminPush()">أرسل للكل</button></div></div>
-        <div class="adm-card"><div><h2>الإشعارات التلقائية</h2><p>تنرسل لحالها بدون ما تسوي شي.</p></div>${Object.entries({ news: "عند نشر خبر جديد", goals: "الأهداف، للزلفي والخصم", match: "البداية والشوطين والنهاية والبطاقات" }).map(([k, t]) => `<label class="nz-push-row"><b>${t}</b><input type="checkbox" role="switch" ${box.auto[k] ? "checked" : ""} onchange="setPushAuto('${k}', this.checked)" /></label>`).join("")}</div>
+        <div class="adm-card"><div><h2>الإشعارات التلقائية</h2><p>تنرسل لحالها بدون ما تسوي شي.</p></div>${Object.entries({ news: "عند نشر خبر جديد", goals: "الأهداف، للزلفي والخصم", match: "البداية والشوطين والنهاية والبطاقات", day: "«الزلفي يلعب اليوم» صباح يوم المباراة، لكل المشتركين" }).map(([k, t]) => `<label class="nz-push-row"><b>${t}</b><input type="checkbox" role="switch" ${box.auto[k] ? "checked" : ""} onchange="setPushAuto('${k}', this.checked)" /></label>`).join("")}</div>
+        ${facesCard()}
         <div class="adm-card"><h2>آخر الإشعارات</h2>${box.jobs.length ? box.jobs.map(j => `<div class="nz-push-row" style="cursor:default"><span><b>${escAttr(j.title)}</b><small>${escAttr(j.body)}</small><small>${new Date(j.at).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "medium", timeStyle: "short" })}، ${j.done ? `وصل لخدمة الإشعارات: ${j.sent}${j.failed ? `، ما انرسل: ${j.failed}` : ""}` : "جاري الإرسال"}</small></span></div>`).join("") : `<p>ما انرسل شي للحين.</p>`}</div>`;
     }
 
@@ -5669,7 +5713,7 @@ footer{background:var(--m-bg)!important}
       const load = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
       const logo = c => ((APP_DATA.standings || []).find(x => x.club === c) || {}).logo || m[c === m.home ? "homeLogo" : "awayLogo"];
       const [clubMark, mark, hl, al, ...pics] = await Promise.all([load("./assets/zulfi-crest-line.png"), load((APP_DATA.siteConfig || {}).customLogo || "./assets/share-logo.png"), load(logo(m.home)), load(logo(m.away)), ...list.map(p => load(p.photo))]);
-      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=34"; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      if (!window.nzStudio) await new Promise(ok => { const s = document.createElement("script"); s.src = "/assets/js/studio.js?v=35"; s.onload = s.onerror = ok; document.head.appendChild(s); });
       await document.fonts.ready;
       // عمودين دائمًا: نص المشاركين يمين ونصهم يسار، ومع 16 مشارك يصيرون 8 و8
       const W = 1080, cols = list.length > 1 ? 2 : 1, rows = Math.ceil(list.length / cols), pad = 32, gap = 16, vgap = 10, headH = 48, qLines = [];
@@ -6535,7 +6579,7 @@ footer{background:var(--m-bg)!important}
       }
       return `<div class="ittihad-card max-w-[1100px] mx-auto my-10 p-8 text-center text-sm text-[#A9A9B2]">${tr("نجهز الأرقام...", "Loading...")}</div>`;
     }
-    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=34");
+    const loadStudio = () => loadPart("studioJs", "/assets/js/studio.js?v=35");
 
     // يرجع كل قسم لآخر صفحة فُتحت فيه
     function openDbTab(tab, group) { state.dbLast = { ...(state.dbLast || {}), [group]: tab }; state.dbTab = tab; render(); }
@@ -7435,7 +7479,7 @@ footer{background:var(--m-bg)!important}
         if (await Notification.requestPermission() !== "granted") { pushSheet(); return showToast(tr("ما تفعّلت، لأن الإشعارات ما انسمح لها", "Not turned on: permission wasn't given")); }
         job = busyToast(tr("نفعّل الإشعارات...", "Turning alerts on..."));
         const reg = await pushSubscribe(topics); job.end();
-        if (first) reg.showNotification(tr("تفعّلت الإشعارات", "Alerts are on"), { body: tr("يوصلك الجديد من طواحين نجد أول بأول.", "You'll hear from Najd Zulfi as things happen."), icon: "/assets/icons/icon-192.png?v=3", badge: "/assets/icons/badge-96.png", tag: "welcome", dir: state.lang === "en" ? "ltr" : "rtl" }).catch(() => {});
+        if (first) reg.showNotification("طواحين نجد", { body: tr("تفعّلت الإشعارات\nيوصلك الجديد أول بأول.", "Alerts are on\nYou'll hear the news as it happens."), icon: "/assets/icons/icon-192.png?v=3", badge: "/assets/icons/badge-96.png", tag: "welcome", dir: state.lang === "en" ? "ltr" : "rtl" }).catch(() => {});
         document.querySelectorAll(".nz-push-card").forEach(c => c.remove());
         showToast(first ? tr("تفعّلت الإشعارات", "Alerts are on") : tr("انحفظ اختيارك", "Saved"));
       } catch (e) { if (job) job.end(); showToast(tr("ما تفعّلت، جرّب مرة ثانية", "Couldn't turn on, try again")); } finally { pushBusy = false; if (d.open) pushSheet(); }

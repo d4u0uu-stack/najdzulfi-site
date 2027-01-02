@@ -90,7 +90,7 @@ d.articles = JSON.parse(readFileSync(join(ROOT, "assets/ext/articles.json"), "ut
 
   for (const n of news) {
     const p = "/news/" + encodeURIComponent(n.id);
-    BODY[p] = () => `<article><h1>${h(n.title)}</h1><p>${h(n.excerpt)}</p>${paras(n.body).map(t => `<p>${h(t)}</p>`).join("")}</article>${a("/news", "كل أخبار نادي الزلفي")}`;
+    BODY[p] = () => `<article><h1>${h(n.title)}</h1><p>${h(n.excerpt)}</p>${paras(n.body).filter(t => !/^[—–-]$/.test(t.trim())).map(t => `<p>${h(t)}</p>`).join("")}</article>${a("/news", "كل أخبار نادي الزلفي")}`;
     LD[p] = [{ "@type": "NewsArticle", headline: S.clean(n.title, 110), description: S.clean(n.excerpt, 200), inLanguage: "ar", mainEntityOfPage: SITE + p, author: { "@id": SITE + "/#org" }, publisher: { "@id": SITE + "/#org" }, about: { "@id": SITE + "/club#team" }, ...(abs(n.img) ? { image: [abs(n.img)] } : {}) }];
   }
   for (const m of [...results, ...fixtures]) {

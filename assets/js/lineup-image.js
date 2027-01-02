@@ -21,7 +21,7 @@
     c.fillStyle = "#EEE4D9"; c.fillRect(0, 0, W, H); const g = c.createRadialGradient(W, 0, 0, W, 0, W); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // الرأس
     inside(c, own && crest ? tint(crest, INK) : crest, W - 112, 108, 132); c.textAlign = "right"; c.fillStyle = INK; const exp = (lu.exp || {})[side], title = exp ? tr(`تشكيلة ${trClub(m[side])} المتوقعة`, `${trClub(m[side])} expected lineup`) : tr(`تشكيلة ${trClub(m[side])}`, `${trClub(m[side])} lineup`); fit(c, title, 56, 900, 640); c.fillText(title, W - 196, 102);
-    const d = String(m.date || m.dateText || "").split("|")[0].trim(), sub = `${tr("أمام", "vs")} ${trClub(m[opp])}${d ? `، ${trDate(d)}` : ""}`; c.fillStyle = "#C2560A"; fit(c, sub, 30, 800, 640); c.fillText(sub, W - 196, 150);
+    const d = String(m.date || m.dateText || "").split("|")[0].trim(), sub = `${tr("أمام", "vs")} ${trClub(m[opp])}${d ? `، ${trDate(d)}` : ""}${{ age: tr("، الأعمار", ", ages"), ht: tr("، الطول بالسنتيمتر", ", height in cm"), mv: tr("، القيمة السوقية", ", market value") }[state.lineupBy] || ""}`; c.fillStyle = "#C2560A"; fit(c, sub, 30, 800, 640); c.fillText(sub, W - 196, 150);
     if (logo) inside(c, tint(logo, INK), 128, 106, 148);
     // الملعب
     const px = 48, py = 200, pw = W - 96, foot = 92, subH = subs.length ? (subs.length > 9 ? 158 : 122) : coach ? 74 : 0, ph = H - py - foot - subH; c.save(); rr(c, px, py, pw, ph, 34); c.clip(); for (let i = 0; i < 10; i++) { c.fillStyle = i % 2 ? "#1A7A45" : GREEN; c.fillRect(px, py + ph / 10 * i, pw, ph / 10 + 1); }
@@ -35,7 +35,7 @@
       if (f.g) { c.save(); c.clip(); const s = Math.max(2 * R / f.g.width, 2 * R / f.g.height) * f.zoom; c.drawImage(f.g, cx - f.g.width * s / 2, cy - R - (f.zoom > 1 ? f.g.height * s * .02 : 0), f.g.width * s, f.g.height * s); c.restore(); } else { c.textAlign = "center"; c.fillStyle = INK; font(c, R * .85, 900); c.fillText(pl.num || "", cx, cy + R * .3); }
       c.beginPath(); c.arc(cx, cy, R, 0, 7); c.lineWidth = 5; c.strokeStyle = own ? ORANGE : CREAM; c.stroke();
       const chip = (t, x, bg) => { c.direction = "ltr"; font(c, 22, 900); const w = Math.max(40, c.measureText(t).width + 16); rr(c, x - w / 2, cy - R - 6, w, 34, 10); c.fillStyle = bg; c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.fillText(t, x, cy - R + 19); c.direction = "rtl"; };
-      if (f.g && pl.num) chip(String(pl.num), cx + R * .92, own ? ORANGE : CREAM); const r = (lu.exp || {})[side] ? "" : lineupRating(m, side, pl); if (r) chip(r, cx - R * .92, r >= 7 ? "#7BE3A0" : r < 6 ? "#F6A5A5" : "#fff");
+      if (f.g && pl.num) chip(String(pl.num), cx + R * .92, own ? ORANGE : CREAM); const by = state.lineupBy || "rate", v = by === "rate" ? 0 : luValue(m, pl, own, by), r = by !== "rate" || (lu.exp || {})[side] ? "" : lineupRating(m, side, pl); if (v) chip(by === "mv" ? euro(v) : String(v), cx - R * .92, "#fff"); if (r) chip(r, cx - R * .92, r >= 7 ? "#7BE3A0" : r < 6 ? "#F6A5A5" : "#fff");
       const name = shortName(trPerson(pl.name)) + (/\((كابتن|C)\)/.test(pl.name) ? " ©" : ""); const fs = fit(c, name, 28, 900, room - 24, 15), w = c.measureText(name).width + 26; rr(c, cx - w / 2, cy + R + 8, w, fs + 18, 13); c.fillStyle = CREAM; c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.fillText(name, cx, cy + R + 11 + fs);
     }));
     // البدلاء والمدرب

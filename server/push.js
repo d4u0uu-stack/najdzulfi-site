@@ -63,6 +63,30 @@ export async function sendPush(sub, auth, text, { ttl, urgent, topic }) {
 export const TOPICS = { news: 1, goals: 2, match: 4 };
 export const maskOf = (list) => Array.isArray(list) ? list.reduce((m, t) => m | (TOPICS[t] || 0), 0) : 0;
 
+// شكل الإشعار في كل الجوالات: اسم الحساب فوق، وتحته العنوان ثم بقية الكلام، كل معلومة في سطر
+export const BRAND = "طواحين نجد";
+const words = (t) => new Set(String(t).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).map(w => w.replace(/^(وال|بال|لل|ال|و|ب|ل)/, "")).filter(w => w.length > 2));
+export function say(msg) {
+  const title = String(msg.title || "").trim(), lines = String(msg.body || "").split("\n").map(l => l.trim()).filter(Boolean);
+  let rest = lines;
+  if (msg.topic === "news" && !String(msg.tag || "").startsWith("say-") && lines.length === 1) {
+    // مقدمة الخبر إذا كانت تعيد العنوان ما نكررها، وإذا طالت نقصها عند آخر كلمة
+    const a = words(title), b = [...words(lines[0])], same = b.filter(w => a.has(w)).length;
+    rest = b.length && same / b.length >= .6 ? [] : [lines[0].length > 110 ? lines[0].slice(0, 110).replace(/\s+\S*$/, "") + "…" : lines[0]];
+  }
+  return { title: BRAND, body: [title, ...rest].filter(Boolean).map(l => "\u200F" + l).join("\n") };
+}
+
+// يوم المباراة: رسالة وحدة لكل من فعّل الإشعارات، 11 الصباح أو قبل المباراة بثلاث ساعات، أيهم أبكر، وتفتح صفحة اللقاء
+const KSA = 3 * 3_600_000, ksaDay = (t) => Math.floor((t + KSA) / 86_400_000);
+export function dayEvent(m, said, now = Date.now()) {
+  if (!m || !m.ko || ![m.home, m.away].includes(Z) || ksaDay(now) !== ksaDay(m.ko)) return null;
+  const key = `${m.home}|${m.away}|${ksaDay(m.ko)}`, at = Math.max(Math.min(ksaDay(m.ko) * 86_400_000 - KSA + 11 * 3_600_000, m.ko - 3 * 3_600_000), ksaDay(m.ko) * 86_400_000 - KSA + 8 * 3_600_000);
+  if (said === key || now < at || now > m.ko - 15 * 60_000) return null;
+  const d = new Date(m.ko + KSA), h = d.getUTCHours(), time = `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "صباحًا" : "مساءً"}`;
+  return { key, msg: { topic: "match", all: 1, ttl: Math.round((m.ko - now) / 1000), title: "الزلفي يلعب اليوم", body: `${m.home} × ${m.away}\nالساعة ${time}`, url: m.page ? "/match/" + encodeURIComponent(m.page) : "/matches", tag: "match-day" } };
+}
+
 // ---- أحداث المباراة: من مصدرين، قراءة المصدر كل دقيقة، وضغطة المشرف من اللوحة. والحالة وحدة، فالحدث ينرسل مرة
 // z أهداف الزلفي، o أهداف الخصم، zs وos آخر رقم أكده المصدر، tz وto آخر رقم أعلناه، said الأحداث اللي انرسلت
 const Z = "الزلفي";
@@ -76,7 +100,8 @@ const minOf = (e) => /^\d+(\+\d+)?$/.test(e.min) ? `\u2066${e.min}'\u2069` : "";
 // names: {الاسم بالإنجليزي: بالعربي}، people: من له صورة وجه، pics: صور لاعبينا من الموقع
 const nameOf = (plan, e) => (plan.who || {})[e.id] || (plan.names || {})[e.name] || e.name || "";
 const lineOf = (plan, e) => [minOf(e), nameOf(plan, e), e.note === "own" ? "(هدف عكسي)" : e.note === "pen" ? "(ضربة جزاء)" : ""].filter(Boolean).join(" ");
-const faceOf = (plan, id) => { const u = ((plan.people || {})[id] || {}).ph ? `/assets/ext/f-${id}.webp` : (plan.pics || {})[id]; return u ? { icon: u } : {}; };
+// plan.face: اختيار المشرف. off بدون صور، وby: {رقم اللاعب: "none" أو رابط صورته}
+const faceOf = (plan, id) => { const f = plan.face || {}, own = (f.by || {})[id]; if (f.off || own === "none") return {}; if (own) return { icon: own }; const u = ((plan.people || {})[id] || {}).ph ? `/assets/ext/f-${id}.webp` : (plan.pics || {})[id]; return u ? { icon: u } : {}; };
 const byName = (plan, name) => name ? Object.keys(plan.who || {}).find(id => plan.who[id] === name) : "";
 const startMsg = (plan) => ({ mark: "start", topic: "match", title: "بدأت المباراة", body: `${plan.home} - ${plan.away}`, tag: "match-start" });
 const goalMsg = (plan, st, more, id) => ({ mark: "goal", topic: "goals", title: "هدف للزلفي ⚽️", body: [more, scoreOf(plan, st, "z")].filter(Boolean).join("\n"), tag: `goal-z-${st.z}`, ...faceOf(plan, id) });
@@ -152,9 +177,9 @@ export function liveEvents(old, snap, plan, now = Date.now()) {
 
 // ضغطة المشرف: الإشعار يطلع فورًا، والمصدر إذا وصله الحدث بعدها ما يعيده
 export const HAND = ["start", "goal", "opp", "void", "voido", "ht", "sh", "yz", "yo", "rz", "ro", "pen", "peno", "miss", "misso", "end"];
-export function handEvent(old, plan, kind, { who = "", force = false } = {}, now = Date.now()) {
+export function handEvent(old, plan, kind, { who = "", force = false, pic = true } = {}, now = Date.now()) {
   const st = fill(old && old.match === plan.id ? { ...old } : { match: plan.id, z: 0, o: 0, low: 0, start: false, end: false }), opp = rival(plan), body = () => [who, scoreOf(plan, st)].filter(Boolean).join("\n");
-  const done = (m) => { st.hand = 1; markSaid(st, m, now); return { st, out: [m] }; };
+  const done = (m) => { st.hand = 1; if (!pic) delete m.icon; markSaid(st, m, now); return { st, out: [m] }; };
   if (kind === "goal") {
     if (!force && st.zAgo && now - st.zAgo < AGAIN) return { error: "recent", ago: now - st.zAgo };
     // المصدر سبقنا بنفس الهدف وما انرسل عنه إشعار: نعلنه بدون ما نزيد النتيجة

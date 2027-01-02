@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 ZULFI_EN = {"Al-Zulfi", "Al Zulfi", "Al-Zulfi SC", "Al Zulfi SC"}
 PHOTO = "https://images.fotmob.com/image_resources/playerimages/{}.png"
 RETRY = 45 * 86400  # من لا صورة له نعيد السؤال عنه بعد شهر ونصف
+FRESH = 30 * 86400  # القيمة السوقية تتغير، فنحدّثها كل شهر
 
 
 def clear_white(px, w, h):
@@ -47,13 +48,15 @@ def small(raw, player=False):
 
 
 def player_facts(pid, fetch, next_data):
-    """تاريخ الميلاد، ورمز الجنسية، وفترات اللاعب مع الزلفي."""
+    """تاريخ الميلاد، ورمز الجنسية، وفترات اللاعب مع الزلفي، والطول بالسنتيمتر، والقيمة السوقية باليورو (0 إذا ما هي متوفرة)."""
     page = next_data(fetch(f"https://www.fotmob.com/players/{pid}", 1))["props"]["pageProps"]
     d = page.get("data") or page
     born = ((d.get("birthDate") or {}).get("utcTime") or "")[:10]
     nat = next((x.get("countryCode") for x in d.get("playerInformation") or [] if x.get("countryCode")), "") or ""
+    num = {x.get("translationKey"): (x.get("value") or {}).get("numberValue") for x in d.get("playerInformation") or []}
+    tall, worth = (int(v) if isinstance(v, (int, float)) and v > 0 else 0 for v in (num.get("height_sentencecase") or num.get("height"), num.get("transfer_value")))
     items = (((d.get("careerHistory") or {}).get("careerItems") or {}).get("senior") or {}).get("teamEntries") or []
-    return born, nat, [[(t.get("startDate") or "")[:4], (t.get("endDate") or "")[:4]] for t in items if t.get("team") in ZULFI_EN and t.get("startDate")]
+    return born, nat, [[(t.get("startDate") or "")[:4], (t.get("endDate") or "")[:4]] for t in items if t.get("team") in ZULFI_EN and t.get("startDate")], tall, worth
 
 
 FACE_SCALE = 1.12  # مربع الكشف هنا أكبر قليلًا من مقاسات الصور المحفوظة
@@ -116,12 +119,15 @@ def update_people(ext, fetch, fetch_image, next_data, limit=40, extra=()):
         people = {}
     players = json.loads((ext / "league.json").read_text(encoding="utf-8"))["players"]
 
+    stale = lambda me: "z" not in me or "b" not in me or now - me.get("t", 0) > FRESH
+
     def grab(pid):
         me = dict(people.get(pid) or {})
         try:
-            if "z" not in me or "b" not in me:
-                me["b"], me["n"], me["z"] = player_facts(pid, fetch, next_data)
-            if not me.get("ph"):
+            if stale(me):
+                me["b"], me["n"], me["z"], me["h"], me["v"] = player_facts(pid, fetch, next_data)
+                me["t"] = now
+            if not me.get("ph") and now - me.get("no", 0) > RETRY:
                 try:
                     raw, _ = fetch_image(PHOTO.format(pid))
                     (ext / f"f-{pid}.webp").write_bytes(small(raw, True))
@@ -135,7 +141,7 @@ def update_people(ext, fetch, fetch_image, next_data, limit=40, extra=()):
         return pid, me
 
     ids = list(dict.fromkeys([p["i"] for p in players] + list(extra)))
-    todo = [i for i in ids if "z" not in people.get(i, {}) or "b" not in people[i] or (not people[i].get("ph") and now - people[i].get("no", 0) > RETRY)][:limit]
+    todo = [i for i in ids if stale(people.get(i, {})) or (not people[i].get("ph") and now - people[i].get("no", 0) > RETRY)][:limit]
     if not todo:
         return
     with ThreadPoolExecutor(4) as pool:

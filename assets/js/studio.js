@@ -2014,6 +2014,12 @@
   let dayMemo = null, nowMemo = null, recMemo = null;
   function recs() { const a = appearances(); if (!recMemo || recMemo.a !== a || recMemo.d !== dayNo(0) || recMemo.l !== LEAGUE) recMemo = { a, d: dayNo(0), l: LEAGUE, p: recPool() }; return recMemo.p; }
   const REC_DAY = 4, recsFor = plus => { const p = recs(), n = Math.min(REC_DAY, p.length), k = dayNo(plus) * REC_DAY, cd = (a, b) => b ? cd(b, a % b) : a; let s = 11; while (cd(s, p.length) > 1) s++; return Array.from({ length: n }, (_, i) => p[((k + i) * s) % p.length]); }; // قفزة لا قاسم لها مع العدد، فتمر كلها قبل ما تتكرر
+  // ---------- «ما تناسبنا»: التغريدة ما ترجع في أي يوم، ومكانها ينزل بديل بنفس الوقت. محفوظة في الخادم للحسابين
+  // fam: نفس الفكرة مع لاعب أو خصم ثاني. إذا استبعدت ثلاث منها بسبب «الفكرة» أو «الأسلوب» توقف الفكرة كلها
+  let NO = {}, noFam = {}; const WHY = [["idea", "الفكرة"], ["style", "الأسلوب"], ["wrong", "معلومة غلط"], ["old", "مكررة أو قديمة"]], NO_FAM = 3;
+  const famOf = (q, kind) => `${kind || q.kind}:${String(q.label || "").replace(/(?:^| )(?:عن|أمام|ضد|مع|لـ?) .*$/, "").replace(/[\d/]+/g, "#").trim()}`;
+  function setNo(d) { NO = d && typeof d === "object" ? d : {}; noFam = {}; Object.values(NO).forEach(q => { if (["idea", "style"].includes(q.why) && !["live", "fan", "month"].includes(q.kind)) { const f = famOf(q); noFam[f] = (noFam[f] || 0) + 1; } }); planMemo = {}; }
+  const allowed = q => !NO[q.key] && !(noFam[famOf(q)] >= NO_FAM);
   const weave = (l, r) => { const o = l.slice(); r.forEach((q, i) => o.splice(Math.min(o.length, 2 + i * 5), 0, q)); return o; }; // نوزعها بين التغريدات
   function nowTweets(plus) {
     const a = appearances(); if (!nowMemo || nowMemo.a !== a || nowMemo.d !== dayNo(0)) nowMemo = { a, d: dayNo(0), p: nowPool() };
@@ -2054,15 +2060,20 @@
     const d = dayNo(plus), mode = dayMode(plus), a = appearances(), k = `${d}|${mode}`; if (planMemo.a !== a || planMemo.l !== LEAGUE) planMemo = { a, l: LEAGUE }; if (planMemo[k]) return planMemo[k];
     const g = dayGame(d), live = g && g.at ? LIVE.map(([m, label, tip, f], i) => ({ key: "live" + i, kind: "live", label, tip, at: g.at + m, text: f({ ...g, tag: glue(g.f.home, g.f.away) }) })) : [], need = DAY_GOAL - live.length, fan = fanPool(plus);
     const base = weave(mode === "now" ? nowTweets(plus) : mixTweets(plus), recsFor(plus)), mt = (d % 5 === 0 || new Date(d * DAY).getUTCDate() < 3) && monthTweet(plus), seen = new Set(), body = [], push = q => { if (q && !seen.has(q.text) && body.length < need - fan.length) { seen.add(q.text); body.push(q); } };
-    if (mt) push(mt); base.forEach(push); for (const l of [mixTweets(plus), recsFor(plus + 37), nowTweets(plus), recs()]) l.forEach(push); // نكمل العدد من بقية الأنواع
+    if (mt) push(mt); base.forEach(push); const more = [mixTweets(plus), recsFor(plus + 37), nowTweets(plus), recs()]; for (const l of more) l.forEach(push); // نكمل العدد من بقية الأنواع
+    if (Object.keys(NO).length) { // البديل ياخذ مكان المستبعدة وبقية اليوم ما يتحرك
+      if (!dayMemo || dayMemo.a !== a) mixTweets(plus); const spare = more.flat().concat(Object.values(dayMemo.p).flat(), Object.values(nowMemo ? nowMemo.p : {}).flat()).filter(q => allowed(q) && !seen.has(q.text)), next = () => { while (spare.length) { const q = spare.shift(); if (!seen.has(q.text)) { seen.add(q.text); return q; } } return null; };
+      for (let i = body.length - 1; i >= 0; i--) if (!allowed(body[i])) { const q = next(); if (q) body[i] = q; else body.splice(i, 1); }
+      for (let i = fan.length - 1; i >= 0; i--) if (!allowed(fan[i])) fan.splice(i, 1);
+    }
     if (live.length) { const w = q => q.kind === "next" ? 0 : q.kind === "month" ? 1 : 2; body.sort((p, q) => w(p) - w(q)); } // كلام ما قبل المباراة يخلص قبلها
     const all = body.slice(); all.splice(0, 0, ...fan);
     const busy = m => live.length && m > g.at - 90 && m < g.at + 180, free = []; for (let m = 480; m <= 1350; m += 30) if (!busy(m)) free.push(m);
     const step = (free.length - 1) / Math.max(1, all.length - 1); all.forEach((q, i) => { const j = i * step, lo = free[Math.floor(j)], hi = free[Math.ceil(j)]; all[i] = { ...q, at: hi - lo > 30 ? (j % 1 < .5 ? lo : hi) : Math.round((lo + (hi - lo) * (j % 1)) / 5) * 5 }; });
-    return planMemo[k] = all.concat(live).sort((p, q) => p.at - q.at);
+    return planMemo[k] = all.concat(live.filter(allowed)).sort((p, q) => p.at - q.at);
   }
   const doneSet = plus => { try { return new Set((JSON.parse(localStorage.getItem("nz_day_done") || "{}"))[dayNo(plus)] || []); } catch (e) { return new Set(); } };
-  const dayTweets = plus => dayMode(plus) === "rec" ? recs() : plan(plus);
+  const dayTweets = plus => dayMode(plus) === "rec" ? recs().filter(allowed) : plan(plus);
   function mixTweets(plus) {
     const a = appearances(); if (!dayMemo || dayMemo.a !== a) { const p = dayPool(); dayMemo = { a, p: Object.fromEntries(Object.entries(p).map(([k, l]) => [k, scatter(l)])) }; }
     const day = dayNo(plus), by = DAY_MIX.map(([k, n]) => { const l = dayMemo.p[k]; return Array.from({ length: Math.min(n, l.length) }, (_, i) => l[(day * n + i) % l.length]); }), same = onThisDay(plus), out = [];
@@ -2070,6 +2081,16 @@
     for (let i = 0; i < 5; i++) by.forEach(l => l[i] && out.push(l[i])); return out;
   }
   const dayText = (q, i) => { const e = S().dayEdit || {}; const k = `${dayNo(S().day || 0)}:${q.key}`; return e[k] != null ? e[k] : q.text; };
+  function noList() {
+    const L = Object.entries(NO).sort((p, q) => q[1].t - p[1].t); if (!L.length) return "";
+    const stopped = Object.entries(noFam).filter(f => f[1] >= NO_FAM).map(f => f[0].split(":").slice(1).join(":")), why = k => (WHY.find(w => w[0] === k) || [])[1];
+    return `<details class="ittihad-card p-4" ${S().noOpen ? "open" : ""} ontoggle="nzStudio.noOpen(this.open)"><summary class="text-sm font-black text-white cursor-pointer min-h-[44px] flex items-center">التغريدات المستبعدة: ${L.length}</summary>${stopped.length ? `<p class="text-xs text-[#D1D5DB] leading-relaxed mb-3">أفكار وقفت كلها لأنك استبعدت منها ${NO_FAM} أو أكثر: ${esc(stopped.join("، "))}. رجّع وحدة منها وترجع الفكرة.</p>` : ""}<div class="space-y-2">${L.slice(0, 60).map(([k, q]) => `<div class="rounded-xl border border-[#34343D] p-3 flex items-center gap-3"><p class="text-xs text-[#D1D5DB] leading-relaxed flex-1 min-w-0"><b class="text-white">${esc(q.text.split("\n")[0])}</b>${why(q.why) ? `<br>السبب: ${why(q.why)}` : ""}</p><button type="button" data-k="${esc(k)}" onclick="nzStudio.tweetBack(this.dataset.k)" class="min-h-[44px] px-3 btn-nz-outline text-xs shrink-0">رجّعها</button></div>`).join("")}</div></details>`;
+  }
+  async function saveNo(body) {
+    const r = await siteApi("tweet-no", { method: "POST", body }).catch(() => ({}));
+    if (!r.ok) { showToast(r.status === 401 ? "انتهت الجلسة، ادخل من جديد" : "ما انحفظ، جرّب مرة ثانية", "bad"); return false; }
+    setNo(r.data.no); return true;
+  }
   function viewToday() {
     const st = S(), plus = st.day || 0, isRec = dayMode(plus) === "rec", l = dayTweets(plus), done = isRec ? new Set() : doneSet(plus), n0 = l.filter(q => done.has(q.key)).length, g = !isRec && dayGame(dayNo(plus)), date = p => new Date(dayNo(p) * DAY).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); st.dayPick = Math.min(st.dayPick || 0, l.length - 1);
     const PART = [[0, "الصباح"], [720, "الظهر والعصر"], [1020, "المغرب"], [1200, "الليل"]], partOf = m => PART.filter(p => m >= p[0]).pop()[1], mix = [...l.reduce((o, q) => o.set(q.kind, (o.get(q.kind) || 0) + 1), new Map())].map(([k, c]) => `${KIND_NAMES[k]} ${c}`).join("، ");
@@ -2078,7 +2099,7 @@
       if (ok) return `${head}<div class="ittihad-card p-4 space-y-3 min-w-0 opacity-70">${top}</div>${mark}</div>`;
       const text = dayText(q, i), n = tweetLen(text); return `${head}<div class="ittihad-card p-4 space-y-3 min-w-0">${top}<span id="dayLen${i}" class="text-[#A9A9B2] shrink-0">${n} من 280</span></div>
         ${q.tip ? `<p class="text-xs text-[#D1D5DB]">${q.tip}</p>` : ""}<textarea id="dayText${i}" aria-label="نص التغريدة ${i + 1}" rows="${Math.min(12, text.split("\n").length + Math.floor(text.length / 60) + 1)}" oninput="nzStudio.dayTyped(${i}, this.value)" class="w-full bg-[#0B0B0B] border border-[#34343D] rounded-xl p-3 text-sm text-white leading-relaxed">${esc(text)}</textarea>
-        <div class="grid grid-cols-3 gap-2"><button type="button" onclick="nzStudio.copy('dayText${i}')" class="min-h-[44px] btn-nz-solid text-xs">نسخ</button><button type="button" onclick="nzStudio.post('dayText${i}')" class="min-h-[44px] btn-nz-outline text-xs">في تويتر</button><button type="button" onclick="${q.kind === "live" ? "openDbTab('cover','match')" : q.kind === "month" ? "openDbTab('month','match')" : `nzStudio.dayImage(${i})`}" class="min-h-[44px] btn-nz-outline text-xs">${q.kind === "live" ? "تغطية المباراة" : q.chart ? "صورة رسم بياني" : "صورة"}</button></div>${mark}</div>`;
+        <div class="grid grid-cols-3 gap-2"><button type="button" onclick="nzStudio.copy('dayText${i}')" class="min-h-[44px] btn-nz-solid text-xs">نسخ</button><button type="button" onclick="nzStudio.post('dayText${i}')" class="min-h-[44px] btn-nz-outline text-xs">في تويتر</button><button type="button" onclick="${q.kind === "live" ? "openDbTab('cover','match')" : q.kind === "month" ? "openDbTab('month','match')" : `nzStudio.dayImage(${i})`}" class="min-h-[44px] btn-nz-outline text-xs">${q.kind === "live" ? "تغطية المباراة" : q.chart ? "صورة رسم بياني" : "صورة"}</button></div>${mark}${st.noAsk === q.key ? `<div class="rounded-xl border border-[#34343D] p-3 space-y-2"><p class="text-xs font-bold text-white">وش اللي ما ناسبك فيها؟</p><div class="grid grid-cols-2 gap-2">${WHY.map(([k, t]) => `<button type="button" onclick="nzStudio.tweetNo(${i}, '${k}')" class="min-h-[44px] rounded-xl border border-[#34343D] bg-[#212127] text-xs font-bold text-white">${t}</button>`).join("")}</div><button type="button" onclick="nzStudio.noAsk(-1)" class="w-full min-h-[40px] text-xs font-bold text-[#A9A9B2]">تراجع</button></div>` : `<button type="button" onclick="nzStudio.noAsk(${i})" class="w-full min-h-[44px] rounded-xl text-xs font-bold text-[#FCA5A5] border border-[#5B2A2E]">ما تناسبنا</button>`}</div>`;
     };
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"><div class="space-y-3 min-w-0">
       <div class="ittihad-card p-4 sm:p-5 space-y-3"><div class="flex flex-wrap gap-2">${DAY_NAMES.map((n, i) => chip(plus === i, `nzStudio.day(${i})`, n)).join("")}</div>
@@ -2086,7 +2107,7 @@
         ${isRec ? "" : `<div><div class="h-2 rounded-full bg-[#34343D] overflow-hidden"><div class="h-full bg-[#1E8A4E]" style="width:${Math.round(n0 / l.length * 100)}%"></div></div><p class="text-xs font-bold text-white mt-2">نزل ${n0} من ${l.length}</p><p class="text-xs text-[#A9A9B2] mt-1 leading-relaxed">${mix}</p></div>`}
         <div class="flex flex-wrap gap-2">${chip(dayMode(plus) === "now", "nzStudio.dayKind('now')", "وضع الفريق الحالي")}${chip(dayMode(plus) === "mix", "nzStudio.dayKind('mix')", "منوعات فترة التوقف")}${chip(isRec, "nzStudio.dayKind('rec')", "أرقام قياسية وتاريخ")}</div>
         <p class="text-xs text-[#A9A9B2] leading-relaxed">${isRec ? "كل الأرقام القياسية والتاريخية المتوفرة، وتتحدث لحالها بعد كل مباراة. أرقام الدوري من أول موسم للزلفي فيه، وأرقام اللاعبين من موسم 2025/26." : "30 تغريدة لكل يوم بأوقات مقترحة، وتتغير لحالها مع التاريخ وبعد كل مباراة. لو عندك خبر عاجل نزله مكان أي تغريدة."}</p></div>
-      ${l.map(card).join("")}</div>
+      ${l.map(card).join("")}${noList()}</div>
       <div id="dayPreview" class="lg:sticky lg:top-24 space-y-2 min-w-0"><p id="dayPicked" class="text-xs font-bold text-[#A9A9B2]">صورة التغريدة ${st.dayPick + 1}</p>${preview()}</div></div>`;
   }
   const imageText = () => { if (state.dbTab !== "today") return tweetText(); const l = dayTweets(S().day || 0), i = S().dayPick || 0; return l[i] ? dayText(l[i], i) : ""; };
@@ -2193,7 +2214,8 @@
           const league = fetch(`/assets/ext/league.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) LEAGUE = d; }).catch(() => {});
           const gone = fetch(`/assets/ext/past.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) PAST = d; }).catch(() => {});
           const people = fetch(`/assets/ext/people.json?v=${APP_DATA._updatedAt || ""}`).then(r => r.ok ? r.json() : null).then(d => { if (d) PEOPLE = d; }).catch(() => {});
-          loading = Promise.all(scouts.concat(clubs, past, faces, league, people, gone, ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ownRatings(); ready = true; loading = null; CACHE = null; render(); });
+          const no = siteApi("tweet-no").then(r => { if (r.ok) setNo(r.data.no); }).catch(() => {});
+          loading = Promise.all(scouts.concat(no, clubs, past, faces, league, people, gone, ids.map(id => fetch(`/assets/ext/pm-${id}.json`).then(r => r.ok ? r.json() : null).then(d => { if (d) PM[id] = d; }).catch(() => {})))).then(() => { ownRatings(); ready = true; loading = null; CACHE = null; render(); });
         }
         return `<div class="ittihad-card p-8 text-center text-sm text-[#A9A9B2]">نجهز أرقام المباريات...</div>`;
       }
@@ -2232,6 +2254,10 @@
     tweeted(v) { S().twText = v; const l = document.getElementById("studioLen"), n = tweetLen(v); if (l) l.textContent = tweet()[6] ? v.length + " حرف" : n + " من 280"; clearTimeout(typing); typing = setTimeout(draw, 400); },
     day(i) { const st = S(); st.day = i; st.dayPick = 0; render(); },
     dayDone(i) { const plus = S().day || 0, d = dayNo(plus), s = doneSet(plus), k = dayTweets(plus)[i].key; s.has(k) ? s.delete(k) : s.add(k); try { const o = JSON.parse(localStorage.getItem("nz_day_done") || "{}"), keep = {}; Object.keys(o).forEach(q => { if (Number(q) >= dayNo(-2)) keep[q] = o[q]; }); keep[d] = [...s]; localStorage.setItem("nz_day_done", JSON.stringify(keep)); } catch (e) {} render(); },
+    noAsk(i) { const q = i >= 0 && dayTweets(S().day || 0)[i]; S().noAsk = q ? q.key : ""; render(); },
+    noOpen(on) { S().noOpen = on; },
+    async tweetNo(i, why) { const q = dayTweets(S().day || 0)[i]; if (!q) return; if (await saveNo({ key: q.key, kind: q.kind, label: q.label, text: q.text, why })) { S().noAsk = ""; showToast("انشالت، وما ترجع لك"); } render(); },
+    async tweetBack(key) { if (await saveNo({ key, undo: true })) showToast("رجعت"); render(); },
     dayKind(k) { const st = S(); st.dayMode = k; st.dayPick = 0; render(); },
     dayTyped(i, v) { const st = S(), q = dayTweets(st.day || 0)[i]; (st.dayEdit = st.dayEdit || {})[`${dayNo(st.day || 0)}:${q.key}`] = v; const l = document.getElementById("dayLen" + i); if (l) { l.textContent = tweetLen(v) + " من 280"; l.style.color = tweetLen(v) > 280 ? "#F87171" : ""; } if (st.dayPick === i) { clearTimeout(typing); typing = setTimeout(draw, 400); } },
     dayImage(i) { S().dayPick = i; const l = document.getElementById("dayPicked"); if (l) l.textContent = `صورة التغريدة ${i + 1}`; draw(); const b = document.getElementById("dayPreview"); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); },
