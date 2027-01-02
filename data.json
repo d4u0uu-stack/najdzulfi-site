@@ -65651,5 +65651,34 @@
     "749860",
     "938678",
     "959052"
-  ]
+  ],
+  "refPhotos": {
+    "احمد البركاتي": "/assets/ext/ref-01.webp",
+    "ابراهيم الجريس": "/assets/ext/ref-02.webp",
+    "تركي هشلان": "/assets/ext/ref-03.webp",
+    "خالد الاحمري": "/assets/ext/ref-04.webp",
+    "خالد الرشيدي": "/assets/ext/ref-05.webp",
+    "رائد الزهراني": "/assets/ext/ref-06.webp",
+    "سامي الجريس": "/assets/ext/ref-07.webp",
+    "سلطان الحربي": "/assets/ext/ref-08.webp",
+    "سليمان الشهري": "/assets/ext/ref-09.webp",
+    "عبدالله الحربي": "/assets/ext/ref-10.webp",
+    "عبدالله زربان": "/assets/ext/ref-11.webp",
+    "علي القحطاني": "/assets/ext/ref-12.webp",
+    "عوض الزبيدي": "/assets/ext/ref-13.webp",
+    "عيسي الشقاق": "/assets/ext/ref-14.webp",
+    "فريح الجلعود": "/assets/ext/ref-15.webp",
+    "فهد الزهراني": "/assets/ext/ref-16.webp",
+    "فيصل البلوي": "/assets/ext/ref-17.webp",
+    "كوكي ناجامين": "/assets/ext/ref-18.webp",
+    "محمد البريدي": "/assets/ext/ref-19.webp",
+    "محمد الحربي": "/assets/ext/ref-20.webp",
+    "محمد الدقاش": "/assets/ext/ref-21.webp",
+    "محمد الشهراني": "/assets/ext/ref-22.webp",
+    "محمد نظمي": "/assets/ext/ref-23.webp",
+    "مشعل الشهري": "/assets/ext/ref-24.webp",
+    "مصطفي الدليم": "/assets/ext/ref-25.webp",
+    "ممدوح ال شهدان": "/assets/ext/ref-26.webp",
+    "وليد المرداسي": "/assets/ext/ref-27.webp"
+  }
 }
